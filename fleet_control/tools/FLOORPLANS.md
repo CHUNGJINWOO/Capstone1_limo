@@ -113,3 +113,36 @@ after map, localization and goal checks. Admin provisions visitor links.
 With the service open, individual requests may auto-dispatch under that
 lease. Keep it closed when active per-request review is required. No
 cross-floor transit or elevator control is defined here.
+
+## Offline occupancy feasibility
+
+Poppler can preserve architectural PDF vectors, and a reviewed walls-only
+raster can be encoded as PGM with a Nav2 YAML. A drawing background, a door
+symbol, and an unobserved region provide no evidence for a free cell. Use
+trinary mode and check the decoded grid. With `negate: 0`, `free_thresh:
+0.19` retains gray 205 as unknown because its occupancy probability is
+`50 / 255`. This also avoids Map Saver defaults that can decode gray 205
+as free. Keep a drawing-derived draft isolated and UNVERIFIED until it has
+independent metric control points and successful localization and navigation
+validation. [Nav2 Humble map decoding](https://github.com/ros-navigation/navigation2/blob/humble/nav2_map_server/src/map_io.cpp)
+
+Field navigation clients should distinguish the current loaded map's
+`navigation.localized`, its verification, and
+`state.nav2.action_server_ready`. Check readiness before requesting motion
+and retain the Agent and Mission Manager checks. A client-side check is
+subject to a map-switch race. Bind the intended Registry version at mission
+admission if the integration supports changing maps while commands may
+arrive. This branch does not register any new navigable areas.
+
+### Regression results
+
+- Synthetic floorplan tests (2), Registry tests (44 with the existing
+  map-identity comparison module on the test path), visitor guide tests (7),
+  Safety Context synchronization tests (5), and the web map UI suite passed.
+- Web mapping session tests ran 26 cases (19 passed and 7 environment-dependent
+  skips). Map area tests ran 5 cases (4 passed and 1 skipped). The unchanged
+  mapping panel assertion still expects a command list without RECONCILE.
+- The baseline RMF runner policy harness passed 33 mock checks. Separate
+  compatible-candidate tests covered mock arrival and both RMF and web
+  cancellation, along with visitor admission and outcome tests. Operational
+  installation and real robot movement were outside this run.
