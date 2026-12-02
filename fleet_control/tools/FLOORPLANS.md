@@ -215,3 +215,50 @@ The API serves the image on the same origin using existing role and session
 checks. Keep school images and data requiring permission outside Git and
 the static asset tree. Illustrated perspectives and campus coordinates
 never become ROS map coordinates.
+
+## Integrated display scenes
+
+The enclosing catalog stays at version 1. An optional `complex` object lists a
+`buildings` dictionary keyed by Registry building ID, a `connections` array,
+and a display datum. A building can provide its name, short code, color,
+`connection_floor_id`, and a display-only `campus_pose` with
+`offset_x_m`, `offset_z_m`, and `yaw_deg`. A connection uses
+`from_building`, `from_floor`, `from_local`, `to_building`, `to_floor`,
+`to_local`, `label`, and `elevation_z_m`. The endpoints are local X/Z pairs
+in display metres. Optional width and height describe the rendering.
+
+The per-floor scene accepts the original five fields and the optional version
+2 geometry illustrated in [spatial-example.json](spatial-example.json).
+Outline vertices use X/Z pairs, corridors and room rectangles use
+`[x0,z0,x1,z1]`, and doors use `[x0,z0,x1,z1,kind]` with an optional text
+label. Vertical position comes from `elevation_z_m`. `floor_to_floor_m`
+describes the assumed vertical spacing.
+
+With Pillow and a Noto Sans CJK font installed, generate PNG/JSON/catalog files
+in a new local directory. The generator extracts display wall outlines and
+door gaps from the reviewed input and computes asset hashes.
+
+```bash
+export PYTHONPATH=fleet_control/server
+python3 fleet_control/tools/build_spatial_models.py fleet_control/tools/spatial-example.json /tmp/floor-demo-assets
+```
+
+Create a facility with ID `demo` in an isolated Map Registry, then pass the
+generated catalog to `register_floorplans.py`. Its existing importer resolves
+or creates the buildings and floors, checks asset hashes, and retains optional
+complex metadata. Keep school-specific source specifications and output in a
+local data directory.
+
+The extra read-only endpoints are
+`/api/v1/map-registry/floorplans/building/{building_id}/model3d` and
+`/api/v1/map-registry/floorplans/complex/model3d`. The existing visitor link
+uses the matching `/api/v1/visitor/floorplans/` paths. A visitor needs both
+the floor and its 3D model to be visible. Aggregated responses omit private
+floors and bridges touching those floors. A corrupt model is unavailable and
+cannot contribute a bridge endpoint. Review any PNG independently as it can
+contain visible text from its drawing.
+
+3D camera and scene coordinates are display-only. The 2D pose/path overlay
+continues to require the existing reviewed alignment and matching map version
+and frame. The new renderer does not draw live robot markers. Connections
+have no effect on RMF lanes, destinations, occupancy grids, or mission rights.

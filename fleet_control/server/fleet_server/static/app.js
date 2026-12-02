@@ -458,18 +458,20 @@
   }
 
   const floorplan = window.FloorplanPanel($('floorplanPanel'), (id, asset) =>
-    api('/map-registry/floorplans/' + encodeURIComponent(id) + (asset ? '/' + asset : '')));
+    api('/map-registry/floorplans/' + String(id).split('/').map(encodeURIComponent).join('/') + (asset ? '/' + asset : '')));
   $('mapRegistryRefresh').addEventListener('click', () => floorplan.select(registryState.selectedFloorId, true));
   window.CampusMap($('campusMap'), suffix => api('/map-registry/campus' + suffix), place => {
     const building = findBuilding(place.building_id);
     const floors = building?.floors || [];
     const floor = floors.find(f => f.floor_id === place.entry_floor_id) || floors[0];
     return floor ? {building: building.building_id, floor: floor.floor_id} : null;
-  }, ({building, floor}) => {
+  }, ({building, floor}, mode) => {
     registryState.selectedBuildingId = building;
     registryState.selectedFloorId = floor;
     $('floorplanPanel').open = true;
-    selectRegistryMapVersion('__live__').then(() => fetchFloorMaps(floor));
+    selectRegistryMapVersion('__live__')
+      .then(() => fetchFloorMaps(floor))
+      .then(() => floorplan.select(floor, false, mode));
   }, open => { $('floorplanPanel').hidden = open; });
 
   function renderRegistryUi() {

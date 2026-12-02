@@ -65,8 +65,10 @@ def install(data_dir, catalog_file):
             if 'model3d' in entry:
                 model, _ = plan_model(catalog_file.parent, fid, entry['model3d']['sha256'])
                 put(fid + '.3d.json', model)
-        put('catalog.json', json.dumps({'schema_version': 1, 'floors': items},
-                                       ensure_ascii=False, indent=2).encode())
+        out_cat = {'schema_version': 1, 'floors': items}
+        if isinstance(source.get('complex'), dict):
+            out_cat['complex'] = source['complex']
+        put('catalog.json', json.dumps(out_cat, ensure_ascii=False, indent=2).encode())
     finally:
         registry.close()
 

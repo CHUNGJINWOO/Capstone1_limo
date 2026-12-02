@@ -128,8 +128,21 @@ def make_handler(fleet, auth, video_origins=(), map_registry=None):
             self._send(200, data, mimetypes.guess_type(fp)[0] or 'application/octet-stream')
 
         def _floorplan(self, method, sub, *, visitor=False):
+            if method != 'GET' or floorplans is None:
+                raise ApiError(404, 'not_found', 'display map unavailable')
+            if sub == '/floorplans/complex/model3d':
+                data = floorplans.read_complex_3d(visitor=visitor)
+                if data is None:
+                    raise ApiError(404, 'not_found', 'display map unavailable')
+                return self._send(200, data, 'application/json')
+            bm = re.fullmatch(r'/floorplans/building/([A-Za-z0-9_.-]{1,64})/model3d', sub)
+            if bm:
+                data = floorplans.read_building_3d(bm.group(1), visitor=visitor)
+                if data is None:
+                    raise ApiError(404, 'not_found', 'display map unavailable')
+                return self._send(200, data, 'application/json')
             match = re.fullmatch(r'/floorplans/([A-Za-z0-9_.-]{1,64})(?:/(display|model3d|slam/[^/]{1,256}))?', sub)
-            if method != 'GET' or match is None or floorplans is None:
+            if match is None:
                 raise ApiError(404, 'not_found', 'display map unavailable')
             floor, asset = match.groups()
             data = floorplans.read(floor, visitor=visitor, asset=unquote(asset) if asset else None)

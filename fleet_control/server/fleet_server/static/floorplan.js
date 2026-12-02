@@ -17,7 +17,7 @@ window.FloorplanPanel = function (panel, request) {
     modelHost.hidden = true;
   }
   const choices = new Map();
-  let floor = '', version = 0, image, meta, overlay = null;
+  let floor = '', version = 0, image, meta, overlay = null, pendingMode = null, lastMode = null;
 
   function project(m, p) {
     return [m[0]*p.x + m[1]*p.y + m[2], m[3]*p.x + m[4]*p.y + m[5]];
@@ -47,25 +47,39 @@ window.FloorplanPanel = function (panel, request) {
     }
   }
 
+  async function fetchModeResponse(mode) {
+    if (mode === 'complex3d') return request('complex', 'model3d');
+    if (mode === 'building3d' && meta?.building_id) return request('building/' + meta.building_id, 'model3d');
+    return request(floor, mode);
+  }
+
   async function load() {
     const id = ++version;
     hideModel();
     image = null;
     canvas.hidden = true;
     if (!floor || !choices.has(view.value)) return;
+    lastMode = view.value;
     const label = choices.get(view.value);
     status.textContent = '지도 불러오는 중';
     try {
       const mode = view.value;
-      const r = await request(floor, mode);
+      const r = await fetchModeResponse(mode);
       if (!r.ok) throw Error('map unavailable');
-      if (mode === 'model3d') {
+      if (mode === 'model3d' || mode === 'building3d' || mode === 'complex3d') {
         const [scene, renderer] = await Promise.all([r.json(), import('./floorplan-3d.js')]);
         if (version !== id) return;
         modelHost.hidden = false;
         disposeModel = renderer.mountFloorplan3D(modelHost, scene);
-        const basis = {drawing: '도면 기반', slam: 'SLAM 관측 부분', synthetic: '합성 예시'}[scene.basis];
-        status.textContent = `${scene.label} · ${basis} · 높이 추정 ${scene.height_m} m · 조회 전용`;
+        if (mode === 'complex3d') {
+          status.textContent = `${scene.label} · 호실/통로 클릭 가능 · 조회 전용`;
+        } else if (mode === 'building3d') {
+          status.textContent = `${scene.label} (${scene.floors?.length || 0}개 층) · 층별 표시/숨김 · 추정 층고 · 조회 전용`;
+        } else {
+          const basis = {drawing: '도면 기반', slam: 'SLAM 관측 부분', synthetic: '합성 예시'}[scene.basis] || '도면 기반';
+          const elev = typeof scene.elevation_z_m === 'number' ? ` · 기준 Z ${scene.elevation_z_m.toFixed(1)} m` : '';
+          status.textContent = `${scene.label} · ${basis}${elev} · 높이 추정 ${scene.height_m} m · 조회 전용`;
+        }
         return;
       }
       const url = URL.createObjectURL(await r.blob());
@@ -94,13 +108,25 @@ window.FloorplanPanel = function (panel, request) {
     }
   }
 
-  view.addEventListener('change', load);
+  view.addEventListener('change', () => { lastMode = view.value; load(); });
   return {
-    async select(id, force = false) {
-      if (floor === id && !force) return;
+    async select(id, force = false, preferMode = null) {
+      if (preferMode) pendingMode = preferMode;
+      if (floor === id && !force && meta) {
+        const target = pendingMode;
+        pendingMode = null;
+        if (target && choices.has(target) && view.value !== target) {
+          view.value = target;
+          lastMode = target;
+          await load();
+        }
+        return;
+      }
       floor = id;
       const ticket = ++version;
-      const prefer3D = view.value === 'model3d';
+      const is3D = m => m === 'model3d' || m === 'building3d' || m === 'complex3d';
+      const curMode = view.value || lastMode;
+      const prevMode = pendingMode || (is3D(curMode) ? curMode : null);
       hideModel();
       image = null;
       meta = null;
@@ -116,16 +142,21 @@ window.FloorplanPanel = function (panel, request) {
         if (!r.ok) return;
         const data = await r.json();
         if (ticket !== version) return;
+        const finalPrefer = pendingMode || prevMode;
+        pendingMode = null;
         meta = data;
-        if (meta.display === 'floorplan') choices.set('display', '건물 평면도');
+        if (meta.display === 'floorplan') choices.set('display', '2D 건물 평면도');
         if (meta.display === 'slam') choices.set('display', 'SLAM 표시용 지도');
+        if (meta.model3d) choices.set('model3d', '3D 현재 층 보기');
+        if (meta.building3d) choices.set('building3d', '3D 건물 전체 층 보기');
+        if (meta.complex3d) choices.set('complex3d', '3D 통합 단지 보기');
         for (const m of meta.maps) {
           choices.set('slam/' + encodeURIComponent(m.map_version_id), `원본 SLAM · ${m.label} · ${m.verification_status}`);
         }
-        if (meta.model3d) choices.set('model3d', '3D 건물 지도');
         for (const [value, label] of choices) view.add(new Option(label, value));
         view.disabled = choices.size < 2;
-        if (prefer3D && meta.model3d) view.value = 'model3d';
+        if (finalPrefer && choices.has(finalPrefer)) view.value = finalPrefer;
+        else if (choices.has('model3d') && !choices.has('display')) view.value = 'model3d';
         if (meta.rooms.length) rooms.textContent = '도면 표기 · 현황 확인 필요 · ' + meta.rooms.join(' · ');
         await load();
       } catch (_) {

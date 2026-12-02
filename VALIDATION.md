@@ -1177,3 +1177,22 @@ The browser emitted read requests during campus and floor transitions.
 The floorplan HTTP suite also exercises the optional image checksum,
 visitor image opt-in, and rejection of write access. The fixture has no
 production or robot connection.
+
+## 2026-12-03 · Integrated 3D display
+
+Isolated backend regression passed 69 of 69 tests with ROS Humble loaded.
+The selection covers the floorplan APIs, Map Registry HTTP E2E and integrity,
+static dashboard, visitor guide, and automatic mapping. The Node mapping
+panel and dashboard helper tests passed. The mapping panel test now covers
+the existing RECONCILE policy for UNKNOWN and the Lease requirement.
+The synthetic generator and offline registration were exercised end to end.
+The visitor checks cover unauthenticated access, hidden floor and model flags,
+bridge endpoint visibility, and corrupted aggregate members.
+
+A separate localhost Chrome run used a private copy of the display catalog.
+Twenty display models and PNGs passed hash validation. The run exercised the
+campus entry, layered and integrated 3D, connection-only filtering, exploded
+layers, detail selection, SLAM switching, and touch drag in a mobile viewport.
+All six linked SLAM bundle hashes passed. The display patch requires a separate
+port to the field bundle because its HTTP and web entry points have diverged.
+No field robot participated.

@@ -361,3 +361,8 @@ The same SVG panel is used in the Fleet dashboard and visitor guide.
 `fleet_control/server/fleet_server/campus.py` reads the optional campus catalog
 next to the existing floorplan files. The web entry point is `static/campus.js`.
 See [Floorplan and campus setup](fleet_control/tools/FLOORPLANS.md).
+
+## Integrated 3D display
+
+- [Floorplan API, catalog and generator](fleet_control/tools/FLOORPLANS.md#integrated-display-scenes)
+- [Synthetic spatial input](fleet_control/tools/spatial-example.json) and [permission and integrity tests](fleet_control/tests/test_floorplans.py)

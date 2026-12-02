@@ -16,6 +16,8 @@ window.CampusMap = function (mount, request, lookup, onEnter, onOpen) {
       <div class="campus-selection">
         <p class="campus-status" role="status"></p>
         <button type="button" hidden class="campus-enter">실내 지도 보기</button>
+        <button type="button" hidden class="campus-enter-3d">전체 3D 건물</button>
+        <button type="button" hidden class="campus-enter-complex">통합 3D 건물</button>
       </div>
       <details class="campus-directory"><summary>건물·시설 목록</summary><div></div></details>
     </section>`;
@@ -27,6 +29,8 @@ window.CampusMap = function (mount, request, lookup, onEnter, onOpen) {
   const viewport = el('.campus-scroll');
   const status = el('.campus-status');
   const enter = el('.campus-enter');
+  const enter3d = el('.campus-enter-3d');
+  const enterComplex = el('.campus-enter-complex');
   const list = el('.campus-directory div');
   const ns = 'http://www.w3.org/2000/svg';
   let data, selected, node, illustration, imagePromise, loading, zoom = 1;
@@ -42,12 +46,23 @@ window.CampusMap = function (mount, request, lookup, onEnter, onOpen) {
     refresh();
   }
 
+  function firstIndoorPlace() {
+    for (const p of (data?.buildings || [])) {
+      const indoor = lookup(p);
+      if (indoor) return indoor;
+    }
+    return null;
+  }
+
   function refresh() {
     const indoor = selected && lookup(selected);
+    const anyIndoor = firstIndoorPlace();
     status.textContent = selected
       ? `${selected.code} · ${selected.name} · ${indoor ? '실내 지도 보기 가능' : '실내 지도 미등록'}`
       : '지도에서 건물·시설을 선택하세요.';
     enter.hidden = !indoor;
+    enter3d.hidden = !indoor;
+    enterComplex.hidden = !anyIndoor;
     for (const item of content.querySelectorAll('[data-place]')) {
       item.setAttribute('aria-pressed', String(item.dataset.place === selected?.code));
     }
@@ -183,7 +198,21 @@ window.CampusMap = function (mount, request, lookup, onEnter, onOpen) {
     const indoor = selected && lookup(selected);
     if (indoor) {
       setOpen(false);
-      onEnter(indoor);
+      onEnter(indoor, 'display');
     } else refresh();
+  });
+  enter3d.addEventListener('click', () => {
+    const indoor = selected && lookup(selected);
+    if (indoor) {
+      setOpen(false);
+      onEnter(indoor, 'building3d');
+    } else refresh();
+  });
+  enterComplex.addEventListener('click', () => {
+    const indoor = (selected && lookup(selected)) || firstIndoorPlace();
+    if (indoor) {
+      setOpen(false);
+      onEnter(indoor, 'complex3d');
+    }
   });
 };

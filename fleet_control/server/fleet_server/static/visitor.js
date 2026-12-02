@@ -22,16 +22,18 @@
   const state = { catalog: null, floor: '', area: '', q: '', request: store(K_REQUEST), timer: null };
 
   const floorplan = window.FloorplanPanel($('vFloorplan'), (id, asset) =>
-    fetch('/api/v1/visitor/floorplans/' + encodeURIComponent(id) + (asset ? '/' + asset : ''),
+    fetch('/api/v1/visitor/floorplans/' + String(id).split('/').map(encodeURIComponent).join('/') + (asset ? '/' + asset : ''),
       {headers: {'Authorization': 'Visitor ' + token, 'X-Visitor-Session': session}}));
 
   window.CampusMap($('vCampusMap'), suffix => fetch('/api/v1/visitor/campus' + suffix,
     {headers: {'Authorization': 'Visitor ' + token, 'X-Visitor-Session': session}}), place => {
     const floors = (state.catalog?.floors || []).filter(f => f.building_id === place.building_id);
     return floors.find(f => f.floor_id === place.entry_floor_id) || floors[0];
-  }, floor => {
+  }, (floor, mode) => {
     const select = $('vFloor');
     select.value = floor.floor_id;
+    state.floor = floor.floor_id;
+    floorplan.select(floor.floor_id, false, mode);
     select.dispatchEvent(new Event('change'));
   }, open => { $('vIndoor').hidden = open; });
 
