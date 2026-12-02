@@ -2,7 +2,7 @@
 Every /api/v1 endpoint except /health needs `Authorization: Bearer <token>`; role checks per endpoint (see docs/API.md)."""
 import base64, ipaddress, json, logging, mimetypes, os, re, socket, threading, time, traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import unquote, parse_qs, urlparse
 
 from . import API_VERSION, __version__
 from .service import ApiError
@@ -25,6 +25,8 @@ def check_bind_address(addr: str):
 
 
 def make_handler(fleet, auth, video_origins=(), map_registry=None):
+    from .floorplans import Floorplans
+    floorplans = Floorplans(map_registry) if map_registry is not None else None
     upload_slots = threading.BoundedSemaphore(MAX_CONCURRENT_MAP_UPLOADS)
     fleet.map_registry = map_registry
     sensor_lock = threading.Lock()
@@ -124,6 +126,16 @@ def make_handler(fleet, auth, video_origins=(), map_registry=None):
             with open(fp, 'rb') as f: data = f.read()
             self._send(200, data, mimetypes.guess_type(fp)[0] or 'application/octet-stream')
 
+        def _floorplan(self, method, sub, *, visitor=False):
+            match = re.fullmatch(r'/floorplans/([A-Za-z0-9_.-]{1,64})(?:/(display|slam/[^/]{1,256}))?', sub)
+            if method != 'GET' or match is None or floorplans is None:
+                raise ApiError(404, 'not_found', 'display map unavailable')
+            floor, asset = match.groups()
+            data = floorplans.read(floor, visitor=visitor, asset=unquote(asset) if asset else None)
+            if data is None:
+                raise ApiError(404, 'not_found', 'display map unavailable')
+            return self._send(200, data, 'image/png' if asset else 'application/json')
+
         def _visitor(self, method, sub, qs):
             ip = self.client_address[0]
             if auth.locked_out(ip): raise ApiError(429, 'locked_out', 'too many failed attempts; try again later')
@@ -131,7 +143,10 @@ def make_handler(fleet, auth, video_origins=(), map_registry=None):
             except ApiError as e:
                 if e.status == 401: auth.fail[ip].append(time.time())
                 raise
-            if method == 'GET' and sub == '/visitor/catalog': return self._send(200, fleet.visitor_catalog())
+            if sub.startswith('/visitor/floorplans/'):
+                return self._floorplan(method, sub.removeprefix('/visitor'), visitor=True)
+            if method == 'GET' and sub == '/visitor/catalog':
+                return self._send(200, fleet.visitor_catalog(floorplans.visitor_floors() if floorplans else ()))
             if method == 'GET' and sub == '/visitor/destinations':
                 return self._send(200, {'destinations': fleet.destinations(qs.get('floor_id'), qs.get('area_id'), (qs.get('q') or '')[:40] or None)})
             if method == 'POST' and sub == '/visitor/requests': return self._send(201, fleet.create_guide_request(v, self._body()))
@@ -218,6 +233,10 @@ def make_handler(fleet, auth, video_origins=(), map_registry=None):
             if sub == '/map-registry' or sub.startswith('/map-registry/'):
                 if map_registry is None:
                     raise ApiError(404, 'not_found', 'map registry is not enabled on this server')
+                if sub.startswith('/map-registry/floorplans/'):
+                    if not p.can_read():
+                        raise ApiError(403, 'forbidden', 'role may not read')
+                    return self._floorplan(method, sub.removeprefix('/map-registry'))
                 if method == 'GET':
                     if not p.can_read():
                         raise ApiError(403, 'forbidden', 'role may not read')

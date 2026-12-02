@@ -21,6 +21,10 @@
   }
   const state = { catalog: null, floor: '', area: '', q: '', request: store(K_REQUEST), timer: null };
 
+  const floorplan = window.FloorplanPanel($('vFloorplan'), (id, asset) =>
+    fetch('/api/v1/visitor/floorplans/' + encodeURIComponent(id) + (asset ? '/' + asset : ''),
+      {headers: {'Authorization': 'Visitor ' + token, 'X-Visitor-Session': session}}));
+
   async function api(path, opt = {}) {
     const r = await fetch('/api/v1/visitor' + path, { method: opt.method || 'GET', body: opt.body ? JSON.stringify(opt.body) : undefined,
       headers: { 'Authorization': 'Visitor ' + token, 'X-Visitor-Session': session, 'Content-Type': 'application/json' } });
@@ -42,6 +46,7 @@
     sel.value = state.floor; renderAreas();
   }
   function renderAreas() {
+    floorplan.select(state.floor);
     const f = (state.catalog?.floors || []).find(x => x.floor_id === state.floor);
     const areas = f ? f.areas : [];
     if (!areas.some(a => a.area_id === state.area)) state.area = '';

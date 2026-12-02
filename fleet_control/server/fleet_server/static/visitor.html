@@ -19,6 +19,7 @@
     <label class="v-field">건물 · 층<select id="vFloor"></select></label>
     <div id="vAreas" class="v-chips" role="group" aria-label="구역"></div>
     <label class="v-field">목적지 검색<input id="vSearch" type="search" inputmode="search" autocomplete="off" placeholder="예: 안내데스크, 회의실"/></label>
+    <section id="vFloorplan" class="floorplan-panel"><label>표시 지도 <select disabled></select></label><p role="status" class="small"></p><canvas hidden aria-label="층별 지도"></canvas><p class="small floorplan-rooms"></p></section>
     <ul id="vList" class="v-list" aria-live="polite"></ul>
   </section>
   <section id="vReq" class="v-card hidden" aria-labelledby="vReqTitle">
@@ -34,6 +35,7 @@
   <p id="vError" class="v-error" role="alert"></p>
 </main>
 <footer class="v-foot">로봇은 직원이 관리합니다. 로봇 근처에서는 천천히 이동해 주세요.</footer>
+<script src="floorplan.js"></script>
 <script src="visitor.js"></script>
 </body>
 </html>

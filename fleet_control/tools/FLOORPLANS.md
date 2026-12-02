@@ -1,0 +1,115 @@
+# Floorplans in Fleet Control
+
+Fleet Server reads a display catalog next to its Map Registry. The operations
+page uses the existing building and floor selectors. Open **평면도 · 원본 SLAM 조회**
+to switch between display and linked SLAM images. The visitor page defaults to
+the floorplan of its selected floor. Existing Registry previews, live-map
+controls, destination checks, and mapping SAVE routes remain independent.
+
+## Offline import
+
+1. Copy the Map Registry database and its bundle store to an offline fixture.
+   Use SQLite backup for a live database so committed WAL data is included.
+2. For an architectural PDF with vector content, review the page and the
+   physical drawing bounds. Extract via Poppler and ImageMagick.
+   `python3 fleet_control/tools/extract_floorplan.py DOCUMENT.pdf PAGE OUTPUT --crop X Y WIDTH HEIGHT`
+   emits the original drawing vectors as SVG and a browser PNG. The crop uses
+   PDF points from the upper left. Review optional color, black-markup, and
+   annotation-mask filters against the source before use. This extractor drops
+   PDF raster objects and is intended for vector plans.
+3. Put a reviewed `catalog.json` beside the PNGs named `<floor_id>.png`.
+   Run `PYTHONPATH=fleet_control/server python3 fleet_control/tools/register_floorplans.py OFFLINE_DATA catalog.json`.
+   The tool checks linked Map Registry bundle integrity and registers missing
+   floor records through the Registry before installing display assets and the
+   catalog. Imports target an offline copy. Back up an existing display catalog
+   before replacement.
+4. Use existing operator credentials for the dashboard. Use an existing
+   visitor-link token for the guide page. Set visitor display access only for
+   floors approved for that audience. Keep any private catalog outside static
+   web assets and Git history.
+
+## Catalog schema 1
+
+```json
+{
+  "schema_version": 1,
+  "floors": {
+    "synthetic_f1": {
+      "new_floor": {"building_id": "synthetic", "level_name": "1F"},
+      "image_sha256": "<sha256 of synthetic_f1.png>",
+      "visitor_visible": true,
+      "visitor_slam_visible": false,
+      "rooms": ["Demo room A"],
+      "slam_versions": [],
+      "alignment": null
+    }
+  }
+}
+```
+
+Use an existing facility and building, or supply `new_buildings` with
+`building_id`, `facility_id` and `name`. For an existing floor omit
+`new_floor`. `slam_versions` lists exact Registry versions. An explicit
+link can associate a room-level scan with its building floor for display.
+For a SLAM-only display floor omit `image_sha256` and set
+`slam_display_version` to a linked version. Visitor access is opt-in and
+SLAM preview access for visitors requires a second opt-in. The optional
+`source` object can record asset provenance for local review.
+
+A reviewed alignment binds a display PNG and exact immutable Registry bundle.
+Supply `reviewed: true`, `image_sha256`, `map_version_id`, `bundle_sha256`,
+`max_error_m`, and `points` containing `{"map":[x,y],"pixel":[u,v]}`.
+Use at least three non-collinear fit points and a final independent check
+point. The fit reports pixel scale, rotation, RMS and maximum error in metres,
+and check error. Its matrix maps ROS metres (+Y up) to pixels (+Y down).
+Registry metadata retains the occupancy resolution, origin and yaw. A changed
+display image or bundle requires a new alignment review. Operator overlays
+require matching map version, confirmed localization and fresh pose. A path
+also needs a matching version and frame from its producer. The display
+transform is used only for rendering.
+
+Track these stages independently: a valid floorplan asset, a Registry SLAM
+version, reviewed alignment, localization verification, and a real navigation
+trial. Use the existing Registry and robot evidence for the last two, and
+the existing guide destination and goal-check gates for selectable goals.
+The floorplan contains no occupancy or route authority. A room label is a
+historical drawing annotation. RMF can use a separately reviewed Traffic
+Editor drawing and navigation graph through the existing adapter and coordinate
+transform, with its own binding and acceptance checks.
+
+## Validation
+
+`python3 -m unittest discover -s fleet_control/tests -p test_floorplans.py`
+creates a synthetic catalog and SLAM bundle without school data. It tests a
+nonzero ROS map origin and yaw, rotated pixel alignment and independent
+residual rejection, PNG and bundle integrity, operator and visitor permissions,
+and rejection of requests for absent destinations. It uses loopback HTTP.
+
+## Open-RMF and onboard navigation
+
+The existing laptop Dispatcher, Traffic Schedule and Fleet Adapter use the
+Mission Manager API. The Robot Agent forwards admitted goals to onboard Nav2.
+The adapter publishes robot state, level, pose and battery and follows
+Mission Manager terminal outcomes. Its sample graph and coordinate transform
+are in `fleet_control/rmf_adapter/config/fleet.json`.
+[Open-RMF Traffic Editor](https://github.com/open-rmf/rmf_traffic_editor)
+can export a graph from a separately reviewed drawing. The display catalog
+contains no RMF graph or lane approval.
+
+The integration sequence is load the exact Registry map, start Map Server
+and AMCL onboard, wait for the operator's initial pose, confirm localization
+and the AMCL `map→odom` transform, activate Nav2, then evaluate new missions.
+A robot awaiting its initial pose should be idle. RMF bids and movement must
+be tied to the approved graph's building, floor and map version. Both RMF
+and the dashboard use the current Fleet lease. The public baseline's
+legacy RMF MissionClient omits the required `lease_epoch` field and must
+use the compatible runner and client together before operational use.
+Do not infer task completion from a navigation or API acceptance response.
+Test accepted, succeeded, failed, canceled, and disconnected outcomes.
+
+Visitor tokens only access their own requests. The existing guide service
+dispatches through the Mission Manager under the enabled operator's lease
+after map, localization and goal checks. Admin provisions visitor links.
+With the service open, individual requests may auto-dispatch under that
+lease. Keep it closed when active per-request review is required. No
+cross-floor transit or elevator control is defined here.
