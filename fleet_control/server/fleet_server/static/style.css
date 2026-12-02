@@ -281,3 +281,8 @@ body{background:var(--shell);color:var(--ink)}.topbar,.tabbar{background:var(--h
 .floorplan-panel { margin: .6rem 0; }
 .floorplan-panel canvas { display: block; max-width: 100%; height: auto; margin: .5rem auto; background: white; }
 .floorplan-panel canvas[hidden] { display: none; }
+
+.floorplan-3d-viewport { width: 100%; height: clamp(240px, 52vh, 540px); overflow: hidden; border-radius: .65rem; background: #e6edf4; }
+.floorplan-3d-viewport canvas { margin: 0; touch-action: none; }
+.floorplan-3d-buttons { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem; }
+.floorplan-3d-buttons button { min-height: 44px; }

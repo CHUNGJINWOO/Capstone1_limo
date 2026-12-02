@@ -58,9 +58,14 @@ class FloorplanTests(unittest.TestCase):
             src.mkdir()
             png = canonical_to_png_bytes(2, 2, bytes([0, 254, 205, 254]))
             (src / 'sample-f1.png').write_bytes(png)
+            scene = dict(label='Sample exhibit', basis='synthetic', height_m=2.4,
+                         floor=[0, 0, 4, 6], walls=[[0, 0, 4, 0]])
+            raw_scene = json.dumps(scene).encode()
+            (src / 'sample-f1.3d.json').write_bytes(raw_scene)
             manifest = {'schema_version': 1, 'floors': {
                 'sample-f1': {'new_floor': {'building_id': 'demo', 'level_name': 'F1'},
-                              'image_sha256': hashlib.sha256(png).hexdigest(), 'visitor_visible': True},
+                              'image_sha256': hashlib.sha256(png).hexdigest(), 'visitor_visible': True,
+                              'model3d': {'sha256': hashlib.sha256(raw_scene).hexdigest()}},
                 'sample-slam': {'slam_display_version': mid, 'slam_versions': [mid]},
             }}
             file = src / 'catalog.json'
@@ -110,6 +115,17 @@ class FloorplanTests(unittest.TestCase):
             self.assertEqual(json.loads(get('/visitor/destinations?floor_id=sample-f1', 'visitor')[1]),
                              {'destinations': []})
             self.assertEqual(get('/visitor/requests', 'visitor', 'POST', b'{"destination_id":"not-registered"}')[0], 404)
+            self.assertEqual(json.loads(get(op+'sample-f1', 'viewer')[1])['model3d']['basis'], 'synthetic')
+            self.assertEqual(get(op+'sample-f1/model3d', 'viewer'), (200, raw_scene))
+            self.assertEqual(get(op+'sample-f1/model3d', 'agent-robot')[0], 403)
+            self.assertEqual(get(vis+'sample-f1/model3d', 'visitor')[0], 404)
+            manifest['floors']['sample-f1']['model3d']['visitor_visible'] = True
+            file.write_text(json.dumps(manifest))
+            install(root, file)
+            self.assertEqual(get(vis+'sample-f1/model3d', 'visitor'), (200, raw_scene))
+            (root / 'floorplans' / 'sample-f1.3d.json').write_bytes(b'corrupt')
+            self.assertEqual(get(op+'sample-f1/model3d', 'viewer')[0], 404)
+            self.assertIsNone(json.loads(get(op+'sample-f1', 'viewer')[1])['model3d'])
             (root / 'floorplans' / 'sample-f1.png').write_bytes(b'corrupt')
             self.assertEqual(get(op+'sample-f1/display', 'viewer')[0], 404)
 

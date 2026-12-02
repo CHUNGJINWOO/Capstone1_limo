@@ -146,3 +146,49 @@ arrive. This branch does not register any new navigable areas.
   compatible-candidate tests covered mock arrival and both RMF and web
   cancellation, along with visitor admission and outcome tests. Operational
   installation and real robot movement were outside this run.
+
+## 3D display layer
+
+A floor may set `"model3d": {"sha256":"<hex SHA-256>", "visitor_visible":true}`
+in the display catalog. Put `<floor_id>.3d.json` next to the catalog.
+Visitor access also requires the parent floor's visibility and a valid visitor
+session. The existing floor selector and display menu open the model. The
+dashboard and visitor use the same renderer. Only floors with validated
+assets offer the 3D choice.
+
+Scene format, with synthetic numbers:
+
+```json
+{
+  "label": "Sample corridor",
+  "basis": "synthetic",
+  "height_m": 2.6,
+  "floor": [0, 0, 3, 7],
+  "walls": [[0, 0, 0, 7], [3, 0, 3, 7]]
+}
+```
+
+Coordinates are local X/Z in metres with Y up. Wall entries are X/Z endpoint
+pairs. The floor array bounds the display patch. Basis can be `drawing`,
+`slam`, or `synthetic`. The renderer uses simple walls with schematic
+height and thickness. Unobserved geometry stays out of the model. This format
+has no occupancy, transform attestation, navigation authority or target
+coordinates. 3D pose/path overlays require reviewed alignment and are
+currently unavailable. The 2D overlay uses the existing alignment contract.
+
+Three.js (MIT, pinned at 0.183.2) is served from the Fleet origin and loaded
+only when 3D is selected. No remote viewer runtime is needed. To regenerate
+the vendored ESM build from the repository root:
+
+```sh
+deps=$(mktemp -d)
+npm install --prefix "$deps" --ignore-scripts --no-audit --no-fund three@0.183.2 esbuild@0.27.3
+NODE_PATH="$deps/node_modules" "$deps/node_modules/.bin/esbuild" fleet_control/tools/three-display-entry.mjs \
+  --bundle --minify --format=esm --legal-comments=eof \
+  --outfile=fleet_control/server/fleet_server/static/vendor/three-display.js
+```
+
+A deployment that serves visitor assets from an explicit allowlist needs the
+same-origin `floorplan-3d.js` and `vendor/three-display.js` static resources.
+Keep school drawings, panoramas and their derived assets out of commits until
+the rights holder's approval is established.

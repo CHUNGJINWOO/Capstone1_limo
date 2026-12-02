@@ -6,6 +6,16 @@ window.FloorplanPanel = function (panel, request) {
   const rooms = panel.querySelector('.floorplan-rooms');
   const canvas = panel.querySelector('canvas');
   const ctx = canvas.getContext('2d');
+  const modelHost = document.createElement('div');
+  modelHost.hidden = true;
+  canvas.after(modelHost);
+  let disposeModel;
+
+  function hideModel() {
+    if (disposeModel) disposeModel();
+    disposeModel = null;
+    modelHost.hidden = true;
+  }
   const choices = new Map();
   let floor = '', version = 0, image, meta, overlay = null;
 
@@ -39,14 +49,25 @@ window.FloorplanPanel = function (panel, request) {
 
   async function load() {
     const id = ++version;
+    hideModel();
     image = null;
     canvas.hidden = true;
     if (!floor || !choices.has(view.value)) return;
     const label = choices.get(view.value);
     status.textContent = '지도 불러오는 중';
     try {
-      const r = await request(floor, view.value);
+      const mode = view.value;
+      const r = await request(floor, mode);
       if (!r.ok) throw Error('map unavailable');
+      if (mode === 'model3d') {
+        const [scene, renderer] = await Promise.all([r.json(), import('./floorplan-3d.js')]);
+        if (version !== id) return;
+        modelHost.hidden = false;
+        disposeModel = renderer.mountFloorplan3D(modelHost, scene);
+        const basis = {drawing: '도면 기반', slam: 'SLAM 관측 부분', synthetic: '합성 예시'}[scene.basis];
+        status.textContent = `${scene.label} · ${basis} · 높이 추정 ${scene.height_m} m · 조회 전용`;
+        return;
+      }
       const url = URL.createObjectURL(await r.blob());
       let loaded;
       try {
@@ -66,7 +87,10 @@ window.FloorplanPanel = function (panel, request) {
         : ' · 주행 가능 구역은 현행 지도 검증 및 목표 검사 기준 적용');
       draw();
     } catch (_) {
-      if (version === id) status.textContent = '지도 이미지를 불러올 수 없습니다.';
+      if (version === id) {
+        hideModel();
+        status.textContent = '이 보기를 열 수 없습니다. 다른 지도를 선택하세요.';
+      }
     }
   }
 
@@ -76,6 +100,8 @@ window.FloorplanPanel = function (panel, request) {
       if (floor === id && !force) return;
       floor = id;
       const ticket = ++version;
+      const prefer3D = view.value === 'model3d';
+      hideModel();
       image = null;
       meta = null;
       choices.clear();
@@ -96,8 +122,10 @@ window.FloorplanPanel = function (panel, request) {
         for (const m of meta.maps) {
           choices.set('slam/' + encodeURIComponent(m.map_version_id), `원본 SLAM · ${m.label} · ${m.verification_status}`);
         }
+        if (meta.model3d) choices.set('model3d', '3D 건물 지도');
         for (const [value, label] of choices) view.add(new Option(label, value));
         view.disabled = choices.size < 2;
+        if (prefer3D && meta.model3d) view.value = 'model3d';
         if (meta.rooms.length) rooms.textContent = '도면 표기 · 현황 확인 필요 · ' + meta.rooms.join(' · ');
         await load();
       } catch (_) {

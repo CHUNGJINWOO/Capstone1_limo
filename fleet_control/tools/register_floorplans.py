@@ -7,7 +7,7 @@ import os
 import tempfile
 from pathlib import Path
 
-from fleet_server.floorplans import FLOOR_ID, fit_alignment, plan_image
+from fleet_server.floorplans import FLOOR_ID, fit_alignment, plan_image, plan_model
 from fleet_server.map_registry import MapRegistry
 
 
@@ -25,6 +25,8 @@ def install(data_dir, catalog_file):
                 _, size = plan_image(catalog_file.parent, fid, entry['image_sha256'])
             else:
                 size = None
+            if 'model3d' in entry:
+                plan_model(catalog_file.parent, fid, entry['model3d']['sha256'])
             links = entry.get('slam_versions', [])
             for mid in links:
                 registry.get_map_version(mid)
@@ -60,6 +62,9 @@ def install(data_dir, catalog_file):
             if entry.get('image_sha256'):
                 png, _ = plan_image(catalog_file.parent, fid, entry['image_sha256'])
                 put(fid + '.png', png)
+            if 'model3d' in entry:
+                model, _ = plan_model(catalog_file.parent, fid, entry['model3d']['sha256'])
+                put(fid + '.3d.json', model)
         put('catalog.json', json.dumps({'schema_version': 1, 'floors': items},
                                        ensure_ascii=False, indent=2).encode())
     finally:

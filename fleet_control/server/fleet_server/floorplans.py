@@ -12,6 +12,7 @@ from .map_registry import MapRegistryError
 PNG_SIGNATURE = b'\x89PNG\r\n\x1a\n'
 MAX_IMAGE = 8 * 1024 * 1024
 MAX_CATALOG = 256 * 1024
+MAX_MODEL = 48 * 1024
 FLOOR_ID = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,63}')
 
 
@@ -36,6 +37,35 @@ def plan_image(root, floor_id, expected_hash):
     if not all(0 < n <= 4096 for n in size):
         raise ValueError('display image dimensions out of range')
     return data, size
+
+
+def plan_model(root, floor_id, expected_hash):
+    """Load bounded display geometry. Scene data contains no scripts, URLs, or goal coordinates."""
+    path = root / f'{floor_id}.3d.json'
+    if path.resolve().parent != root.resolve():
+        raise ValueError('model is outside the catalog directory')
+    data = _read(path, MAX_MODEL)
+    if hashlib.sha256(data).hexdigest() != expected_hash:
+        raise ValueError('model checksum mismatch')
+    model = json.loads(data)
+
+    def numbers(values, count):
+        return isinstance(values, list) and len(values) == count and all(
+            type(v) in (int, float) and -1000 <= v <= 1000 for v in values
+        )
+
+    if not isinstance(model, dict) or model.keys() != {'label', 'basis', 'height_m', 'floor', 'walls'}:
+        raise ValueError('invalid display geometry')
+    if (not isinstance(model['label'], str) or not 1 <= len(model['label']) <= 80 or
+            model['basis'] not in ('drawing', 'slam', 'synthetic') or
+            not numbers([model['height_m']], 1) or not 0.1 <= model['height_m'] <= 12 or
+            not numbers(model['floor'], 4) or
+            not (model['floor'][0] < model['floor'][2] and model['floor'][1] < model['floor'][3]) or
+            not isinstance(model['walls'], list) or not 1 <= len(model['walls']) <= 384):
+        raise ValueError('invalid model metadata')
+    if any(not numbers(w, 4) or w[:2] == w[2:] for w in model['walls']):
+        raise ValueError('invalid wall geometry')
+    return data, model
 
 
 def _point(value):
@@ -111,6 +141,19 @@ class Floorplans:
         if not self.registry.one('SELECT floor_id FROM floors WHERE floor_id=?', (floor_id,)):
             return None
 
+        model_meta = None
+        model = item.get('model3d')
+        if isinstance(model, dict) and (not visitor or model.get('visitor_visible') is True):
+            try:
+                raw, scene = plan_model(self.root, floor_id, model.get('sha256'))
+                if asset == 'model3d':
+                    return raw
+                model_meta = {key: scene[key] for key in ('label', 'basis', 'height_m')}
+            except (OSError, ValueError):
+                pass
+        if asset == 'model3d':
+            return None
+
         links = item.get('slam_versions', [])
         maps = []
         if isinstance(links, list) and (not visitor or item.get('visitor_slam_visible') is True):
@@ -163,4 +206,4 @@ class Floorplans:
         rooms = item.get('rooms', [])
         safe_rooms = [name for name in rooms[:64] if isinstance(name, str) and len(name) <= 80] if isinstance(rooms, list) else []
         return {'floor_id': floor_id, 'display': 'floorplan' if image else ('slam' if selected else None),
-                'size': size, 'rooms': safe_rooms, 'maps': maps, 'alignment': alignment}
+                'size': size, 'rooms': safe_rooms, 'maps': maps, 'alignment': alignment, 'model3d': model_meta}
