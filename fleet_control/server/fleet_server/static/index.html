@@ -6,6 +6,7 @@
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <link href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23213e60%27/%3E%3Cpath d=%27M9 7v18h15v-5H14V7%27 fill=%27white%27/%3E%3C/svg%3E" rel="icon"/>
 <title>Capstone1 LIMO — Open-RMF Fleet Control</title>
+<link href="campus.css" rel="stylesheet"/>
 <link href="style.css" rel="stylesheet"/>
 <link href="manual_control_panel.css" rel="stylesheet"/>
 </head>
@@ -85,6 +86,7 @@
 <!-- 지도 등록(Phase 2-C): 업로드는 UNVERIFIED 등록만 수행하며 로봇 지도 적재·전환과 무관 -->
 <!-- 캔버스 툴바 -->
 <!-- 클릭 모드 선택: 목표 지정 vs 초기 위치 지정(미구현) -->
+<div id="campusMap" class="campus-map"></div>
 <details id="floorplanPanel" class="floorplan-panel"><summary>평면도 · 원본 SLAM 조회</summary><label>표시 지도 <select disabled></select></label><p role="status" class="small"></p><canvas hidden aria-label="층별 지도"></canvas><p class="small floorplan-rooms"></p></details>
 <div class="mapwrap">
 <canvas height="480" id="map" width="680"></canvas>
@@ -503,6 +505,7 @@
 <script src="system_panel.js"></script>
 <script src="qr_encode.js"></script>
 <script src="guide_panel.js"></script>
+<script src="campus.js"></script>
 <script src="floorplan.js"></script>
 <script src="app.js"></script>
 <script src="video_panel.js"></script>

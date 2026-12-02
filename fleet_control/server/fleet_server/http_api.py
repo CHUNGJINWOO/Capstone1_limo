@@ -25,6 +25,7 @@ def check_bind_address(addr: str):
 
 
 def make_handler(fleet, auth, video_origins=(), map_registry=None):
+    from .campus import read_campus
     from .floorplans import Floorplans
     floorplans = Floorplans(map_registry) if map_registry is not None else None
     upload_slots = threading.BoundedSemaphore(MAX_CONCURRENT_MAP_UPLOADS)
@@ -136,6 +137,15 @@ def make_handler(fleet, auth, video_origins=(), map_registry=None):
                 raise ApiError(404, 'not_found', 'display map unavailable')
             return self._send(200, data, 'image/png' if asset and asset != 'model3d' else 'application/json')
 
+        def _campus(self, method, sub, *, visitor=False):
+            image = sub == '/campus/image.png'
+            if method != 'GET' or floorplans is None or sub not in ('/campus', '/campus/image.png'):
+                raise ApiError(404, 'not_found', 'campus map unavailable')
+            data = read_campus(floorplans.root, visitor=visitor, image=image)
+            if data is None:
+                raise ApiError(404, 'not_found', 'campus map unavailable')
+            return self._send(200, data, 'image/png' if image else 'application/json')
+
         def _visitor(self, method, sub, qs):
             ip = self.client_address[0]
             if auth.locked_out(ip): raise ApiError(429, 'locked_out', 'too many failed attempts; try again later')
@@ -143,6 +153,8 @@ def make_handler(fleet, auth, video_origins=(), map_registry=None):
             except ApiError as e:
                 if e.status == 401: auth.fail[ip].append(time.time())
                 raise
+            if sub == '/visitor/campus' or sub.startswith('/visitor/campus/'):
+                return self._campus(method, sub.removeprefix('/visitor'), visitor=True)
             if sub.startswith('/visitor/floorplans/'):
                 return self._floorplan(method, sub.removeprefix('/visitor'), visitor=True)
             if method == 'GET' and sub == '/visitor/catalog':
@@ -233,6 +245,10 @@ def make_handler(fleet, auth, video_origins=(), map_registry=None):
             if sub == '/map-registry' or sub.startswith('/map-registry/'):
                 if map_registry is None:
                     raise ApiError(404, 'not_found', 'map registry is not enabled on this server')
+                if sub in ('/map-registry/campus', '/map-registry/campus/image.png'):
+                    if not p.can_read():
+                        raise ApiError(403, 'forbidden', 'role may not read')
+                    return self._campus(method, sub.removeprefix('/map-registry'))
                 if sub.startswith('/map-registry/floorplans/'):
                     if not p.can_read():
                         raise ApiError(403, 'forbidden', 'role may not read')

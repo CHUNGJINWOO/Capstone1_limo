@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#1f3a5f"/>
 <title>로봇 길안내</title>
 <link href="visitor.css" rel="stylesheet"/>
+<link rel="stylesheet" href="campus.css">
 </head>
 <body>
 <header class="v-head"><h1>로봇 길안내</h1><p id="vService" class="v-service" role="status" aria-live="polite">확인 중…</p></header>
@@ -16,11 +17,14 @@
   </section>
   <section id="vPick" class="v-card hidden" aria-labelledby="vPickTitle">
     <h2 id="vPickTitle">어디로 안내할까요?</h2>
+    <div id="vCampusMap" class="campus-map"></div>
+    <div id="vIndoor">
     <label class="v-field">건물 · 층<select id="vFloor"></select></label>
     <div id="vAreas" class="v-chips" role="group" aria-label="구역"></div>
     <label class="v-field">목적지 검색<input id="vSearch" type="search" inputmode="search" autocomplete="off" placeholder="예: 안내데스크, 회의실"/></label>
     <section id="vFloorplan" class="floorplan-panel"><label>표시 지도 <select disabled></select></label><p role="status" class="small"></p><canvas hidden aria-label="층별 지도"></canvas><p class="small floorplan-rooms"></p></section>
     <ul id="vList" class="v-list" aria-live="polite"></ul>
+    </div>
   </section>
   <section id="vReq" class="v-card hidden" aria-labelledby="vReqTitle">
     <h2 id="vReqTitle">안내 요청</h2>
@@ -35,6 +39,7 @@
   <p id="vError" class="v-error" role="alert"></p>
 </main>
 <footer class="v-foot">로봇은 직원이 관리합니다. 로봇 근처에서는 천천히 이동해 주세요.</footer>
+<script src="campus.js"></script>
 <script src="floorplan.js"></script>
 <script src="visitor.js"></script>
 </body>

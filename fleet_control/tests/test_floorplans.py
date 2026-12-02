@@ -126,6 +126,28 @@ class FloorplanTests(unittest.TestCase):
             (root / 'floorplans' / 'sample-f1.3d.json').write_bytes(b'corrupt')
             self.assertEqual(get(op+'sample-f1/model3d', 'viewer')[0], 404)
             self.assertIsNone(json.loads(get(op+'sample-f1', 'viewer')[1])['model3d'])
+            campus = root / 'floorplans' / 'campus.json'
+            campus_png = campus.with_suffix('.png')
+            campus_png.write_bytes(png)
+            campus_item = dict(code='A', name='Demo', point=[.5, .6], image_point=[.4, .3],
+                               building_id='demo', entry_floor_id='sample-f1')
+            campus_data = {'schema_version': 1, 'buildings': [campus_item],
+                           'illustration': {'sha256': hashlib.sha256(png).hexdigest()}}
+            campus.write_text(json.dumps(campus_data))
+            op_campus, vis_campus = '/map-registry/campus', '/visitor/campus'
+            self.assertEqual(get(op_campus, 'agent-robot')[0], 403)
+            self.assertEqual(get(op_campus, None)[0], 401)
+            self.assertEqual(get(op_campus+'/image.png', 'viewer'), (200, png))
+            self.assertEqual(json.loads(get(op_campus, 'viewer')[1])['buildings'][0], campus_item)
+            visitor_data = json.loads(get(vis_campus, 'visitor')[1])
+            self.assertNotIn('image_point', visitor_data['buildings'][0])
+            self.assertEqual(get(vis_campus+'/image.png', 'visitor')[0], 404)
+            campus_data['illustration']['visitor_visible'] = True
+            campus.write_text(json.dumps(campus_data))
+            self.assertEqual(get(vis_campus+'/image.png', 'visitor'), (200, png))
+            self.assertEqual(get(vis_campus, 'visitor', 'POST', b'{}')[0], 404)
+            campus_png.write_bytes(b'corrupt')
+            self.assertEqual(get(op_campus+'/image.png', 'viewer')[0], 404)
             (root / 'floorplans' / 'sample-f1.png').write_bytes(b'corrupt')
             self.assertEqual(get(op+'sample-f1/display', 'viewer')[0], 404)
 

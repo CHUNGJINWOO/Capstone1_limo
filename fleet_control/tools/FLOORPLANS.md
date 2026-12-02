@@ -192,3 +192,26 @@ A deployment that serves visitor assets from an explicit allowlist needs the
 same-origin `floorplan-3d.js` and `vendor/three-display.js` static resources.
 Keep school drawings, panoramas and their derived assets out of commits until
 the rights holder's approval is established.
+
+## Campus overview
+
+Place `campus.json` next to the existing Floorplan Catalog. The dashboard
+and visitor page open the same SVG overview. Select a marker or directory
+entry, then use the indoor-view button where the currently accessible floor
+catalog contains the linked building. The selected floor uses the existing
+2D, 3D, and SLAM controls. Campus selection uses read-only requests.
+
+See [campus-example.json](campus-example.json) for synthetic data. `point`
+is a normalized SVG position in `[0,1]` with the origin at the top left.
+The optional `label_offset` is a normalized callout offset for nearby markers.
+`building_id` and optional `entry_floor_id` reference existing Registry IDs.
+Entries with no matching accessible floors stay in the campus overview.
+
+A locally authorized PNG can be placed at `campus.png`. Add an
+`illustration` object with its SHA-256 and an `image_point` per applicable
+marker. The illustration view uses those image-specific positions.
+Set `illustration.visitor_visible` only for an approved visitor audience.
+The API serves the image on the same origin using existing role and session
+checks. Keep school images and data requiring permission outside Git and
+the static asset tree. Illustrated perspectives and campus coordinates
+never become ROS map coordinates.
