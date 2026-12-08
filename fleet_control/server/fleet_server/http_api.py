@@ -154,7 +154,8 @@ def make_handler(fleet, auth, video_origins=(), map_registry=None):
             image = sub == '/campus/image.png'
             if method != 'GET' or floorplans is None or sub not in ('/campus', '/campus/image.png'):
                 raise ApiError(404, 'not_found', 'campus map unavailable')
-            data = read_campus(floorplans.root, visitor=visitor, image=image)
+            data = read_campus(floorplans.root, visitor=visitor, image=image,
+                               visitor_floors=floorplans.visitor_floors() if visitor else ())
             if data is None:
                 raise ApiError(404, 'not_found', 'campus map unavailable')
             return self._send(200, data, 'image/png' if image else 'application/json')

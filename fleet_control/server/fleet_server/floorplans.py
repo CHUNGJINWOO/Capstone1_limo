@@ -341,10 +341,12 @@ class Floorplans:
         links = item.get('slam_versions', [])
         maps = []
         if isinstance(links, list) and (not visitor or item.get('visitor_slam_visible') is True):
+            # A visitor may only receive maps of this floor or of another floor that is itself visitor-visible.
+            allowed = self.visitor_floors() | {floor_id} if visitor else None
             for mid in dict.fromkeys(i for i in links[:64] if isinstance(i, str)):
                 try:
                     mv = self.registry.get_map_version(mid)
-                    if not mv['quarantine']['is_quarantined']:
+                    if not mv['quarantine']['is_quarantined'] and (allowed is None or mv['floor_id'] in allowed):
                         fields = ('map_version_id', 'label', 'frame_id', 'floor_id', 'origin',
                                   'resolution', 'verification_status', 'width', 'height', 'bundle_sha256')
                         maps.append({k: mv[k] for k in fields})

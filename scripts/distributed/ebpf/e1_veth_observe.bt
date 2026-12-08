@@ -1,0 +1,29 @@
+#!/usr/bin/env bpftrace
+/*
+ * E1 관측 전용(패킷 변경·차단 없음): 가상망 시험(veth_e/veth_c)의 송수신량과 커널 드롭 원인을 센다.
+ * - tracepoint만 사용 → 데이터 경로에 프로그램을 끼우지 않는다(XDP/tc와 다름). 종료하면 bpftrace가 모두 분리한다.
+ * - 대상 이름 veth_e / veth_c 는 격리 시험 netns 안에만 있다(실제 wlo1·tailscale0·eno1은 이름 필터로 제외).
+ * - kfree_skb 원인·UDP 수신 큐 실패는 호스트 전체 합계다(장치 구분 불가) — 시험 중 배경 트래픽이 섞일 수 있음.
+ * 필드 이름은 커널 6.8 기준 추정 → 실행 전 `sudo bpftrace -lv <tracepoint>`로 확인(README 0단계).
+ * 사용: sudo bpftrace e1_veth_observe.bt   (40 s 후 자동 종료)
+ */
+tracepoint:net:net_dev_xmit /str(args->name) == "veth_e" || str(args->name) == "veth_c"/
+{
+  @tx_bytes[str(args->name)] = sum(args->len);
+  @tx_pkts[str(args->name)] = count();
+  if (args->rc != 0) { @tx_err[str(args->name), args->rc] = count(); }
+}
+tracepoint:net:netif_receive_skb /str(args->name) == "veth_e" || str(args->name) == "veth_c"/
+{
+  @rx_bytes[str(args->name)] = sum(args->len);
+  @rx_pkts[str(args->name)] = count();
+}
+tracepoint:skb:kfree_skb
+{
+  @drop_reason_host[args->reason] = count();
+}
+tracepoint:udp:udp_fail_queue_rcv_skb
+{
+  @udp_rcvq_fail_host[args->rc] = count();
+}
+interval:s:40 { exit(); }

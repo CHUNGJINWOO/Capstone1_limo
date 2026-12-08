@@ -1505,6 +1505,9 @@
     getMe: () => me,
     getRobot: () => data?.robots?.find(r => r.robot_id === (selectedRobotId || $('mrobot').value)) || null,
   });
+  // 2026-11-26 분산 Edge 링크 카드(읽기 전용, state.edge 표시만). 스크립트가 없으면 아무것도 하지 않는다.
+  if (window.EdgePanel) { const edgeHost = document.createElement('section'); edgeHost.className = 'card'; edgeHost.id = 'edgeLinkCard';
+    gateResetHost.after(edgeHost); window.EdgePanel.mount(edgeHost, { getRobot: () => data?.robots?.find(r => r.robot_id === (selectedRobotId || $('mrobot').value)) || null }); }
   // Phase 4: robot readiness and services (admin actions are server- and supervisor-checked).
   const systemHost = document.createElement('section');
   systemHost.className = 'card';

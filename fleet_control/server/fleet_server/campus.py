@@ -12,7 +12,7 @@ def _point(value):
     return None
 
 
-def read_campus(root, *, visitor=False, image=False):
+def read_campus(root, *, visitor=False, image=False, visitor_floors=()):
     try:
         data = json.loads(_read(root / 'campus.json', MAX_CATALOG))
         if data.get('schema_version') != 1:
@@ -33,6 +33,8 @@ def read_campus(root, *, visitor=False, image=False):
             for field in ('building_id', 'entry_floor_id'):
                 value = record.get(field)
                 if isinstance(value, str) and FLOOR_ID.fullmatch(value):
+                    if visitor and field == 'entry_floor_id' and value not in visitor_floors:
+                        continue
                     place[field] = value
             offset = record.get('label_offset')
             if (isinstance(offset, list) and len(offset) == 2

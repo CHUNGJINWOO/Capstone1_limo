@@ -1,0 +1,8 @@
+# 노트북이 제어 세션을 연다. 성공하면 새 generation과 1회용 nonce를 받는다.
+# 이후 첫 명령은 반드시 0 속도 + 이 nonce여야 하며, 그때 비로소 ARMED가 된다.
+uint64 session_id
+---
+bool accepted
+uint32 generation
+uint64 nonce
+string reason

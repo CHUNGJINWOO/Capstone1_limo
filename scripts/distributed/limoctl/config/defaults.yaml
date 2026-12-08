@@ -1,0 +1,71 @@
+# 공통 실행 계약 — 영역별 기본값 (schema limo.config/1).
+# 이 파일은 Edge와 Central이 **공유하는 계약**의 기본값이다. 호스트마다 다른 값(경로·장치·호스트 이름·비밀 참조)은 여기에 두지 않고
+# host.yaml(호스트 로컬, 저장소 밖)에 둔다 — 그래서 두 호스트의 경로가 달라도 contract_hash는 같다.
+# 단위는 키 이름 끝에 붙인다(_m, _m_s, _rad_s, _ms, _hz, _mb). 값은 숫자여야 하며 "0.2 s" 같은 문자열은 거부된다.
+schema_version: 1
+robot:
+  robot_id: limo1              # Zenoh 키 접두사·기록 메타데이터용 식별자
+  model: limo_pro
+  drive_mode: diff             # DECISIONS 2026-11-24: 4륜 차동 구동 유지
+  wheelbase_m: 0.2             # limo_driver.h wheelbase_
+  track_m: 0.172               # limo_driver.h track_
+  base_frame: base_footprint
+compute:
+  mode: single_host            # 프로파일이 고정(single_host | onboard | distributed)
+sensor:
+  lidar: {enabled: true, topic: /scan, rate_hz: 10.0}
+  imu: {enabled: true, topic: /imu, rate_hz: 100.0}
+  wheel_odom: {enabled: true, topic: /odom, rate_hz: 50.0}
+  depth: {enabled: false, rate_hz: 15.0}
+  rgb: {enabled: false, rate_hz: 15.0}
+transport:
+  rmw: rmw_fastrtps_cpp        # 기본 RMW는 시스템에서 바꾸지 않는다 — 실행 프로세스 환경에만 지정
+  localhost_only: true
+  netns_isolation: true        # 노트북 시험은 비특권 netns loopback(승인된 격리 방식)
+  fastdds_shm: false           # netns는 /dev/shm을 분리하지 않으므로 netns 실행에서는 SHM 끔(UDP 전용 프로파일)
+  boundary: none               # none | ros_bridge_mock | zenoh
+  tailscale: false
+algorithm:
+  odometry: f4                 # 기존 실차 launch estimator_type 선택지와 같은 이름: b0 | f1b | f3b | f4 | f5_improved
+  slam: slam_toolbox           # slam_toolbox | none
+  map_publisher: slam_toolbox  # slam_toolbox | amcl | none — /map·map→odom 발행 권한은 정확히 이 하나
+  nav2:
+    enabled: false
+    params_file: capstone_ws/src/limo_capstone/config/integrated_nav2_lidar_only_slow_params.yaml
+    velocity_override: {max_vx_m_s: 0.14, min_vx_m_s: 0.0, max_wz_rad_s: 0.45}   # CP-G09 임시값(claude-02와 동일, EP-R9 결정 전)
+  frontier: {enabled: false}
+media:
+  depth_codec: none            # none | rvl | png | zstd
+  rgb_codec: none              # none | jpeg | h264
+resource:
+  min_cpu_cores: 2
+  min_free_mem_mb: 1024
+  min_free_disk_mb: 2048
+  gpu: none                    # none | optional | required
+safety:
+  edge_gate:                   # edge_command_gate 노드 파라미터로 그대로 전달된다(노드 기본값에 기대지 않음)
+    max_vx_m_s: 0.15
+    min_vx_m_s: 0.0
+    max_wz_rad_s: 0.5
+    cmd_timeout_ms: 250
+    max_ttl_ms: 300
+    max_cmd_age_ms: 400
+    latch_after_ms: 2000
+    arm_idle_timeout_ms: 2000
+    pending_timeout_ms: 2000
+    max_approval_ms: 30000
+    required_input_timeout_ms: 380
+  sim_drive_timeout_ms: 200    # Gazebo 가상 구동 시간 제한(claude-02 GZ_DRIVE_TIMEOUT_S 기본 0.2 s). 0(제한 없음)은 스키마가 거부
+  approval_issuer: 0           # 0 = 승인 출처 미지정 → Edge Gate는 아무 승인도 받지 않는다(fail-closed)
+  watchdog_in_loop: false      # 하위 Motion Watchdog 상태를 Edge가 감시하는가(real_*에서는 필수)
+  watchdog_status_topic: ""
+  velocity_margin: {vx_m_s: 0.01, wz_rad_s: 0.05}   # 알고리즘 상한 ≤ 안전 상한 − 마진 (CP-G09, EP-R9 결정 전 임시값)
+recording:
+  enabled: false
+  topics: [/scan, /odom, /imu, /tf, /tf_static]
+  max_bag_mb: 512
+  system_logs: true
+diagnostics:
+  publish_run_config: true
+  edge_status_topic: /edge/status_json
+  heartbeat_topic: /edge/heartbeat

@@ -1,0 +1,12 @@
+# 주행 승인 요청(임무 승인 계층 → Edge). Edge 코어가 직접 유효성을 검사한다.
+# 승인은 "이 부팅의 이 정지 세대"에 묶인다: 요청을 만든 뒤 정지가 있었거나(fault_epoch 증가) Edge가 재시작했으면 거부된다.
+# 호출자 인증은 코어가 하지 않는다(로컬 ROS 그래프 접근 제어 몫). 통신 주체(Central 링크)가 인증된 상대여도 issuer_id가 등록된 승인 출처가 아니면 거부한다.
+uint64 issuer_id       # 승인 출처(Mission Admission 역할의 식별자). Edge의 approval_issuers allowlist에 없으면 ISSUER_NOT_ALLOWED. 서명이 없는 라벨이라 인증은 아님(R-8)
+uint64 boot_id         # 대상 Edge 부팅(EdgeHeartbeat.boot_id에서 읽은 값)
+uint32 fault_epoch     # 요청자가 본 정지 세대(EdgeHeartbeat.fault_epoch)
+uint64 approval_epoch  # 발급자의 단조 증가 번호. 지금까지 수락된 값(EdgeHeartbeat.approval_epoch)보다 커야 한다
+uint32 valid_ms        # 유효기간[ms]. Edge 단조 시계로 센다. 갱신하려면 더 큰 approval_epoch로 다시 요청
+---
+bool accepted
+uint32 fault_epoch     # 응답 시점의 정지 세대(거부 시 재시도 판단용)
+string reason

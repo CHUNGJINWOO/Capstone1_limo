@@ -1,0 +1,341 @@
+{
+ "schema_version": 1,
+ "notes": [
+  "Skills point at EXISTING tools; the harness does not reimplement them.",
+  "permissions: read_only | writes_outputs (only into declared output dir) | needs_approval:<dangerous_action key from scopes.json>",
+  "status: available (runs on this laptop now) | needs_install | needs_root | needs_live_graph | blocked_hardware (no LIMO)",
+  "evidence_level: the verification level a PASS of this skill can support (common.LEVELS)."
+ ],
+ "skills": [
+  {
+   "id": "dev_preflight",
+   "title": "M0 development preflight (git/scope/ports/domain/dangerous actions)",
+   "env": "laptop",
+   "permissions": "read_only",
+   "status": "available",
+   "inputs": [
+    "--agent",
+    "--task-id",
+    "--scope",
+    "--files"
+   ],
+   "command": [
+    "python3",
+    "<harness>/harness.py",
+    "preflight",
+    "--repo",
+    ".",
+    "--agent",
+    "<agent>",
+    "--task-id",
+    "<id>",
+    "--files",
+    "<paths>",
+    "--json"
+   ],
+   "output": "JSON report; exit 0 ok / 2 BLOCKED / 3 usage",
+   "success": "exit 0 and no BLOCKED",
+   "evidence_level": "static",
+   "known_issues": [
+    "M0-D1 fixed in the M1 vendored copy (original M0 unchanged; patch: docs/m0_d1_new_experiment_path.patch)"
+   ]
+  },
+  {
+   "id": "harness_cycle",
+   "title": "Task start/finish cycle: snapshot -> evidence -> verify -> postflight -> handoff",
+   "env": "laptop",
+   "permissions": "writes_outputs",
+   "status": "available",
+   "command": [
+    "python3",
+    "<harness>/harness.py",
+    "snapshot|verify|postflight|handoff",
+    "<id>",
+    "--agent",
+    "<agent>"
+   ],
+   "output": "registry records under <git-common-dir>/agent_harness/tasks/<id>/",
+   "success": "verify overall VERIFIED and postflight not BLOCKED",
+   "evidence_level": "static"
+  },
+  {
+   "id": "ros2_pkg_build",
+   "title": "Build selected ROS 2 packages (isolated build/install base)",
+   "env": "laptop",
+   "permissions": "writes_outputs",
+   "status": "available",
+   "inputs": [
+    "package names",
+    "output base dir (inside task output_paths)"
+   ],
+   "command": [
+    "colcon",
+    "build",
+    "--base-paths",
+    "<src>",
+    "--packages-select",
+    "<pkgs>",
+    "--build-base",
+    "<out>/build",
+    "--install-base",
+    "<out>/install"
+   ],
+   "output": "colcon logs + exit code",
+   "success": "exit 0, no new warnings in changed packages",
+   "evidence_level": "static"
+  },
+  {
+   "id": "ros2_graph_inspect",
+   "title": "Read-only ROS 2 graph/QoS dump in a given domain (ros2 node/topic info -v)",
+   "env": "either",
+   "permissions": "read_only",
+   "status": "needs_live_graph",
+   "command": [
+    "ros2",
+    "topic",
+    "info",
+    "-v",
+    "<topic>"
+   ],
+   "output": "text dump",
+   "success": "expected publishers/subscribers/QoS present",
+   "evidence_level": "isolated_ros2",
+   "notes": "Use an isolated ROS_DOMAIN_ID not listed in scopes.json reserved_ros_domains."
+  },
+  {
+   "id": "dds_slot_precheck",
+   "title": "Existing DDS participant-slot health check before starting a node",
+   "env": "either",
+   "permissions": "read_only",
+   "status": "needs_live_graph",
+   "command": [
+    "python3",
+    "fleet_control/scripts/dds_slot_precheck.py",
+    "--topics",
+    "/scan,/odom",
+    "--json"
+   ],
+   "output": "JSON; exit 0 SLOT_OK / 3 SLOT_DEAD / 4 none",
+   "success": "exit 0",
+   "evidence_level": "isolated_ros2"
+  },
+  {
+   "id": "rosbag_inspect",
+   "title": "rosbag metadata / topic counts (read only)",
+   "env": "laptop",
+   "permissions": "read_only",
+   "status": "available",
+   "command": [
+    "ros2",
+    "bag",
+    "info",
+    "<bag_dir>"
+   ],
+   "output": "text",
+   "success": "exit 0",
+   "evidence_level": "rosbag"
+  },
+  {
+   "id": "depth_codec_tests",
+   "title": "Lossless depth codec round-trip/corruption unit tests",
+   "env": "laptop",
+   "permissions": "read_only",
+   "status": "available",
+   "command": [
+    "python3",
+    "-s",
+    "-m",
+    "unittest",
+    "test_depthcodec"
+   ],
+   "cwd": "experiments/distributed_arch_20261125_K3r8/depth_codec",
+   "output": "unittest log",
+   "success": "exit 0",
+   "evidence_level": "unit"
+  },
+  {
+   "id": "c_safety_checks",
+   "title": "C code verification: -Werror build, ASan+UBSan fuzz, cppcheck, clang-tidy",
+   "env": "laptop",
+   "permissions": "writes_outputs",
+   "status": "available",
+   "command": [
+    "./run_c_checks.sh"
+   ],
+   "cwd": "experiments/distributed_arch_20261125_K3r8/depth_codec",
+   "output": "console log; build/checks/",
+   "success": "exit 0 and ALL_C_CHECKS_PASS",
+   "evidence_level": "unit",
+   "notes": "Template for future C/C++ modules (language policy section 3)."
+  },
+  {
+   "id": "depth_codec_bench",
+   "title": "Depth codec benchmark (ratio, p50/p95/p99/max, bit-exact)",
+   "env": "laptop|limo",
+   "permissions": "writes_outputs",
+   "status": "available",
+   "command": [
+    "python3",
+    "-s",
+    "bench_depth.py",
+    "--frames",
+    "40",
+    "--reps",
+    "3",
+    "--out",
+    "<results_dir>"
+   ],
+   "cwd": "experiments/distributed_arch_20261125_K3r8/depth_codec",
+   "output": "depth_bench.json/.md",
+   "success": "all codecs bit_exact_all_frames=true",
+   "evidence_level": "unit",
+   "notes": "Synthetic data unless real Astra frames are supplied; laptop timings are not Jetson timings."
+  },
+  {
+   "id": "hw_probe_readonly",
+   "title": "Read-only hardware/OS/network/eBPF/encoder capability probe",
+   "env": "laptop|limo",
+   "permissions": "writes_outputs",
+   "status": "available",
+   "command": [
+    "bash",
+    "scripts/distributed/limo_readonly_probe.sh",
+    "<out_dir>"
+   ],
+   "output": "summary.tsv + per-check text + SHA256SUMS (contains IPs: local only)",
+   "success": "script exit 0",
+   "evidence_level": "static",
+   "notes": "On LIMO: blocked_hardware until a robot is available; `--encoder-functional` needs user approval."
+  },
+  {
+   "id": "ebpf_xdp_support",
+   "title": "eBPF/XDP/AF_XDP support check (kernel config, BTF, driver)",
+   "env": "laptop|limo",
+   "permissions": "read_only",
+   "status": "available",
+   "command": [
+    "bash",
+    "scripts/distributed/limo_readonly_probe.sh",
+    "<out_dir>"
+   ],
+   "output": "kconfig_bpf.txt, bpftool_unpriv.txt, net_drivers.txt",
+   "success": "files produced",
+   "evidence_level": "static",
+   "notes": "Loading programs needs root (unprivileged_bpf_disabled=2 on the laptop): needs_root for functional checks."
+  },
+  {
+   "id": "virtual_network_faults",
+   "title": "netns+veth+netem LIMO<->laptop fault injection",
+   "env": "laptop",
+   "permissions": "needs_approval:system_kernel_modules",
+   "status": "needs_root",
+   "command": [],
+   "output": "planned (Phase S3)",
+   "success": "",
+   "evidence_level": "virtual_network",
+   "notes": "A2 approved; waiting for the user to run the sudo modprobe command."
+  },
+  {
+   "id": "field_preflight_real",
+   "title": "Existing read-only field preflight over the Fleet Server API (--real)",
+   "env": "laptop",
+   "permissions": "needs_approval:prod_server_18190",
+   "status": "blocked_hardware",
+   "command": [
+    "python3",
+    "fleet_control/scripts/field_preflight_20261123.py",
+    "--server",
+    "<url>",
+    "--token-file",
+    "<file>",
+    "--robot",
+    "<id>",
+    "--real",
+    "--json"
+   ],
+   "output": "PASS/FAIL/WARN per item",
+   "success": "exit 0",
+   "evidence_level": "real_limo",
+   "notes": "Token is read from a file and never printed. Requires a running robot + field server."
+  },
+  {
+   "id": "real_robot_deploy",
+   "title": "Existing single-package deploy tool",
+   "env": "laptop->limo",
+   "permissions": "needs_approval:real_robot_deploy",
+   "status": "blocked_hardware",
+   "command": [
+    "bash",
+    "fleet_control/scripts/limo_package_deploy_20261122.sh",
+    "<subcommand>"
+   ],
+   "output": "tool log",
+   "success": "verify step PASS",
+   "evidence_level": "real_limo",
+   "notes": "Never run by an agent without explicit user approval in chat."
+  },
+  {
+   "id": "edge_gate_build_test",
+   "title": "Build + gtest + ASan/UBSan for limo_dist_edge",
+   "env": "laptop",
+   "permissions": "writes_outputs",
+   "status": "available",
+   "command": [
+    "./scripts/distributed/edge_gate/build.sh",
+    "./scripts/distributed/edge_gate/test_core.sh",
+    "./scripts/distributed/edge_gate/test_core_asan.sh"
+   ],
+   "cwd": ".",
+   "output": "colcon/gtest logs",
+   "success": "'[  PASSED  ] N tests' in both runs",
+   "evidence_level": "unit"
+  },
+  {
+   "id": "isolated_ros_fault_injection",
+   "title": "Rootless loopback-only netns ROS 2 test of edge_command_gate (25 checks incl. SIGKILL)",
+   "env": "laptop",
+   "permissions": "writes_outputs",
+   "status": "available",
+   "command": [
+    "./scripts/distributed/edge_gate/run_isolated_ros_test.sh"
+   ],
+   "cwd": ".",
+   "output": "PASS/FAIL per check + ROS_ISOLATED_RESULT",
+   "success": "exit 0 and ROS_ISOLATED_RESULT PASS",
+   "evidence_level": "isolated_ros2",
+   "notes": "No packets leave the namespace; ROS_DOMAIN_ID 231; requires unprivileged user namespaces."
+  },
+  {
+   "id": "bag_link_stats",
+   "title": "Per-topic receive rate/gap/stamp-age from a rosbag (read only)",
+   "env": "laptop",
+   "permissions": "read_only",
+   "status": "available",
+   "command": [
+    "python3",
+    "-s",
+    "scripts/distributed/bag_link_stats.py",
+    "<bag_dir>",
+    "--json",
+    "<out>"
+   ],
+   "output": "JSON",
+   "success": "exit 0",
+   "evidence_level": "rosbag",
+   "notes": "recv-stamp includes unknown host clock offset."
+  },
+  {
+   "id": "python_env_a5",
+   "title": "A5 check: PYTHONNOUSERSITE=1 numpy/OpenCV/cv_bridge/rclpy",
+   "env": "laptop",
+   "permissions": "read_only",
+   "status": "available",
+   "command": [
+    "./scripts/distributed/check_python_env.sh"
+   ],
+   "output": "A5_ENV_RESULT PASS/FAIL",
+   "success": "exit 0",
+   "evidence_level": "isolated_ros2"
+  }
+ ]
+}

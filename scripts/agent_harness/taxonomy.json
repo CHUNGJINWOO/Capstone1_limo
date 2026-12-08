@@ -1,0 +1,36 @@
+{
+ "schema_version": 1,
+ "notes": [
+  "논리 분류(category)와 라벨 어휘. 실제 폴더를 옮기거나 이름을 바꾸지 않는다 — 자료 등록부(Resource Registry)가 이 분류로 자료를 가리킨다.",
+  "분류 번호는 안정적으로 유지한다. 상태·사용 빈도가 바뀌어도 번호를 바꾸지 않는다(상태는 lifecycle 필드와 STATUS 라벨로).",
+  "existing_paths는 2026-11-25 조사 결과의 대응 후보이며 확정이 아니다(REVIEW_REQUIRED 항목 포함)."
+ ],
+ "categories": {
+  "00": {"name": "Control", "desc": "공통 문서·규칙·인덱스·등록부", "existing_paths": ["AGENTS.md", "START_HERE.md", "CODE_INDEX.md", "WORKTREES.md", "DECISIONS.md", "CURRENT_STATUS.md", "HANDOFF.md", "VALIDATION.md", "docs/PUBLICATION_POLICY.md"]},
+  "01": {"name": "Development", "desc": "개발 계획·작업 기록·개발 노트", "existing_paths": ["docs/dev_notes", "docs/DEVELOPMENT_LOG.md", "docs/PROJECT_PLAN.md", "docs/roadmap.md", "docs/weekly-progress.md"]},
+  "02": {"name": "Source", "desc": "소스코드·패키지·설정", "existing_paths": ["capstone_ws/src", "fleet_control", "scripts", "rust"]},
+  "03": {"name": "Architecture", "desc": "설계 문서", "existing_paths": ["ARCHITECTURE.md", "docs/design"]},
+  "04": {"name": "Experiments", "desc": "실험 실행 폴더(고유 run_id)", "existing_paths": ["experiments"]},
+  "05": {"name": "Validation", "desc": "검증 보고·증거·하네스 증거", "existing_paths": ["VALIDATION.md", "docs/troubleshooting"]},
+  "06": {"name": "Data", "desc": "rosbag·지도·pose graph·원시 결과(대용량, 복제하지 않음)", "existing_paths": ["local_data/raw_results", "local_data/backups"]},
+  "07": {"name": "Learning", "desc": "학습 자료·학습 노트", "existing_paths": ["notebook", "local_data/academic_materials"]},
+  "08": {"name": "Assets", "desc": "영상·이미지·발표 자료", "existing_paths": ["pictures", "docs/images", "docs/assets", "발표"]},
+  "09": {"name": "Tools", "desc": "개발·분석·배포 도구", "existing_paths": ["scripts", "fleet_control/scripts"]},
+  "10": {"name": "Deployment", "desc": "실차 배포본·배포 후보·복구본", "existing_paths": ["local_data/raw_results/real_limo_integ_claude_20261122"]},
+  "90": {"name": "Templates", "desc": "보고서·작업 명세 템플릿", "existing_paths": ["scripts/agent_harness/REPORT_TEMPLATE.md"]},
+  "98": {"name": "Inbox", "desc": "임시 미분류(분류 후 이동/등록)", "existing_paths": []},
+  "99": {"name": "Archive", "desc": "완료·미사용(논리 상태 우선, 물리 이동은 별도 승인)", "existing_paths": ["archive", "local_data/history_backup"]}
+ },
+ "labels": {
+  "domain": ["ROS2", "SLAM", "NAV2", "NETWORK", "MIDDLEWARE", "COMPRESSION", "SAFETY", "PERCEPTION", "AI", "HARNESS", "FLEET", "WEB", "GPU", "EBPF", "TIME_SYNC", "DOCS"],
+  "language": ["PYTHON", "C", "CPP", "RUST", "CUDA", "SHELL", "JS", "YAML", "XML", "MARKDOWN"],
+  "platform": ["LIMO", "LAPTOP", "GAZEBO", "JETSON", "VIRTUAL_NET"],
+  "status": ["ACTIVE", "BLOCKED", "COMPLETED", "ARCHIVED", "REVIEW_REQUIRED", "UNKNOWN"],
+  "verification": ["DESIGN", "STATIC", "MOCK", "UNIT", "ROSBAG", "ROS2", "VIRTUAL_NET", "GAZEBO", "REAL"],
+  "safety": ["SAFETY_CRITICAL", "SAFETY_RELEVANT", "NOT_SAFETY"],
+  "type": ["SOURCE", "PACKAGE", "CONFIG", "DESIGN_DOC", "LEARNING_DOC", "EXPERIMENT", "ROSBAG", "MAP", "POSEGRAPH", "VIDEO", "IMAGE", "LOG", "EVIDENCE", "DEPLOYMENT", "BACKUP", "TOOL"]
+ },
+ "aliases": {"ROS": "ROS2", "ROS 2": "ROS2", "C++": "CPP", "CXX": "CPP", "PY": "PYTHON", "BASH": "SHELL", "SH": "SHELL",
+             "NAVIGATION": "NAV2", "NET": "NETWORK", "DDS": "MIDDLEWARE", "ZENOH": "MIDDLEWARE", "REAL_LIMO": "REAL",
+             "ISOLATED_ROS2": "ROS2", "BAG": "ROSBAG", "DONE": "COMPLETED", "WIP": "ACTIVE"}
+}

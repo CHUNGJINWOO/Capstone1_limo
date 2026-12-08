@@ -1,0 +1,21 @@
+# 안전 바닥값(safety floor) — schema limo.safety_floor/1.
+# 어떤 override(프로파일·overlay·CLI·환경 변수)도 이 값보다 느슨하게 만들 수 없다. 방향:
+#   max: 값이 작을수록 안전(값 ≤ floor)   min: 값이 클수록 안전(값 ≥ floor)   true_only: true만 허용
+# 이 파일을 바꾸는 것은 "설정 변경"이 아니라 안전 계약 변경이다(독립 검토 대상). 해시가 실행 기록에 남는다.
+# 값의 근거: EdgeGateCore Config 기본값과 기존 Safety Gate(D-01 후진 금지, max_abs_wz 0.5, slow 프로파일 0.15 m/s).
+schema: limo.safety_floor/1
+rules:
+  safety.edge_gate.max_vx_m_s: {direction: max, value: 0.15}
+  safety.edge_gate.min_vx_m_s: {direction: min, value: 0.0}      # 후진 금지(D-01, CP-G09)
+  safety.edge_gate.max_wz_rad_s: {direction: max, value: 0.5}
+  safety.edge_gate.cmd_timeout_ms: {direction: max, value: 250}
+  safety.edge_gate.max_ttl_ms: {direction: max, value: 300}
+  safety.edge_gate.max_cmd_age_ms: {direction: max, value: 400}
+  safety.edge_gate.latch_after_ms: {direction: max, value: 2000}
+  safety.edge_gate.arm_idle_timeout_ms: {direction: max, value: 2000}
+  safety.edge_gate.pending_timeout_ms: {direction: max, value: 2000}
+  safety.edge_gate.max_approval_ms: {direction: max, value: 30000}
+  safety.edge_gate.required_input_timeout_ms: {direction: max, value: 380}
+  safety.sim_drive_timeout_ms: {direction: max, value: 200}      # 시뮬 가상 구동도 마지막 명령을 0.2 s 넘게 유지하지 않는다
+  safety.velocity_margin.vx_m_s: {direction: min, value: 0.01}
+  safety.velocity_margin.wz_rad_s: {direction: min, value: 0.05}
