@@ -1,0 +1,41 @@
+--- candidates/visitor/http_api.deployed.py	2026-11-27 03:09:27.785249108 +0900
++++ server/fleet_server/http_api.py	2026-11-27 03:10:18.983169097 +0900
+@@ -126,10 +126,15 @@
+ 
+         def _visitor(self, method, sub, qs):
+             ip = self.client_address[0]
+-            if auth.locked_out(ip): raise ApiError(429, 'locked_out', 'too many failed attempts; try again later')
++            # 2026-11-27 수정 후보: 방문객 실패는 운영 인증과 다른 통에 센다. 같은 통이면 프록시(Funnel 등) 뒤에서 모든 접속이
++            # 한 IP 가 되어, 누구든 잘못된 방문객 토큰 10번으로 운영자 화면과 Agent 인증까지 1분간 막을 수 있었다.
++            # 올바른 토큰은 잠금 중에도 통과한다(토큰은 192 bit 라 대입 위험이 낮고, 정상 방문객 차단이 더 크다).
++            key = 'visitor:' + ip
+             try: v = fleet.visitor_auth(self.headers.get('Authorization', ''), self.headers.get('X-Visitor-Session'))
+             except ApiError as e:
+-                if e.status == 401: auth.fail[ip].append(time.time())
++                if e.status == 401:
++                    if auth.locked_out(key): raise ApiError(429, 'locked_out', 'too many failed attempts; try again later')
++                    auth.fail[key].append(time.time())
+                 raise
+             if method == 'GET' and sub == '/visitor/catalog': return self._send(200, fleet.visitor_catalog())
+             if method == 'GET' and sub == '/visitor/destinations':
+@@ -517,13 +522,19 @@
+     return H
+ 
+ 
++class _HTTPServer(ThreadingHTTPServer):
++    # 2026-11-27 수정 후보: 표준 listen backlog 5 는 방문객 휴대전화 여러 대가 동시에 접속하면 넘쳐 연결이 reset 됐다
++    # (모의 시험 30 동시 요청에서 재현). Agent·운영자 접속도 같은 소켓을 쓴다. 처리 한도나 인증은 바꾸지 않는다.
++    request_queue_size = 128
++
++
+ class Servers:
+     """One ThreadingHTTPServer per bind address, plus the housekeeping thread."""
+     def __init__(self, fleet, auth, addrs, port, video_origins=(), map_registry=None):
+         for a in addrs: check_bind_address(a)
+         H = make_handler(fleet, auth, video_origins, map_registry=map_registry); self.fleet, self.srvs, self.stop_evt = fleet, [], threading.Event()
+         for a in addrs:
+-            s = ThreadingHTTPServer((a, port), H); s.daemon_threads = True; self.srvs.append(s)
++            s = _HTTPServer((a, port), H); s.daemon_threads = True; self.srvs.append(s)
+ 
+     def serve_forever(self):
+         ts = [threading.Thread(target=s.serve_forever, daemon=True) for s in self.srvs]

@@ -1,0 +1,112 @@
+--- a/candidate/edge_link/central_net.py
++++ b/candidate/edge_link/central_net.py
+@@ -52,7 +52,7 @@
+ import d5_wire as wire                                   # noqa: E402
+ import deploy_guard                                        # noqa: E402  (D6-HOOK-1: 실차 프로파일에서 시험 기능 시작 거부)
+ import startup_guard                                       # noqa: E402
+-from d2_staging_guard import Config as GuardConfig, StagingGuard   # noqa: E402
++from d2_staging_guard import CAMERA_TF_TOLERANCE, Config as GuardConfig, StagingGuard   # noqa: E402
+ from d5_command_binder import CommandBinder, Config as BinderConfig   # noqa: E402
+ import safety_evidence                                                 # noqa: E402
+ from rcl_interfaces.srv import GetParameters                           # noqa: E402
+@@ -62,6 +62,11 @@
+ TL = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+ 
+ 
++def _same_transform(a, b):
++    values = lambda x: (x.translation.x, x.translation.y, x.translation.z, x.rotation.x, x.rotation.y, x.rotation.z, x.rotation.w)
++    return all(abs(p - q) <= CAMERA_TF_TOLERANCE for p, q in zip(values(a), values(b)))
++
++
+ def rel(depth):
+     return QoSProfile(depth=depth, reliability=ReliabilityPolicy.RELIABLE)
+ 
+@@ -97,6 +102,7 @@
+         self.last_session = None
+         self.session_sent = 0.0
+         self.static = {}                                  # child_frame → TransformStamped (재연결 때 다시 보낸다)
++        self.static_sent = 0.0
+         self.edge_status = {}
+         self.log_path = a.status_file
+         # ---- Edge → Central ----
+@@ -125,7 +131,9 @@
+             self.raw('wheel_odom', wire.WHEEL_ODOM, Odometry, a.wheel_odom_topic, rel(20))
+         if a.depth:
+             self.create_subscription(CompressedImage, '/camera/depth/ldc', self.on_ldc, rel(2), raw=True)
+-            self.create_subscription(CameraInfo, '/camera/depth/camera_info', self.on_info, rel(2), raw=True)
++            # [Depth] 실차 드라이버는 CameraInfo를 BestEffort로 낸다. Reliable 구독은 아무것도 받지 못한다(11-30 실차 로그).
++            #   BestEffort 구독은 Reliable 발행자(격리 시험의 코덱)에서도 받는다.
++            self.create_subscription(CameraInfo, '/camera/depth/camera_info', self.on_info, BE5, raw=True)
+         self.create_subscription(TFMessage, '/tf', self.on_tf, rel(100))
+         self.create_subscription(TFMessage, '/tf_static', self.on_tf_static, QoSProfile(
+             depth=100, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+@@ -328,6 +336,7 @@
+             self.link.send(wire.CAMINFO, bytes(data))
+ 
+     def on_tf(self, msg):
++        self.collect_camera_tf(msg.transforms)
+         keep = [t for t in msg.transforms
+                 if self.guard.tf_allowed(t.header.frame_id, t.child_frame_id, False)
+                 and self.guard.accept('tf', time.monotonic(), stamp_ns(t.header.stamp)) is None]
+@@ -343,6 +352,23 @@
+             self.static[t.child_frame_id] = t
+         self.send_static()
+ 
++    def collect_camera_tf(self, transforms):
++        """[Depth] 동적 /tf의 카메라 고정 변환을 정적 목록에 넣는다. 처음 보거나 값이 바뀐 때만 즉시 보낸다.
++
++        값이 허용 오차보다 크게 바뀌면 새 값을 그대로 보낸다: Central ingress가 STATIC_CALIBRATION_CHANGED로 차단한다(기존 규칙).
++        """
++        changed = False
++        for t in transforms:
++            if not self.guard.camera_fixed_tf(t.header.frame_id, t.child_frame_id):
++                continue
++            old = self.static.get(t.child_frame_id)
++            if old is not None and old.header.frame_id == t.header.frame_id and _same_transform(old.transform, t.transform):
++                continue                                   # 같은 값: 저장한 것을 그대로 둔다(Central 비교가 흔들리지 않게)
++            self.static[t.child_frame_id] = t
++            changed = True
++        if changed:
++            self.send_static()
++
+     def send_static(self):
+         if self.static:
+             self.link.send(wire.TF_STATIC, self._ser(TFMessage(transforms=list(self.static.values()))))
+@@ -565,6 +591,10 @@
+               'declared': None if self.clock is None else self.clock.declared_snapshot(time.monotonic_ns()),
+               'sim_clock': None if self.sim_rx is None else {'age_s': round(now - self.sim_rx, 3)}}
+         st['adapter']['sensor_block'] = self.sensor_block
++        # [Depth] 정적 TF 재전송(1 s마다): Central Fence가 닫혀 있는 동안 받은 정적 TF는 버려지므로, 열린 뒤에도 닿게 한다.
++        if now - self.static_sent >= 1.0:
++            self.static_sent = now
++            self.send_static()
+         if self.clock is not None:
+             s = self.clock.latest()
+             st['adapter']['clock_basis'] = 'p03_monitor'
+--- a/candidate/edge_link/d2_staging_guard.py
++++ b/candidate/edge_link/d2_staging_guard.py
+@@ -24,6 +24,12 @@
+ # depthcodec.CODECS = [raw, rvl, png1, png3, lz4, zstd1, zstd3, shuf_zstd1] 의 인덱스가 코덱 id. D2 프로파일은 C++ 코덱이 지원하는 Zstd3·Zstd1·RVL 만 허용(raw 는 Tailscale 구간 금지).
+ LDC_CODEC_ALLOWED = {1: 'rvl', 5: 'zstd1', 6: 'zstd3'}
+ ODOM_TF = ('odom', 'base_footprint')
++# [Depth] 카메라 내부의 **고정** 변환(자식 → 부모) 허용 목록. 실차 드라이버(Astra)는 이것을 /tf_static이 아니라 동적 /tf로 낸다.
++#   Central은 동적 TF를 odom→base_footprint 하나만 받으므로, 여기 있는 것만 골라 정적 TF로 바꿔 전달한다.
++#   자식마다 부모는 하나다: 실차는 camera_color_frame을 camera_link와 camera_depth_frame 두 부모로 내는데(값 같음) 뒤쪽만 쓴다.
++CAMERA_FIXED_TF = {'camera_depth_frame': 'camera_link', 'camera_color_frame': 'camera_depth_frame',
++                   'camera_depth_optical_frame': 'camera_depth_frame', 'camera_color_optical_frame': 'camera_color_frame'}
++CAMERA_TF_TOLERANCE = 1e-4                # [m 또는 사원수 성분] 이보다 작은 흔들림은 같은 값으로 본다
+ 
+ 
+ @dataclass
+@@ -135,6 +141,11 @@
+         if not ok: self.count['tf_rejected'] = self.count.get('tf_rejected', 0) + 1
+         return ok
+ 
++    @staticmethod
++    def camera_fixed_tf(parent: str, child: str) -> bool:
++        """[Depth] 동적 /tf로 온 변환이 카메라의 고정 변환(허용 목록의 부모-자식 쌍)인가."""
++        return CAMERA_FIXED_TF.get(child) == parent
++
+     def _rej(self, stream: str, why: str) -> str:
+         k = f'{stream}_rej_{why}'; self.count[k] = self.count.get(k, 0) + 1; return why
+ 

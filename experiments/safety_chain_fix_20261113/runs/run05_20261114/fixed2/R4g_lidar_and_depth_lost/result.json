@@ -1,0 +1,52 @@
+{
+ "name": "R4g_lidar_and_depth_lost",
+ "variant": "fixed2",
+ "verdict": "PASS",
+ "detail": "robot at rest 0.504 s after the fault (limit 1.0), Gate command zero after 0.272 s, Gate states after fault ['FAILSAFE_SENSOR_TIMEOUT'], min gap +0.985 m",
+ "what": "LiDAR and Depth stop together at t=2 s",
+ "min_gap_m": 0.985,
+ "collision": false,
+ "final_pose": [
+  0.342,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.6679,
+   "INITIALIZING",
+   [
+    "scan_slam:MISSING",
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -5.9476,
+   "NORMAL",
+   []
+  ],
+  [
+   0.1727,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   0.4124,
+   "NORMAL",
+   []
+  ],
+  [
+   2.2929,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "scan:STAMP_NOT_ADVANCING",
+    "lidar_odom:STAMP_NOT_ADVANCING",
+    "est_odom:STAMP_NOT_ADVANCING",
+    "scan_slam:NO_ARRIVAL"
+   ]
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 834,
+ "n_cm_out": 73
+}

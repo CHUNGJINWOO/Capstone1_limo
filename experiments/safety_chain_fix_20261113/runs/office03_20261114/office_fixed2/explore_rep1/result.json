@@ -1,0 +1,145 @@
+{
+ "variant": "fixed2",
+ "scenario": "explore",
+ "rep": "1",
+ "supervisor": true,
+ "duration_s": 150.0,
+ "distance_gt_m": 1.55,
+ "min_lidar_range_m": 0.331,
+ "min_centre_dist_to_tinyrobot_m": 0.644,
+ "tinyrobot_contact_conservative": false,
+ "min_centre_dist_to_box_m": null,
+ "final_pose": [
+  10.456,
+  -6.221,
+  -0.358
+ ],
+ "last_translation_s": 26.486,
+ "stop_episodes": [],
+ "normal_stops": 0,
+ "normal_stop_total_s": 0,
+ "gate_state_changes": [
+  [
+   8.219,
+   "STALL_PENDING",
+   [],
+   false
+  ],
+  [
+   8.438,
+   "NORMAL",
+   [],
+   false
+  ]
+ ],
+ "gate_state_samples": {
+  "NORMAL": 300
+ },
+ "nav_goals": 11,
+ "goal_terminal": {
+  "SUCCEEDED": 0,
+  "CANCELED": 1,
+  "ABORTED": 10
+ },
+ "goals_started_after": [
+  [
+   2.281,
+   "a91740fb"
+  ],
+  [
+   4.307,
+   "d3666463"
+  ],
+  [
+   8.328,
+   "b0f98b73"
+  ],
+  [
+   10.339,
+   "7187562c"
+  ],
+  [
+   12.298,
+   "929b98ea"
+  ],
+  [
+   14.331,
+   "e4b9512c"
+  ],
+  [
+   16.308,
+   "fa84f713"
+  ],
+  [
+   18.299,
+   "a1345178"
+  ],
+  [
+   20.298,
+   "a34db54c"
+  ],
+  [
+   22.308,
+   "225ff54b"
+  ],
+  [
+   24.352,
+   "32c32fe7"
+  ]
+ ],
+ "mem_block_events": [],
+ "mem_last": {
+  "t": 148.993,
+  "k": "mem",
+  "cells": 891,
+  "depth_cells": 311,
+  "near": {
+   "n": 6,
+   "by_class": {
+    "BLIND_HELD": 4,
+    "LIVE": 2
+   },
+   "in_approach_footprint": 0,
+   "nearest_m": 0.326,
+   "max_travel_since_hit_m": 0.559
+  },
+  "noise_dropped": 317,
+  "pose_jumps": 0,
+  "self_ignored": 0
+ },
+ "supervisor_events": [
+  [
+   0.493,
+   "RUN",
+   0,
+   0,
+   null
+  ]
+ ],
+ "injections": [],
+ "cm_gap_while_moving_s": {
+  "n": 19,
+  "median": 0.033,
+  "p99": 0.045,
+  "max": 0.045,
+  "over_watchdog_0p25": 0
+ },
+ "nav_cmd_interval_s": {
+  "n": 447,
+  "median": 0.05,
+  "p99": 0.051,
+  "max": 0.051
+ },
+ "cm_out_interval_s": {
+  "n": 447,
+  "median": 0.05,
+  "p99": 0.052,
+  "max": 0.052
+ },
+ "gate_out_interval_s": {
+  "n": 7249,
+  "median": 0.02,
+  "p99": 0.022,
+  "max": 0.023
+ }
+}

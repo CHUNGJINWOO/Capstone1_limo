@@ -1,0 +1,41 @@
+--- a/candidate/gate/goal_gate_core.py
++++ b/candidate/gate/goal_gate_core.py
+@@ -373,6 +373,7 @@
+         self.cancel_started = 0.0
+         self.cancel_reason = ''
+         self.mapping = 'IDLE'              # IDLE / RUNNING / PAUSE_REQUESTED / PAUSED / STOP_REQUESTED / STOPPED
++        self.mapping_requested_at = 0.0    # 지금의 정지 요청 상태에 들어간 시각. 그 전에 쌓인 정지 시간은 확인 근거가 아니다
+ 
+     # ---- 보조 ----
+     def _record(self, rid: str, outcome: str, code: str = '') -> Tuple:
+@@ -467,6 +468,7 @@
+             self.pending_frontier = None
+         if self.mapping == 'RUNNING':
+             self.mapping = 'PAUSE_REQUESTED'
++            self.mapping_requested_at = now
+             actions.append(('explore', False))
+         self.last_invalidation = why
+         return actions + self._cancel_active(why, now) + [('event', {'type': 'disarmed', 'code': why})]
+@@ -491,7 +493,10 @@
+         if op in ('pause', 'stop'):
+             if self.mapping in ('IDLE', 'STOPPED') and op == 'pause':
+                 return [('event', {'type': 'mapping_rejected', 'op': op, 'code': 'NOT_RUNNING'})]
+-            self.mapping = 'PAUSE_REQUESTED' if op == 'pause' else 'STOP_REQUESTED'
++            requested = 'PAUSE_REQUESTED' if op == 'pause' else 'STOP_REQUESTED'
++            if self.mapping != requested:                    # 같은 요청의 반복은 확인 시간을 다시 시작하지 않는다
++                self.mapping_requested_at = now
++            self.mapping = requested
+             actions = [('explore', False), ('event', {'type': 'mapping', 'state': self.mapping})]
+             if self.pending_frontier is not None:
+                 actions.append(self._record(self.pending_frontier.request_id, 'INVALIDATED', 'MAPPING_' + op.upper()))
+@@ -694,7 +699,9 @@
+                 actions.append(('event', {'type': 'cancel_unconfirmed', 'request_id': g.req.request_id}))
+         motion = state.get('motion') or {}
+         still = motion.get('odom_age_s', 1e9) <= 1.0 and motion.get('stationary_s', 0.0) >= 1.0
+-        if still and self.goal is None and self.mapping in ('PAUSE_REQUESTED', 'STOP_REQUESTED'):
++        # 요청 뒤에도 1 s 이상 정지가 이어졌을 때만 확인한다(정지 상태에서 요청하자마자 확인되지 않게).
++        if (still and self.goal is None and self.mapping in ('PAUSE_REQUESTED', 'STOP_REQUESTED')
++                and now - self.mapping_requested_at >= 1.0):
+             self.mapping = 'PAUSED' if self.mapping == 'PAUSE_REQUESTED' else 'STOPPED'
+             actions.append(('event', {'type': 'mapping', 'state': self.mapping, 'evidence': 'stationary_odom'}))
+         return actions

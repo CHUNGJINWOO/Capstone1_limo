@@ -1,0 +1,13 @@
+# [후보 2026-11-29] 무구동 Edge Gate: 하트비트·상태 발행 전용. 실차 주행 값이 아니다.
+# - output_topic은 구독자가 없는 전용 이름이다(모터 경로와 연결하지 않는다).
+# - approval_issuers 비움 → ApproveDrive는 모두 ISSUER_NOT_ALLOWED(fail-closed). 세션이 열려도 비영 속도는 나오지 않는다.
+# - watchdog_status_topic 없음: 무구동 구성에는 Watchdog이 없다.
+# - required_input: limo_base가 없어 /odom이 없다. F4 relay 출력(/odom_nav2)과 /scan으로 입력 신선도를 보고한다(상태 보고용).
+edge_command_gate:
+  ros__parameters:
+    required_input_topics: ["/scan", "/odom_nav2"]
+    required_input_types: ["sensor_msgs/msg/LaserScan", "nav_msgs/msg/Odometry"]
+    required_input_timeout_ms: 380
+    output_topic: "/d6/nodrive/gate_sink"
+    # approval_issuers는 일부러 적지 않는다: 노드 기본값이 빈 목록(모든 승인 거부)이다. YAML의 빈 목록 []은 Humble 파서가 형식을
+    # 정하지 못해 시작 실패할 수 있어 쓰지 않는다(미확인 — 런타임에서 'approval_issuers' 값이 비었는지 ros2 param get으로 확인).

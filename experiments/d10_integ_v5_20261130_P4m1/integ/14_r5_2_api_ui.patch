@@ -1,0 +1,184 @@
+--- a/candidate/fleet_control/server/fleet_server/http_api.py
++++ b/candidate/fleet_control/server/fleet_server/http_api.py
+@@ -2,18 +2,33 @@
+ Every /api/v1 endpoint except /health needs `Authorization: Bearer <token>`; role checks per endpoint (see docs/API.md)."""
+ import base64, ipaddress, json, logging, mimetypes, os, re, socket, threading, time, traceback
+ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+-from urllib.parse import parse_qs, urlparse
+-
+-from . import API_VERSION, __version__
++from urllib.parse import parse_qs, unquote, urlparse
++
++from . import API_VERSION, __version__, map_approval
++from .map_registry import MapRegistryError, validate_map_version_id
+ from .service import ApiError
+ 
+ STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
+ MAX_BODY, MAX_MAP = 1 * 1024 * 1024, 6 * 1024 * 1024
+ MAX_MAPPING_BUNDLE = 48 * 1024 * 1024   # base64 raster + SLAM posegraph (a 10 MiB graph was observed on 2026-11-19)
+ MAP_REGISTRY_POST_ROUTES = frozenset({'/api/v1/map-registry/facilities', '/api/v1/map-registry/buildings', '/api/v1/map-registry/floors', '/api/v1/map-registry/areas', '/api/v1/map-registry/maps'})
++# [D8 지도 승인] admin 전용 요청. 상태를 직접 VERIFIED로 쓰는 /verify는 라우팅하지 않는다(404).
++MAP_APPROVAL_ACTIONS = frozenset({'approval', 'evaluations', 'approve', 'revoke', 'quarantine', 'quarantine/clear'})
++MAX_APPROVAL_BODY = 2 * 1024 * 1024
+ MAX_CONCURRENT_MAP_UPLOADS = 2
+ MAP_UPLOAD_WAIT_S = 1.0
+ MAP_UPLOAD_READ_S = 10.0
++
++
++def map_approval_route(path):
++    """'/api/v1/map-registry/maps/{id}/{action}' → (인코딩된 ID 구간, action) 또는 None.
++
++    ID는 'label#hash' 꼴이라 경로에서 %23으로 온다. 기존 Registry 쓰기 경로처럼 구간을 한 번만 풀고 validate_map_version_id로 검사한다."""
++    head, sep, tail = path.partition('/api/v1/map-registry/maps/')
++    if head or not sep:
++        return None
++    segment, _, action = tail.partition('/')
++    return (segment, action) if segment and action in MAP_APPROVAL_ACTIONS else None
+ 
+ 
+ def check_bind_address(addr: str):
+@@ -286,13 +301,44 @@
+             if sub == '/map-registry' or sub.startswith('/map-registry/'):
+                 if map_registry is None:
+                     raise ApiError(404, 'not_found', 'map registry is not enabled on this server')
++                approval = map_approval_route(path.rstrip('/'))
++                if approval:
++                    segment, action = approval
++                    if method != ('GET' if action == 'approval' else 'POST'):
++                        raise ApiError(405, 'method_not_allowed', 'wrong method for this map approval route')
++                    if action == 'approval':
++                        if not p.can_read():
++                            raise ApiError(403, 'forbidden', 'role may not read')
++                    elif p.role != 'admin':
++                        self.close_connection = True  # POST body was not consumed; do not reuse this connection.
++                        raise ApiError(403, 'forbidden', 'admin role required for map approval and quarantine')
++                    if action in ('revoke', 'quarantine', 'quarantine/clear'):        # 기존 Registry 기능(멱등 키 포함)
++                        raw = self._raw_body_limited(MAX_APPROVAL_BODY)
++                        hdrs = {'Idempotency-Key': self.headers.get('Idempotency-Key')} if self.headers.get('Idempotency-Key') else None
++                        st, body, ctype = map_registry.dispatch_write('POST', path, p, body=raw, headers=hdrs)
++                        return self._send(st, body, ctype)
++                    raw = None if action == 'approval' else self._raw_body_limited(MAX_APPROVAL_BODY)
++                    try:
++                        if action == 'approval':
++                            return self._send(200, map_approval.approval_view(map_registry, validate_map_version_id(unquote(segment))))
++                        try:
++                            body = map_approval.finite_json(raw)
++                        except ValueError:
++                            raise ApiError(400, 'bad_json', 'a JSON object with finite numbers is required')
++                        call = map_approval.request_evaluation if action == 'evaluations' else map_approval.approve
++                        return self._send(201 if action == 'evaluations' else 200,
++                                          dict(call(map_registry, validate_map_version_id(unquote(segment)), p.name, body), ok=True))
++                    except map_approval.ApprovalError as e:
++                        raise ApiError(e.status, e.code, e.message)
++                    except MapRegistryError as e:
++                        return self._send(e.status, e.to_dict())
+                 if method == 'GET':
+                     if not p.can_read():
+                         raise ApiError(403, 'forbidden', 'role may not read')
+                     st, body, ctype = map_registry.dispatch_readonly('GET', path, p, qs)
+                     return self._send(st, body, ctype)
+-                # Only the four registration routes are routed in production. verify / revoke / quarantine / quarantine-clear and
+-                # any floor active-map change stay UNROUTED (404) until the permission + Safety Context policy is decided.
++                # Apart from the approval routes above, only the registration routes are routed. Direct verify and any floor
++                # active-map change stay UNROUTED (404).
+                 if path.rstrip('/') not in MAP_REGISTRY_POST_ROUTES:
+                     raise ApiError(404, 'not_found', 'unknown map-registry endpoint')
+                 if p.role != 'admin':
+--- a/candidate/fleet_control/server/fleet_server/static/registry_upload.js
++++ b/candidate/fleet_control/server/fleet_server/static/registry_upload.js
+@@ -232,6 +232,36 @@
+       ['YAML 보정', body && body.yaml_adjustment ? `free_thresh ${body.yaml_adjustment.free_thresh_from} → ${body.yaml_adjustment.free_thresh_to}` : ''],
+     ].filter((r) => r[1] !== undefined && r[1] !== null && r[1] !== '');
+     return { kind, title, rows };
++  }
++
++  /** [D8] 지도 승인 상태(GET /map-registry/maps/{id}/approval). 파일·평가·승인·게이트 확인·주행 가능을 따로 보여 준다. */
++  function approvalRows(view) {
++    if (!view || typeof view !== 'object' || !view.map_version_id) return [['승인 상태', '확인 불가 · 주행 불가']];
++    const e = view.latest_evaluation;
++    return [
++      ['파일 무결성', view.integrity === 'OK' ? '확인됨' : view.integrity === 'FAILED' ? '불일치' : '확인 불가'],
++      ['격리', view.quarantine === 'CLEAR' ? '없음' : view.quarantine === 'ACTIVE' ? '격리됨' : '확인 불가'],
++      ['상태 표시', view.verification_status || 'UNKNOWN'],
++      ['품질 평가(서버 판정)', e ? `${e.verdict}${(e.reasons || []).length ? ' · ' + e.reasons.join(', ') : ''} · 정책 ${e.policy_id} · ${e.evaluation_id}` : '평가 없음'],
++      ['승인 근거', view.approval === 'APPROVED_SIMULATION' ? '시뮬레이션 범위의 검토 승인 있음' : `없음 (${view.approval_problem || 'UNKNOWN'})`],
++      ['켜진 평가 정책', (view.active_policies || []).length ? view.active_policies.join(', ') : '없음 · 평가는 통과할 수 없습니다'],
++      ['게이트 확인', '없음 (기능 미구현)'],
++      ['위치 정합', '로봇별 상태입니다 · 분산 운영 패널에서 확인'],
++      ['주행 가능', view.drivable === true ? '가능' : '불가 · 게이트 확인 전에는 저장 지도 주행을 열지 않습니다'],
++    ];
++  }
++
++  /** admin에게만 버튼을 연다. 승인은 서버가 PASS로 계산했고 아직 쓰지 않은 평가가 있을 때만(최종 판정은 서버). */
++  function approvalActions(view, isAdmin) {
++    const off = { approve: false, revoke: false, quarantine: false, clear: false };
++    if (!isAdmin || !view || !view.map_version_id) return off;
++    const e = view.latest_evaluation;
++    return {
++      approve: Boolean(e && e.verdict === 'PASS' && e.reviewed === false && view.integrity === 'OK' && view.quarantine === 'CLEAR'),
++      revoke: view.verification_status === 'VERIFIED',
++      quarantine: view.quarantine !== 'ACTIVE',
++      clear: view.quarantine === 'ACTIVE',
++    };
+   }
+ 
+   function formatTs(ts) {
+@@ -476,6 +506,35 @@
+       hierarchyPost('/map-registry/areas', { area_id: id, floor_id: sel.floorId, name, coverage: $('regAreaCoverage').value }, 'regAreaStatus');
+     };
+ 
++    async function showApproval(mapVersionId, message) {
++      const box = $('regApproval');
++      if (!box) return;
++      const base = `/map-registry/maps/${encodeURIComponent(mapVersionId)}`;
++      let view = null;
++      try {
++        const r = await ctx.api(`${base}/approval`);
++        if (r.ok) view = await r.json();
++      } catch (e) { view = null; }
++      const actions = approvalActions(view, canWrite());
++      const buttons = [['approve', '통과한 평가 승인'], ['revoke', '검증 폐기'], ['quarantine', '격리'], ['clear', '격리 해제']]
++        .filter(([key]) => actions[key]).map(([key, label]) => `<button class="small" type="button" data-approval="${key}">${label}</button>`).join(' ');
++      box.innerHTML = renderRows(approvalRows(view)) + `<div class="toolbar-row">${buttons}</div>`
++        + '<div class="muted small">평가 요청은 API로만 합니다(원자료 필요). 격리 해제는 이전 승인을 되살리지 않습니다.</div>'
++        + `<div class="small" role="status">${esc(message || '')}</div>`;
++      box.querySelectorAll('button[data-approval]').forEach((button) => button.addEventListener('click', async () => {
++        const action = button.getAttribute('data-approval');
++        const reason = (globalThis.prompt(`${button.textContent} · 사유를 입력하세요`, '') || '').trim();
++        if (!reason) return;
++        button.disabled = true;
++        const requestId = `web-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
++        const path = action === 'clear' ? `${base}/quarantine/clear` : `${base}/${action}`;
++        const body = action === 'approve' ? { evaluation_id: view.latest_evaluation.evaluation_id, reason, request_id: requestId } : { reason };
++        const r = await post(path, body, action === 'approve' ? null : requestId);
++        const error = (r.body && r.body.error) || {};
++        await showApproval(mapVersionId, r.status === 200 ? '서버가 요청을 처리했습니다.' : `거부됨 (HTTP ${r.status} ${error.code || ''}) ${error.message || ''}`);
++      }));
++    }
++
+     $('regHistBtn').onclick = async () => {
+       const sel = ctx.getSelection();
+       const out = $('regHistBody');
+@@ -498,11 +557,12 @@
+         let html = `<div class="small">검증 상태 <span class="badge ${m.verification_status === 'VERIFIED' ? 'ok' : (m.verification_status === 'UNVERIFIED' ? 'warn' : 'bad')}">${esc(m.verification_status)}</span>`
+           + ` · 격리 ${q.is_quarantined ? '<span class="badge bad">격리됨</span>' : '<span class="badge">없음</span>'}`
+           + ` · 층 활성 포인터 ${m.is_floor_active ? '있음' : '없음'} · 좌표계 ${esc(m.frame_id || 'map')}</div>`;
+-        html += '<div class="muted small">검증 승인·철회·격리 해제는 웹에서 제공되지 않습니다(정책 확정 전).</div>';
++        html += '<div id="regApproval"></div>';
+         html += '<table><thead><tr><th>#</th><th>시각</th><th>전이</th><th>수행자</th><th>사유</th></tr></thead><tbody>'
+           + (h.length ? h.map((x) => `<tr><td>${esc(x.seq)}</td><td>${esc(formatTs(x.ts))}</td><td>${esc(x.from_status)} → ${esc(x.to_status)}</td><td>${esc(x.actor)} (${esc(x.actor_role)})</td><td>${esc(x.reason)}</td></tr>`).join('') : '<tr><td colspan="5" class="muted">이력 없음</td></tr>')
+           + '</tbody></table>';
+         out.innerHTML = html;
++        await showApproval(sel.mapVersionId);
+       } catch (e) {
+         out.innerHTML = '<div class="bad small">서버에 연결할 수 없습니다.</div>';
+       }
+@@ -516,7 +576,7 @@
+   return {
+     init(ctx) { instance = init(ctx); return instance; },
+     update() { if (instance) instance.update(); },
+-    summarizeYaml, pgmHeader, pgmDataOffset, thresholdCheck, thresholdMessage, evidenceRows, bytesToB64, sha256Hex, validateInputs, describeError, describeResult,
++    summarizeYaml, pgmHeader, pgmDataOffset, thresholdCheck, thresholdMessage, evidenceRows, approvalRows, approvalActions, bytesToB64, sha256Hex, validateInputs, describeError, describeResult,
+     MAX_YAML, MAX_PGM, MAX_POSEGRAPH,
+   };
+ });

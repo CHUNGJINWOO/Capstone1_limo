@@ -1,0 +1,113 @@
+{
+ "scenario": "nav",
+ "summary": {
+  "PASS": 10,
+  "FAIL": 2
+ },
+ "checks": [
+  {
+   "name": "saved_map_loaded",
+   "status": "PASS",
+   "detail": "{'map_id': 'd5gz-map', 'map_version': 'r9a02ada54f9dab3d', 'live': False, 'content_hash': '1aedbb613341dfc4'}"
+  },
+  {
+   "name": "localization_unconfirmed_before_initial_pose",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'NO_MAP_TF', 'age_s': 1000000000.0, 'pose': None}"
+  },
+  {
+   "name": "goal_rejected_without_localization",
+   "status": "PASS",
+   "detail": "('REJECTED', 'LOCALIZATION_INVALID:NO_MAP_TF')"
+  },
+  {
+   "name": "initial_pose_gives_unconfirmed_state",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'UNCONFIRMED', 'age_s': 0.11, 'pose': [3.7308, -0.6073, -2.2053]}"
+  },
+  {
+   "name": "goal_rejected_while_unconfirmed",
+   "status": "PASS",
+   "detail": "('REJECTED', 'LOCALIZATION_INVALID:UNCONFIRMED')"
+  },
+  {
+   "name": "confirm_with_wrong_map_rejected",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'UNCONFIRMED', 'age_s': 0.11, 'pose': [3.7308, -0.6073, -2.2053]}"
+  },
+  {
+   "name": "localization_confirmed",
+   "status": "PASS",
+   "detail": "{'ok': True, 'reason': 'OK', 'age_s': 0.11, 'pose': [3.7308, -0.6073, -2.2053]}"
+  },
+  {
+   "name": "no_motion_during_localization",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': 'LOCALIZATION_INVALID:UNCONFIRMED'}"
+  },
+  {
+   "name": "stale_map_version_rejected",
+   "status": "PASS",
+   "detail": "('REJECTED', 'MAP_VERSION_MISMATCH')"
+  },
+  {
+   "name": "saved_map_goal_succeeded",
+   "status": "FAIL",
+   "detail": "([((0.0, -0.0), ('CANCELED', 'EDGE_SAFETY_BLOCKED:FAILSAFE_ICP_DEGRADED'), 0.0)], [3.742, -0.6005, -2.2093], ['FAILSAFE_ICP_DEGRADED:None'])"
+  },
+  {
+   "name": "cancel_moving_goal_canceled_and_stopped",
+   "status": "FAIL",
+   "detail": "(('REJECTED', 'EDGE_SAFETY_BLOCKED:FAILSAFE_ICP_DEGRADED'), '0 ms', True, [3.7308, -0.6073, -2.2053])"
+  }
+ ],
+ "results": {
+  "26cda7257729": [
+   [
+    "REJECTED",
+    "LOCALIZATION_INVALID:NO_MAP_TF"
+   ]
+  ],
+  "fa834e585f09": [
+   [
+    "REJECTED",
+    "LOCALIZATION_INVALID:UNCONFIRMED"
+   ]
+  ],
+  "87ff50f3f5c5": [
+   [
+    "REJECTED",
+    "MAP_VERSION_MISMATCH"
+   ]
+  ],
+  "614f4d51dcdf": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_SAFETY_BLOCKED:FAILSAFE_ICP_DEGRADED"
+   ],
+   [
+    "CANCELED",
+    "EDGE_SAFETY_BLOCKED:FAILSAFE_ICP_DEGRADED"
+   ]
+  ],
+  "a7f4415bb6e7": [
+   [
+    "REJECTED",
+    "EDGE_SAFETY_BLOCKED:FAILSAFE_ICP_DEGRADED"
+   ]
+  ]
+ }
+}

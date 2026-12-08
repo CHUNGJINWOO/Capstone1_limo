@@ -1,0 +1,64 @@
+{
+  "timestamp": "2026-11-05 20:31:45",
+  "measured_frequencies_hz": {
+    "scan": 10.98,
+    "odom": 50.98,
+    "imu": 100.86,
+    "tf": 116.83,
+    "global_costmap": 0.5,
+    "local_costmap": 1.67
+  },
+  "sim_performance": {
+    "measured_rtf": 0.998,
+    "total_clock_samples": 9185
+  },
+  "lidar_scan_properties": {
+    "angle_min_rad": -3.141590118408203,
+    "angle_max_rad": 3.141590118408203,
+    "angle_min_deg": -180.0,
+    "angle_max_deg": 180.0,
+    "range_min": 0.10000000149011612,
+    "range_max": 10.0,
+    "angle_increment": 0.017501894384622574,
+    "scan_time": 0.0,
+    "num_beams": 360,
+    "header_frame_id": "laser_link"
+  },
+  "controller_server_parameters": {
+    "FollowPath.max_vel_x": 0.1,
+    "FollowPath.max_vel_theta": 0.4,
+    "FollowPath.max_speed_xy": 0.1,
+    "FollowPath.trans_stopped_velocity": 0.02,
+    "general_goal_checker.xy_goal_tolerance": 0.25,
+    "general_goal_checker.yaw_goal_tolerance": 0.25,
+    "progress_checker.required_movement_radius": 0.5,
+    "progress_checker.movement_time_allowance": 10.0
+  },
+  "behavior_server_parameters": {
+    "max_rotational_vel": 0.4,
+    "min_rotational_vel": 0.1,
+    "cycle_frequency": 10.0,
+    "simulate_ahead_time": 2.0
+  },
+  "velocity_smoother_parameters": {
+    "max_velocity": [],
+    "min_velocity": [],
+    "smoothing_frequency": 20.0
+  },
+  "global_costmap_parameters": {
+    "robot_radius": 0.19,
+    "inflation_layer.inflation_radius": 0.3,
+    "inflation_layer.cost_scaling_factor": 7.0,
+    "update_frequency": 1.0,
+    "publish_frequency": 1.0,
+    "resolution": 0.05
+  },
+  "local_costmap_parameters": {
+    "robot_radius": 0.19,
+    "inflation_layer.inflation_radius": 0.3,
+    "inflation_layer.cost_scaling_factor": 7.0,
+    "update_frequency": 5.0,
+    "publish_frequency": 2.0,
+    "resolution": 0.05
+  }
+}

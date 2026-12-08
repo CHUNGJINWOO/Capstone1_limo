@@ -1,0 +1,236 @@
+{
+ "scenario": "preserve",
+ "summary": {
+  "PASS": 25,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': None}"
+  },
+  {
+   "name": "map_mapping_start_running",
+   "status": "PASS",
+   "detail": "('RUNNING', [{'t_mono': 8673.587, 'type': 'authority', 'authorize': False, 'authorization_id': None, 'request_id': None, 'gate_seq': 1, 'gate_t_mono': 8673.586645, 'gate_t_wall': 1796035708.129869, 'gate_boot': '7be4c9c33f2a', 'binding': {'central_session': None, 'edge_boot': None, 'edge_session': None, 'edge_epoch': None, 'fault_epoch': None, 'arm_id': None, 'armed': False}}, {'t_mono': 8685.937, 'type': 'armed', 'arm_id': '8100a0fa696b', 'code': 'OK', 'request_id': '342bb70d8b35', 'gate_seq': 2, 'gate_t_mono': 8685.936971, 'gate_t_wall': 1796035720.480196, 'gate_boot': '7be4c9c33f2a', 'bindi"
+  },
+  {
+   "name": "map_frontier_goal_succeeded",
+   "status": "PASS",
+   "detail": "{'REJECTED:FRONTIER_NO_SAFE_APPROACH': 6, 'SUCCEEDED:': 2, 'ACTIVE:': 1}"
+  },
+  {
+   "name": "map_map_grew_while_exploring",
+   "status": "PASS",
+   "detail": "{'known_start': 994, 'known_end': 11823, 'gt_distance_m': 1.4, 'latches': ['STALL_PENDING:None'], 'mapping': 'RUNNING'}"
+  },
+  {
+   "name": "map_paused_and_still",
+   "status": "PASS",
+   "detail": "('PAUSED', 0, 0.0)"
+  },
+  {
+   "name": "save_candidate_ok",
+   "status": "PASS",
+   "detail": "{'line': 'SAVE_OK dir=/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/runs_preserve/pv3_preserve_20261130/save1 pose x=0.205 y=0.199 yaw=111.4deg hit=0.91 class=TF_VERIFIED_RESTORE_CANDIDATE', 's': 7.0}"
+  },
+  {
+   "name": "explore_status_paused",
+   "status": "PASS",
+   "detail": "(0, 'EXPLORE_STATUS NOT_RUNNING:PAUSED success=2 idle_s=unknown')"
+  },
+  {
+   "name": "resume_running_armed",
+   "status": "PASS",
+   "detail": "('RUNNING', True)"
+  },
+  {
+   "name": "restore_refused_while_armed",
+   "status": "PASS",
+   "detail": "{'line': 'RESTORE_FAIL GATE_NOT_IDLE_BEFORE ARMED: 웹/CLI에서 맵핑 정지와 disarm을 확인한 뒤 다시 한다 → 중단. arm 하지 않는다', 'work_created': False, 's': 1.8}"
+  },
+  {
+   "name": "explore_status_live",
+   "status": "PASS",
+   "detail": "(0, 'EXPLORE_STATUS EXPLORING success=2 idle_s=5')"
+  },
+  {
+   "name": "watch_quiet_when_healthy",
+   "status": "PASS",
+   "detail": "['WATCH_START net_status=/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/runs_preserve/pv3_preserve_20261130/net_status.jsonl parent=/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/runs_preserve/pv3_preserve_20261130/preserve']"
+  },
+  {
+   "name": "watch_emergency_saved",
+   "status": "PASS",
+   "detail": "{'lines': ['WATCH_INCIDENT NET_STATUS_STALE → 비상 저장 시작. Central을 끄지 않는다', 'EMERGENCY_SAVED dir=/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/runs_preserve/pv3_preserve_20261130/preserve/UNVERIFIED_EMERGENCY_1130_195010 posegraph=OK raster=OK (TF 미검증: 복구·주행에 쓸 수 없음. Central을 끄기 전에 파일을 확인)'], 's_after_cut': 6.9, 'cells_before_cut': 14267}"
+  },
+  {
+   "name": "emergency_marked_unverified",
+   "status": "PASS",
+   "detail": "{'complete': True, 'reason': 'watch: NET_STATUS_STALE', 'steps': {'posegraph': 'OK', 'raster': 'OK'}, 'clock': {'latched': None, 'ok': None, 'reason': None, 'connected': True, 'block': None, 'epoch': 1, 'central_session_id': None, 't_mono': 8770.409013592}, 'sensor_continuity': {'last_healthy_status_t_mono': 8770.409013592, 'seconds_since_last_healthy': 5.327, 'note': '정상 시각을 보지 못했으면 null. 이 값은 센서 연속성의 증명이 아니다.'}, 'gate_unverified': {'armed': False, 'mapping': 'PAUSE_REQUESTED', 'state': 'IDLE', 'central_session': '33b78b9292254028b40aef75a81b6015', 'publishers': 1}}"
+  },
+  {
+   "name": "emergency_map_has_content",
+   "status": "PASS",
+   "detail": "{'known': 14267, 'resolution': 0.05, 'checkpoint': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/runs_preserve/pv3_preserve_20261130/ckpt/33b78b9292254028b40aef75a81b6015/ckpt_000004'}"
+  },
+  {
+   "name": "normal_save_fails_while_blocked",
+   "status": "PASS",
+   "detail": "{'line': 'SAVE_FAIL NO_TF_MAP_BASE: TF가 없어 평소 저장을 할 수 없다. Central을 끄지 말고 emergency 명령으로 보존(미검증)한다 → 중단. arm 하지 않는다', 's': 22.5, 'folder_created': False}"
+  },
+  {
+   "name": "manual_emergency_saved_while_blocked",
+   "status": "PASS",
+   "detail": "{'line': 'EMERGENCY_SAVED dir=/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/runs_preserve/pv3_preserve_20261130/preserve/UNVERIFIED_EMERGENCY_1130_195034 posegraph=OK raster=OK (TF 미검증: 복구·주행에 쓸 수 없음. Central을 끄기 전에 파일을 확인)', 's': 2.2}"
+  },
+  {
+   "name": "restore_refuses_emergency",
+   "status": "PASS",
+   "detail": "RESTORE_FAIL NOT_A_RESTORE_CANDIDATE UNVERIFIED_EMERGENCY(EMERGENCY_MARKER): 이 폴더는 불러오지 않는다 → 중단. arm 하지 않는다"
+  },
+  {
+   "name": "watch_saves_once_per_incident",
+   "status": "PASS",
+   "detail": "['WATCH_INCIDENT NET_STATUS_STALE → 비상 저장 시작. Central을 끄지 않는다']"
+  },
+  {
+   "name": "robot_still_while_blocked",
+   "status": "PASS",
+   "detail": "{'max_move_m_last5s': 0.0, 'samples': 250}"
+  },
+  {
+   "name": "link_resumed",
+   "status": "PASS",
+   "detail": "None"
+  },
+  {
+   "name": "watch_ended_cleanly",
+   "status": "PASS",
+   "detail": "{'rc': 0, 'last': ['WATCH_END INTERRUPTED']}"
+  },
+  {
+   "name": "state_after_resume_recorded",
+   "status": "PASS",
+   "detail": "{'armed': False, 'mapping': 'PAUSED', 'blocks': ['EDGE_NOT_READY:HOLD:EDGE_HEARTBEAT_LOST', 'NOT_ARMED:EDGE_LINK_LOST'], 'cells': 14267}"
+  },
+  {
+   "name": "end_stop_stopped",
+   "status": "PASS",
+   "detail": "STOPPED"
+  },
+  {
+   "name": "end_no_motion_after_stop",
+   "status": "PASS",
+   "detail": "(0, 0.0)"
+  }
+ ],
+ "results": {
+  "frontier-da72893267260bf3": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-1f71332fc72975d4": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-a78ed2c04b2e0c15": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-b2e3aa4b33965d4f": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-f014366ee0148114": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-21c1a39427075804": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-eacc24633d77e030": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-a5fcb96057173dff": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-727dea6d06cdcbcf": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "MAPPING_PAUSE"
+   ],
+   [
+    "CANCELED",
+    "MAPPING_PAUSE"
+   ]
+  ],
+  "frontier-81da99bbc47c2c1e": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_LINK_LOST"
+   ],
+   [
+    "CANCELED",
+    "EDGE_LINK_LOST"
+   ]
+  ]
+ }
+}

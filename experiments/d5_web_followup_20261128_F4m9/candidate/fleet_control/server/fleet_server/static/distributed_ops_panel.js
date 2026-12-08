@@ -1,0 +1,192 @@
+'use strict';
+/* 분산 구성(Central 목표 게이트) 운영 카드: arm·disarm, 맵핑 START/PAUSE/RESUME/STOP, 지도 저장, 위치 확정.
+   학습 요점
+   - 이 화면은 요청만 보낸다. 요청은 Fleet 서버(역할·Lease·상호 배제) → Agent → Central 게이트 → Edge 순서의 기존 승인 체인을 탄다.
+     브라우저와 서버는 속도·모터 토픽을 만들지 않는다.
+   - "접수(202)"와 "성공"은 다르다. 성공은 게이트 상태를 본 Agent가 SUCCEEDED를 보낸 경우뿐이다.
+   - 실패·시간 초과·통신 단절 뒤에는 같은 요청을 자동으로 다시 보내지 않는다. 사람이 게이트 상태를 보고 다시 판단한다. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.DistributedOpsPanel = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  const OPS = [
+    ['arm', 'Arm (이동 허용 요청)'], ['disarm', 'Disarm'],
+    ['mapping_start', '맵핑 START'], ['mapping_pause', 'PAUSE'], ['mapping_resume', 'RESUME'], ['mapping_stop', 'STOP'],
+    ['save', 'SAVE'], ['confirm_localization', '위치 확정'],
+  ];
+  const STOP_OPS = ['disarm', 'mapping_pause', 'mapping_stop'];
+  const MOVING = ['arm', 'mapping_start', 'mapping_resume'];
+  const FINAL = ['SUCCEEDED', 'FAILED', 'CANCELED', 'REJECTED', 'EXPIRED', 'RECONCILIATION_REQUIRED'];
+  const POLL_MS = 1000, DEADLINE_MS = 40000;
+
+  const MAPPING_LABEL = {
+    IDLE: '맵핑 시작 전', RUNNING: '맵핑 진행 중(이동 임무 차단)', PAUSE_REQUESTED: '일시 정지 요청됨 · 정지 확인 전(이동 임무 차단)',
+    PAUSED: '일시 정지 · 세션 유지(이동 임무 차단, RESUME 가능)', STOP_REQUESTED: '종료 요청됨 · 정지 확인 전(이동 임무 차단)', STOPPED: '맵핑 종료됨',
+  };
+  /** 맵핑 상태 문구. 서버와 끊겼거나 보고가 없으면 지난 값을 보이지 않는다. */
+  function mappingLabel(robot, connected) {
+    const state = connected && robot && robot.online && robot.distributed && robot.distributed.goal_gate && robot.distributed.goal_gate.mapping;
+    return MAPPING_LABEL[state] || '맵핑 상태 미확인';
+  }
+
+  /** 상단 차단 표시. 서버와 끊겼으면 마지막 값을 보여 주지 않고 UNKNOWN으로 둔다. */
+  function motionSummary(robot, connected) {
+    if (!connected) return { state: 'UNKNOWN', reasons: ['서버 연결 없음 · 현재 로봇 상태를 확인할 수 없습니다'] };
+    const d = robot && robot.distributed;
+    if (!d) return { state: 'UNKNOWN', reasons: ['분산 상태 미수신'] };
+    if (!robot.online) return { state: 'BLOCKED', reasons: ['Agent OFFLINE'] };
+    if (!d.goal_gate_connected) return { state: 'BLOCKED', reasons: ['CENTRAL_GOAL_GATE_UNAVAILABLE'] };
+    if (d.motion_allowed !== true) return { state: 'BLOCKED', reasons: (d.block_reasons && d.block_reasons.length) ? d.block_reasons : ['차단 사유 미수신'] };
+    if (d.map_view && d.map_view.ok !== true) return { state: 'BLOCKED', reasons: [d.map_view.reason || 'MAP_VIEW_UNKNOWN'] };
+    return { state: 'ADMISSIBLE', reasons: ['임무 접수 조건 충족 · 실제 구동 허가는 Central 게이트와 Edge가 판정'] };
+  }
+
+  /** 목표 창·점검 목록용 항목. app.js의 evaluateSafetyReadiness와 같은 모양을 돌려준다. */
+  function readiness(robot, me, connected) {
+    const d = (robot && robot.distributed) || {}, gate = d.goal_gate || {}, lease = robot && robot.lease;
+    const up = Boolean(connected && robot && robot.online);
+    const check = (label, ok, detail) => ({ label, ok: Boolean(up && ok), detail: up ? detail : 'UNKNOWN' });
+    const checks = [
+      check('Central 게이트 보고', d.goal_gate_connected && d.central === 'ONLINE', d.central || 'UNKNOWN'),
+      check('Edge 보고', d.edge === 'ONLINE', d.edge || 'UNKNOWN'),
+      check('이동 접수 조건', d.motion_allowed === true, d.motion_allowed === true ? '충족' : (d.block_reasons || []).join(', ') || '차단'),
+      check('맵핑 정지', ['IDLE', 'STOPPED'].includes(gate.mapping), gate.mapping || 'UNKNOWN'),
+      check('화면 지도 일치', d.map_view && d.map_view.ok === true, d.map_view ? (d.map_view.ok ? '일치' : d.map_view.reason) : 'UNKNOWN'),
+      check('본인 Lease', Boolean(lease && me && lease.owner === me.name), lease ? lease.owner : '없음'),
+    ];
+    const blockers = checks.filter((c) => !c.ok);
+    return { checks, blockers, readyForMission: blockers.length === 0 };
+  }
+
+  /** 버튼별 사용 가능 여부와 이유. 서버가 같은 조건을 다시 검사하며, 화면 판정은 권한이 아니다. */
+  function evaluate({ robot, me, connected, missions, pending }) {
+    const d = (robot && robot.distributed) || {};
+    const gate = d.goal_gate || {};
+    const common = [];
+    if (!connected) common.push('서버 연결 없음');
+    if (!me || me.role !== 'admin') common.push('관리자 권한 필요');
+    if (!robot || !d.goal_gate_connected) common.push('Central 게이트 연결 없음');
+    else if (!robot.online) common.push('Agent OFFLINE');
+    else if (d.central !== 'ONLINE') common.push('Central ' + (d.central || 'UNKNOWN'));
+    const lease = robot && robot.lease;
+    const leaseMine = Boolean(lease && me && lease.owner === me.name);
+    const unfinished = (missions || []).some((m) => robot && m.robot_id === robot.robot_id && !m.terminal);
+    const out = {};
+    for (const [op] of OPS) {
+      const reasons = common.slice();
+      if (!STOP_OPS.includes(op)) {
+        if (!leaseMine) reasons.push('본인 Lease 필요');
+        if (pending && pending.has(op)) reasons.push('앞 요청 결과 대기');
+      }
+      if (op === 'arm' && gate.armed === true) reasons.push('이미 arm 상태');
+      if (op === 'mapping_start' || op === 'mapping_resume') {
+        if (gate.armed !== true) reasons.push('arm 필요');
+        if (unfinished) reasons.push('끝나지 않은 이동 임무 있음');
+      }
+      if (op === 'mapping_start' && !['IDLE', 'STOPPED'].includes(gate.mapping)) reasons.push('맵핑 상태 ' + (gate.mapping || 'UNKNOWN'));
+      if (op === 'mapping_resume' && !['PAUSED', 'PAUSE_REQUESTED'].includes(gate.mapping)) reasons.push('일시 정지 상태 아님');
+      if (op === 'save') {
+        if (!['IDLE', 'STOPPED', 'PAUSED'].includes(gate.mapping)) reasons.push('저장 전 PAUSE 또는 STOP 필요');
+        if (gate.state !== 'IDLE') reasons.push('목표 상태 ' + (gate.state || 'UNKNOWN'));
+      }
+      out[op] = { enabled: reasons.length === 0, reasons };
+    }
+    return out;
+  }
+
+  /** 서버가 알려 준 명령 상태를 화면 문구로 바꾼다. SUCCEEDED만 성공이다. */
+  function describe(status, detail) {
+    const tail = detail ? ` · ${detail}` : '';
+    if (status === 'SUCCEEDED') return { done: true, ok: true, text: '성공(게이트 상태 확인)' + tail };
+    if (status === 'RECONCILIATION_REQUIRED') return { done: true, ok: false, text: '결과 불명 · 운영자 확인 필요' + tail };
+    if (FINAL.includes(status)) return { done: true, ok: false, text: `실패/거부: ${status}` + tail };
+    return { done: false, ok: false, text: `접수됨 · 결과 대기 (${status || 'UNKNOWN'})` + tail };
+  }
+
+  /** 한 번 보내고 결과만 조회한다. request는 app.js의 api()와 같은 fetch 래퍼. 재전송 경로는 없다. */
+  function createTracker({ request, now = () => Date.now(), onChange = () => {} }) {
+    const entries = new Map();          // op → {text, ok, done, commandId, robotId, since, bootId}
+    const set = (op, patch) => { entries.set(op, Object.assign({}, entries.get(op), patch)); onChange(); };
+    return {
+      entries,
+      pending() { return new Set([...entries].filter(([, e]) => !e.done).map(([op]) => op)); },
+      async send(robotId, op, body, bootId) {
+        set(op, { done: false, ok: false, text: '전송 중', commandId: null, robotId, since: now(), bootId });
+        let r, j;
+        try {
+          r = await request(`/robots/${encodeURIComponent(robotId)}/distributed-op`, { method: 'POST', body: JSON.stringify(body), timeoutMs: 4000 });
+          j = await r.json();
+        } catch (_) {
+          set(op, { done: true, text: '전송 결과 불명 · 다시 보내지 않았습니다. 게이트 상태를 확인하세요' });
+          return;
+        }
+        if (!r.ok) { set(op, { done: true, text: `거부: ${(j.error && (j.error.code + ' · ' + j.error.message)) || r.status}` }); return; }
+        set(op, { commandId: j.command_id, text: '접수됨 · 결과 대기' });
+      },
+      async poll(connected, bootId) {
+        for (const [op, e] of entries) {
+          if (e.done || !e.commandId) continue;
+          if (bootId && e.bootId && bootId !== e.bootId) { set(op, { done: true, text: '서버 재시작 · 이 요청의 결과는 미확인' }); continue; }
+          if (now() - e.since > DEADLINE_MS) { set(op, { done: true, text: '결과 미확인(시간 초과) · 다시 보내지 않았습니다' }); continue; }
+          if (!connected) { set(op, { text: '서버 연결 없음 · 결과 미확인' }); continue; }
+          try {
+            const r = await request(`/robots/${encodeURIComponent(e.robotId)}/distributed-op/${e.commandId}`, { timeoutMs: 2500 });
+            if (!r.ok) continue;
+            const j = await r.json();
+            set(op, describe(j.status, j.detail));
+          } catch (_) { set(op, { text: '결과 조회 실패 · 미확인' }); }
+        }
+      },
+    };
+  }
+
+  function mount(host, { request, getMe, getRobot, getMissions, isConnected, getServerBoot, confirmFn }) {
+    const doc = host.ownerDocument;
+    const el = (tag, text, cls) => { const n = doc.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
+    const title = el('h2', '분산 운영 (Central 게이트)');
+    const motion = el('p', 'UNKNOWN'); motion.id = 'distMotionState'; motion.setAttribute('role', 'status');
+    const why = el('ul', null, 'small'); why.id = 'distMotionReasons';
+    const row = el('div'); const name = el('input'); name.id = 'distSaveName'; name.placeholder = '저장 지도 이름(영문·숫자·-_)'; name.maxLength = 64;
+    const buttons = {};
+    for (const [op, label] of OPS) {
+      const b = el('button', label, 'small'); b.type = 'button'; b.dataset.distOp = op; b.disabled = true; buttons[op] = b; row.append(b, ' ');
+    }
+    const log = el('ul', null, 'small'); log.id = 'distOpResults'; log.setAttribute('aria-live', 'polite');
+    const mapping = el('p', '맵핑 상태 미확인', 'small'); mapping.id = 'distMappingState';
+    host.append(title, motion, why, mapping, row, name, log);
+    let shownRobot = null;
+    const tracker = createTracker({ request, onChange: () => render() });
+
+    function render() {
+      const robot = getRobot(), connected = isConnected(), me = getMe();
+      host.hidden = Boolean(robot) && !robot.distributed;      // 분산 구성이 아닌 로봇에는 보이지 않는다.
+      if (robot && robot.robot_id !== shownRobot) { shownRobot = robot.robot_id; tracker.entries.clear(); }
+      const s = motionSummary(robot, connected);
+      motion.textContent = s.state === 'ADMISSIBLE' ? '임무 접수 가능' : s.state;
+      motion.className = s.state === 'ADMISSIBLE' ? 'muted' : 'warn';
+      why.replaceChildren(...s.reasons.map((t) => el('li', t)));
+      mapping.textContent = mappingLabel(robot, connected);
+      const ev = evaluate({ robot, me, connected, missions: getMissions(), pending: tracker.pending() });
+      for (const [op] of OPS) { buttons[op].disabled = !ev[op].enabled; buttons[op].title = ev[op].reasons.join(' · '); }
+      log.replaceChildren(...[...tracker.entries].map(([op, e]) => el('li', `${op}: ${e.text}`, e.ok ? 'muted' : 'warn')));
+    }
+
+    row.addEventListener('click', async (event) => {
+      const b = event.target.closest('[data-dist-op]');
+      if (!b || b.disabled) return;
+      const op = b.dataset.distOp, robot = getRobot();
+      if (!robot) return;
+      if (MOVING.includes(op) && !(confirmFn || ((t) => root().confirm(t)))(`${robot.robot_id}: '${op}' 요청은 로봇 이동을 허용할 수 있습니다. 보낼까요?`)) return;
+      const body = { op, lease_epoch: robot.lease ? robot.lease.epoch : null };
+      if (op === 'save') body.name = name.value.trim();
+      await tracker.send(robot.robot_id, op, body, getServerBoot());
+    });
+    function root() { return doc.defaultView; }
+    render();
+    const timer = setInterval(async () => { await tracker.poll(isConnected(), getServerBoot()); render(); }, POLL_MS);
+    return { render, tracker, stop: () => clearInterval(timer) };
+  }
+
+  return { OPS, STOP_OPS, mappingLabel, motionSummary, readiness, evaluate, describe, createTracker, mount };
+});

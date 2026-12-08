@@ -1,0 +1,15 @@
+ok   record.sh succeeds with matching sizes
+ok   monitor records rates, latency, per-core cpu, memory (14 lines)
+ok   monitor topic table
+ok   restored depth frames keep original stamps: 42
+ok   depth is lossless (42/42)
+ok   rgb, camera_info, depth share stamps
+FAIL recorded pair rate 3.2 Hz (target 5)
+ok   replay drops recorded map->odom, keeps odom TF: {'odom'}
+ok   size mismatch records nothing and fails (negative control)
+ok   --crop-top records and reports cropping
+info bag size 19.7 MB for 14 s (random depth = worst case)
+ok   rtabmap:=false starts EKF + locked safety only: /ekf_filter_node /ekf_input_gate /light_safety /transform_listener_impl_57d4c761fb90 
+ok   refuses without RTAB-Map packages
+ok   refuses existing DB and leaves it untouched
+FAILED 1

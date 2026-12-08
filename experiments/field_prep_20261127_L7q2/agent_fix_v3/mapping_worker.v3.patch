@@ -1,0 +1,94 @@
+--- ../overnight_integration_20261127_N9k3/offline_s0/candidates/mapping_worker.deployed.py	2026-11-27 01:52:41.815320852 +0900
++++ agent_fix_v3/mapping_worker.py	2026-11-27 05:42:32.502406552 +0900
+@@ -30,6 +30,8 @@
+ from . import frontier_policy as fp
+ 
+ MEMORY_MAX_AGE_S = 1.5
++GATE_PENDING_GRACE_S = 0.8  # 세션 유지 중 STALL_PENDING 허용 상한[s] = Watchdog 0.5 s + 감시 주기 여유. 주행 차단의 기준은 Watchdog — v3 후보
++GRANT_GRACE_S = 1.0      # Watchdog 허가 확인 대기(정상 약 0.2 s) 유예 상한[s] — 2026-11-27 수정 후보
+ MEMORY_READY_HOLD_S = 8.0
+ 
+ GOAL_DONE = ('SUCCEEDED', 'FAILED', 'CANCELED', 'REJECTED')
+@@ -147,8 +149,29 @@
+             return False
+         return status == 'SIM_GATED' and self.robot.count_subscribers('/cmd_vel') <= 1
+ 
+-    def real_admission_error(self):
+-        """Fail-closed real-robot admission check: never relies on a single flag or Gate NORMAL alone."""
++    def _grant_pending(self, mp):
++        """Watchdog 가 *새 허가의 두 번째 확인 메시지*를 기다리는 짧은 구간인지 판단한다(2026-11-27 수정 후보).
++
++        배경: ModePolicy.accept 는 새 허가(예: frontier 목표가 생겨 goal_ok 가 True 가 되는 순간)를 받으면 안전을 위해
++        기존 허가를 먼저 없애고(mode=None, last_reject=GRANT_AWAITING_SECOND_MESSAGE) 0.15 s 이상 뒤의 두 번째 메시지로 확정한다.
++        기존 코드는 이 구간을 '모드 이탈'로 보고 맵핑 세션을 UNKNOWN 으로 끝내 실차(real) 맵핑이 첫 목표에서 항상 실패했다.
++
++        안전 근거: 이 구간 동안 Watchdog 은 cur=None 이라 nav 명령을 *계속 차단*한다(permits → NO_MODE_POLICY). 따라서 Agent 가
++        세션을 유지해도 주행 허가 범위는 넓어지지 않는다. 대기 사유일 때만, 그리고 GRANT_GRACE_S 이내에서만 유예하며,
++        잘못된 메시지·발행자 불일치(_narrow)·시간 초과는 기존처럼 즉시 이탈로 처리한다. 다른 admission 조건은 그대로 검사한다."""
++        if mp.get('mode') is not None or mp.get('last_reject') != 'GRANT_AWAITING_SECOND_MESSAGE':
++            return False
++        now = time.monotonic()
++        since = getattr(self, 'grant_pending_since', None)
++        if since is None:
++            since = self.grant_pending_since = now
++        return now - since <= GRANT_GRACE_S
++
++    def real_admission_error(self, maintaining=False):
++        """Fail-closed real-robot admission check: never relies on a single flag or Gate NORMAL alone.
++
++        maintaining=True 는 *이미 MAPPING 중인 세션의 유지 감시*에서만 쓴다. 두 가지 짧은 대기(Watchdog 허가 확인, Gate
++        STALL_PENDING)만 유예한다. START·RESUME·Frontier 목표 전송 검사(maintaining=False)는 배포본처럼 엄격하다."""
+         if not self.agent.is_execution_allowed():
+             return 'SERVER_DISCONNECTED_OR_STALE'
+         sess = self.agent.session_snapshot()
+@@ -164,8 +187,10 @@
+             return 'WATCHDOG_NOT_AUTHORIZED'
+         wd = getattr(self.robot, 'motion_watchdog', None)
+         mp = (wd[1].get('mode_policy') if wd and isinstance(wd[1], dict) else None) or {}
+-        if mp.get('enabled') is not True or mp.get('mode') != 'MAPPING':
++        if mp.get('enabled') is not True or (mp.get('mode') != 'MAPPING' and not (maintaining and self._grant_pending(mp))):
+             return 'WATCHDOG_MODE_NOT_MAPPING'
++        if mp.get('mode') == 'MAPPING':
++            self.grant_pending_since = None
+         if mp.get('nav_input_ok') is not True or mp.get('manual_input_ok') is not True:
+             return 'WATCHDOG_INPUT_NOT_EXCLUSIVE'
+         conflict_age = mp.get('source_conflict_age_s')
+@@ -175,7 +200,7 @@
+             return 'MOTOR_PATH_UNSAFE'
+         gate = self.robot._gate_evaluation()
+         if (gate.get('rx_fresh') is not True or gate.get('source_fresh') is not True
+-                or gate.get('status') != 'NORMAL' or gate.get('fault_latched') is not False
++                or not (self._gate_status_ok(gate) if maintaining else gate.get('status') == 'NORMAL') or gate.get('fault_latched') is not False
+                 or gate.get('cmd_blocked') is not False):
+             return f"GATE_NOT_NORMAL:{gate.get('status', 'UNKNOWN')}"
+         scan_age = self.robot._age('scan')
+@@ -188,6 +213,20 @@
+             return self.memory_problem()
+         return None
+ 
++    def _gate_status_ok(self, gate):
++        """Gate 상태가 맵핑 유지에 허용되는지: NORMAL, 또는 래치 전 STALL_PENDING 이 GATE_PENDING_GRACE_S 이내
++        (2026-11-27 수정 후보 — Watchdog 의 _tolerate_stall_pending 과 같은 근거). fault_latched·cmd_blocked 검사는 호출부에 남는다."""
++        status = gate.get('status')
++        if status != 'STALL_PENDING':
++            self.gate_pending_since = None
++            return status == 'NORMAL'
++        now = time.monotonic()
++        # 감시 루프가 한동안 평가하지 않은 뒤의 PENDING 은 새 구간이다(이전 구간의 시작 시각을 이어 쓰지 않음)
++        if getattr(self, 'gate_pending_since', None) is None or now - getattr(self, 'gate_pending_last', now) > 0.5:
++            self.gate_pending_since = now
++        self.gate_pending_last = now
++        return now - self.gate_pending_since <= GATE_PENDING_GRACE_S
++
+     def memory_source_fresh(self, stamp):
+         now = self.robot.get_clock().now().nanoseconds * 1e-9
+         return -0.05 <= now - stamp <= MEMORY_MAX_AGE_S
+@@ -654,7 +693,7 @@
+                         self.lose_session('owned goal outcome unknown')
+                     elif self.status == 'MAPPING':
+                         if self.real_mode:
+-                            err = self.real_admission_error()
++                            err = self.real_admission_error(maintaining=True)
+                             if err is not None:
+                                 self.lose_session(f'real safety admission lost: {err}')
+                                 continue

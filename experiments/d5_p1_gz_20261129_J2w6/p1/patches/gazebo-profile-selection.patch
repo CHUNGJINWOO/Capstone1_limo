@@ -1,0 +1,55 @@
+--- a/tests/gazebo/edge_gazebo_secwd.launch.py
++++ b/tests/gazebo/edge_gazebo_secwd.launch.py
+@@ -33,9 +33,21 @@
+     for k, v in gate_params.items():
+         gate_cmd += ['-p', f'{k}:={v}']
+     edge_bin = os.path.join(os.environ['DIST_WS'], 'install/dist/limo_dist_edge/lib/limo_dist_edge/edge_command_gate')
++    estimator = os.environ.get('D5_ESTIMATOR', 'f4')
++    if estimator == 'f4':
++        odom_node = Node(package='limo_capstone', executable='lidar_scan_matcher_odom_node', parameters=[clock])
++    elif estimator == 'plicp':
++        # 동일 Odometry 토픽에 F4와 PLICP를 동시에 띄우지 않는다. TF는 기존 relay가 발행한다.
++        plicp_file = os.environ['D5_PLICP_NODE']
++        if not os.path.isfile(plicp_file):
++            raise ValueError('PLICP 후보 파일이 없습니다')
++        odom_node = ExecuteProcess(cmd=['python3', '-s', '-B', plicp_file, '--ros-args', '-p',
++                                        'use_sim_time:=true', '-p', 'enable_deskew:=false'], output='screen')
++    else:
++        raise ValueError('D5_ESTIMATOR는 f4 또는 plicp여야 합니다')
+     return LaunchDescription([
+         IncludeLaunchDescription(PythonLaunchDescriptionSource(os.path.join(FC, 'tests/gazebo_web/gazebo_world.launch.py'))),
+-        Node(package='limo_capstone', executable='lidar_scan_matcher_odom_node', parameters=[clock]),
++        odom_node,
+         Node(package='limo_capstone', executable='odom_tf_relay_node', parameters=[clock, {
+             'active_odom_topic': '/odometry/lidar_odom', 'nav2_odom_topic': '/odom_nav2', 'odom_frame': 'odom', 'base_frame': 'base_footprint'}]),
+         TimerAction(period=float(os.environ.get('GATE_DELAY_S', '12')), actions=[ExecuteProcess(
+--- a/candidate/launch/d5_central.launch.py
++++ b/candidate/launch/d5_central.launch.py
+@@ -124,10 +124,23 @@
+     if get('explore') == 'true':
+         if saved:
+             raise ValueError('저장 지도 모드에서는 Frontier를 쓰지 않습니다')
+-        explore = Node(package='explore_lite', executable='explore', name='explore_node', output='screen',
+-                       parameters=[str(config / 'integrated_explore_params.yaml'), {'use_sim_time': sim}],
+-                       remappings=[(f'navigate_to_pose/_action/{leaf}', f'/d5/gate/frontier/navigate_to_pose/_action/{leaf}')
+-                                   for leaf in LEAVES])
++        remappings = [(f'navigate_to_pose/_action/{leaf}', f'/d5/gate/frontier/navigate_to_pose/_action/{leaf}')
++                      for leaf in LEAVES]
++        explore_params = str(config / 'integrated_explore_params.yaml')
++        frontier_bin = os.environ.get('D5_P1_FRONTIER_EXECUTABLE', '')
++        if frontier_bin:
++            if not sim or not Path(frontier_bin).is_file() or not os.access(frontier_bin, os.X_OK):
++                raise ValueError('P1 Frontier 실행 파일은 시뮬레이션에서만 사용할 수 있습니다')
++            # 기존 Action 엔드포인트를 유지하고 후보 바이너리에만 직렬화와 초기 PAUSE를 적용한다.
++            cmd = [frontier_bin, '--ros-args', '--params-file', explore_params,
++                   '-p', 'use_sim_time:=true', '-p', 'serialize_frontier_goals:=true',
++                   '-p', 'start_paused:=true']
++            for source, dest in remappings:
++                cmd.extend(['-r', f'{source}:={dest}'])
++            explore = ExecuteProcess(cmd=cmd, output='screen')
++        else:
++            explore = Node(package='explore_lite', executable='explore', name='explore_node', output='screen',
++                           parameters=[explore_params, {'use_sim_time': sim}], remappings=remappings)
+         actions.append(explore)
+         guards.append(explore)
+     handlers = [RegisterEventHandler(OnProcessExit(target_action=p, on_exit=[EmitEvent(event=Shutdown(

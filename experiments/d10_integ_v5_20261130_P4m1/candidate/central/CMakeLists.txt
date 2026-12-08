@@ -1,0 +1,30 @@
+cmake_minimum_required(VERSION 3.16)
+project(d3_offline_checks LANGUAGES CXX)
+
+# 생산 워크스페이스를 빌드하지 않고 설치된 라이브러리와 기존 Frontier 원본을 읽기 전용으로 사용한다.
+find_package(ament_cmake REQUIRED)
+find_package(nav2_map_server REQUIRED)
+find_package(nav2_costmap_2d REQUIRED)
+find_package(nav2_navfn_planner REQUIRED)
+find_package(rclcpp REQUIRED)
+
+add_executable(map_io_check map_io_check.cpp)
+target_compile_features(map_io_check PRIVATE cxx_std_17)
+ament_target_dependencies(map_io_check nav2_map_server)
+find_library(MAP_IO_LIBRARY NAMES map_io HINTS "${nav2_map_server_DIR}/../../../lib" REQUIRED)
+target_link_libraries(map_io_check "${MAP_IO_LIBRARY}")
+
+if(DEFINED EXPLORE_SOURCE)
+  add_executable(algorithm_checks algorithm_checks.cpp "${EXPLORE_SOURCE}/src/frontier_search.cpp")
+  target_compile_features(algorithm_checks PRIVATE cxx_std_17)
+  target_include_directories(algorithm_checks PRIVATE "${EXPLORE_SOURCE}/include")
+  ament_target_dependencies(algorithm_checks rclcpp nav2_costmap_2d nav2_navfn_planner)
+  find_library(NAVFN_LIBRARY NAMES nav2_navfn_planner HINTS "${nav2_navfn_planner_DIR}/../../../lib" REQUIRED)
+  target_link_libraries(algorithm_checks "${NAVFN_LIBRARY}")
+endif()
+
+find_package(tf2_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
+add_executable(tf_audit tf_audit.cpp)
+target_compile_features(tf_audit PRIVATE cxx_std_17)
+ament_target_dependencies(tf_audit rclcpp tf2_msgs std_msgs)

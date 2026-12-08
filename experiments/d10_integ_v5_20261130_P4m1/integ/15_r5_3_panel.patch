@@ -1,0 +1,51 @@
+--- a/candidate/fleet_control/server/fleet_server/static/distributed_ops_panel.js
++++ b/candidate/fleet_control/server/fleet_server/static/distributed_ops_panel.js
+@@ -24,6 +24,13 @@
+     IDLE: '맵핑 시작 전', RUNNING: '맵핑 진행 중(이동 임무 차단)', PAUSE_REQUESTED: '일시 정지 요청됨 · 정지 확인 전(이동 임무 차단)',
+     PAUSED: '일시 정지 · 세션 유지(이동 임무 차단, RESUME 가능)', STOP_REQUESTED: '종료 요청됨 · 정지 확인 전(이동 임무 차단)', STOPPED: '맵핑 종료됨',
+   };
++  /** 시작 버튼 문구. STOPPED 뒤의 시작은 같은 SLAM 지도를 잇는다. IDLE이라도 새 지도라고 단정하지 않는다(SLAM이 계속 실행 중일 수 있음). */
++  function mappingStartText(robot, connected) {
++    const state = connected && robot && robot.online && robot.distributed && robot.distributed.goal_gate && robot.distributed.goal_gate.mapping;
++    if (state === 'STOPPED') return { label: '같은 지도 이어서 만들기', note: '새 지도를 만들려면 Central의 맵핑 세션을 새로 시작해야 합니다' };
++    return { label: state === 'IDLE' ? '맵핑 시작' : '맵핑 START', note: '' };
++  }
++
+   /** 맵핑 상태 문구. 서버와 끊겼거나 보고가 없으면 지난 값을 보이지 않는다. */
+   function mappingLabel(robot, connected) {
+     const state = connected && robot && robot.online && robot.distributed && robot.distributed.goal_gate && robot.distributed.goal_gate.mapping;
+@@ -45,6 +52,7 @@
+     APPLIED_MODE_UNCONFIRMED: '선택한 지도 이름 일치 · 저장 지도 모드 보고 없음(이동 차단)',
+     REGISTRY_UNAVAILABLE: '지도 등록 정보를 조회할 수 없음(이동 차단)',
+     MAP_UNVERIFIED: '검증되지 않은 지도(이동 차단) · 등록·조회·표시만 가능',
++    MAP_VERIFICATION_UNPROVEN: '승인 근거를 확인할 수 없는 지도(이동 차단)',
+     MAP_VERIFICATION_NOT_REAL_SITE: '실차(또는 환경 미확인)용 검증을 확인할 수 없음 · 이동 차단',
+     REGISTRY_MAP_CHANGED: '선택한 지도와 등록 파일 해시가 다름(이동 차단) · 다시 선택 필요',
+     REGISTRY_MAP_REVOKED: '검증이 폐기·거부된 지도(이동 차단)',
+@@ -88,6 +96,8 @@
+     ['CANCEL_UNCONFIRMED', '이전 목표의 종료가 확인되지 않았습니다'],
+     ['CENTRAL_STALE', 'Central 보고가 낡았습니다'], ['CENTRAL_OFFLINE', 'Central과 연결되지 않았습니다'],
+     ['EDGE_STALE', 'LIMO 보고가 낡았습니다'], ['EDGE_OFFLINE', 'LIMO와 연결되지 않았습니다'],
++    ['SAVED_MAP_MAP_VERIFICATION_UNPROVEN', 'VERIFIED 표시만으로는 주행하지 않습니다 · 서버 평가와 검토 승인 기록이 필요합니다'],
++    ['SAVED_MAP_GATE_PERMIT_UNAVAILABLE', '게이트가 지도 승인을 확인하는 기능이 아직 없어 저장 지도의 Arm·주행은 열지 않습니다'],
+     ['SAVED_MAP_MAP_UNVERIFIED', '검증되지 않은 지도입니다 · 등록·조회·표시만 가능하며 주행은 검증(VERIFIED) 뒤에만 엽니다'],
+     ['SAVED_MAP_MAP_VERIFICATION_NOT_REAL_SITE', '실차의 저장 지도 주행은 장소·로봇·지도까지 확인하는 검증이 아직 없어 열지 않습니다'],
+     ['SAVED_MAP_REGISTRY_MAP_REVOKED', '검증이 폐기·거부된 지도입니다 · 다른 지도를 선택해야 합니다'],
+@@ -401,7 +411,9 @@
+       evidenceNote.textContent = safety.note;
+       evidenceList.replaceChildren(...safety.items.map((i) => el('li', `${i.label}: ${i.ok ? '정상' : '차단 · ' + explainReason(i.code)}`, i.ok ? 'muted' : 'warn')));
+       place.textContent = locationLabel(robot, connected);
+-      mapping.textContent = mappingLabel(robot, connected);
++      const start = mappingStartText(robot, connected);
++      mapping.textContent = mappingLabel(robot, connected) + (start.note ? ' · ' + start.note : '');
++      buttons.mapping_start.textContent = start.label;
+       saveNote.textContent = saveTarget(getSelection ? getSelection() : null).note;
+       savedState.textContent = centralMapLabel(robot, connected);
+       const mayChange = Boolean(connected && !savedBusy && me && me.role === 'admin' && robot && robot.online && robot.lease && robot.lease.owner === me.name
+@@ -448,5 +460,5 @@
+     return { render, tracker, stop: () => clearInterval(timer) };
+   }
+ 
+-  return { saveTarget, statusRows, mapStages, explainReason, safetyEvidence, locationLabel, OPS, STOP_OPS, SOFTWARE_STOP_NOTICE, createCancelRequester, newCancelId, centralMapLabel, cancelState, mappingLabel, motionSummary, readiness, evaluate, describe, createTracker, mount };
++  return { saveTarget, statusRows, mapStages, explainReason, safetyEvidence, locationLabel, OPS, STOP_OPS, SOFTWARE_STOP_NOTICE, createCancelRequester, newCancelId, centralMapLabel, cancelState, mappingLabel, mappingStartText, motionSummary, readiness, evaluate, describe, createTracker, mount };
+ });

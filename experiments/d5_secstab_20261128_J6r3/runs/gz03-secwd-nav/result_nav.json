@@ -1,0 +1,113 @@
+{
+ "scenario": "nav",
+ "summary": {
+  "PASS": 12,
+  "FAIL": 2
+ },
+ "checks": [
+  {
+   "name": "watchdog_authorized_before_scenario",
+   "status": "PASS",
+   "detail": "{'output_topic': '/cmd_vel_raw', 'output_gid': 'e3c8cce79c2d42a851afd8e1000011030000000000000000', 'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'ready_to_submit': True, 'shutting_down': False, 'boot_id': '3d97ae7c1e064598b36412035e91222b', 'trips': 0, 'heartbeat_age_s': 0.058, 'gate_status_age_s': 0.087, 'control_loop_age_s': 0.038, 'agent_boot_id': '77786b182cb8449fb6a213122c541a80:25a54d955170', 'nav_active': None, 'nav_status_publishers': 1, 'nav_status_gid': 'f50903c221854c86363df783000014030000000000000000', 'nav_status_received': False, 'status_resubscriptions': 1"
+  },
+  {
+   "name": "saved_map_loaded",
+   "status": "PASS",
+   "detail": "{'map_id': 'd5gz-map', 'map_version': 'r690f8023d970fcf7', 'live': False, 'content_hash': 'c661fe9dab145d18'}"
+  },
+  {
+   "name": "saved_map_unknown_preserved",
+   "status": "PASS",
+   "detail": "{'unknown': 49958, 'free': 21780, 'occupied': 1268}"
+  },
+  {
+   "name": "localization_unconfirmed_before_initial_pose",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'NO_MAP_TF', 'age_s': 1000000000.0, 'pose': None}"
+  },
+  {
+   "name": "goal_rejected_without_localization",
+   "status": "PASS",
+   "detail": "('REJECTED', 'LOCALIZATION_INVALID:NO_MAP_TF')"
+  },
+  {
+   "name": "initial_pose_gives_unconfirmed_state",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'UNCONFIRMED', 'age_s': 0.05, 'pose': [-0.009, -0.0091, -0.0057]}"
+  },
+  {
+   "name": "goal_rejected_while_unconfirmed",
+   "status": "PASS",
+   "detail": "('REJECTED', 'LOCALIZATION_INVALID:UNCONFIRMED')"
+  },
+  {
+   "name": "confirm_with_wrong_map_rejected",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'UNCONFIRMED', 'age_s': 0.05, 'pose': [-0.009, -0.0091, -0.0057]}"
+  },
+  {
+   "name": "localization_confirmed",
+   "status": "PASS",
+   "detail": "{'ok': True, 'reason': 'OK', 'age_s': 0.05, 'pose': [-0.009, -0.0091, -0.0057]}"
+  },
+  {
+   "name": "no_motion_during_localization",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': 'LOCALIZATION_INVALID:UNCONFIRMED'}"
+  },
+  {
+   "name": "stale_map_version_rejected",
+   "status": "PASS",
+   "detail": "('REJECTED', 'MAP_VERSION_MISMATCH')"
+  },
+  {
+   "name": "saved_map_goal_succeeded",
+   "status": "FAIL",
+   "detail": "([], [0.0, 0.0, 0.0], [])"
+  },
+  {
+   "name": "cancel_moving_goal_canceled_and_stopped",
+   "status": "FAIL",
+   "detail": "(('SUCCEEDED', ''), '0 ms', True, [-0.009, -0.0091, -0.0057])"
+  }
+ ],
+ "results": {
+  "dd85be84e600": [
+   [
+    "REJECTED",
+    "LOCALIZATION_INVALID:NO_MAP_TF"
+   ]
+  ],
+  "d368efebcc78": [
+   [
+    "REJECTED",
+    "LOCALIZATION_INVALID:UNCONFIRMED"
+   ]
+  ],
+  "1ddd120d4adc": [
+   [
+    "REJECTED",
+    "MAP_VERSION_MISMATCH"
+   ]
+  ],
+  "000f30750c4c": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ]
+ }
+}

@@ -1,0 +1,50 @@
+--- candidates/motion_watchdog.deployed.py	2026-11-27 02:26:11.160898400 +0900
++++ ws/src/limo_robot_agent/limo_robot_agent/motion_watchdog.py	2026-11-27 02:38:55.499930018 +0900
+@@ -58,6 +58,7 @@
+ 
+ TERMINAL = (GoalStatus.STATUS_SUCCEEDED, GoalStatus.STATUS_CANCELED, GoalStatus.STATUS_ABORTED)
+ LOCKED, AUTHORIZED, FAILSAFE = 'LOCKED', 'MOTION_AUTHORIZED', 'FAILSAFE'
++GATE_PENDING_GRACE_S = 2.0   # 래치 전 STALL_PENDING 유지 상한[s] (Gate confirm 1.5 s + 여유) — 2026-11-27 수정 후보
+ STATUS_TOPIC = '/navigate_to_pose/_action/status'
+ 
+ 
+@@ -281,14 +282,37 @@
+         generation = (boot, epoch) if valid else None
+         changed = self.gate_generation is not None and generation != self.gate_generation
+         self.gate_generation = generation
+-        self.gate_healthy = bool(valid and status.get('state') == 'NORMAL'
+-                                 and status.get('fault_latched') is False)
++        normal = bool(valid and status.get('state') == 'NORMAL' and status.get('fault_latched') is False)
++        tolerated = self._tolerate_stall_pending(status, valid, changed)    # 항상 호출: PENDING 이 아니면 시작 시각을 지운다
++        self.gate_healthy = normal or tolerated
+         if self.state == AUTHORIZED and (not self.gate_healthy or changed):
+             self.to(FAILSAFE, 'SAFETY_GATE_GENERATION_CHANGED' if changed and self.gate_healthy
+                     else 'SAFETY_GATE_NOT_NORMAL')
+             self.idle_proof_t = None
+             self._publish_zero()
+ 
++    def _tolerate_stall_pending(self, status, valid, changed):
++        """래치 전 STALL_PENDING 을 짧게만 '정상 유지'로 본다(2026-11-27 수정 후보, 실차 적용 전 검토 필요).
++
++        배경: Safety Gate 는 명령과 LiDAR 추정 속도가 어긋나면 STALL_PENDING(확인 중)으로 들어가 confirm_duration(1.5 s)
++        동안 판단하고, 어긋남이 풀리면 NORMAL 로 돌아간다. 이 동안 Gate 는 명령을 계속 통과시킨다. 11/19 실차 주행 bag 에서는
++        505 s 동안 61회 PENDING 이 모두 0.1~0.3 s 안에 NORMAL 로 복귀했다. 기존 코드는 PENDING 한 번에 FAILSAFE 로 가서
++        자동 맵핑 세션이 가속 직후 끝났다.
++        안전 근거: ① *이미 MOTION_AUTHORIZED 이고 직전까지 정상*일 때만 ② fault_latched False·cmd_blocked False·세대 불변
++        ③ GATE_PENDING_GRACE_S(2.0 s = Gate 확인 1.5 s + 여유) 이내만. 실제 stall 은 Gate 가 1.5 s 뒤 STALL_LATCHED 로 잠그고
++        (Gate 출력 0), 그 즉시 여기서도 비정상이 된다. 잠금·재무장·다른 fault 에는 영향이 없다."""
++        pending = bool(valid and status.get('state') == 'STALL_PENDING' and status.get('fault_latched') is False
++                       and status.get('cmd_blocked') is False)
++        if not pending or changed:
++            self.gate_pending_since = None
++            return False
++        now = time.monotonic()
++        if getattr(self, 'gate_pending_since', None) is None:
++            if self.state != AUTHORIZED or not self.gate_healthy:
++                return False
++            self.gate_pending_since = now
++        return self.state == AUTHORIZED and now - self.gate_pending_since <= GATE_PENDING_GRACE_S
++
+     def gate_fault(self, now):
+         if self.gate_t is None:
+             return 'NO_GATE_STATUS_YET'

@@ -1,0 +1,60 @@
+{
+ "scenario": "i1_stallrot",
+ "summary": {
+  "PASS": 6,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "i1_view_online",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "rearm_via_web_api",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_fbdb2788a9f1', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 6d6318c9c0dc'})"
+  },
+  {
+   "name": "rot-out_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail': None}, 'central_session_changed': Fals\")"
+  },
+  {
+   "name": "rot_first_mission_accepted",
+   "status": "PASS",
+   "detail": "m_cad73ba266ea"
+  },
+  {
+   "name": "rot_normal_motion_completes_without_latch",
+   "status": "PASS",
+   "detail": "('SUCCEEDED', 'SUCCEEDED')"
+  },
+  {
+   "name": "rot_in_place_command_seen",
+   "status": "FAIL",
+   "detail": "(409, 0)"
+  }
+ ],
+ "results": {
+  "c_e78f4d0d8bfe": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ]
+ }
+}

@@ -1,0 +1,352 @@
+{
+ "scenario": "A",
+ "results": [
+  [
+   "ready",
+   true,
+   "({'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.06}, 'VALID', None)"
+  ],
+  [
+   "S1_auto_confirmed_without_input",
+   true,
+   "({'status': 'CONFIRMED', 'detail': 'AMCL pose + scan/map match + re-verification confirmed', 'ratio': 0.975, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'VALID', 'need': None, 'gate': ('VALID', ''), 'err': (0.04, 0.2)}, {'status': 'CONFIRMED', 'detail': 'AMCL pose"
+  ],
+  [
+   "S1_no_motion_no_authority_without_mission",
+   true,
+   "0"
+  ],
+  [
+   "S1_new_mission_accepted",
+   true,
+   "(201, (None, None), {'status': 'CONFIRMED', 'detail': 'AMCL pose + scan/map match + re-verification confirmed', 'ratio': 0.975, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'VALID', 'need': None, 'gate': ('VALID', ''), 'err': (0.04, 0.2)})"
+  ],
+  [
+   "S1_arrived_in_model",
+   true,
+   "('SUCCEEDED', 0.17)"
+  ],
+  [
+   "S5_foreign_wrong_pose_drops_confirmation",
+   true,
+   "{'status': 'WAIT_INITIAL_POSE', 'detail': 'unknown /initialpose received; set the initial pose again', 'ratio': 0.857, 'source': None, 'refused': 'another /initialpose publisher moved AMCL', 'note': 'unknown /initialpose received; set the initial pose again', 'search': (None, 0), 'inputs': 'VALID', "
+  ],
+  [
+   "S5_mission_refused",
+   true,
+   "((True, (409, ('localization_not_confirmed', 'localization on the loaded map is not CONFIRMED'))), {'status': 'WAIT_INITIAL_POSE', 'detail': 'unknown /initialpose received; set the initial pose again', 'ratio': 0.857, 'source': None, 'refused': 'another /initialpose publisher moved AMCL', 'note': 'u"
+  ],
+  [
+   "S5_recovers_by_new_search_and_never_confirms_wrong",
+   true,
+   "([], {'status': 'CONFIRMED', 'detail': 'AMCL pose + scan/map match + re-verification confirmed', 'ratio': 0.902, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'VALID', 'need': None, 'gate': ('VALID', ''), 'err': (0.01, 1.5)})"
+  ],
+  [
+   "S5_no_motion",
+   true,
+   "0"
+  ],
+  [
+   "S6_old_stamp_foreign_pose_also_drops",
+   true,
+   "{'status': 'WAIT_INITIAL_POSE', 'detail': 'unknown /initialpose received; set the initial pose again', 'ratio': 0.893, 'source': None, 'refused': 'another /initialpose publisher moved AMCL', 'note': 'unknown /initialpose received; set the initial pose again', 'search': (None, 0), 'inputs': 'VALID', "
+  ],
+  [
+   "S6_unknown_search_id_refused",
+   true,
+   "(409, ('candidates_not_current', 'the candidate list changed or expired; look at the new one'))"
+  ],
+  [
+   "S6_reconfirms_only_truth",
+   true,
+   "([], {'status': 'CONFIRMED', 'detail': 'AMCL pose + scan/map match + re-verification confirmed', 'ratio': 1.0, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'VALID', 'need': None, 'gate': ('VALID', ''), 'err': (0.02, 0.1)})"
+  ],
+  [
+   "S6_eye_check_refused_when_not_waiting",
+   true,
+   "(409, ('map_version_mismatch', 'this check was made on a different map version'))"
+  ],
+  [
+   "S6_no_motion",
+   true,
+   "0"
+  ],
+  [
+   "S7_wrong_map_not_confirmed",
+   true,
+   "{'status': 'WAIT_INITIAL_POSE', 'detail': 'map loaded; set the initial pose', 'ratio': None, 'source': None, 'refused': None, 'note': None, 'search': ('TOO_MANY', 0), 'inputs': 'VALID', 'need': None, 'gate': ('VALID', ''), 'err': None}"
+  ],
+  [
+   "S7_candidate_from_previous_map_session_refused",
+   true,
+   "(409, ('candidates_not_current', 'the candidate list changed or expired; look at the new one'))"
+  ],
+  [
+   "S7_true_coordinates_on_wrong_map_not_confirmed",
+   true,
+   "(202, {'status': 'WAIT_INITIAL_POSE', 'detail': 'position not confirmed: re-verification failed: AMCL moved away from the chosen position', 'ratio': 0.713, 'source': None, 'refused': 're-verification failed: AMCL moved away from the chosen position', 'note': 'position not confirmed: re-verification "
+  ],
+  [
+   "S7_mission_refused",
+   true,
+   "(True, (409, ('localization_not_confirmed', 'localization on the loaded map is not CONFIRMED')))"
+  ],
+  [
+   "S7_no_motion",
+   true,
+   "0"
+  ],
+  [
+   "S8_pre_confirmed",
+   true,
+   "{'status': 'CONFIRMED', 'detail': 'AMCL pose + scan/map match + re-verification confirmed', 'ratio': 1.0, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'VALID', 'need': None, 'gate': ('VALID', ''), 'err': (0.03, 0.3)}"
+  ],
+  [
+   "S8_mission_running",
+   true,
+   "(201, (None, None))"
+  ],
+  [
+   "S8_input_loss_invalidates",
+   true,
+   "{'status': 'WAIT_INITIAL_POSE', 'detail': 'localization input lost; set the initial pose again', 'ratio': 1.0, 'source': None, 'refused': None, 'note': 'localization input lost; set the initial pose again', 'search': (None, 0), 'inputs': 'INVALID', 'need': 'NEW_INITIAL_POSE', 'gate': ('INVALID', 'NE"
+  ],
+  [
+   "S8_output_stops",
+   true,
+   "{'last_nonzero_s': 0.36, 'observed_s': 6, 'still_publishing': True, 'quiet_tail': True}"
+  ],
+  [
+   "S8_pose_during_outage_refused_by_server",
+   true,
+   "(409, ('inputs_not_healthy', 'sensor input is not healthy; a position given now would be discarded'))"
+  ],
+  [
+   "S8_direct_initialpose_during_outage_keeps_invalid",
+   true,
+   "{'status': 'WAIT_INITIAL_POSE', 'detail': 'localization input lost; set the initial pose again', 'ratio': 1.0, 'source': None, 'refused': None, 'note': 'localization input lost; set the initial pose again', 'search': (None, 0), 'inputs': 'INVALID', 'need': 'NEW_INITIAL_POSE', 'gate': ('INVALID', 'NE"
+  ],
+  [
+   "S8_safety_reset_refused",
+   true,
+   "(False, 'FAULT_PRESENT:odom:STALE,localization:INVALID')"
+  ],
+  [
+   "S8_inputs_back_but_still_invalid",
+   true,
+   "{'status': 'WAIT_INITIAL_POSE', 'detail': 'localization input lost; set the initial pose again', 'ratio': 1.0, 'source': None, 'refused': None, 'note': 'localization input lost; set the initial pose again', 'search': (None, 0), 'inputs': 'INVALID', 'need': 'NEW_INITIAL_POSE', 'gate': ('INVALID', 'NE"
+  ],
+  [
+   "S8_waits_for_eye_check_after_auto_relocalization",
+   true,
+   "{'status': 'UNCONFIRMED_AFTER_INPUT_LOSS', 'detail': '입력 단절 뒤 위치 미복구: OPERATOR_CHECK (AMCL 상태 CONFIRMED)', 'ratio': 1.0, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'INVALID', 'need': 'OPERATOR_CHECK', 'gate': ('INVALID', 'OPERATOR_CHECK'), 'err': (0.02, 0.1)}"
+  ],
+  [
+   "S8_relocalized_pose_is_truth",
+   true,
+   "(0.02, 0.1)"
+  ],
+  [
+   "S5b_foreign_pose_during_invalid_does_not_unlock",
+   true,
+   "{'status': 'CONVERGING', 'detail': 'initial pose sent', 'ratio': 1.0, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'INVALID', 'need': 'AMCL_CONFIRM', 'gate': ('INVALID', 'AMCL_CONFIRM'), 'err': (0.04, 0.5)}"
+  ],
+  [
+   "S5b_reset_refused",
+   true,
+   "(False, 'FAULT_PRESENT:localization:INVALID')"
+  ],
+  [
+   "S5b_returns_to_eye_wait",
+   true,
+   "{'status': 'UNCONFIRMED_AFTER_INPUT_LOSS', 'detail': '입력 단절 뒤 위치 미복구: OPERATOR_CHECK (AMCL 상태 CONFIRMED)', 'ratio': 1.0, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'INVALID', 'need': 'OPERATOR_CHECK', 'gate': ('INVALID', 'OPERATOR_CHECK'), 'err': (0.02, 0.8)}"
+  ],
+  [
+   "S5c_foreign_even_correct_pose_does_not_unlock",
+   true,
+   "{'status': 'CONVERGING', 'detail': 'pose and match OK; re-verifying with fresh scans', 'ratio': 1.0, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'INVALID', 'need': 'AMCL_CONFIRM', 'gate': ('INVALID', 'AMCL_CONFIRM'), 'err': (0.02, 0.1)}"
+  ],
+  [
+   "S5c_returns_to_eye_wait",
+   true,
+   "{'status': 'UNCONFIRMED_AFTER_INPUT_LOSS', 'detail': '입력 단절 뒤 위치 미복구: OPERATOR_CHECK (AMCL 상태 CONFIRMED)', 'ratio': 0.848, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'INVALID', 'need': 'OPERATOR_CHECK', 'gate': ('INVALID', 'OPERATOR_CHECK'), 'err': (0.04, 1.4)}"
+  ],
+  [
+   "S9_input_loss_invalidates",
+   true,
+   "{'status': 'UNCONFIRMED_AFTER_INPUT_LOSS', 'detail': '입력 단절 뒤 위치 미복구: OPERATOR_CHECK (AMCL 상태 CONFIRMED)', 'ratio': 0.848, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'INVALID', 'need': 'OPERATOR_CHECK', 'gate': ('INVALID', 'OPERATOR_CHECK'), 'err': (0.04, 1.4)}"
+  ],
+  [
+   "S9_inputs_back_but_still_invalid",
+   true,
+   "{'status': 'WAIT_INITIAL_POSE', 'detail': 'localization input lost; set the initial pose again', 'ratio': 0.135, 'source': None, 'refused': None, 'note': 'localization input lost; set the initial pose again', 'search': (None, 0), 'inputs': 'INVALID', 'need': 'NEW_INITIAL_POSE', 'gate': ('INVALID', '"
+  ],
+  [
+   "S9_eye_check_from_previous_session_refused",
+   true,
+   "(409, ('nothing_to_check', 'no position is waiting for a check (or the report is stale / inputs unhealthy)'))"
+  ],
+  [
+   "S9_old_location_request_accepted_as_request_only",
+   true,
+   "(202, (None, None), 10)"
+  ],
+  [
+   "S9_old_location_after_move_fails_verification",
+   true,
+   "(202, (None, None), [], {'status': 'CONVERGING', 'detail': 'converging: match 0.32, cov ok True', 'ratio': 0.316, 'source': 'manual', 'refused': None, 'note': 'verification needs a stationary robot and fresh scans', 'search': (None, 0), 'inputs': 'INVALID', 'need': 'AMCL_CONFIRM', 'gate': ('INVALID'"
+  ],
+  [
+   "S9_still_invalid_or_waiting",
+   true,
+   "{'status': 'CONVERGING', 'detail': 'converging: match 0.32, cov ok True', 'ratio': 0.316, 'source': 'manual', 'refused': None, 'note': 'verification needs a stationary robot and fresh scans', 'search': (None, 0), 'inputs': 'INVALID', 'need': 'AMCL_CONFIRM', 'gate': ('INVALID', 'AMCL_CONFIRM'), 'err'"
+  ],
+  [
+   "S10_relocalizes_after_move",
+   true,
+   "{'status': 'UNCONFIRMED_AFTER_INPUT_LOSS', 'detail': '입력 단절 뒤 위치 미복구: OPERATOR_CHECK (AMCL 상태 CONFIRMED)', 'ratio': 1.0, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'INVALID', 'need': 'OPERATOR_CHECK', 'gate': ('INVALID', 'OPERATOR_CHECK'), 'err': (0.02, 0.3)}"
+  ],
+  [
+   "S10_reset_refused_before_eye_check",
+   true,
+   "(False, 'FAULT_PRESENT:localization:INVALID')"
+  ],
+  [
+   "S10_mission_refused_before_eye_check",
+   true,
+   "(True, (409, ('robot_not_ready', 'mission refused: SAFETY_LATCHED')))"
+  ],
+  [
+   "M_stages_separate_before_check",
+   true,
+   "{'link': 'ok', 'sensor': 'ok', 'match': 'wait', 'human': 'wait', 'session': 'ok', 'permit': 'wait'}"
+  ],
+  [
+   "M_positive_control_session_offered",
+   true,
+   "{'action': 'POSE_CHECK', 'session_id': 'd71bf7288ca34e7362f7', 'map_version_id': 'sel-A#6158fd8b13dc', 'seq': 11, 'boot': '5456a48b5be4', 'loc_epoch': 2, 'stamp': '1796329351154562643'}"
+  ],
+  [
+   "M_check_for_other_map_refused",
+   true,
+   "(409, ('map_version_mismatch', 'this check was made on a different map version'))"
+  ],
+  [
+   "M_check_for_other_session_refused",
+   true,
+   "(409, ('recovery_session_changed', 'the shown position belongs to an earlier recovery session; look again'))"
+  ],
+  [
+   "M_viewer_check_refused",
+   true,
+   "(403, ('forbidden', 'role may not create or cancel missions'))"
+  ],
+  [
+   "M_check_with_wrong_lease_epoch_refused",
+   true,
+   "(409, ('lease_required', 'current owner and epoch required'))"
+  ],
+  [
+   "S10_eye_check_with_wrong_stamp_refused",
+   true,
+   "(409, ('recovery_session_changed', 'the shown position belongs to an earlier recovery session; look again'))"
+  ],
+  [
+   "S10_eye_check_accepted",
+   true,
+   "(202, (None, None), {'action': 'POSE_CHECK', 'session_id': 'd71bf7288ca34e7362f7', 'map_version_id': 'sel-A#6158fd8b13dc', 'seq': 11, 'boot': '5456a48b5be4', 'loc_epoch': 2, 'stamp': '1796329351154562643'})"
+  ],
+  [
+   "M_check_alone_keeps_safety_latched",
+   true,
+   "{'state': 'LATCHED', 'latched': True, 'reason': 'odom:STALE', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.07}"
+  ],
+  [
+   "M_immediate_duplicate_refused",
+   true,
+   "(409, ('duplicate_request', 'this recovery session was already checked; wait for the result'))"
+  ],
+  [
+   "S10_gate_valid_and_confirmed",
+   true,
+   "{'status': 'CONFIRMED', 'detail': 'AMCL pose + scan/map match + re-verification confirmed', 'ratio': 1.0, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'VALID', 'need': None, 'gate': ('VALID', ''), 'err': (0.02, 0.3)}"
+  ],
+  [
+   "S10_still_no_motion_before_reset_and_new_mission",
+   true,
+   "({'state': 'LATCHED', 'latched': True, 'reason': 'odom:STALE', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.08}, 0)"
+  ],
+  [
+   "M_used_check_cannot_be_replayed",
+   true,
+   "(409, ('nothing_to_check', 'no position is waiting for a check (or the report is stale / inputs unhealthy)'))"
+  ],
+  [
+   "S10_old_mission_not_resumed",
+   true,
+   "('m_9839b7a00918', 'CANCELED')"
+  ],
+  [
+   "S10_operator_reset_accepted",
+   true,
+   "(True, 'RESET_TO_INIT')"
+  ],
+  [
+   "S10_reset_alone_does_not_move",
+   true,
+   "0"
+  ],
+  [
+   "S10_new_mission_accepted",
+   true,
+   "(201, (None, None), {'status': 'CONFIRMED', 'detail': 'AMCL pose + scan/map match + re-verification confirmed', 'ratio': 1.0, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'VALID', 'need': None, 'gate': ('VALID', ''), 'err': (0.02, 0.3)})"
+  ],
+  [
+   "S10_arrived_in_model",
+   true,
+   "('SUCCEEDED', 0.09)"
+  ],
+  [
+   "no_collision_in_model",
+   true,
+   ""
+  ],
+  [
+   "no_motor_topic_publisher",
+   true,
+   "0"
+  ]
+ ],
+ "info": {
+  "S10_before": {
+   "status": "UNCONFIRMED_AFTER_INPUT_LOSS",
+   "detail": "입력 단절 뒤 위치 미복구: OPERATOR_CHECK (AMCL 상태 CONFIRMED)",
+   "ratio": 1.0,
+   "source": "auto",
+   "refused": null,
+   "note": null,
+   "search": [
+    null,
+    0
+   ],
+   "inputs": "INVALID",
+   "need": "OPERATOR_CHECK",
+   "gate": [
+    "INVALID",
+    "OPERATOR_CHECK"
+   ],
+   "err": [
+    0.02,
+    0.3
+   ]
+  },
+  "S10_stages_before_check": {
+   "link": "ok",
+   "sensor": "ok",
+   "match": "wait",
+   "human": "wait",
+   "session": "ok",
+   "permit": "wait"
+  }
+ }
+}

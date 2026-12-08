@@ -1,0 +1,697 @@
+{
+  "run_id": "20261105_234830_B2_2a6d5f",
+  "scenario": "B2",
+  "spawn_world_pose": [
+    0.0,
+    -0.4,
+    0.05,
+    1.5708
+  ],
+  "input_sha256": {
+    "world": "128a8d21738f68b6a7758196e3b10cf3ce17bbc6d3a66783ce3b30c8bfabe76d",
+    "model": "fc88d01798beaff493d8db310452343a813d2aff6a5339e9083f3a3aad8f8bd2",
+    "runner": "ef97b041a4be3126971b703b1c64b8c0b2bc343b704d8a78624608616a2a0716",
+    "metrics": "263f545180a9e4339f215e9f43eb4157482d039d134f993b9d17c4cebfd37b26",
+    "urdf": "0a57d934d4be29a6adc5b4139e36d5f11abce4640b53c6561efd426a71b13ad8"
+  },
+  "provenance": {
+    "prefix": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/mapping_goal_journal_20261105/ws/install/limo_auto_mapping",
+    "server_import": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/mapping_goal_journal_20261105/ws/build/limo_auto_mapping/limo_auto_mapping/server.py",
+    "explorer_import": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/mapping_goal_journal_20261105/ws/build/limo_auto_mapping/limo_auto_mapping/explorer.py",
+    "source_sha256": {
+      "package.xml": "82f9534ca1745ab33260af1881ba33a2ab94129e04f36af7402f8ee9a2e3f634",
+      "setup.py": "cddf03f3f2f2efe434630071d6a1f77485a182d350cf0bf713640221d090abb6",
+      "UPSTREAM_LICENSE": "e367066f53f3bc9deeeeb66634d9db04bd9bf0de2cbee1c771c91b2f252b63e6",
+      "setup.cfg": "0d5812864ccb3596ff2e991233486e9259510970b10c9892fd40d279e623a206",
+      "config/explore.yaml": "24b3b03fd3e94d4ec13117e0576f6f5742ceabce90598e8b6827ea1d73feced3",
+      "config/nav2_mapping_slow.yaml": "52d6ed59d1483d56e0faac0265b5105d8ebe41383168b17f2417e46d1d62bb31",
+      "config/relocalization.yaml": "7a538457af49c08a35466eb1004eb348de6a6ef6c6a5840edf5b85c281991646",
+      "limo_auto_mapping/server.py": "cea0685e7fd62b153305f58f24baee6abe9f6ab19de10d1d3c968e72e2f59f68",
+      "limo_auto_mapping/localization.py": "fb584982646b9f5710aee4273940ed4bf26bff5271145fb580c182029b4b0864",
+      "limo_auto_mapping/selection.py": "137c095323b52802f8d07397fe0ffc4711b1be6bb31806565df002dea674cb19",
+      "limo_auto_mapping/frontier.py": "2ae29b89a69bf12684c9af9503e9f5ac75ba2714d8b7b3ae2e80808e1f6b7ee6",
+      "limo_auto_mapping/policy.py": "1e6159e00bbfd7e2d693009b4b04c527b43b77ad55e7e62c2d135050def80d27",
+      "limo_auto_mapping/explorer.py": "4b8870bb41e57fc7468d84d4593caefeb0721a1d388049f799240f7786cf4fd6",
+      "limo_auto_mapping/resume.py": "b0ee13572d20140a513561ff38adc618cb7be4cb3c5434941591607a73e7fd91",
+      "limo_auto_mapping/journal.py": "d2f6ae905bc76b78c3a851ad83a0f3eab48c2e69bd25d2f406312030b4c6521d",
+      "limo_auto_mapping/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "resource/limo_auto_mapping": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "launch/auto_mapping.launch.py": "4f7fc16fa285c2cccd7f799cdc028ed628da296e810cc7b9478b77d1f6965272",
+      "launch/auto_resume.launch.py": "2b5b8994bbd87c7eac458194ec28e049ed403afef70743532ebda2a7d6d892fd"
+    }
+  },
+  "external_limit_sec": 125.0,
+  "ros_domain_id": "97",
+  "ign_partition": "limo_audit_journal_fixed_B2_20261105",
+  "action_accepted": true,
+  "action_result": {
+    "status": 6,
+    "success": false,
+    "exploration_complete": false,
+    "message": "Partial map saved; remaining or exhausted frontiers; coverage not complete",
+    "margin_retried": false,
+    "posegraph_prefix": "/home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_05/07_목표선택_종료기록/records/runs/20261105_234830_B2_2a6d5f/map_output",
+    "termination_reason": "FRONTIERS_EXHAUSTED",
+    "summary_path": "/home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_05/07_목표선택_종료기록/records/runs/20261105_234830_B2_2a6d5f/map_output.session.json",
+    "event_log_path": "/home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_05/07_목표선택_종료기록/records/runs/20261105_234830_B2_2a6d5f/map_output.events.jsonl",
+    "explorer_log_path": "/home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_05/07_목표선택_종료기록/records/runs/20261105_234830_B2_2a6d5f/map_output.explorer.log"
+  },
+  "tester_cancel": null,
+  "dynamic_obstacle": {
+    "created": false,
+    "removed": false
+  },
+  "dynamic_mode": "persistent",
+  "condition_created": "model_world_loaded",
+  "failure_observations": [],
+  "system_response": "not_evaluated",
+  "error": null,
+  "initial_world_pose_error_m": 0.0,
+  "initial_center_cost": 0,
+  "measured_parameters": {
+    "controller": {
+      "FollowPath.max_vel_x": 0.1,
+      "FollowPath.max_vel_theta": 0.4,
+      "FollowPath.max_speed_xy": 0.1,
+      "FollowPath.trans_stopped_velocity": 0.02
+    },
+    "smoother": {
+      "max_velocity": [
+        0.1,
+        0.0,
+        0.4
+      ],
+      "min_velocity": [
+        -0.1,
+        0.0,
+        -0.4
+      ]
+    },
+    "global_costmap": {
+      "robot_radius": 0.19,
+      "inflation_layer.inflation_radius": 0.3
+    }
+  },
+  "monitor_elapsed_sec": 104.25220928499766,
+  "process_exit": [
+    {
+      "name": "world_pose_capture",
+      "exit_code": 0
+    },
+    {
+      "name": "gazebo",
+      "exit_code": 0
+    },
+    {
+      "name": "robot_state",
+      "exit_code": 0
+    },
+    {
+      "name": "bridge",
+      "exit_code": 0
+    },
+    {
+      "name": "spawn",
+      "exit_code": 0
+    },
+    {
+      "name": "mapping",
+      "exit_code": 0
+    }
+  ],
+  "commands": [
+    {
+      "name": "world_pose_capture",
+      "argv": [
+        "ign",
+        "topic",
+        "-e",
+        "--json-output",
+        "-t",
+        "/world/mc3f_world/pose/info"
+      ],
+      "pid": 245366
+    },
+    {
+      "name": "gazebo",
+      "argv": [
+        "ign",
+        "gazebo",
+        "-r",
+        "-s",
+        "-v",
+        "3",
+        "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/failure_measurement_audit_20261105/worlds/world_scenario_b_desk.sdf"
+      ],
+      "pid": 245368
+    },
+    {
+      "name": "robot_state",
+      "argv": [
+        "ros2",
+        "run",
+        "robot_state_publisher",
+        "robot_state_publisher",
+        "--ros-args",
+        "--params-file",
+        "/home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_05/07_목표선택_종료기록/records/runs/20261105_234830_B2_2a6d5f/robot_state_params.yaml"
+      ],
+      "pid": 245369
+    },
+    {
+      "name": "bridge",
+      "argv": [
+        "ros2",
+        "run",
+        "ros_gz_bridge",
+        "parameter_bridge",
+        "/clock@rosgraph_msgs/msg/Clock[ignition.msgs.Clock",
+        "/cmd_vel@geometry_msgs/msg/Twist]ignition.msgs.Twist",
+        "/scan@sensor_msgs/msg/LaserScan[ignition.msgs.LaserScan",
+        "/odom@nav_msgs/msg/Odometry[ignition.msgs.Odometry",
+        "/tf@tf2_msgs/msg/TFMessage[ignition.msgs.Pose_V",
+        "/joint_states@sensor_msgs/msg/JointState[ignition.msgs.Model",
+        "/imu@sensor_msgs/msg/Imu[ignition.msgs.IMU",
+        "/audit/contacts@ros_gz_interfaces/msg/Contacts[ignition.msgs.Contacts",
+        "/model/limo/pose@tf2_msgs/msg/TFMessage[ignition.msgs.Pose_V",
+        "/world/mc3f_world/pose/info@tf2_msgs/msg/TFMessage[ignition.msgs.Pose_V"
+      ],
+      "pid": 245370
+    },
+    {
+      "name": "spawn",
+      "argv": [
+        "ros2",
+        "run",
+        "ros_gz_sim",
+        "create",
+        "-world",
+        "mc3f_world",
+        "-file",
+        "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/failure_measurement_audit_20261105/models/limo_instrumented.sdf",
+        "-name",
+        "limo",
+        "-x",
+        "0.0",
+        "-y",
+        "-0.4",
+        "-z",
+        "0.05",
+        "-Y",
+        "1.5708"
+      ],
+      "pid": 245371
+    },
+    {
+      "name": "mapping",
+      "argv": [
+        "ros2",
+        "launch",
+        "limo_auto_mapping",
+        "auto_mapping.launch.py",
+        "nav2_profile:=slow",
+        "use_sim_time:=true"
+      ],
+      "pid": 245481
+    }
+  ],
+  "world_trajectory": {
+    "samples": 6260,
+    "displacement_m": 0.00021148816517419793,
+    "cumulative_distance_m": 0.00030220314725791893,
+    "first": {
+      "stamp_ns": 1000000,
+      "x": 0,
+      "y": -0.4,
+      "z": 0.049990200000000005,
+      "yaw": 1.570800000000001,
+      "parent": "Gazebo world pose/info",
+      "child": "limo",
+      "timestamp_source": "Pose_V.header.stamp"
+    },
+    "last": {
+      "stamp_ns": 106517000000,
+      "x": 6.845854973835226e-06,
+      "y": -0.3997886226637541,
+      "z": 0.045000004341316166,
+      "yaw": 1.5708457490680217,
+      "parent": "Gazebo world pose/info",
+      "child": "limo",
+      "timestamp_source": "Pose_V.header.stamp"
+    }
+  },
+  "contact_messages_received": 207001,
+  "contact_unique_timestamps": 103509,
+  "contact_pairs_seen": [
+    [
+      "limo::front_left_wheel_link::fl_wheel_collision",
+      "ground_plane::ground_plane_link::ground_collision"
+    ],
+    [
+      "limo::front_right_wheel_link::fr_wheel_collision",
+      "ground_plane::ground_plane_link::ground_collision"
+    ],
+    [
+      "limo::rear_left_wheel_link::rl_wheel_collision",
+      "ground_plane::ground_plane_link::ground_collision"
+    ],
+    [
+      "limo::rear_right_wheel_link::rr_wheel_collision",
+      "ground_plane::ground_plane_link::ground_collision"
+    ]
+  ],
+  "obstacle_contact_samples": 0,
+  "obstacle_contact_episodes": [],
+  "contact_status": "measured",
+  "wheel_slip": "not_measured",
+  "scan_properties": {
+    "frame": "laser_link",
+    "range_min": 0.10000000149011612,
+    "range_max": 10.0,
+    "angle_min": -3.141590118408203,
+    "angle_max": 3.141590118408203,
+    "beams": 360
+  },
+  "velocity_commands": {
+    "samples": 1520,
+    "maximum_abs_linear_x": 0.005263157894736842,
+    "maximum_abs_angular_z": 0.4
+  },
+  "explorer_events": [
+    {
+      "event": "candidate_summary",
+      "goal_id": 0,
+      "elapsed_sec": 1.2131024799964507,
+      "candidates": 1,
+      "available": 1,
+      "excluded": 0
+    },
+    {
+      "event": "candidate_ranking",
+      "goal_id": 0,
+      "elapsed_sec": 1.235523197996372,
+      "robot_yaw": 6.677083217583796e-30,
+      "candidates": [
+        {
+          "point": [
+            -0.5348497897637605,
+            0.3622122823181453
+          ],
+          "score": -7.069489995333118,
+          "base_score": -12.162125519716891,
+          "heading_error_rad": 2.5463177621918867,
+          "nearby_failures": 0,
+          "distance_m": 0.645958230129827
+        }
+      ],
+      "too_close": 0
+    },
+    {
+      "event": "path_probe_started",
+      "goal_id": 0,
+      "elapsed_sec": 1.236240819998784,
+      "target": [
+        -0.5348497897637605,
+        0.3622122823181453
+      ],
+      "probe_id": 1
+    },
+    {
+      "event": "path_probe_succeeded",
+      "goal_id": 0,
+      "elapsed_sec": 1.242081774995313,
+      "target": [
+        -0.5348497897637605,
+        0.3622122823181453
+      ],
+      "arrival_yaw": -2.356194490192345,
+      "path_points": 26
+    },
+    {
+      "event": "goal_sent",
+      "goal_id": 1,
+      "elapsed_sec": 1.2429036759931478,
+      "target": [
+        -0.5348497897637605,
+        0.3622122823181453
+      ],
+      "robot": [
+        6.654818114479027e-21,
+        1.7662079568221884e-49
+      ],
+      "initial_distance_m": 0.645958230129827,
+      "arrival_yaw": -2.356194490192345
+    },
+    {
+      "event": "goal_response",
+      "goal_id": 1,
+      "elapsed_sec": 1.245230365995667,
+      "accepted": true
+    },
+    {
+      "event": "cancel_requested",
+      "goal_id": 1,
+      "elapsed_sec": 26.422532626995235,
+      "reason": "progress_timeout",
+      "elapsed_without_progress_sec": 25.178792961
+    },
+    {
+      "event": "cancel_response",
+      "goal_id": 1,
+      "elapsed_sec": 26.425883435993455,
+      "canceling_goals": 1
+    },
+    {
+      "event": "goal_result",
+      "goal_id": 1,
+      "elapsed_sec": 26.437347562998184,
+      "nav2_status": 5,
+      "target": [
+        -0.5348497897637605,
+        0.3622122823181453
+      ],
+      "displacement_m": 0.00025789473687063677,
+      "pose_error": null,
+      "final_distance_m": 0.6461717831572177
+    },
+    {
+      "event": "goal_excluded",
+      "goal_id": 1,
+      "elapsed_sec": 26.439534933997493,
+      "target": [
+        -0.5348497897637605,
+        0.3622122823181453
+      ],
+      "is_failure": true,
+      "fails": 1,
+      "cooldown_sec": 10.0,
+      "retry_limit_reached": false
+    },
+    {
+      "event": "candidate_summary",
+      "goal_id": 1,
+      "elapsed_sec": 28.628165367998008,
+      "candidates": 1,
+      "available": 0,
+      "excluded": 1
+    },
+    {
+      "event": "candidate_summary",
+      "goal_id": 1,
+      "elapsed_sec": 30.827973856998142,
+      "candidates": 1,
+      "available": 0,
+      "excluded": 1
+    },
+    {
+      "event": "candidate_summary",
+      "goal_id": 1,
+      "elapsed_sec": 33.02774211099313,
+      "candidates": 1,
+      "available": 0,
+      "excluded": 1
+    },
+    {
+      "event": "candidate_summary",
+      "goal_id": 1,
+      "elapsed_sec": 35.228474416995596,
+      "candidates": 1,
+      "available": 0,
+      "excluded": 1
+    },
+    {
+      "event": "candidate_summary",
+      "goal_id": 1,
+      "elapsed_sec": 37.22856687499734,
+      "candidates": 1,
+      "available": 1,
+      "excluded": 0
+    },
+    {
+      "event": "candidate_ranking",
+      "goal_id": 1,
+      "elapsed_sec": 37.22949154799426,
+      "robot_yaw": -2.881390218424139e-05,
+      "candidates": [
+        {
+          "point": [
+            -0.5348497897637605,
+            0.3622122823181453
+          ],
+          "score": -4.068344122141089,
+          "base_score": -12.16148486063473,
+          "heading_error_rad": 2.5465703692468202,
+          "nearby_failures": 1,
+          "distance_m": 0.6461717831572148
+        }
+      ],
+      "too_close": 0
+    },
+    {
+      "event": "path_probe_started",
+      "goal_id": 1,
+      "elapsed_sec": 37.23029133199452,
+      "target": [
+        -0.5348497897637605,
+        0.3622122823181453
+      ],
+      "probe_id": 2
+    },
+    {
+      "event": "path_probe_succeeded",
+      "goal_id": 1,
+      "elapsed_sec": 37.23638125299476,
+      "target": [
+        -0.5348497897637605,
+        0.3622122823181453
+      ],
+      "arrival_yaw": -2.356194490192345,
+      "path_points": 26
+    },
+    {
+      "event": "goal_sent",
+      "goal_id": 2,
+      "elapsed_sec": 37.23711369099328,
+      "target": [
+        -0.5348497897637605,
+        0.3622122823181453
+      ],
+      "robot": [
+        0.0002578947368541985,
+        -2.5880477607547067e-09
+      ],
+      "initial_distance_m": 0.6461717831572148,
+      "arrival_yaw": -2.356194490192345
+    },
+    {
+      "event": "goal_response",
+      "goal_id": 2,
+      "elapsed_sec": 37.23891778899997,
+      "accepted": true
+    },
+    {
+      "event": "cancel_requested",
+      "goal_id": 2,
+      "elapsed_sec": 62.43174788199394,
+      "reason": "progress_timeout",
+      "elapsed_without_progress_sec": 25.193748694000533
+    },
+    {
+      "event": "cancel_response",
+      "goal_id": 2,
+      "elapsed_sec": 62.437044807993516,
+      "canceling_goals": 1
+    },
+    {
+      "event": "goal_result",
+      "goal_id": 2,
+      "elapsed_sec": 62.46075988099619,
+      "nav2_status": 5,
+      "target": [
+        -0.5348497897637605,
+        0.3622122823181453
+      ],
+      "displacement_m": 9.856026589245632e-14,
+      "pose_error": null,
+      "final_distance_m": 0.6461717831572964
+    },
+    {
+      "event": "goal_excluded",
+      "goal_id": 2,
+      "elapsed_sec": 62.463717416998406,
+      "target": [
+        -0.5348497897637605,
+        0.3622122823181453
+      ],
+      "is_failure": true,
+      "fails": 2,
+      "cooldown_sec": 10.0,
+      "retry_limit_reached": false
+    },
+    {
+      "event": "candidate_summary",
+      "goal_id": 2,
+      "elapsed_sec": 64.63712175199908,
+      "candidates": 1,
+      "available": 0,
+      "excluded": 1
+    },
+    {
+      "event": "candidate_summary",
+      "goal_id": 2,
+      "elapsed_sec": 66.63761718299793,
+      "candidates": 1,
+      "available": 0,
+      "excluded": 1
+    },
+    {
+      "event": "candidate_summary",
+      "goal_id": 2,
+      "elapsed_sec": 68.83916975899774,
+      "candidates": 1,
+      "available": 0,
+      "excluded": 1
+    },
+    {
+      "event": "candidate_summary",
+      "goal_id": 2,
+      "elapsed_sec": 70.85688428899448,
+      "candidates": 1,
+      "available": 0,
+      "excluded": 1
+    },
+    {
+      "event": "candidate_summary",
+      "goal_id": 2,
+      "elapsed_sec": 72.86401343199395,
+      "candidates": 1,
+      "available": 1,
+      "excluded": 0
+    },
+    {
+      "event": "candidate_ranking",
+      "goal_id": 2,
+      "elapsed_sec": 72.86491821899835,
+      "robot_yaw": -2.8813902292177995e-05,
+      "candidates": [
+        {
+          "point": [
+            -0.5348497897637605,
+            0.3622122823181453
+          ],
+          "score": -1.0683441221404397,
+          "base_score": -12.161484860634474,
+          "heading_error_rad": 2.546570369247017,
+          "nearby_failures": 2,
+          "distance_m": 0.6461717831572995
+        }
+      ],
+      "too_close": 0
+    },
+    {
+      "event": "path_probe_started",
+      "goal_id": 2,
+      "elapsed_sec": 72.86584739499813,
+      "target": [
+        -0.5348497897637605,
+        0.3622122823181453
+      ],
+      "probe_id": 3
+    },
+    {
+      "event": "path_probe_succeeded",
+      "goal_id": 2,
+      "elapsed_sec": 72.87280812499375,
+      "target": [
+        -0.5348497897637605,
+        0.3622122823181453
+      ],
+      "arrival_yaw": -2.356194490192345,
+      "path_points": 26
+    },
+    {
+      "event": "goal_sent",
+      "goal_id": 3,
+      "elapsed_sec": 72.87365102899639,
+      "target": [
+        -0.5348497897637605,
+        0.3622122823181453
+      ],
+      "robot": [
+        0.0002578947369564581,
+        -2.588047763700864e-09
+      ],
+      "initial_distance_m": 0.6461717831572995,
+      "arrival_yaw": -2.356194490192345
+    },
+    {
+      "event": "goal_response",
+      "goal_id": 3,
+      "elapsed_sec": 72.8754524209944,
+      "accepted": true
+    },
+    {
+      "event": "cancel_requested",
+      "goal_id": 3,
+      "elapsed_sec": 97.96076305999304,
+      "reason": "progress_timeout",
+      "elapsed_without_progress_sec": 25.08624500499718
+    },
+    {
+      "event": "cancel_response",
+      "goal_id": 3,
+      "elapsed_sec": 97.96286054499797,
+      "canceling_goals": 1
+    },
+    {
+      "event": "goal_result",
+      "goal_id": 3,
+      "elapsed_sec": 97.98734181199688,
+      "nav2_status": 5,
+      "target": [
+        -0.5348497897637605,
+        0.3622122823181453
+      ],
+      "displacement_m": 5.1477377069988086e-15,
+      "pose_error": null,
+      "final_distance_m": 0.6461717831573037
+    },
+    {
+      "event": "goal_excluded",
+      "goal_id": 3,
+      "elapsed_sec": 97.98892183699354,
+      "target": [
+        -0.5348497897637605,
+        0.3622122823181453
+      ],
+      "is_failure": true,
+      "fails": 3,
+      "cooldown_sec": 10.0,
+      "retry_limit_reached": true
+    },
+    {
+      "event": "candidate_summary",
+      "goal_id": 3,
+      "elapsed_sec": 100.16555440999946,
+      "candidates": 1,
+      "available": 0,
+      "excluded": 1
+    },
+    {
+      "event": "exploration_finished",
+      "goal_id": 3,
+      "elapsed_sec": 100.16652640299435,
+      "status": "frontiers_exhausted",
+      "reason": "frontiers_exhausted",
+      "detail": "",
+      "dispatched_goals": 3
+    }
+  ],
+  "saved_files": {
+    ".yaml": true,
+    ".pgm": true,
+    ".posegraph": true,
+    ".data": true
+  },
+  "completed_at_kst": "2026-11-05T23:50:21.101765+09:00"
+}

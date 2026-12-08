@@ -1,0 +1,20 @@
+{
+ "scenario": "wd_centralkill",
+ "summary": {
+  "PASS": 1,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "fleet_distributed_view_online",
+   "status": "PASS",
+   "detail": "['CENTRAL_BLOCKED:WAIT_EDGE_SESSION', 'LOCALIZATION_INVALID:NO_MAP_TF', 'MAP_UNAVAILABLE', 'COSTMAP_UNAVAILABLE', 'NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:edge_boot,edge_session,edge_epoch,map_id,map_version,arm_id', 'SAVED_MAP_LIVE_MAP_UNCONFIRMED']"
+  },
+  {
+   "name": "chain_ready_watchdog_authorized",
+   "status": "FAIL",
+   "detail": "{'wd': {'t': 1796014658.3422475, 'kind': 'wd', 'state': 'LOCKED', 'reason': 'AGENT_REPORTED_UNHEALTHY', 'last_fault': None, 'heartbeat_age_s': None, 'agent_boot_id': None, 'nav_active': None, 'forwarded': 0, 'boot_id': 'b9ca0f94615c4461b9cb5a397952b42c', 'ready_to_submit': False, 'trips': 0, 'rearms': 0, 'nav_status_publishers': 0, 'nav_status_gid': None, 'nav_status_received': False, 'status_resubscriptions': 0, 'agent_goal_uuids': [], 'foreign_goal_uuids': [], 'idle_proof_age_s': None, 'last_cancel_return_code': 1, 'cancel_requests': 32, 'cancel_empty': 0, 'cancel_nonempty': 0, 'cancel_rc_no"
+  }
+ ],
+ "results": {}
+}

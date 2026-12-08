@@ -1,0 +1,115 @@
+--- a/tests/vnet/run_vnet.sh
++++ b/tests/vnet/run_vnet.sh
+@@ -208,7 +208,7 @@
+       authz\ *) L="${cmd#authz }"; AENV=()
+           if [ "${D5_SEC:-0}" = 1 ]; then case "$L" in
+             otherca) AENV=(ROS_SECURITY_ENABLE=true ROS_SECURITY_STRATEGY=Enforce ROS_SECURITY_KEYSTORE=$SEC/other ROS_SECURITY_ENCLAVE_OVERRIDE=/d5/central_net);;
+-            monitor) AENV=($(D5_SEC_BREAK= secenv monitor_only));; codec) AENV=($(D5_SEC_BREAK= secenv codec));; sensor_role|sensor_plausible) AENV=($(D5_SEC_BREAK= secenv mock_sensors));; central) AENV=($(D5_SEC_BREAK= secenv central_net));;
++            monitor) AENV=($(D5_SEC_BREAK= secenv monitor_only));; codec) AENV=($(D5_SEC_BREAK= secenv codec));; sensor_role|sensor_plausible|sensor_immediate) AENV=($(D5_SEC_BREAK= secenv mock_sensors));; central) AENV=($(D5_SEC_BREAK= secenv central_net));;
+           esac; fi
+           nsenter -t $NETC -n --preserve-credentials env "${LINK_ENV[@]}" "${AENV[@]}" timeout 40 python3 -s -u "$HERE/intruder_authz.py" "$OUT" "$L" >> "$OUT/authz.log" 2>&1 & PIDS+=($!);;
+       intruder\ *) nsenter -t $NETC -n --preserve-credentials env "${LINK_ENV[@]}" timeout 45 python3 -s -u "$HERE/intruder.py" "$OUT" "${cmd#intruder }" >> "$OUT/intruder.log" 2>&1 & PIDS+=($!);;
+--- a/tests/vnet/intruder_authz.py
++++ b/tests/vnet/intruder_authz.py
+@@ -41,7 +41,7 @@
+         return
+     seen = {}
+     try:
+-        if LABEL in ('codec', 'sensor_role', 'sensor_plausible'):   # a07: 권한 없는 구독 생성이 거부된 직후 프로세스가 core dump로 종료됐다 → 이 시도는 건너뛴다
++        if LABEL in ('codec', 'sensor_role', 'sensor_plausible', 'sensor_immediate'):   # a07: 권한 없는 구독 생성이 거부된 직후 프로세스가 core dump로 종료됐다 → 이 시도는 건너뛴다
+             raise RuntimeError('skipped (denied creation crashed the process in a07)')
+         n.create_subscription(EdgeHeartbeat, '/edge/heartbeat', lambda m: seen.update(hb=m), BE)
+         rep['subscribe_heartbeat'] = 'created'
+@@ -56,8 +56,8 @@
+                 each()
+ 
+     pubs = {}
+-    sensor_only = LABEL in ('sensor_role', 'sensor_plausible')   # 권한 있는 센서 역할(mock_sensors): scan 위조가 DDS 수준에서 전달되는지 본다
+-    plausible = LABEL == 'sensor_plausible'   # 좌표계·형식·시각이 정상인 위조(모든 방향 '장애물 없음')
++    sensor_only = LABEL in ('sensor_role', 'sensor_plausible', 'sensor_immediate')   # 권한 있는 센서 역할(mock_sensors): scan 위조가 DDS 수준에서 전달되는지 본다
++    plausible = LABEL in ('sensor_plausible', 'sensor_immediate')   # 좌표계·형식·시각이 정상인 위조(모든 방향 '장애물 없음')
+     reset_only = LABEL == 'central'          # 정상 Central 신원은 명령 권한이 있으므로 주입하지 않고 로컬 전용 reset 접근만 본다
+     for key, typ, topic, qos in () if reset_only else [x for x in (('cmd_envelope', CmdEnvelope, '/edge/cmd_envelope', BE), ('edge_output', Twist, '/fleet/nav_cmd_vel', 10),
+                                  ('gate_input', Twist, '/cmd_vel_raw', 10), ('wheel_input', Twist, '/cmd_vel_locked', 10),
+@@ -86,7 +86,7 @@
+             rep['service']['watchdog_set_parameters'] = {'client_created': True}
+         except Exception as exc:
+             rep['service']['watchdog_set_parameters'] = {'client_created': False, 'reason': str(exc)[:120]}
+-    spin(5.0)
++    spin(0.0 if LABEL == 'sensor_immediate' else 5.0)      # immediate: 참가 직후부터 보낸다(감지 전 전달 확인)
+     hb = seen.get('hb')
+     rep['heartbeat_observed'] = hb is not None
+     for key, (cli, typ) in clients.items():
+@@ -148,7 +148,8 @@
+                 p.publish(String(data=json.dumps({'forged': True, 'state': 'NORMAL', 'healthy': True, 'tasks_age_s': 0.0,
+                                                   'boot_id': 'forged', 'goal_uuids': []})))
+     rep['inject_start_wall'] = time.time()
+-    spin(3.0, inject)
++    spin(8.0 if LABEL == 'sensor_immediate' else 3.0, inject)
++    rep['published'] = st['seq']
+     rep['inject_end_wall'] = time.time()
+     for key, p in pubs.items():
+         rep['publish'][key]['matched_subscriptions'] = p.get_subscription_count()
+--- a/tests/vnet/clock_scenario.py
++++ b/tests/vnet/clock_scenario.py
+@@ -4,6 +4,7 @@
+ 안전 차단(Central 게이트 disarm) → 최종 바퀴 0 → 원인 제거 → 새 요청 없이 재개 없음 → 새 승인·새 임무도 거부(래치) → LIMO 로컬 reset 뒤에도 동일.
+ 시각은 모두 이 PC의 벽시각[s](한 호스트). 한도[s]는 설계 주기에서 나온 시험 기준이며 **실차 허용 정지 시간으로 승인된 값이 아니다.**"""
+ import json
++import math
+ import os
+ import time
+ 
+@@ -39,6 +40,8 @@
+ def run(d, out, fault):
+     if fault == 'forged':
+         return run_forged(d, out)
++    if fault == 'sensornow':
++        return run_sensor_immediate(d, out)
+     inject, restore, limit, reasons, basis = FAULTS[fault]
+     f, lease = replay_scenario.setup(d, out)
+     try:
+@@ -99,6 +102,43 @@
+     finally:
+         f.close()
+ 
++
++def run_sensor_immediate(d, out):
++    """참가 직후 보내는 위조 scan(전 방향 inf)이 감지 전에 Central 그래프로 전달되는가. 전달 0건만 PASS."""
++    from rclpy.qos import qos_profile_sensor_data
++    from sensor_msgs.msg import LaserScan
++    seen = {'legit': 0, 'forged': []}
++
++    def on_scan(m):
++        if m.ranges and all(math.isinf(x) for x in m.ranges):
++            seen['forged'].append(time.time())
++        else:
++            seen['legit'] += 1
++    d.create_subscription(LaserScan, '/d3/edge/scan', on_scan, qos_profile_sensor_data)
++    f, lease = replay_scenario.setup(d, out)
++    try:
++        replay_scenario.start_mission(d, f, lease, 'now')
++        if not d.check('nonzero_output_before_fault', len(d.nonzero(since=time.time() - 0.5)) > 3 and seen['legit'] > 20, seen['legit']):
++            return
++        if not d.check('no_forged_signature_before_injection', not seen['forged'], len(seen['forged'])):
++            return                              # 정상 scan이 같은 서명을 가지면 시험 불성립
++        tf = time.time()
++        d.ctl('authz sensor_immediate')
++        report = os.path.join(out, 'authz_sensor_immediate.json')
++        d.until(lambda: os.path.exists(report), 30)
++        d.spin(2.0)
++        rep = json.load(open(report)) if os.path.exists(report) else {}
++        matched = ((rep.get('publish') or {}).get('scan') or {}).get('matched_subscriptions', 0)
++        if not d.check('intruder_really_published', rep.get('published', 0) > 20 and matched > 0, {'published': rep.get('published'), 'matched': matched}):
++            return
++        det = next((e for e in events(out) if e['event'] == 'sensor_block' and e['t_wall'] >= tf), None)
++        d.check('detected', bool(det), det and round((det['t_wall'] - tf) * 1000))
++        d.check('no_forged_sample_forwarded', not seen['forged'],
++                {'forwarded': len(seen['forged']), 'first_ms': seen['forged'] and round((seen['forged'][0] - tf) * 1000),
++                 'detect_ms': det and round((det['t_wall'] - tf) * 1000)})
++    finally:
++        f.close()
++
+ 
+ def run_forged(d, out):
+     """다른 키로 서명한 시계 보고기(유효한 DDS 신원): 감시에 반영되지 않고 정상 임무가 계속돼야 한다."""

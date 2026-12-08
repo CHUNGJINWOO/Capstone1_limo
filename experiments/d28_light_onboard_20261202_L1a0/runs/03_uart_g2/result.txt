@@ -1,0 +1,19 @@
+PASS control: guarded driver lets armed gate reach NORMAL
+PASS armed gate + guarded driver: authorized command reaches UART (positive control)
+PASS authority false -> UART zero 14 ms without latch
+PASS new grant resumes (RESUME path)
+PASS repeated command without Nav2 origin expires: UART zero 502 ms
+PASS origin back -> motion (positive control)
+PASS authority silence with repeating command: UART zero 998 ms and latched
+PASS authority back does not restart a latched gate
+PASS operator reset accepted: RESET_TO_INIT
+PASS after reset, fresh zero then new command moves (positive control)
+PASS positive control before SIGKILL
+PASS light_safety SIGKILL -> driver timeout zero 251 ms
+PASS positive control before freeze
+PASS light_safety frozen -> driver timeout zero 244 ms
+PASS resumed gate stays stopped and latched: ['internal:LOOP_STALL']
+PASS driver without guarded_motion: armed gate never NORMAL, UART only zero
+MEASURED {"authority_false_to_uart_zero_ms": 14.1, "origin_silent_to_uart_zero_ms": 502.2, "authority_silent_to_uart_zero_ms": 997.7, "gate_sigkill_to_uart_zero_ms": 251.2, "gate_freeze_to_uart_zero_ms": 244.3}
+ALL_PASS
+exit=0

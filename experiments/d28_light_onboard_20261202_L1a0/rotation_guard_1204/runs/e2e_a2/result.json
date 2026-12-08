@@ -1,0 +1,503 @@
+{
+ "passed": 35,
+ "total": 35,
+ "results": [
+  {
+   "name": "real 빈 방 제자리 회전 w=0.45 → 후방 사각 차단",
+   "expect": "zero",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "reasons": [
+    "block:unobserved_blind_angle"
+   ]
+  },
+  {
+   "name": "real 빈 방 제자리 회전 w=-0.45 → 후방 사각 차단",
+   "expect": "zero",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "reasons": [
+    "block:unobserved_blind_angle"
+   ]
+  },
+  {
+   "name": "real 곡선 → 차단",
+   "expect": "zero",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "reasons": [
+    "block:unobserved_blind_angle"
+   ]
+  },
+  {
+   "name": "real 직진은 그대로(양성 대조)",
+   "expect": "pass",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.1,
+     0.0
+    ]
+   ],
+   "reasons": [
+    "pass:straight_not_checked"
+   ]
+  },
+  {
+   "name": "real 후진 차단",
+   "expect": "zero",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "reasons": [
+    "block:reverse"
+   ]
+  },
+  {
+   "name": "real 상류 명령 끊김 → 출력 침묵(마지막 명령 반복 없음)",
+   "expect": "silent",
+   "ok": true,
+   "n": 0,
+   "outputs": [],
+   "reasons": []
+  },
+  {
+   "name": "real [양성] 명령 재개",
+   "expect": "zero",
+   "ok": true,
+   "n": 17,
+   "outputs": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "reasons": [
+    "block:unobserved_blind_angle"
+   ]
+  },
+  {
+   "name": "real 노드 강제 종료 → 출력 침묵",
+   "expect": "silent",
+   "ok": true,
+   "n": 0,
+   "outputs": [],
+   "reasons": []
+  },
+  {
+   "name": "v360 [양성] 빈 방 회전 w=0.45 통과",
+   "expect": "pass",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.45
+    ]
+   ],
+   "reasons": [
+    "pass:observed_free"
+   ]
+  },
+  {
+   "name": "v360 벽 근처(좌 5.5 cm, scan) w=0.45 차단",
+   "expect": "zero",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "reasons": [
+    "block:obstacle_scan"
+   ]
+  },
+  {
+   "name": "v360 우측 장애물(costmap) w=0.45 차단",
+   "expect": "zero",
+   "ok": true,
+   "n": 17,
+   "outputs": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "reasons": [
+    "block:obstacle_costmap"
+   ]
+  },
+  {
+   "name": "v360 후방 모서리 장애물(costmap) w=0.45 차단",
+   "expect": "zero",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "reasons": [
+    "block:obstacle_costmap"
+   ]
+  },
+  {
+   "name": "v360 [양성] 빈 방 회전 w=-0.45 통과",
+   "expect": "pass",
+   "ok": true,
+   "n": 17,
+   "outputs": [
+    [
+     0.0,
+     -0.45
+    ]
+   ],
+   "reasons": [
+    "pass:observed_free"
+   ]
+  },
+  {
+   "name": "v360 벽 근처(좌 5.5 cm, scan) w=-0.45 차단",
+   "expect": "zero",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "reasons": [
+    "block:obstacle_scan"
+   ]
+  },
+  {
+   "name": "v360 우측 장애물(costmap) w=-0.45 차단",
+   "expect": "zero",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "reasons": [
+    "block:obstacle_costmap"
+   ]
+  },
+  {
+   "name": "v360 후방 모서리 장애물(costmap) w=-0.45 차단",
+   "expect": "zero",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "reasons": [
+    "block:obstacle_costmap"
+   ]
+  },
+  {
+   "name": "v360 좁은 복도(폭 0.33) 회전 차단",
+   "expect": "zero",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "reasons": [
+    "block:obstacle_costmap"
+   ]
+  },
+  {
+   "name": "v360 모서리(좌+후) 회전 차단",
+   "expect": "zero",
+   "ok": true,
+   "n": 17,
+   "outputs": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "reasons": [
+    "block:obstacle_costmap"
+   ]
+  },
+  {
+   "name": "v360 [양성] 장애물 제거 후 통과",
+   "expect": "pass",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.45
+    ]
+   ],
+   "reasons": [
+    "pass:observed_free"
+   ]
+  },
+  {
+   "name": "v360 회전 도중 Depth 장애물 출현 → 차단",
+   "expect": "zero",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "reasons": [
+    "block:obstacle_depth"
+   ]
+  },
+  {
+   "name": "v360 무효 거리(0) 표본 → 차단",
+   "expect": "zero",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "reasons": [
+    "block:unobserved_invalid_range"
+   ]
+  },
+  {
+   "name": "v360 오래된 costmap → 차단",
+   "expect": "zero",
+   "ok": true,
+   "n": 17,
+   "outputs": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "reasons": [
+    "block:costmap:STALE"
+   ]
+  },
+  {
+   "name": "v360 costmap 끊김 → 차단",
+   "expect": "zero",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "reasons": [
+    "block:costmap:STALE"
+   ]
+  },
+  {
+   "name": "v360 scan 단절 → 차단",
+   "expect": "zero",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "reasons": [
+    "block:scan:STALE"
+   ]
+  },
+  {
+   "name": "v360 [양성] scan 재연결 후 통과(관측 판정만; 위치·안전 잠금과 별개)",
+   "expect": "pass",
+   "ok": true,
+   "n": 17,
+   "outputs": [
+    [
+     0.0,
+     0.45
+    ]
+   ],
+   "reasons": [
+    "pass:observed_free"
+   ]
+  },
+  {
+   "name": "v360 depth 단절 → 차단",
+   "expect": "zero",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "reasons": [
+    "block:depth:STALE"
+   ]
+  },
+  {
+   "name": "v360 [양성] depth 재연결 후 통과(관측 판정만; 위치·안전 잠금과 별개)",
+   "expect": "pass",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.45
+    ]
+   ],
+   "reasons": [
+    "pass:observed_free"
+   ]
+  },
+  {
+   "name": "v360 tf 단절 → 차단",
+   "expect": "zero",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "reasons": [
+    "block:tf:STALE"
+   ]
+  },
+  {
+   "name": "v360 [양성] tf 재연결 후 통과(관측 판정만; 위치·안전 잠금과 별개)",
+   "expect": "pass",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.45
+    ]
+   ],
+   "reasons": [
+    "pass:observed_free"
+   ]
+  },
+  {
+   "name": "v360 미래 시각 scan → 차단",
+   "expect": "zero",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "reasons": [
+    "block:scan:STALE"
+   ]
+  },
+  {
+   "name": "v360 TF 오류(LiDAR 위치 불일치) → 차단",
+   "expect": "zero",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "reasons": [
+    "block:tf:LASER_MISMATCH"
+   ]
+  },
+  {
+   "name": "v360 [양성] TF 정정 후 통과",
+   "expect": "pass",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.45
+    ]
+   ],
+   "reasons": [
+    "pass:observed_free"
+   ]
+  },
+  {
+   "name": "v360 상류 명령 끊김 → 출력 침묵(마지막 명령 반복 없음)",
+   "expect": "silent",
+   "ok": true,
+   "n": 0,
+   "outputs": [],
+   "reasons": []
+  },
+  {
+   "name": "v360 [양성] 명령 재개",
+   "expect": "pass",
+   "ok": true,
+   "n": 16,
+   "outputs": [
+    [
+     0.0,
+     0.45
+    ]
+   ],
+   "reasons": [
+    "pass:observed_free"
+   ]
+  },
+  {
+   "name": "v360 노드 강제 종료 → 출력 침묵",
+   "expect": "silent",
+   "ok": true,
+   "n": 0,
+   "outputs": [],
+   "reasons": []
+  }
+ ]
+}

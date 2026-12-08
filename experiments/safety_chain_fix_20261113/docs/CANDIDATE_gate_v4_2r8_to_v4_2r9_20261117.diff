@@ -1,0 +1,135 @@
+--- candidate_gate_r9/stall_detector_node.r8_frozen.py	2026-11-17 14:28:20.032144810 +0900
++++ candidate_gate_r9/nodes/stall_detector_node.py	2026-11-17 14:29:45.559946954 +0900
+@@ -56,6 +56,12 @@
+ # v4.2 r3 (after run gatev42r2_live_20261115): the STALE timer restarts after an output gap (> 0.25 s) instead of counting from an earlier episode.
+ # v4.2 r2 (after run gatev42_live_20261115): unresolved DDS node names (_NODE_NAME_UNKNOWN_) are PENDING, not unexpected; vectorised approach
+ # projection (same arithmetic per element) and early exit once the output is shown to be within a bound.
++# v4.2 r9 (2026-11-17, SIM_ONLY candidate): cliff observation input (/cliff_detection/sim_observation of the separate SIM_ONLY observer,
++#   contract 'cliff-observation/0-sim'). FORWARD translation (effective cmd_vx > cliff_forward_eps) needs a FRESH GROUND_OBSERVED;
++#   CLIFF_CANDIDATE (any time), UNKNOWN / stale / invalid / non-advancing stamp / wrong publisher while moving forward = safety-chain
++#   fault (latched like any other fault). GROUND_OBSERVED is NOT a permission: it only removes the cliff veto; every other check still
++#   applies. Reverse is already zeroed by this Gate (enable_auto_reverse=False). Rotation in place is not vetoed (support area unchanged;
++#   documented limitation: the sides are not observed). No authentication. Default disabled.
+ # v4.2 r8 (2026-11-16, SIM_ONLY candidate): supervisor (Robot Agent) liveness by Gate-issued challenge -> Agent heartbeat echo. The Gate issues a
+ #   fresh nonce every challenge period; a heartbeat counts only if it echoes THIS Gate boot and a nonce THIS Gate issued <= supervisor_timeout_sec ago,
+ #   with a strictly increasing agent_seq and execution_allowed=True. Freshness is measured from the Gate's own issue time (a delayed / replayed
+@@ -309,6 +315,10 @@
+         self.declare_parameter('supervisor_challenge_period_sec', 0.1)
+         self.declare_parameter('supervisor_timeout_sec', 0.5)            # SIM policy value, see docs/GATE_R8_AGENT_LIVENESS_20261116.md (not a real-robot value)
+         self.declare_parameter('supervisor_node_name', 'fleet_robot_agent')
++        self.declare_parameter('cliff_observation_topic', '')            # r9: e.g. '/cliff_detection/sim_observation' ('' = disabled)
++        self.declare_parameter('cliff_ttl_sec', 0.5)                     # r9: receive age (steady) and source age (sim) limit
++        self.declare_parameter('cliff_forward_eps', 0.02)                # r9: m/s; forward translation above this needs fresh GROUND_OBSERVED
++        self.declare_parameter('cliff_publisher_node', 'cliff_observer_sim_only')
+         self.declare_parameter('monitor_node_name', '')                # graph check: this node must subscribe memory_points / footprint with QoS compatible with every publisher
+         self.declare_parameter('shadow_approach_check', False)         # monitor output must not exceed the memory-only approach/StopZone bound (behavioural evidence)
+         self.declare_parameter('shadow_violations_to_fault', 2)
+@@ -499,6 +509,15 @@
+             self.pub_sup_ch = self.create_publisher(String, str(self.get_parameter('supervisor_challenge_topic').value), 10)
+             self.create_subscription(String, self.sup_topic, self._on_sup_hb, 50)
+             self.create_timer(float(self.get_parameter('supervisor_challenge_period_sec').value), self._sup_tick, clock=Clock(clock_type=ClockType.STEADY_TIME))
++        # ---------------- r9: cliff observation
++        self.cliff_topic = str(self.get_parameter('cliff_observation_topic').value).strip(); self.cliff_enabled = bool(self.cliff_topic)
++        self.cliff_ttl = float(self.get_parameter('cliff_ttl_sec').value); self.cliff_eps = float(self.get_parameter('cliff_forward_eps').value)
++        self.cliff_pub_node = str(self.get_parameter('cliff_publisher_node').value).strip()
++        self.cliff = dict(state=None, reason=None, rx=None, src=None, last_src=None, drop_x=None, invalid=None, n={}, graph=[], last_fault=None)
++        self.cliff_cmd_vx = 0.0
++        if self.cliff_enabled:
++            self.create_subscription(String, self.cliff_topic, self._on_cliff, 50)
++            self.create_timer(0.5, self._cliff_graph, clock=Clock(clock_type=ClockType.STEADY_TIME))
+         self.challenges = {}
+         self.legacy_nav_topic = '/' + str(self.get_parameter('nav_status_topic').value).strip('/')
+         ct = str(self.get_parameter('challenge_topic').value).strip()
+@@ -701,6 +720,58 @@
+         self.graph_faults = f
+ 
+ 
++    # ---------------- r9 cliff observation
++    def _on_cliff(self, m):
++        c = self.cliff; now = time.monotonic()
++        try:
++            d = json.loads(m.data)
++            if not isinstance(d, dict) or d.get('contract') != 'cliff-observation/0-sim': raise ValueError('contract')
++            st = d.get('state')
++            if st not in ('CLIFF_CANDIDATE', 'UNKNOWN', 'GROUND_OBSERVED'): raise ValueError('state')
++            src = d.get('source_stamp')
++            if st != 'UNKNOWN':                        # a classification must carry its depth sample time, strictly advancing
++                if not isinstance(src, (int, float)) or not math.isfinite(src): raise ValueError('source_stamp')
++                if c['last_src'] is not None and src <= c['last_src']: raise ValueError('source_stamp_not_advancing')
++                c['last_src'] = float(src)
++            c.update(state=st, reason=str(d.get('reason'))[:80], rx=now, src=float(src) if st != 'UNKNOWN' else None,
++                     drop_x=d.get('nearest_drop_x_m') if st == 'CLIFF_CANDIDATE' else None, invalid=None)
++        except Exception as exc:
++            c.update(state='INVALID', reason=f'{type(exc).__name__}:{exc}'[:80], rx=now, src=None, invalid=str(exc)[:40])
++        c['n'][c['state']] = c['n'].get(c['state'], 0) + 1
++
++    def _cliff_graph(self):
++        try:
++            pubs = self.get_publishers_info_by_topic(self.cliff_topic); f = []
++            if len(pubs) != 1: f.append('cliff:PUBLISHERS:%d' % len(pubs))
++            elif pubs[0].node_name != self.cliff_pub_node: f.append('cliff:UNEXPECTED_PUBLISHER:' + pubs[0].node_name[:40])
++            self.cliff['graph'] = f
++        except Exception as exc:
++            self.cliff['graph'] = [f'cliff:GRAPH_ERROR:{type(exc).__name__}']
++
++    def cliff_fresh(self, t_now):
++        c = self.cliff
++        if c['state'] not in ('CLIFF_CANDIDATE', 'UNKNOWN', 'GROUND_OBSERVED'): return False     # INVALID / never received (unit try1 C10)
++        if c['rx'] is None or time.monotonic() - c['rx'] > self.cliff_ttl: return False
++        return c['src'] is None or 0.0 <= t_now - c['src'] <= self.cliff_ttl or (-0.2 <= t_now - c['src'] < 0.0)
++
++    def cliff_faults(self, t_now):
++        if not self.cliff_enabled: return []
++        c = self.cliff; fresh = self.cliff_fresh(t_now)
++        f = list(c['graph'])
++        if fresh and c['state'] == 'CLIFF_CANDIDATE':
++            f.append('cliff:CLIFF_CANDIDATE:drop_x=%s' % (None if c['drop_x'] is None else round(float(c['drop_x']), 3)))
++        if self.cliff_cmd_vx > self.cliff_eps and not (fresh and c['state'] == 'GROUND_OBSERVED'):
++            f.append('cliff:FORWARD_WITHOUT_GROUND:%s:%s' % ('FRESH' if fresh else 'STALE', c['state'] if fresh else 'NO_FRESH_OBSERVATION'))
++        if f: c['last_fault'] = dict(t=round(t_now, 3), mono_ns=time.monotonic_ns(), reasons=f, cmd_vx=round(self.cliff_cmd_vx, 3), state=c['state'], reason=c['reason'])
++        return f
++
++    def cliff_block(self, t_now):
++        if not self.cliff_enabled: return None
++        c = self.cliff
++        return dict(contract='gate-cliff/0-sim', state=c['state'], reason=c['reason'], fresh=self.cliff_fresh(t_now), rx_age_s=None if c['rx'] is None else round(time.monotonic() - c['rx'], 3),
++                    source_age_s=None if c['src'] is None else round(t_now - c['src'], 3), nearest_drop_x_m=c['drop_x'], forward_veto=not (self.cliff_fresh(t_now) and c['state'] == 'GROUND_OBSERVED'),
++                    counts=dict(c['n']), graph_faults=c['graph'], last_fault=c['last_fault'], ttl_s=self.cliff_ttl)
++
+     # ---------------- r8 supervisor liveness
+     def _sup_tick(self):
+         now = time.monotonic_ns(); self.sup_ch_seq += 1; n = uuid.uuid4().hex
+@@ -973,6 +1044,7 @@
+         f += self.graph_faults
+         f += getattr(self, 'excl_faults', [])          # r7: foreign /cmd_vel publisher, duplicate Gate, multiple status writers
+         f += self.sup_faults()                         # r8: supervisor (Agent) liveness / authority
++        f += self.cliff_faults(t_now)                  # r9: cliff observation
+         if self.shadow:
+             if self.mem_frame is not None and self.mem_frame != self.base_frame_for_shadow: f.append(f'shadow:UNSUPPORTED_FRAME:{self.mem_frame}')
+             elif self.shadow_bad >= self.shadow_n: f.append('collision_monitor:MEMORY_NOT_APPLIED_SHADOW')
+@@ -1147,6 +1219,7 @@
+             cmd_vx = 0.0
+ 
+         want_motion = (abs(cmd_vx) > 0.02 or abs(cmd_wz) > 0.05)
++        self.cliff_cmd_vx = cmd_vx                     # r9: effective (watchdog-checked, reverse-clamped) forward command
+ 
+         # 1. Health checks
+         # Sensor staleness applies if sensor stream was established and lost, or if motion is commanded
+@@ -1226,6 +1299,8 @@
+             'safety_chain': not chain_fault,
+             'fault_goal_ended': not blocked_goals,
+         }
++        if self.cliff_enabled:                         # r9: no arming while the cliff observer is silent / invalid
++            checks['cliff_observer_fresh'] = self.cliff_fresh(t_now) and not self.cliff['graph']
+         if self.sup_enabled:                           # r8: no arming / auto-clear without a live, authorised, bound supervisor
+             checks['supervisor_alive'] = self.sup_alive()
+         if self.act_cfg:                               # r7: arming / auto-clear needs Gate-observed idle evidence for EVERY configured motion action server
+@@ -1428,7 +1503,7 @@
+             diag_obj = {
+                 'contract_version': 'gate-status/1.2-sim', 'status_seq': self.status_seq, 'published_mono_ns': time.monotonic_ns(), 'host_boot_id': self.host_boot_id,
+                 'safety_state': safety_state, 'trust': 'UNAUTHENTICATED_SIM_ONLY',
+-                'supervisor': self.sup_block(), 'blocked_since_mono_ns': self.blk_since_ns,
++                'supervisor': self.sup_block(), 'blocked_since_mono_ns': self.blk_since_ns, 'cliff': self.cliff_block(t_now),
+                 'nav_evidence': self.nav_evidence_block() if self.act_cfg else None,
+                 'challenge_echo': [dict(nonce=c['nonce'], agent_boot_id=c['agent_boot_id']) for c in self.challenges.values()],
+                 'sim_time': round(t_now, 3),

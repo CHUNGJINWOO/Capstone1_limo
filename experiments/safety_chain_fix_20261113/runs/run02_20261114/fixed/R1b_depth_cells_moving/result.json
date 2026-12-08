@@ -1,0 +1,49 @@
+{
+ "name": "R1b_depth_cells_moving",
+ "variant": "fixed",
+ "verdict": "PASS",
+ "detail": "cells=2 worst cell->obstacle 0.00 m, worst obstacle->cell 0.00 m (tol 0.12); cells sample [(1.2, -0.35), (1.6, 0.25)]",
+ "what": "Same while the robot drives an S curve (translation + rotation); cells are compared in odom after the motion. Gate passthrough (enabled=false) so that the phantom stop of the baseline does not hide the mapping error",
+ "min_gap_m": 0.659,
+ "collision": false,
+ "final_pose": [
+  0.544,
+  0.223,
+  0.026
+ ],
+ "gate_states": [
+  [
+   -7.7078,
+   "INITIALIZING",
+   [
+    "scan_slam:MISSING",
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -6.8049,
+   "NORMAL",
+   []
+  ],
+  [
+   0.3744,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   0.6133,
+   "NORMAL",
+   []
+  ],
+  [
+   7.7328,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "collision_monitor:NO_OUTPUT_WHILE_INPUT_LIVE"
+   ]
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 836,
+ "n_cm_out": 36
+}

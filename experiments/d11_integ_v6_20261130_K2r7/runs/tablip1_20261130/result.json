@@ -1,0 +1,69 @@
+{
+ "scenario": "ta_blip",
+ "summary": {
+  "PASS": 8,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "tablip_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail'\", 20)"
+  },
+  {
+   "name": "blip_wheels_zero_within_1s",
+   "status": "PASS",
+   "detail": "{'window_s': 2.968, 'nonzero': 0, 'observation': 'continuous'}"
+  },
+  {
+   "name": "blip_central_clock_reopens_without_latch",
+   "status": "PASS",
+   "detail": "{'reopened': True, 'after_up_s': 10.2, 'latched': None, 'cuts': 1}"
+  },
+  {
+   "name": "blip_scans_resume_and_map_published",
+   "status": "PASS",
+   "detail": "(50, 32)"
+  },
+  {
+   "name": "blip_central_session_kept",
+   "status": "PASS",
+   "detail": "{'central_session': '40c66d7e253345edbd58ed7910d27cc4', 'fault_epoch': 1}"
+  },
+  {
+   "name": "blip_no_motion_without_new_approval",
+   "status": "PASS",
+   "detail": "{'gate': ['EDGE_NOT_READY:HOLD:EDGE_HEARTBEAT_LOST', 'NOT_ARMED:EDGE_WATCHDOG_STATUS_STALE'], 'window_s': 23.19, 'nonzero': 0, 'observation': 'continuous'}"
+  },
+  {
+   "name": "blip_old_mission_not_active",
+   "status": "PASS",
+   "detail": "CANCELED"
+  }
+ ],
+ "results": {
+  "c_d19ba484e898": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_WATCHDOG_STATUS_STALE"
+   ],
+   [
+    "CANCELED",
+    "EDGE_WATCHDOG_STATUS_STALE"
+   ]
+  ]
+ }
+}

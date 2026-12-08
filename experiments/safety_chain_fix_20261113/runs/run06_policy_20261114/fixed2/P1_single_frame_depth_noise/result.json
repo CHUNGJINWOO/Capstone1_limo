@@ -1,0 +1,41 @@
+{
+ "name": "P1_single_frame_depth_noise",
+ "variant": "fixed2",
+ "verdict": "PASS",
+ "detail": "travelled 2.057 m (a 1-2 frame Depth blip 0.5 m ahead must not hold the robot; needs > 1.2 m)",
+ "what": "A Depth-only point cluster exists for 0.35 s (1-2 Depth frames) and then lies in the Depth blind band: unconfirmed noise must not be remembered forever",
+ "min_gap_m": 0.379,
+ "collision": false,
+ "final_pose": [
+  2.069,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.0082,
+   "INITIALIZING",
+   [
+    "memory:DEPTH_NOT_PROCESSED"
+   ]
+  ],
+  [
+   -6.2085,
+   "NORMAL",
+   []
+  ],
+  [
+   0.2313,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   0.4311,
+   "NORMAL",
+   []
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 1051,
+ "n_cm_out": 280
+}

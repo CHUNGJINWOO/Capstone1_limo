@@ -1,0 +1,353 @@
+{
+ "flat_1127_a": {
+  "calib_status": "SUSPECT",
+  "calib_estimate": {
+   "height_m": 0.1844,
+   "pitch_down_deg": 2.819,
+   "roll_deg": -0.01,
+   "std_height_m": 0.00025,
+   "std_pitch_deg": 0.0272,
+   "std_roll_deg": 0.0187,
+   "rms_m": 0.00248,
+   "inlier_frac": 0.993,
+   "used_frames": 120,
+   "ratio_to_measured": 0.9706
+  },
+  "calib_flags": [
+   "NO_IMU(cannot tell floor slope from mount angle: assumes robot stands on the same level plane it sees)",
+   "ANGLE_DEPENDS_ON_FLOOR_REGION(pitch spread 1.50 deg, roll spread 0.58 deg: floor not flat or depth distortion)"
+  ],
+  "tf": {
+   "optical_origin_in_base_footprint_m": [
+    0.084,
+    0.0,
+    0.03
+   ],
+   "pitch_down_deg": -0.0,
+   "roll_deg": 0.0,
+   "note": "TF의 z는 base_footprint 기준이다. base_footprint가 바닥에 있지 않으면 바닥 위 높이와 다르다."
+  },
+  "warnings": [
+   "NO_ODOM(stationary not verified)",
+   "NO_IMU",
+   "ANGLE_UNCERTAINTY_NOT_COVERED_BY_FRAME_STD(see distance_window_check)"
+  ],
+  "depth_valid_fraction": 0.528,
+  "analysis": {
+   "nominal_measured_0.19_pitch0": {
+    "frames": 40,
+    "cell_fraction": {
+     "NO_DATA": 0.4905,
+     "BLIND": 0.2178,
+     "PARTIAL": 0.1486,
+     "SLOPE": 0.0895,
+     "GROUND": 0.0453,
+     "OCCLUDED": 0.0082
+    },
+    "lane_cell_fraction": {
+     "NO_DATA": 0.4339,
+     "PARTIAL": 0.2372,
+     "SLOPE": 0.1458,
+     "BLIND": 0.1252,
+     "GROUND": 0.0579
+    },
+    "cost_fraction": {
+     "unknown": 1.0
+    },
+    "summary_states": {
+     "UNVERIFIED_MOUNT_OR_NEAR_TERRAIN": 40
+    },
+    "shapes": {
+     "NONE": 40
+    },
+    "first_hazard_x_m_median": null,
+    "frames_with_lane_hazard": 0,
+    "analyze_ms_median": 36.62,
+    "analyze_ms_p95": 38.62
+   },
+   "floor_fit_candidate": {
+    "frames": 40,
+    "cell_fraction": {
+     "NO_DATA": 0.5014,
+     "BLIND": 0.2173,
+     "PARTIAL": 0.1484,
+     "GROUND": 0.1325,
+     "SLOPE": 0.0005
+    },
+    "lane_cell_fraction": {
+     "NO_DATA": 0.4406,
+     "PARTIAL": 0.2327,
+     "GROUND": 0.2007,
+     "BLIND": 0.125,
+     "SLOPE": 0.001
+    },
+    "cost_fraction": {
+     "unknown": 0.8676,
+     "free": 0.1324
+    },
+    "summary_states": {
+     "UNKNOWN_BEYOND": 40
+    },
+    "shapes": {
+     "NONE": 40
+    },
+    "first_hazard_x_m_median": null,
+    "frames_with_lane_hazard": 0,
+    "analyze_ms_median": 36.72,
+    "analyze_ms_p95": 38.84
+   }
+  }
+ },
+ "flat_1127_b": {
+  "calib_status": "SUSPECT",
+  "calib_estimate": {
+   "height_m": 0.1845,
+   "pitch_down_deg": 2.835,
+   "roll_deg": -0.018,
+   "std_height_m": 0.00028,
+   "std_pitch_deg": 0.0302,
+   "std_roll_deg": 0.0181,
+   "rms_m": 0.00248,
+   "inlier_frac": 0.993,
+   "used_frames": 120,
+   "ratio_to_measured": 0.9711
+  },
+  "calib_flags": [
+   "NO_IMU(cannot tell floor slope from mount angle: assumes robot stands on the same level plane it sees)",
+   "ANGLE_DEPENDS_ON_FLOOR_REGION(pitch spread 1.49 deg, roll spread 0.57 deg: floor not flat or depth distortion)"
+  ],
+  "tf": {
+   "optical_origin_in_base_footprint_m": [
+    0.084,
+    0.0,
+    0.03
+   ],
+   "pitch_down_deg": -0.0,
+   "roll_deg": 0.0,
+   "note": "TF의 z는 base_footprint 기준이다. base_footprint가 바닥에 있지 않으면 바닥 위 높이와 다르다."
+  },
+  "warnings": [
+   "NO_ODOM(stationary not verified)",
+   "NO_IMU",
+   "ANGLE_UNCERTAINTY_NOT_COVERED_BY_FRAME_STD(see distance_window_check)"
+  ],
+  "depth_valid_fraction": 0.537,
+  "analysis": {
+   "nominal_measured_0.19_pitch0": {
+    "frames": 40,
+    "cell_fraction": {
+     "NO_DATA": 0.4815,
+     "BLIND": 0.2176,
+     "PARTIAL": 0.1531,
+     "SLOPE": 0.0943,
+     "GROUND": 0.0433,
+     "OCCLUDED": 0.0102
+    },
+    "lane_cell_fraction": {
+     "NO_DATA": 0.4273,
+     "PARTIAL": 0.2428,
+     "SLOPE": 0.1521,
+     "BLIND": 0.1251,
+     "GROUND": 0.0527
+    },
+    "cost_fraction": {
+     "unknown": 1.0
+    },
+    "summary_states": {
+     "UNVERIFIED_MOUNT_OR_NEAR_TERRAIN": 40
+    },
+    "shapes": {
+     "NONE": 40
+    },
+    "first_hazard_x_m_median": null,
+    "frames_with_lane_hazard": 0,
+    "analyze_ms_median": 38.4,
+    "analyze_ms_p95": 47.12
+   },
+   "floor_fit_candidate": {
+    "frames": 40,
+    "cell_fraction": {
+     "NO_DATA": 0.495,
+     "BLIND": 0.2174,
+     "PARTIAL": 0.1505,
+     "GROUND": 0.1366,
+     "SLOPE": 0.0006
+    },
+    "lane_cell_fraction": {
+     "NO_DATA": 0.4335,
+     "PARTIAL": 0.2354,
+     "GROUND": 0.2052,
+     "BLIND": 0.125,
+     "SLOPE": 0.001
+    },
+    "cost_fraction": {
+     "unknown": 0.8635,
+     "free": 0.1365
+    },
+    "summary_states": {
+     "UNKNOWN_BEYOND": 40
+    },
+    "shapes": {
+     "NONE": 40
+    },
+    "first_hazard_x_m_median": null,
+    "frames_with_lane_hazard": 0,
+    "analyze_ms_median": 38.83,
+    "analyze_ms_p95": 41.59
+   }
+  }
+ },
+ "chair_wardrobe_1127": {
+  "calib_status": "REJECTED",
+  "calib_estimate": null,
+  "calib_flags": [
+   "NOT_ENOUGH_ACCEPTED_FRAMES"
+  ],
+  "tf": {
+   "optical_origin_in_base_footprint_m": [
+    0.084,
+    0.0,
+    0.03
+   ],
+   "pitch_down_deg": -0.0,
+   "roll_deg": 0.0,
+   "note": "TF의 z는 base_footprint 기준이다. base_footprint가 바닥에 있지 않으면 바닥 위 높이와 다르다."
+  },
+  "warnings": [
+   "NO_ODOM(stationary not verified)",
+   "NO_IMU",
+   "ANGLE_UNCERTAINTY_NOT_COVERED_BY_FRAME_STD(see distance_window_check)"
+  ],
+  "depth_valid_fraction": 0.359,
+  "analysis": {
+   "nominal_measured_0.19_pitch0": {
+    "frames": 40,
+    "cell_fraction": {
+     "NO_DATA": 0.5778,
+     "BLIND": 0.2178,
+     "RAISED": 0.1264,
+     "OCCLUDED": 0.0779
+    },
+    "lane_cell_fraction": {
+     "NO_DATA": 0.6506,
+     "RAISED": 0.18,
+     "BLIND": 0.125,
+     "OCCLUDED": 0.0444
+    },
+    "cost_fraction": {
+     "unknown": 0.8736,
+     "lethal": 0.1264
+    },
+    "summary_states": {
+     "HAZARD": 40
+    },
+    "shapes": {
+     "RAISED": 39,
+     "STAIRS_UP": 1
+    },
+    "first_hazard_x_m_median": 0.45,
+    "frames_with_lane_hazard": 40,
+    "analyze_ms_median": 7.52,
+    "analyze_ms_p95": 8.67
+   }
+  }
+ },
+ "f5depth_1130": {
+  "calib_status": "SUSPECT",
+  "calib_estimate": {
+   "height_m": 0.1854,
+   "pitch_down_deg": 1.083,
+   "roll_deg": -0.325,
+   "std_height_m": 0.00034,
+   "std_pitch_deg": 0.0309,
+   "std_roll_deg": 0.0138,
+   "rms_m": 0.00232,
+   "inlier_frac": 0.996,
+   "used_frames": 119,
+   "ratio_to_measured": 0.9759
+  },
+  "calib_flags": [
+   "NO_IMU(cannot tell floor slope from mount angle: assumes robot stands on the same level plane it sees)",
+   "ANGLE_DEPENDS_ON_FLOOR_REGION(pitch spread 0.46 deg, roll spread 0.60 deg: floor not flat or depth distortion)"
+  ],
+  "tf": {
+   "optical_origin_in_base_footprint_m": [
+    0.0834,
+    0.0299,
+    0.0303
+   ],
+   "pitch_down_deg": -0.709,
+   "roll_deg": -0.482,
+   "note": "TF의 z는 base_footprint 기준이다. base_footprint가 바닥에 있지 않으면 바닥 위 높이와 다르다."
+  },
+  "warnings": [
+   "NO_ODOM(stationary not verified)",
+   "NO_IMU",
+   "ANGLE_UNCERTAINTY_NOT_COVERED_BY_FRAME_STD(see distance_window_check)"
+  ],
+  "depth_valid_fraction": 0.145,
+  "analysis": {
+   "nominal_measured_0.19_pitch0": {
+    "frames": 40,
+    "cell_fraction": {
+     "NO_DATA": 0.5007,
+     "BLIND": 0.2483,
+     "PARTIAL": 0.1365,
+     "GROUND": 0.1092,
+     "SLOPE": 0.0052
+    },
+    "lane_cell_fraction": {
+     "NO_DATA": 0.4532,
+     "BLIND": 0.2052,
+     "PARTIAL": 0.1953,
+     "GROUND": 0.1403,
+     "SLOPE": 0.006
+    },
+    "cost_fraction": {
+     "unknown": 1.0
+    },
+    "summary_states": {
+     "UNVERIFIED_MOUNT_OR_NEAR_TERRAIN": 40
+    },
+    "shapes": {
+     "NONE": 40
+    },
+    "first_hazard_x_m_median": null,
+    "frames_with_lane_hazard": 0,
+    "analyze_ms_median": 33.75,
+    "analyze_ms_p95": 38.09
+   },
+   "floor_fit_candidate": {
+    "frames": 40,
+    "cell_fraction": {
+     "NO_DATA": 0.5021,
+     "BLIND": 0.2432,
+     "PARTIAL": 0.1402,
+     "GROUND": 0.1135,
+     "SLOPE": 0.0011
+    },
+    "lane_cell_fraction": {
+     "NO_DATA": 0.4551,
+     "PARTIAL": 0.2114,
+     "BLIND": 0.1904,
+     "GROUND": 0.1417,
+     "SLOPE": 0.0014
+    },
+    "cost_fraction": {
+     "unknown": 0.8866,
+     "free": 0.1134
+    },
+    "summary_states": {
+     "UNKNOWN_BEYOND": 40
+    },
+    "shapes": {
+     "NONE": 40
+    },
+    "first_hazard_x_m_median": null,
+    "frames_with_lane_hazard": 0,
+    "analyze_ms_median": 34.39,
+    "analyze_ms_p95": 36.93
+   }
+  }
+ }
+}

@@ -1,0 +1,13 @@
+--- a/tests/gazebo/driver_gz.py
++++ b/tests/gazebo/driver_gz.py
+@@ -584,7 +584,9 @@
+         st, r = s3_save(f, lease, 's3_map', 'floor-s3')
+         text = json.dumps(r, ensure_ascii=False)
+         mvid = next((w for w in re.findall(r'registered ([A-Za-z0-9._:@#-]+)', text)), None)
+-        version = f.api('GET', '/map-registry/maps/%s' % mvid, 'admin')[1] if mvid else {}
++        from urllib.parse import quote
++        # 지도 ID는 'label#hash' 꼴이다. '#'를 그대로 두면 URL 조각으로 잘려 조회가 실패한다(s3c). 서버는 경로를 unquote한다.
++        version = f.api('GET', '/map-registry/maps/%s' % quote(mvid, safe=''), 'admin')[1] if mvid else {}
+         version = version.get('map') or {}                  # 서버 응답 형식 {'map': {...}} (map_registry 3089-3093)
+         d.check('web_save_registered_unverified', r.get('status') == 'SUCCEEDED' and version.get('verification_status') == 'UNVERIFIED',
+                 {'op': r, 'map_version_id': mvid, 'verification_status': version.get('verification_status')})

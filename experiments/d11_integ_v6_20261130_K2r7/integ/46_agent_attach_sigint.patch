@@ -1,0 +1,11 @@
+--- a/integ/field/agent_attach.sh
++++ b/integ/field/agent_attach.sh
+@@ -6,6 +6,8 @@
+ # 하지 않는 것: 토큰·계정 생성, 모터 허용, 검사 해제, Central·서버·호스트 중계의 기동. 토큰 내용은 읽어 출력하지 않는다.
+ # 종료: Ctrl-C → Agent(SIGINT) → 중계(inside). Central 그래프가 끝나면 Agent·중계를 내리고 rc 70. 제자리 재시작 없음. 단위: 시간 [s].
+ set -u
++# 뒤에서(&·nohup 등) 시작하면 SIGINT가 무시 상태로 들어와 trap이 걸리지 않는다. 한 번 다시 실행해 기본 처리로 되돌린다.
++if [ -z "${AGENT_ATTACH_SIG:-}" ]; then AGENT_ATTACH_SIG=1 exec env --default-signal=INT,TERM bash "$0" "$@"; fi
+ usage() { sed -n '2,8p' "$0" >&2; exit 2; }
+ [ $# -ge 2 ] || usage
+ OUT="$1"; V6_ARG="$2"; shift 2

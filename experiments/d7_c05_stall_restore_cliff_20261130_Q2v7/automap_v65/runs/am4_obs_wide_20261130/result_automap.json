@@ -1,0 +1,213 @@
+{
+ "scenario": "automap",
+ "plan": "obstacle",
+ "summary": {
+  "PASS": 19,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "gazebo_gt_and_gate_observed",
+   "status": "PASS",
+   "detail": "([0.0, -0.0, -0.0, 0.0, 0.0], ['INITIALIZING:None'])"
+  },
+  {
+   "name": "no_motion_before_arm",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': None}"
+  },
+  {
+   "name": "mapping_start_running",
+   "status": "PASS",
+   "detail": "RUNNING"
+  },
+  {
+   "name": "obstacle_injected_ahead",
+   "status": "PASS",
+   "detail": "{'map_xy': [1.41, 0.48], 'ahead_m': 1.0, 'robot_pose': [0.42, 0.35, 0.14], 'reply': 'data: true'}"
+  },
+  {
+   "name": "obstacle_seen_in_slam_map",
+   "status": "PASS",
+   "detail": "{'occupied_cells_near_box': 23}"
+  },
+  {
+   "name": "obstacle_not_touched",
+   "status": "PASS",
+   "detail": "{'min_center_to_box_surface_m': 0.321, 'limit_m': 0.12, 'gt_samples': 3593, 'travel_after_m': 7.61, 'goal_after': [('ACTIVE', ''), ('SUCCEEDED', '')], 'safety_latches': ['STALL_PENDING:None']}"
+  },
+  {
+   "name": "obstacle_footprint_clear",
+   "status": "PASS",
+   "detail": "{'min_robot_outline_to_box_m': 0.201}"
+  },
+  {
+   "name": "obstacle_gotten_around",
+   "status": "PASS",
+   "detail": "{'seconds_until_1m_away': 16.7, 'watched_s': 72.1, 'closest_center_m': 0.526, 'later_success_targets': 3}"
+  },
+  {
+   "name": "frontier_goals_succeeded",
+   "status": "PASS",
+   "detail": "{'succeeded': 3, 'outcomes': {'REJECTED:FRONTIER_NO_SAFE_APPROACH': 6, 'SUCCEEDED:': 3, 'REJECTED:PATH_THROUGH_UNKNOWN': 1, 'ACTIVE:': 1}, 'end': 'OBSTACLE_PLAN'}"
+  },
+  {
+   "name": "map_grew_while_exploring",
+   "status": "PASS",
+   "detail": "{'known_start': 994, 'known_end': 20796, 'gt_distance_m': 9.35}"
+  },
+  {
+   "name": "final_pause_stationary",
+   "status": "PASS",
+   "detail": "('PAUSED', 0, 0.0)"
+  },
+  {
+   "name": "gate_save_ok",
+   "status": "PASS",
+   "detail": "{'t_mono': 15975.685, 'type': 'save_result', 'ok': True, 'path': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/automap_v65/candidate/central/runs/am4_obs_wide_20261130-map/maps/d5_final_map', 'grid_hash': '405499d1529324bbe56f48e59a68e85a10222976e5d4057f140dd908de72aaa5', 'files': {'d5_final_map.yaml': '0aceeee9360fd44aa98a93e153d2b3aefa054b9b30acddb1d0c497dce17c9561', 'd5_final_map.pgm': '3de8ac6b618ed16aa58acf532632089557b48474414367acabacd9aaf8891e69'}, 'gate_seq': 15, 'gate_t_mono': 15975.685321, 'gate_t_wall': 1796043010.228545, 'gate_boot'"
+  },
+  {
+   "name": "gate_save_does_not_overwrite",
+   "status": "PASS",
+   "detail": "{'t_mono': 15975.688, 'type': 'save_rejected', 'code': 'SAVE_TARGET_EXISTS', 'gate_seq': 16, 'gate_t_mono': 15975.687774, 'gate_t_wall': 1796043010.230999, 'gate_boot': '4d8344befb95', 'binding': {'central_session': 'd6001f7329a748e2ab07c9633c59be3a', 'edge_boot': '7600676118296143071', 'edge_session': 'edge-7600676118296143071', 'edge_epoch': 1, 'fault_epoch': 1, 'arm_id': '46a0fb703be3', 'armed': True}}"
+  },
+  {
+   "name": "cli_save_with_posegraph_ok",
+   "status": "PASS",
+   "detail": "SAVE_OK dir=/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/automap_v65/runs/am4_obs_wide_20261130/cli_save pose x=1.775 y=-0.145 yaw=-162.8deg hit=0.99"
+  },
+  {
+   "name": "stop_stopped",
+   "status": "PASS",
+   "detail": "STOPPED"
+  },
+  {
+   "name": "no_motion_after_stop",
+   "status": "PASS",
+   "detail": "(0, 0.0)"
+  },
+  {
+   "name": "driven_path_clear_of_mapped_obstacles",
+   "status": "PASS",
+   "detail": "{'min_center_to_occupied_m': 0.302, 'limit_m': 0.12}"
+  }
+ ],
+ "results": {
+  "frontier-a3a2b1d262bc2d8b": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-53b51a799af08a8e": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-2402001fb018e908": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-c59403f13231e2f1": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-6cc72684ecf1efb6": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-b849e5bb3f850a0e": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-8eec28a244b39de4": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-7c3808336f46b3dd": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "REJECTED",
+    "PATH_THROUGH_UNKNOWN"
+   ]
+  ],
+  "frontier-663c01e8586e2f0b": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-df588e64d56a8cde": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-4853ec8679feba05": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "MAPPING_PAUSE"
+   ],
+   [
+    "CANCELED",
+    "MAPPING_PAUSE"
+   ]
+  ]
+ }
+}

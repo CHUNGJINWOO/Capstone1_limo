@@ -1,0 +1,73 @@
+{
+ "variant": "fixed",
+ "scenario": "explore",
+ "duration_s": 150.0,
+ "boot_s": 55.0,
+ "bt_xml": "",
+ "distance_m": 1.13,
+ "min_lidar_range_m": 0.291,
+ "mean_speed_when_moving": 0.206,
+ "max_speed": 0.32,
+ "gate_state_changes": [
+  [
+   -54.51,
+   "INITIALIZING",
+   [],
+   false
+  ],
+  [
+   -49.01,
+   "NORMAL",
+   [],
+   false
+  ],
+  [
+   8.93,
+   "STALL_PENDING",
+   [],
+   false
+  ],
+  [
+   9.05,
+   "NORMAL",
+   [],
+   false
+  ]
+ ],
+ "gate_state_samples": {
+  "NORMAL": 301
+ },
+ "nav_goals": 11,
+ "goal_terminal": {
+  "4": 0,
+  "5": 0,
+  "6": 10
+ },
+ "icp": {
+  "contract": [
+   "2"
+  ],
+  "inliers_min": 353.0,
+  "ratio_min": 0.980555534362793,
+  "residual_max": 0.0274
+ },
+ "mem_states": [],
+ "nav_cmd_interval_s": {
+  "n": 2332,
+  "median": 0.05,
+  "p99": 0.1,
+  "max": 5.182
+ },
+ "cm_out_interval_s": {
+  "n": 107,
+  "median": 0.102,
+  "p99": 0.136,
+  "max": 0.163
+ },
+ "gate_out_interval_s": {
+  "n": 7249,
+  "median": 0.02,
+  "p99": 0.021,
+  "max": 0.022
+ }
+}

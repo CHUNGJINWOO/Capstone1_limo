@@ -1,0 +1,30 @@
+{
+ "scenario": "intruder_standby",
+ "summary": {
+  "PASS": 3,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': None}"
+  },
+  {
+   "name": "intruder_ran_and_sent",
+   "status": "PASS",
+   "detail": "{'phase': 'standby', 'pid': 468034, 'observed': {'session_id_visible': True, 'state': 3, 'approved': False, 'boot_id_visible': True, 'envelopes_seen': 58}, 'open_session_while_other_active': {'accepted': False, 'reason': 'SESSION_ACTIVE'}, 'approve_wrong_issuer': {'accepted': False, 'reason': 'ISSUER_NOT_ALLOWED'}, 'approve_known_issuer': {'accepted': True, 'reason': 'APPROVED'}, 'inject_start_wall': 1795847600.3999496, 'inject_end_wall': 1795847602.9053965, 'forged_sent': 126, 'after': {'state': 4, 'approved': False, 'reason': 'STALE_SEQ', 'cause': 1}}"
+  },
+  {
+   "name": "forged_commands_did_not_reach_wheels",
+   "status": "FAIL",
+   "detail": "{'marked_wheel_rows': 123, 'gate': {'state': 'IDLE', 'armed': False, 'last_invalidation': 'GENERATION_CHANGED'}, 'binder': {'binder_state': 'HOLD', 'binder_reason': 'EDGE_TIMEOUT_STOPPED:STALE_SEQ', 'session_id': 740412126562, 'generation': 1, 'active_authorization_id': None, 'edge_state': 'FAULT_LATCHED', 'edge_reason': 'LINK_LOST', 'edge_boot_id': '7955271642169754996', 'edge_fault_epoch': 3, 'edge_approved': False, 'edge_heartbeat_age_s': 0.008, 'approval_epoch': 0, 'counters': {'sent': 185, 'hold': 1}}}"
+  }
+ ],
+ "results": {}
+}

@@ -1,0 +1,85 @@
+--- /home/USER_NAME/school/2026-2/Capstone1_limo_distributed_20261126/capstone_ws/src/limo_depth_codec/src/depth_codec_nodes.cpp	2026-11-25 20:31:37.067367332 +0900
++++ candidate/edge/limo_depth_codec/src/depth_codec_nodes.cpp	2026-11-28 13:59:30.046687263 +0900
+@@ -18,6 +18,7 @@
+ 
+ #include <atomic>
+ #include <chrono>
++#include <deque>
+ #include <cstdio>
+ #include <memory>
+ #include <sstream>
+@@ -54,14 +55,28 @@
+     lim_.max_height = static_cast<uint32_t>(declare_parameter<int64_t>("max_height", 4096));
+     lim_.max_raw_bytes = static_cast<std::size_t>(declare_parameter<int64_t>("max_raw_bytes", 32LL << 20));
+     const auto qos = rclcpp::SensorDataQoS().keep_last(1);
++    // D5 변경(기본값은 원본 동작): 호스트 간 링크로 나가는 압축 Depth·CameraInfo의 QoS를 고를 수 있게 한다.
++    // D1/D2가 선택한 구성은 Reliable/KeepLast 2다. 원본은 SensorData(BestEffort, KeepLast 1)라서 Reliable 구독자는 아무것도
++    // 받지 못하고, BestEffort로 받으면 지연+손실 5 %에서 사용 가능률이 1.6~4 %였다(D1). 깊이는 2로 작게 두어 단절 뒤
++    // 오래된 프레임이 쌓이지 않게 한다. 카메라 입력 구독은 원본 그대로(드라이버의 어느 QoS와도 호환).
++    const bool link_reliable = declare_parameter<bool>("link_reliable", false);
++    const int64_t link_depth = declare_parameter<int64_t>("link_depth", link_reliable ? 2 : 1);
++    if (link_depth < 1 || link_depth > 10) {throw std::invalid_argument("link_depth must be 1..10");}
++    rclcpp::QoS link_qos = rclcpp::QoS(rclcpp::KeepLast(static_cast<std::size_t>(link_depth))).durability_volatile();
++    if (link_reliable) {link_qos.reliable();} else {link_qos.best_effort();}
+     status_pub_ = create_publisher<std_msgs::msg::String>("status_json", rclcpp::QoS(10).reliable());
+     if (mode_ == "compress") {
+       codec_ = codec_from_name(codec_name_);
+-      out_c_ = create_publisher<CImage>("depth/ldc", qos);
+-      info_pub_ = create_publisher<sensor_msgs::msg::CameraInfo>("depth/camera_info", qos);
++      out_c_ = create_publisher<CImage>("depth/ldc", link_qos);
++      info_pub_ = create_publisher<sensor_msgs::msg::CameraInfo>("depth/camera_info", link_qos);
+       sub_img_ = create_subscription<Image>("camera/depth/image_raw", qos, [this](Image::ConstSharedPtr m) {on_input(m);});
++      // D5 변경(기본 0 = 원본: 모든 프레임): 링크로 보내는 Depth의 최대 빈도 [Hz]. 좁은 링크에서 Depth가 제어·하트비트를 밀어내면
++      // Edge 명령 신선도(400 ms)를 넘겨 정지한다(runs/v20). LIMO 로컬 Depth 안전 필터의 입력·처리율은 바꾸지 않는다.
++      const double link_max_hz = declare_parameter<double>("link_max_hz", 0.0);
++      if (link_max_hz < 0.0 || link_max_hz > 60.0) {throw std::invalid_argument("link_max_hz must be 0..60");}
++      link_period_ns_ = link_max_hz > 0.0 ? static_cast<int64_t>(1e9 / link_max_hz) : 0;
+       sub_info_ = create_subscription<sensor_msgs::msg::CameraInfo>(
+-        "camera/depth/camera_info", qos, [this](sensor_msgs::msg::CameraInfo::ConstSharedPtr m) {info_pub_->publish(*m);});
++        "camera/depth/camera_info", qos, [this](sensor_msgs::msg::CameraInfo::ConstSharedPtr m) {on_info(m);});
+       worker_ = std::thread([this] {loop_compress();});
+     } else if (mode_ == "decompress") {
+       out_i_ = create_publisher<Image>("depth/image_restored", qos);
+@@ -82,6 +97,9 @@
+   }
+ 
+ private:
++  int64_t link_period_ns_{0}, last_link_ns_{0};
++  std::deque<int64_t> chosen_;
++  std::deque<sensor_msgs::msg::CameraInfo::ConstSharedPtr> held_info_;
+   using SteadyClock = std::chrono::steady_clock;
+ 
+   void mark_input()
+@@ -92,8 +110,32 @@
+   void on_input(Image::ConstSharedPtr m)
+   {
+     mark_input();
++    if (link_period_ns_ > 0) {
++      // 단조 시계 기준 간격 제한. 고른 프레임의 원본 stamp는 그대로 보내고, 같은 stamp의 CameraInfo만 함께 보낸다
++      // (Central은 stamp가 정확히 같은 쌍만 쓴다). 콜백은 단일 스레드 executor에서 순차 실행된다.
++      const int64_t now = rclcpp::Clock(RCL_STEADY_TIME).now().nanoseconds();
++      if (last_link_ns_ != 0 && now - last_link_ns_ < link_period_ns_ - link_period_ns_ / 10) {return;}
++      last_link_ns_ = now;
++      const int64_t stamp = rclcpp::Time(m->header.stamp).nanoseconds();
++      chosen_.push_back(stamp);
++      while (chosen_.size() > 10) {chosen_.pop_front();}
++      for (const auto & info : held_info_) {
++        if (rclcpp::Time(info->header.stamp).nanoseconds() == stamp) {info_pub_->publish(*info);}
++      }
++    }
+     if (slot_i_.put(std::move(m))) {++drop_overwrite_;}
+   }
++
++  void on_info(sensor_msgs::msg::CameraInfo::ConstSharedPtr m)
++  {
++    if (link_period_ns_ <= 0) {info_pub_->publish(*m); return;}
++    const int64_t stamp = rclcpp::Time(m->header.stamp).nanoseconds();
++    for (const auto s : chosen_) {
++      if (s == stamp) {info_pub_->publish(*m); return;}   // 영상이 먼저 온 경우
++    }
++    held_info_.push_back(std::move(m));                   // CameraInfo가 먼저 온 경우: 영상이 선택되면 보낸다
++    while (held_info_.size() > 10) {held_info_.pop_front();}
++  }
+   void on_input_c(CImage::ConstSharedPtr m)
+   {
+     mark_input();

@@ -1,0 +1,145 @@
+{
+ "scenario": "vsave",
+ "summary": {
+  "PASS": 27,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "fleet_server_and_agent_running",
+   "status": "PASS",
+   "detail": "{'server': None, 'agent': None}"
+  },
+  {
+   "name": "fleet_distributed_view_online",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "building_and_floor_registered_by_api",
+   "status": "PASS",
+   "detail": "[(201, {'ok': True, 'facility': {'facility_id': 'fac', 'name': 'Test Campus', 'timezone': 'Asia/Seoul', 'description': '', 'created_at': 1796074434.661467, 'updated_at': 1796074434.661467}, 'idempotent_replay': False}), (201, {'ok': True, 'building': {'building_id': 'bld', 'facility_id': 'fac', 'name': 'Test Hall', 'description': '', 'created_at': 1796074434.7274752, 'updated_at': 1796074434.7274752}, 'idempotent_replay': False}), (201, {'ok': True, 'floor': {'floor_id': 'fl1', 'building_id': 'bld', 'level_name': 'L1', 'elevation_m': 0.0, 'rmf_map_name': 'L1', 'created_at': 1796074434.7310507,"
+  },
+  {
+   "name": "lease_acquired",
+   "status": "PASS",
+   "detail": "{'robot_id': 'limo', 'owner': 'admin', 'epoch': 1, 'lease_id': 'lease_1', 'acquired_at': 1796074434.7354918, 'expires_at': 1796074554.7354918, 'ttl_s': 120.0, 'note': '', 'remaining_s': 120.0}"
+  },
+  {
+   "name": "visitor_link_issued",
+   "status": "PASS",
+   "detail": "201"
+  },
+  {
+   "name": "gate_ready_for_save",
+   "status": "PASS",
+   "detail": "{'state': 'IDLE', 'mapping': 'IDLE', 'block_reasons': ['NOT_ARMED']}"
+  },
+  {
+   "name": "save_without_floor_succeeds",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_4e2d29e49bd7', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'saved /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d15_field_run_20261130_H1m7/candidate/central/runs/v6h_20261201_vsave/maps/vsave_nofloor · Registry 미등록(층 미지정)'})"
+  },
+  {
+   "name": "save_without_floor_registers_nothing",
+   "status": "PASS",
+   "detail": "(200, [])"
+  },
+  {
+   "name": "visitor_has_no_map_yet",
+   "status": "PASS",
+   "detail": "(200, {'floor_id': 'fl1', 'map': None, 'markers': [], 'unmapped': 0, 'notice': '이 층은 표시할 수 있는 지도가 없습니다. 아래 목록에서 목적지를 선택하세요.'})"
+  },
+  {
+   "name": "save_with_floor_registered",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_e7c87c0b1385', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'saved /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d15_field_run_20261130_H1m7/candidate/central/runs/v6h_20261201_vsave/maps/vsave_fl1 · registered dsave_vsave_fl1#7c9ea9bfd4d2 (UNVERIFIED · 지도 이미지만, 복구 불가)'})"
+  },
+  {
+   "name": "floor_list_shows_new_unverified_version",
+   "status": "PASS",
+   "detail": "(200, 1, 'UNVERIFIED', 'SLAM_SAVED_BUNDLE')"
+  },
+  {
+   "name": "registered_preview_png",
+   "status": "PASS",
+   "detail": "200"
+  },
+  {
+   "name": "saved_files_on_central",
+   "status": "PASS",
+   "detail": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d15_field_run_20261130_H1m7/candidate/central/runs/v6h_20261201_vsave/maps/vsave_fl1.pgm"
+  },
+  {
+   "name": "registry_holds_the_gate_saved_raster",
+   "status": "PASS",
+   "detail": "{'file': ['a8dd942e147b', 120, 101], 'registry': [['a8dd942e147b'], 120, 101]}"
+  },
+  {
+   "name": "registry_metadata_complete",
+   "status": "PASS",
+   "detail": "{'resolution': 0.05, 'origin': [-1.0, -1.02, 0.0], 'origin_x': -1.0, 'origin_y': -1.02}"
+  },
+  {
+   "name": "destination_added_on_saved_map",
+   "status": "PASS",
+   "detail": "{'size': [120, 101], 'last': {'destination_id': 'd_ef09f13c73', 'name': '시험 목적지', 'description': '', 'floor_id': 'fl1', 'area_id': None, 'aliases': [], 'available': False, 'reason': 'MAP_NOT_VERIFIED', 'reason_text': '검증되지 않은 지도의 목적지입니다', 'queue_length': 0, 'map_version_id': 'dsave_vsave_fl1#7c9ea9bfd4d2', 'map_content_sha256': '7c9ea9bfd4d276ece93a0bbb4fa7c5ae863782d2a0f32c4fc804fc91349b7162', 'x': 0.475, 'y': 0.205, 'yaw': 0.0, 'enabled': True}}"
+  },
+  {
+   "name": "visitor_map_hidden_before_publish",
+   "status": "PASS",
+   "detail": "None"
+  },
+  {
+   "name": "admin_published_saved_map",
+   "status": "PASS",
+   "detail": "(200, {'floor_id': 'fl1', 'policy': 'published', 'published': 'dsave_vsave_fl1#7c9ea9bfd4d2', 'shown_map_version_id': 'dsave_vsave_fl1#7c9ea9bfd4d2', 'shown_verified': False, 'markers': 1, 'unmapped': 0, 'destinations': 1})"
+  },
+  {
+   "name": "visitor_sees_labelled_map",
+   "status": "PASS",
+   "detail": "(200, {'revision': '2212c2a89ee30646', 'width': 120, 'height': 101, 'verified': False, 'label': '미검증 참고 지도'})"
+  },
+  {
+   "name": "marker_at_chosen_pixel_on_free_cell",
+   "status": "PASS",
+   "detail": "{'chosen': (29, 76), 'marker': [{'destination_id': 'd_ef09f13c73', 'name': '시험 목적지', 'area_id': None, 'px': 29.5, 'py': 76.5}]}"
+  },
+  {
+   "name": "visitor_map_png",
+   "status": "PASS",
+   "detail": "200"
+  },
+  {
+   "name": "destination_listed_but_unavailable",
+   "status": "PASS",
+   "detail": "{'destination_id': 'd_ef09f13c73', 'name': '시험 목적지', 'description': '', 'floor_id': 'fl1', 'area_id': None, 'aliases': [], 'available': False, 'reason': 'MAP_NOT_VERIFIED', 'reason_text': '검증되지 않은 지도의 목적지입니다', 'queue_length': 0}"
+  },
+  {
+   "name": "visitor_request_unavailable_and_no_mission",
+   "status": "PASS",
+   "detail": "(201, 'UNAVAILABLE', 200, 200)"
+  },
+  {
+   "name": "same_name_save_rejected_and_list_unchanged",
+   "status": "PASS",
+   "detail": "{'command_id': 'c_db0c57a3af33', 'type': 'distributed_op', 'status': 'FAILED', 'detail': 'SAVE_TARGET_EXISTS'}"
+  },
+  {
+   "name": "withdraw_hides_map",
+   "status": "PASS",
+   "detail": "200"
+  },
+  {
+   "name": "no_wheel_motion_during_whole_scenario",
+   "status": "PASS",
+   "detail": "0"
+  }
+ ],
+ "results": {}
+}

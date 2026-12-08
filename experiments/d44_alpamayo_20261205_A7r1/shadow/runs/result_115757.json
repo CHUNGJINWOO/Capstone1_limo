@@ -1,0 +1,131 @@
+{
+ "passed": 25,
+ "total": 25,
+ "checks": [
+  {
+   "name": "normal ends by max_s",
+   "pass": true,
+   "detail": "(0, 'max_s')"
+  },
+  {
+   "name": "frames received across segment rotation",
+   "pass": true,
+   "detail": "['seg001_000059.jpg', 'seg001_000089.jpg', 'seg002_000120.jpg', 'seg002_000150.jpg', 'seg002_000180.jpg', 'seg003_000212.jpg', 'seg003_000242.jpg', 'seg004_000273.jpg']"
+  },
+  {
+   "name": "no fetch errors",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "name": "frame age within 3 s",
+   "pass": true,
+   "detail": "[0.089, 1.098, 1.036, 1.025, 1.035, 0.89, 0.895, 0.83]"
+  },
+  {
+   "name": "steps follow distance (0.14 m/s, 0.25 m step)",
+   "pass": true,
+   "detail": "8"
+  },
+  {
+   "name": "history indices are official, at most 8, current frame last",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "saved JPEG equals source bytes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "only GET requests",
+   "pass": true,
+   "detail": "{'GET'}"
+  },
+  {
+   "name": "token not written",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "stationary: one step, periodic re-inference",
+   "pass": true,
+   "detail": "('max_s', 3)"
+  },
+  {
+   "name": "abort on latch",
+   "pass": true,
+   "detail": "(1, 'safety_latched:test latch')"
+  },
+  {
+   "name": "abort on offline",
+   "pass": true,
+   "detail": "(1, 'robot_offline')"
+  },
+  {
+   "name": "abort on slow",
+   "pass": true,
+   "detail": "(1, 'web_slow x3 (1.31 s)')"
+  },
+  {
+   "name": "abort on unknown",
+   "pass": true,
+   "detail": "(4, 'not_started: safety_state_unknown')"
+  },
+  {
+   "name": "unknown safety: no model, no inference",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "pose jump resets history",
+   "pass": true,
+   "detail": "[0, 1, 2, 3, 1, 2]"
+  },
+  {
+   "name": "stale source aborts, no late inference",
+   "pass": true,
+   "detail": "('no_fresh_frame 8 s', 0)"
+  },
+  {
+   "name": "partial last row skipped",
+   "pass": true,
+   "detail": "3"
+  },
+  {
+   "name": "empty new segment falls back",
+   "pass": true,
+   "detail": "seg001"
+  },
+  {
+   "name": "truncated JPEG rejected",
+   "pass": true,
+   "detail": "short or odd frame 0/60004"
+  },
+  {
+   "name": "missing folder rejected",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "ssh refused without ROBOT_OK",
+   "pass": true,
+   "detail": "LIMO 접속은 승인 뒤 ROBOT_OK=1 을 붙여 실행"
+  },
+  {
+   "name": "output outside local_data refused",
+   "pass": true,
+   "detail": "--out 은 local_data 아래여야 한다"
+  },
+  {
+   "name": "real model refused without GPU_OK, nothing created",
+   "pass": true,
+   "detail": "GPU 모델 실행은 시간대를 받은 뒤 GPU_OK=1 을 붙여 실행"
+  },
+  {
+   "name": "torch and model package never imported",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "scenario": "edgerestart",
+ "summary": {
+  "PASS": 8,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': None}"
+  },
+  {
+   "name": "goal_active",
+   "status": "PASS",
+   "detail": "[('VALIDATING', ''), ('ACTIVE', '')]"
+  },
+  {
+   "name": "edge_drives_with_goal",
+   "status": "PASS",
+   "detail": "nonzero=11"
+  },
+  {
+   "name": "gate_restart_commands_stop",
+   "status": "PASS",
+   "detail": "last_nonzero_after_fault_ms=0 count=0"
+  },
+  {
+   "name": "gate_restart_no_motion_later",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "central_graph_closed_with_reason",
+   "status": "PASS",
+   "detail": "(['RESTART_REQUIRED'], True, True)"
+  },
+  {
+   "name": "goal_not_succeeded",
+   "status": "PASS",
+   "detail": "[('VALIDATING', ''), ('ACTIVE', ''), ('CANCELING', 'EDGE_LINK_LOST'), ('CANCELED', 'EDGE_LINK_LOST')]"
+  }
+ ],
+ "results": {
+  "bc229b5e513d": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_LINK_LOST"
+   ],
+   [
+    "CANCELED",
+    "EDGE_LINK_LOST"
+   ]
+  ]
+ }
+}

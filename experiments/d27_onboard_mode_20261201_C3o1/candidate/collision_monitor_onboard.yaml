@@ -1,0 +1,36 @@
+# Modified by this project from Navigation2 1.1.20 (ROS 2 Humble), Apache-2.0. See docs/EXTERNAL_REFERENCES.md section 8.2.
+# [온보드 후보 · 시험값] nav2_collision_monitor(Humble 1.1.20) 매개변수.
+# 학습 메모: 이 노드는 "속도 명령을 받아, 정지 구역 안에 점이 있으면 0으로 바꿔 내보내는" 필터다.
+#   - 센서가 source_timeout 보다 오래되면 Humble 판은 그 센서를 '무시'하고 명령을 통과시킨다(fail-open).
+#     따라서 센서 누락 정지는 반드시 뒤의 Safety Gate가 맡는다. 이 노드만 쓰면 안 된다.
+#   - 정지 구역 좌표·source_timeout·max_points 는 **시험용 임의 값**이다. 실차 정지거리 측정 전에는 확정하지 않는다.
+collision_monitor:
+  ros__parameters:
+    use_sim_time: false
+    base_frame_id: "base_footprint"
+    odom_frame_id: "odom"
+    cmd_vel_in_topic: "/cmd_vel_pre_monitor"
+    cmd_vel_out_topic: "/cmd_vel_raw"
+    transform_tolerance: 0.2
+    source_timeout: 0.5
+    base_shift_correction: true
+    stop_pub_timeout: 2.0
+    polygons: ["PolygonStop"]
+    PolygonStop:
+      type: "polygon"
+      points: [0.40, 0.18, 0.40, -0.18, 0.0, -0.18, 0.0, 0.18]
+      action_type: "stop"
+      max_points: 3
+      visualize: false
+      enabled: true
+    observation_sources: ["scan"]
+    scan:
+      type: "scan"
+      topic: "/scan"
+      enabled: true
+    pointcloud:
+      type: "pointcloud"
+      topic: "/depth_obstacles/points"
+      min_height: 0.025
+      max_height: 0.35
+      enabled: true

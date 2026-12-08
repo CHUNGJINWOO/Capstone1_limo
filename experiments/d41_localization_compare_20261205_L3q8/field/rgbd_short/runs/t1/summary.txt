@@ -1,0 +1,8 @@
+base rc=0 want=0 RGBD_DONE completed
+full rc=0 want=0 RGBD_DONE completed
+latch rc=3 want=3 RGBD_STOP safety latched (test)
+nocolor rc=3 want=3 RGBD_STOP refused: no publisher for /camera/color/image_raw
+nosafety rc=3 want=3 RGBD_STOP refused: no publisher for /safety/status
+slowcmd rc=3 want=3 RGBD_STOP command age 120.0 ms
+check rc=0
+cmdvel rc=1 want=1 거부: 최종 /cmd_vel 은 구독하지 않는다

@@ -1,0 +1,79 @@
+{
+  "counts": {
+    "/sim/cliff/camera_info": 91,
+    "/sim/cliff/depth_image": 91,
+    "/cliff_detection/sim_observation": 91,
+    "/camera/camera_info": 91,
+    "/camera/depth_image": 90
+  },
+  "samples": {
+    "/sim/cliff/camera_info": {
+      "frame": "sim_depth_optical",
+      "stamp": [
+        30,
+        100000000
+      ],
+      "width": 320,
+      "height": 240,
+      "K": [
+        246.89624622675552,
+        0.0,
+        160.0,
+        0.0,
+        246.8962462267555,
+        120.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "/sim/cliff/depth_image": {
+      "frame": "sim_depth_optical",
+      "stamp": [
+        30,
+        100000000
+      ],
+      "width": 320,
+      "height": 240,
+      "encoding": "32FC1"
+    },
+    "/camera/camera_info": {
+      "frame": "depth_camera_link",
+      "stamp": [
+        30,
+        200000000
+      ],
+      "width": 320,
+      "height": 240,
+      "K": [
+        246.89624622675552,
+        0.0,
+        160.0,
+        0.0,
+        246.8962462267555,
+        120.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "/camera/depth_image": {
+      "frame": "depth_camera_link",
+      "stamp": [
+        30,
+        200000000
+      ],
+      "width": 320,
+      "height": 240,
+      "encoding": "32FC1"
+    }
+  },
+  "states": [
+    {
+      "state": "CLIFF_CANDIDATE",
+      "reason": "observed_lower_surface_after_ground",
+      "detail": "",
+      "count": 91
+    }
+  ]
+}

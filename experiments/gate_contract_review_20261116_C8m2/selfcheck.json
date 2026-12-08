@@ -1,0 +1,943 @@
+[
+ {
+  "id": "V01",
+  "title": "normal first boot: fresh, single writer, Gate-observed idle",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    true,
+    [],
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "id": "V02",
+  "title": "first boot without Gate idle proof (Nav2 never observed)",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "BOOT_NOT_ACCEPTED",
+     "NAV_NOT_IDLE_PROVEN",
+     "RECONCILING"
+    ],
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "id": "V03",
+  "title": "A -> B -> A alive: new boot reconciles, old boot answering again = duplicate Gate",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    true,
+    [],
+    false,
+    []
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "BOOT_NOT_ACCEPTED",
+     "NAV_NOT_IDLE_PROVEN",
+     "RECONCILING"
+    ],
+    false,
+    []
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    true,
+    [],
+    false,
+    []
+   ],
+   [
+    "status",
+    "ACCEPT_RETIRED_BOOT"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "ALARM:RETIRED_BOOT_ALIVE",
+     "STATUS_NOT_FRESH"
+    ],
+    false,
+    [
+     "STATUS_LOST",
+     "ALARM"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "V04",
+  "title": "A -> B, then a RECORDED old A message is replayed (stale): rejected, B stays usable",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    true,
+    [],
+    false,
+    []
+   ],
+   [
+    "status",
+    "REJECT_NOT_FRESH"
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    true,
+    [],
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "id": "V05",
+  "title": "same boot, reversed: seq 6 fault then seq 5 NORMAL",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "status",
+    "REJECT_SEQ_NOT_NEWER"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "GATE_NOT_NORMAL"
+    ],
+    false,
+    [
+     "GATE_NOT_NORMAL"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "V05b",
+  "title": "same boot, SAME epoch reversed: seq 6 fault (epoch 3, pending 1) then late seq 5 NORMAL (epoch 3)",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "status",
+    "REJECT_SEQ_NOT_NEWER"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "GATE_NOT_NORMAL",
+     "EPOCH_PENDING"
+    ],
+    false,
+    [
+     "GATE_NOT_NORMAL"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "V06",
+  "title": "duplicate sequence carrying NORMAL after a fault",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "status",
+    "REJECT_SEQ_NOT_NEWER"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "GATE_NOT_NORMAL"
+    ],
+    false,
+    [
+     "GATE_NOT_NORMAL"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "V07",
+  "title": "delayed NORMAL: newer seq but published 2 s ago, no fresh echo",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "status",
+    "REJECT_NOT_FRESH"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "GATE_NOT_NORMAL"
+    ],
+    false,
+    [
+     "GATE_NOT_NORMAL"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "V08",
+  "title": "no freshness proof: no published_mono_ns, no echo",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "REJECT_NOT_FRESH"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "NO_VALID_STATUS",
+     "RECONCILING"
+    ],
+    false,
+    [
+     "STATUS_LOST"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "V09",
+  "title": "publisher GID changes within the same boot",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    true,
+    [],
+    false,
+    []
+   ],
+   [
+    "status",
+    "REJECT_GID_CHANGED"
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "ALARM:GID_CHANGED_WITHIN_BOOT"
+    ],
+    false,
+    [
+     "ALARM"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "V10",
+  "title": "two writers on the status topic (duplicate Gate / impostor)",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "REJECT_WRITERS"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "NO_VALID_STATUS",
+     "RECONCILING"
+    ],
+    false,
+    [
+     "STATUS_LOST"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "V11",
+  "title": "status messages stop: active goal cancelled, no admission",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    true,
+    [],
+    false,
+    []
+   ],
+   [
+    "decide",
+    false,
+    [
+     "STATUS_NOT_FRESH",
+     "OWNED_GOAL_NOT_TERMINAL"
+    ],
+    true,
+    [
+     "STATUS_LOST"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "V12",
+  "title": "NORMAL with fault_epoch_pending > 0 (unpersisted epoch)",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "EPOCH_PENDING"
+    ],
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "id": "V13",
+  "title": "kill before persist: A published epoch 3 (pending 1), new boot B starts at 4",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    true,
+    [],
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "id": "V14",
+  "title": "Gate restart with an owned goal: cancel, terminal, then admission",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    true,
+    [],
+    false,
+    []
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "BOOT_NOT_ACCEPTED",
+     "RECONCILING",
+     "OWNED_GOAL_NOT_TERMINAL"
+    ],
+    true,
+    [
+     "BOOT_CHANGED_WITH_ACTIVE_GOAL"
+    ]
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    true,
+    [],
+    false,
+    [
+     "BOOT_CHANGED_WITH_ACTIVE_GOAL"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "V15",
+  "title": "terminal lost: cancel ACK only, no terminal evidence",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "BOOT_NOT_ACCEPTED",
+     "RECONCILING",
+     "OWNED_GOAL_NOT_TERMINAL"
+    ],
+    false,
+    [
+     "BOOT_CHANGED_WITH_ACTIVE_GOAL"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "V16",
+  "title": "receiver restart with a non-terminal goal in its journal",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "OWNED_GOAL_NOT_TERMINAL"
+    ],
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "id": "V17",
+  "title": "receiver restart, journal clean, same accepted boot",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    true,
+    [],
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "id": "V18",
+  "title": "Nav2 ActionServer restart: Gate reports UNOBSERVED until re-proven",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    true,
+    [],
+    false,
+    []
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "NAV_NOT_IDLE_PROVEN"
+    ],
+    false,
+    []
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    true,
+    [],
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "id": "V19",
+  "title": "external goal active (Gate reports an active UUID)",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "BOOT_NOT_ACCEPTED",
+     "NAV_NOT_IDLE_PROVEN",
+     "NAV_ACTIVE_GOALS",
+     "RECONCILING"
+    ],
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "id": "V20",
+  "title": "DB rollback: persisted accepted_boot rolled back to A while the live Gate is B",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "BOOT_NOT_ACCEPTED",
+     "NAV_NOT_IDLE_PROVEN",
+     "RECONCILING"
+    ],
+    false,
+    []
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    true,
+    [],
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "id": "V21",
+  "title": "retired boot alive after rollback is blocked",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT_RETIRED_BOOT"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "ALARM:RETIRED_BOOT_ALIVE",
+     "NO_VALID_STATUS"
+    ],
+    false,
+    [
+     "STATUS_LOST",
+     "ALARM"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "V22",
+  "title": "unknown contract_version: diagnostics only, no motion",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "REJECT_VERSION"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "NO_VALID_STATUS",
+     "RECONCILING"
+    ],
+    false,
+    [
+     "STATUS_LOST"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "V23",
+  "title": "legacy r6 status (no v1 fields): no motion",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "REJECT_VERSION"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "NO_VALID_STATUS",
+     "RECONCILING"
+    ],
+    false,
+    [
+     "STATUS_LOST"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "V24",
+  "title": "fresh via challenge echo only (different host / no shared clock)",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    true,
+    [],
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "id": "V25",
+  "title": "stale challenge echo (nonce issued 3 s earlier)",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "REJECT_NOT_FRESH"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "NO_VALID_STATUS",
+     "RECONCILING"
+    ],
+    false,
+    [
+     "STATUS_LOST"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "V26",
+  "title": "attestation required: valid OM signature on the current challenge completes reconciliation",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "BOOT_NOT_ACCEPTED",
+     "RECONCILING"
+    ],
+    false,
+    []
+   ],
+   [
+    "att",
+    "ACCEPT_ATT"
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    true,
+    [],
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "id": "V27",
+  "title": "invalid signature (unregistered key)",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "att",
+    "REJECT_ATT_SIGNATURE"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "STATUS_NOT_FRESH",
+     "BOOT_NOT_ACCEPTED",
+     "RECONCILING"
+    ],
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "id": "V28",
+  "title": "expired attestation challenge (> 5 s)",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "att",
+    "REJECT_ATT_EXPIRED"
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "BOOT_NOT_ACCEPTED",
+     "RECONCILING"
+    ],
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "id": "V29",
+  "title": "reused attestation challenge (replayed record after B2 boot)",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "att",
+    "ACCEPT_ATT"
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    true,
+    [],
+    false,
+    []
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "att",
+    "REJECT_ATT_REUSED"
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "BOOT_NOT_ACCEPTED",
+     "RECONCILING"
+    ],
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "id": "V30",
+  "title": "attestation boolean/signature alone cannot replace Gate idle proof",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "att",
+    "ACCEPT_ATT"
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "decide",
+    false,
+    [
+     "BOOT_NOT_ACCEPTED",
+     "NAV_NOT_IDLE_PROVEN",
+     "RECONCILING"
+    ],
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "id": "V31",
+  "title": "old mission resumes after Gate restart: stored admission (A, 3) presented under B",
+  "verdict": "PASS",
+  "steps": [
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "admit",
+    true
+   ],
+   [
+    "status",
+    "ACCEPT"
+   ],
+   [
+    "command",
+    false
+   ]
+  ]
+ }
+]

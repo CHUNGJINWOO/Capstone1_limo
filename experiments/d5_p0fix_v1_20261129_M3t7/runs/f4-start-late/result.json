@@ -1,0 +1,89 @@
+{
+ "scenario": "start_late",
+ "summary": {
+  "PASS": 12,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "agent_online",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "name": "lease_for_wait_check",
+   "status": "PASS",
+   "detail": "(200, \"{'robot_id': 'limo', 'owner': 'admin', 'epoch': 1, 'lease_id': 'lease_1', 'acquired_at': 1795923121.0715897, 'expires_at': 1795923421.0715897, 'ttl_s': 300.0, 'note': '', 'remaining_s': 300.0}\")"
+  },
+  {
+   "name": "waiting_state_published",
+   "status": "PASS",
+   "detail": "{'depth': {'ready': False, 'reason': 'WAIT_EDGE_SESSION', 'last_stamp_ns': 0, 'drive_authority': False}, 'gate': ['CENTRAL_BLOCKED:WAIT_EDGE_SESSION', 'LOCALIZATION_INVALID:NO_MAP_TF', 'MAP_UNAVAILABLE', 'COSTMAP_UNAVAILABLE', 'NOT_ARMED']}"
+  },
+  {
+   "name": "drive_blocked_while_waiting",
+   "status": "PASS",
+   "detail": "{'arm': \"{'command_id': 'c_35e9427ce493', 'type': 'distributed_op', 'status': 'FAILED', 'detail': 'CENTRAL_BLOCKED:WAIT_EDGE_SESSION'}\", 'gate': ['CENTRAL_BLOCKED:WAIT_EDGE_SESSION', 'LOCALIZATION_INVALID:NO_MAP_TF', 'MAP_UNAVAILABLE', 'COSTMAP_UNAVAILABLE', 'NOT_ARMED'], 'nonzero': 0}"
+  },
+  {
+   "name": "still_waiting_before_late_clock",
+   "status": "PASS",
+   "detail": "{'ready': False, 'reason': 'WAIT_EDGE_SESSION', 'last_stamp_ns': 0, 'drive_authority': False}"
+  },
+  {
+   "name": "depth_ready_after_late_clock",
+   "status": "PASS",
+   "detail": "{'since_clock_start_s': 4.4, 'depth': {'ready': True, 'reason': None, 'last_stamp_ns': 1795923139249305828, 'drive_authority': False}}"
+  },
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "no_motion_when_becoming_ready",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "lease_for_new_approval",
+   "status": "PASS",
+   "detail": "(200, \"{'robot_id': 'limo', 'owner': 'admin', 'epoch': 2, 'lease_id': 'lease_2', 'acquired_at': 1795923146.9787092, 'expires_at': 1795923346.9787092, 'ttl_s': 200.0, 'note': '', 'remaining_s': 200.0}\")"
+  },
+  {
+   "name": "new_arm_succeeds",
+   "status": "PASS",
+   "detail": "{'command_id': 'c_383d0508d436', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed e45c7cf99b2a'}"
+  },
+  {
+   "name": "no_motion_from_arm_alone",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "new_mission_moves",
+   "status": "PASS",
+   "detail": "(201, \"{'mission_id': 'm_4704310f3310', 'robot_id': 'limo', 'type': 'navigate_to_pose', 'goal': {'frame_id': 'map', 'x': 0.8, 'y': 0.05, 'yaw_rad': 0.0}, 'status': 'QU\")"
+  }
+ ],
+ "results": {
+  "c_21655be8ec44": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL"
+   ]
+  ]
+ }
+}

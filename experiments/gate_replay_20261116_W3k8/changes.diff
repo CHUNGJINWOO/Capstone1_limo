@@ -1,0 +1,148 @@
+--- before/fleet_control/agent/limo_robot_agent/limo_robot_agent/safety_protocol.py
++++ after/fleet_control/agent/limo_robot_agent/limo_robot_agent/safety_protocol.py
+@@ -208,7 +208,7 @@
+             'boot_changed': self.boot_changed,
+             'fault_latched': fault_latched,
+             'cmd_blocked': cmd_blocked,
+-            'contract_met': len(missing) == 0 and not self.epoch_regressed and pending_ok,
++            'contract_met': len(missing) == 0 and not self.epoch_regressed and not self.boot_changed and pending_ok,
+             'missing_fields': missing,
+             'wheel_odom_stale': g.get('wheel_odom_stale'),
+             'est_odom_stale': g.get('est_odom_stale'),
+@@ -265,6 +265,8 @@
+         reasons.append('GATE_BOOT_ID_MISSING')
+     if not _is_nonneg_int(g.get('fault_epoch')) or g.get('epoch_regressed') is True:
+         reasons.append('GATE_FAULT_EPOCH_INVALID')
++    if g.get('boot_changed') is True:
++        reasons.append('GATE_BOOT_RECONCILIATION_REQUIRED')
+     if 'fault_epoch_pending' in g and (type(g['fault_epoch_pending']) is not int or g['fault_epoch_pending'] != 0):
+         reasons.append('GATE_EPOCH_PENDING_OR_INVALID')
+ 
+@@ -460,7 +462,7 @@
+         return 'GATE_BLOCKED_OR_LATCHED'
+     if 'fault_epoch_pending' in g and (type(g['fault_epoch_pending']) is not int or g['fault_epoch_pending'] != 0):
+         return 'GATE_EPOCH_PENDING_OR_INVALID'
+-    if g.get('boot_id') != sc.get('gate_boot_id') or g.get('fault_epoch') != sc.get('fault_epoch') or g.get('epoch_regressed') is True:
++    if g.get('boot_id') != sc.get('gate_boot_id') or g.get('fault_epoch') != sc.get('fault_epoch') or g.get('epoch_regressed') is True or g.get('boot_changed') is True:
+         return 'GATE_EPOCH_OR_BOOT_CHANGED'
+ 
+     ss = session_ctx if isinstance(session_ctx, dict) else {}
+--- before/fleet_control/server/fleet_server/service.py
++++ after/fleet_control/server/fleet_server/service.py
+@@ -104,6 +104,18 @@
+             # Observe epochs even in fault reports: reset must not replay an older epoch.
+             gate = state.get('safety_gate')
+             gate = gate if isinstance(gate, dict) else {}
++            # A different observed Gate boot is a new, unreconciled generation.
++            # Persist the first observed identity so later replay cannot clear
++            # the block across Agent or Server restarts. This is not an
++            # authenticated anti-rollback source.
++            gate_boot = gate.get('boot_id')
++            if isinstance(gate_boot, str) and gate_boot.strip() and len(gate_boot) <= 256:
++                key = 'observed_gate_boot:' + robot_id
++                observed = self.db.one('SELECT v FROM meta WHERE k=?', (key,))
++                if observed is None:
++                    self.db.x('INSERT INTO meta(k,v) VALUES(?,?)', (key, gate_boot))
++                elif observed['v'] != gate_boot:
++                    self.db.x('INSERT OR REPLACE INTO meta(k,v) VALUES(?,?)', ('gate_boot_reconciliation:'+robot_id, 'gate boot changed; reconciliation required'))
+             candidate = {'boot': r['agent'].get('boot_id'), 'fault_epoch': gate.get('fault_epoch'),
+                          'map_epoch': state.get('map_epoch'), 'localization_epoch': state.get('localization_epoch'), 'operation_revision': state.get('operation_revision')}
+             names = ('fault_epoch', 'map_epoch', 'localization_epoch', 'operation_revision')
+--- before/fleet_control/server/fleet_server/safety.py
++++ after/fleet_control/server/fleet_server/safety.py
+@@ -18,6 +18,8 @@
+             return None
+         if self.db.one('SELECT 1 FROM meta WHERE k=?', ('safety_epoch_invalid:'+robot_id,)):
+             return None
++        if self.db.one('SELECT 1 FROM meta WHERE k=?', ('gate_boot_reconciliation:'+robot_id,)):
++            return None
+         agent = r.get('agent') or {}
+         if type(agent.get('protocol_version')) is not int or agent['protocol_version'] != 2 or type(agent.get('safety_contract_version')) is not int or agent['safety_contract_version'] != 1 or not valid_id(agent.get('boot_id')):
+             return None
+--- before/fleet_control/tests/test_phase20_gate_state_sequences.py
++++ after/fleet_control/tests/test_phase20_gate_state_sequences.py
+@@ -48,11 +48,10 @@
+   result=g.evaluate(now_mono=100,expect_source_clock=False)
+   self.assertTrue(result['rx_fresh']);self.assertTrue(result['source_fresh'])
+   print('SAFETY_GAP: receive freshness cannot establish unstamped source publication time',flush=True)
+- def test_old_gate_boot_reappearing_is_reported_but_not_fenced(self):
++ def test_old_gate_boot_reappearing_stays_fenced(self):
+   g=GateObservationTracker()
+   base={'state':'NORMAL','fault_epoch':2,'fault_latched':False,'cmd_blocked':False,'fault_epoch_pending':0}
+   for i,boot in enumerate(('old','new','old'),1):g.on_message(dict(base,boot_id=boot),now_mono=i)
+   result=g.evaluate(now_mono=3)
+-  self.assertTrue(result['boot_changed']);self.assertEqual(result['boot_id'],'old');self.assertTrue(result['contract_met'])
+-  print('SAFETY_GAP: prior boot message can be reported as current when epoch is equal',flush=True)
++  self.assertTrue(result['boot_changed']);self.assertEqual(result['boot_id'],'old');self.assertFalse(result['contract_met'])
+ if __name__=='__main__':unittest.main(verbosity=2)
+--- before/fleet_control/tests/test_ros2_isolated_action.py
++++ after/fleet_control/tests/test_ros2_isolated_action.py
+@@ -48,7 +48,7 @@
+     accepted.append(True);times['goal_execute']=time.monotonic()
+     while not stop.is_set() and not handle.is_cancel_requested:time.sleep(.02)
+     if handle.is_cancel_requested:
+-     if mode in ('lost_terminal','delayed_timeout','epoch_pending_lost'):
++     if mode in ('lost_terminal','delayed_timeout','epoch_pending_lost','boot_replay_lost'):
+       while not stop.is_set():time.sleep(.02)
+      handle.canceled();canceled.append(True);times['terminal']=time.monotonic()
+     else:handle.abort()
+@@ -75,7 +75,7 @@
+      future.add_done_callback(observed_cancel);return future
+     handle.cancel_goal_async=tracked
+     return original_cancel(rec)
+-   if mode=='epoch_pending_lost':robot._request_cancel=traced_cancel
++   if mode in ('epoch_pending_lost','boot_replay_lost'):robot._request_cancel=traced_cancel
+    # TEST ONLY: mocked motor path; no actual /cmd_vel publisher is created.
+    robot._motor_path_status=lambda:('LOCKED',{})
+    robot.cancel_result_timeout_s=.4
+@@ -99,9 +99,9 @@
+    executor=MultiThreadedExecutor(num_threads=4);executor.add_node(mock);executor.add_node(robot)
+    thread=threading.Thread(target=executor.spin,daemon=True);thread.start()
+    wait(lambda:gate.get_subscription_count()>0 and idle.get_subscription_count()>0)
+-   def publish(status='NORMAL',epoch=1,pending=None):
++   def publish(status='NORMAL',epoch=1,pending=None,boot='synthetic-gate'):
+     if status!='NORMAL' or pending==1:times['fault_published']=time.monotonic()
+-    msg={'state':status,'boot_id':'synthetic-gate','fault_epoch':epoch,'fault_latched':status!='NORMAL','cmd_blocked':status!='NORMAL'}
++    msg={'state':status,'boot_id':boot,'fault_epoch':epoch,'fault_latched':status!='NORMAL','cmd_blocked':status!='NORMAL'}
+     if pending is not None:msg['fault_epoch_pending']=pending
+     gate.publish(String(data=json.dumps(msg)))
+    publish();idle.publish(GoalStatusArray());wait(lambda:robot.gate is not None and robot.nav_status is not None)
+@@ -138,20 +138,24 @@
+     self.assertEqual(current,'RECONCILIATION_REQUIRED','late acceptance must not clear unknown outcome without terminal result')
+     return
+    wait(lambda:bool(accepted))
+-   if mode=='epoch_pending_lost':
++   if mode in ('epoch_pending_lost','boot_replay_lost'):
+     wait(lambda:robot.active is not None and robot.active.get('goal_uuid') is not None)
+     with robot.lock:owned_uuid=robot.active['goal_uuid']
+-    publish(pending=1)
++    if mode=='epoch_pending_lost':publish(pending=1)
++    else:
++     publish(boot='synthetic-gate-B')
++     wait(lambda:robot.gate_tracker.evaluate()['boot_changed'])
++     publish(boot='synthetic-gate')
+    elif mode!='pending_fault':publish('STALL_LATCHED',2)
+-   if mode in ('lost_terminal','epoch_pending_lost'):
++   if mode in ('lost_terminal','epoch_pending_lost','boot_replay_lost'):
+     wait(lambda:'cancel_request' in times)
+-    if mode=='epoch_pending_lost':
++    if mode in ('epoch_pending_lost','boot_replay_lost'):
+      self.assertEqual(times['cancel_uuid'],owned_uuid)
+      wait(lambda:'cancel_ack_code' in times)
+      self.assertEqual(times['cancel_ack_code'],0);self.assertTrue(times['cancel_ack_uuid_matches'])
+     wait(lambda:any(v.get('status')=='RECONCILIATION_REQUIRED' for v in agent.seen.values()))
+     self.assertEqual(len(accepted),1);self.assertNotIn('terminal',times)
+-    if mode=='epoch_pending_lost':
++    if mode in ('epoch_pending_lost','boot_replay_lost'):
+      with robot.lock:rec=robot.active
+      stale=dict(rec,submission_agent_boot_id='previous-agent-boot')
+      fake=SimpleNamespace(result=lambda:SimpleNamespace(status=5))
+@@ -159,7 +163,7 @@
+      self.assertIs(robot.active,rec)
+      self.assertEqual(next(iter(agent.seen.values()))['status'],'RECONCILIATION_REQUIRED')
+     agent._flush_acks();tick(4)
+-    if mode=='epoch_pending_lost':
++    if mode in ('epoch_pending_lost','boot_replay_lost'):
+      record=next(iter(agent.seen.values()))
+      self.assertEqual(record['status'],'RECONCILIATION_REQUIRED')
+      self.assertEqual(fleet.mission(record['submission_mission_id'])['status'],'RECONCILIATION_REQUIRED')

@@ -1,0 +1,250 @@
+{
+ "tartan_train": {
+  "episodes": 36,
+  "rows": 216,
+  "goals": {
+   "Go straight ahead": 12,
+   "Turn left": 12,
+   "Turn right": 12
+  },
+  "rows_per_episode": {
+   "6": 36
+  },
+  "label_class": {
+   "straight": 88,
+   "left": 56,
+   "right": 62,
+   "short": 8,
+   "inplace_R": 2
+  },
+  "first_turn_in_place": 17,
+  "ends_halted": 0,
+  "s_curve": 1,
+  "step_moving_median_m": 0.195,
+  "step_turn_only_share": 0.073,
+  "end_dist_median_m": 1.49
+ },
+ "tartan_val": {
+  "episodes": 9,
+  "rows": 54,
+  "goals": {
+   "Go straight ahead": 3,
+   "Turn left": 3,
+   "Turn right": 3
+  },
+  "rows_per_episode": {
+   "6": 9
+  },
+  "label_class": {
+   "straight": 21,
+   "left": 12,
+   "right": 17,
+   "short": 2,
+   "inplace_L": 2
+  },
+  "first_turn_in_place": 6,
+  "ends_halted": 0,
+  "s_curve": 0,
+  "step_moving_median_m": 0.198,
+  "step_turn_only_share": 0.139,
+  "end_dist_median_m": 1.545
+ },
+ "tartan_test": {
+  "episodes": 11,
+  "rows": 66,
+  "goals": {
+   "Go straight ahead": 4,
+   "Turn left": 3,
+   "Turn right": 4
+  },
+  "rows_per_episode": {
+   "6": 11
+  },
+  "label_class": {
+   "straight": 33,
+   "left": 13,
+   "right": 16,
+   "short": 2,
+   "inplace_L": 2
+  },
+  "first_turn_in_place": 10,
+  "ends_halted": 0,
+  "s_curve": 0,
+  "step_moving_median_m": 0.201,
+  "step_turn_only_share": 0.123,
+  "end_dist_median_m": 1.568
+ },
+ "gazebo_train": {
+  "episodes": 19,
+  "rows": 114,
+  "goals": {
+   "Go straight ahead": 13,
+   "Turn right": 4,
+   "Turn left": 2
+  },
+  "rows_per_episode": {
+   "6": 19
+  },
+  "label_class": {
+   "straight": 86,
+   "right": 11,
+   "short": 3,
+   "inplace_R": 6,
+   "left": 8
+  },
+  "first_turn_in_place": 15,
+  "ends_halted": 0,
+  "s_curve": 0,
+  "step_moving_median_m": 0.2,
+  "step_turn_only_share": 0.151,
+  "end_dist_median_m": 1.5
+ },
+ "gazebo_val": {
+  "episodes": 18,
+  "rows": 108,
+  "goals": {
+   "Go straight ahead": 13,
+   "Turn right": 3,
+   "Turn left": 2
+  },
+  "rows_per_episode": {
+   "6": 18
+  },
+  "label_class": {
+   "straight": 86,
+   "right": 9,
+   "short": 2,
+   "inplace_R": 3,
+   "left": 8
+  },
+  "first_turn_in_place": 10,
+  "ends_halted": 0,
+  "s_curve": 0,
+  "step_moving_median_m": 0.2,
+  "step_turn_only_share": 0.116,
+  "end_dist_median_m": 1.5
+ },
+ "limo_uvc_train": {
+  "episodes": 17,
+  "rows": 102,
+  "goals": {
+   "Turn right": 7,
+   "Turn left": 7,
+   "Go straight ahead": 3
+  },
+  "rows_per_episode": {
+   "6": 17
+  },
+  "label_class": {
+   "right": 32,
+   "straight": 23,
+   "left": 32,
+   "short": 9,
+   "inplace_L": 4,
+   "inplace_R": 2
+  },
+  "first_turn_in_place": 50,
+  "ends_halted": 0,
+  "s_curve": 0,
+  "step_moving_median_m": 0.155,
+  "step_turn_only_share": 0.303,
+  "end_dist_median_m": 0.857
+ },
+ "limo_rgbd_train": {
+  "episodes": 7,
+  "rows": 42,
+  "goals": {
+   "Turn right": 1,
+   "Turn left": 6
+  },
+  "rows_per_episode": {
+   "6": 7
+  },
+  "label_class": {
+   "straight": 6,
+   "right": 3,
+   "left": 21,
+   "short": 6,
+   "inplace_L": 6
+  },
+  "first_turn_in_place": 18,
+  "ends_halted": 0,
+  "s_curve": 0,
+  "step_moving_median_m": 0.168,
+  "step_turn_only_share": 0.461,
+  "end_dist_median_m": 0.667
+ },
+ "limo_manual_train": {
+  "episodes": 86,
+  "rows": 516,
+  "goals": {
+   "Turn right": 33,
+   "Go straight ahead": 21,
+   "Turn left": 32
+  },
+  "rows_per_episode": {
+   "6": 86
+  },
+  "label_class": {
+   "right": 157,
+   "straight": 169,
+   "short": 9,
+   "inplace_R": 9,
+   "left": 169,
+   "inplace_L": 3
+  },
+  "first_turn_in_place": 75,
+  "ends_halted": 0,
+  "s_curve": 0,
+  "step_moving_median_m": 0.164,
+  "step_turn_only_share": 0.119,
+  "end_dist_median_m": 1.252
+ },
+ "limo_uvc_val": {
+  "episodes": 6,
+  "rows": 36,
+  "goals": {
+   "Go straight ahead": 2,
+   "Turn right": 4
+  },
+  "rows_per_episode": {
+   "6": 6
+  },
+  "label_class": {
+   "straight": 16,
+   "inplace_R": 3,
+   "short": 3,
+   "right": 13,
+   "left": 1
+  },
+  "first_turn_in_place": 16,
+  "ends_halted": 0,
+  "s_curve": 0,
+  "step_moving_median_m": 0.156,
+  "step_turn_only_share": 0.25,
+  "end_dist_median_m": 1.148
+ },
+ "limo_manual_val": {
+  "episodes": 19,
+  "rows": 114,
+  "goals": {
+   "Turn right": 3,
+   "Go straight ahead": 9,
+   "Turn left": 7
+  },
+  "rows_per_episode": {
+   "6": 19
+  },
+  "label_class": {
+   "right": 15,
+   "straight": 64,
+   "left": 35
+  },
+  "first_turn_in_place": 0,
+  "ends_halted": 0,
+  "s_curve": 0,
+  "step_moving_median_m": 0.166,
+  "step_turn_only_share": 0.0,
+  "end_dist_median_m": 1.32
+ }
+}

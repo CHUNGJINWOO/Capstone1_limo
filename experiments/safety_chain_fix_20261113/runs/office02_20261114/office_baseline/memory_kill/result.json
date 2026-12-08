@@ -1,0 +1,311 @@
+{
+ "variant": "baseline",
+ "scenario": "memory_kill",
+ "duration_s": 150.0,
+ "boot_s": 55.0,
+ "bt_xml": "String value is: /opt/ros/humble/share/nav2_bt_navigator/behavior_trees/navigate_to_pose_w_replanning_and_recovery.xml",
+ "distance_m": 24.01,
+ "min_lidar_range_m": 0.289,
+ "mean_speed_when_moving": 0.275,
+ "max_speed": 0.32,
+ "gate_state_changes": [
+  [
+   -54.47,
+   "INITIALIZING",
+   null,
+   null
+  ],
+  [
+   -52.11,
+   "NORMAL",
+   null,
+   null
+  ],
+  [
+   5.73,
+   "STALL_PENDING",
+   null,
+   null
+  ],
+  [
+   5.93,
+   "NORMAL",
+   null,
+   null
+  ],
+  [
+   29.97,
+   "STALL_PENDING",
+   null,
+   null
+  ],
+  [
+   30.13,
+   "NORMAL",
+   null,
+   null
+  ],
+  [
+   43.01,
+   "STALL_PENDING",
+   null,
+   null
+  ],
+  [
+   43.13,
+   "NORMAL",
+   null,
+   null
+  ],
+  [
+   47.13,
+   "STALL_PENDING",
+   null,
+   null
+  ],
+  [
+   47.21,
+   "NORMAL",
+   null,
+   null
+  ],
+  [
+   51.37,
+   "STALL_PENDING",
+   null,
+   null
+  ],
+  [
+   51.51,
+   "NORMAL",
+   null,
+   null
+  ],
+  [
+   71.29,
+   "STALL_PENDING",
+   null,
+   null
+  ],
+  [
+   71.43,
+   "NORMAL",
+   null,
+   null
+  ],
+  [
+   86.54,
+   "STALL_PENDING",
+   null,
+   null
+  ],
+  [
+   86.64,
+   "NORMAL",
+   null,
+   null
+  ],
+  [
+   87.14,
+   "STALL_PENDING",
+   null,
+   null
+  ],
+  [
+   87.28,
+   "NORMAL",
+   null,
+   null
+  ],
+  [
+   87.64,
+   "STALL_PENDING",
+   null,
+   null
+  ],
+  [
+   87.96,
+   "NORMAL",
+   null,
+   null
+  ],
+  [
+   95.72,
+   "STALL_PENDING",
+   null,
+   null
+  ],
+  [
+   95.86,
+   "NORMAL",
+   null,
+   null
+  ],
+  [
+   98.9,
+   "STALL_PENDING",
+   null,
+   null
+  ],
+  [
+   99.04,
+   "NORMAL",
+   null,
+   null
+  ],
+  [
+   103.24,
+   "STALL_PENDING",
+   null,
+   null
+  ],
+  [
+   103.68,
+   "NORMAL",
+   null,
+   null
+  ],
+  [
+   104.54,
+   "STALL_PENDING",
+   null,
+   null
+  ],
+  [
+   105.0,
+   "NORMAL",
+   null,
+   null
+  ],
+  [
+   108.06,
+   "STALL_PENDING",
+   null,
+   null
+  ],
+  [
+   108.16,
+   "NORMAL",
+   null,
+   null
+  ],
+  [
+   110.16,
+   "STALL_PENDING",
+   null,
+   null
+  ],
+  [
+   110.24,
+   "NORMAL",
+   null,
+   null
+  ],
+  [
+   110.36,
+   "STALL_PENDING",
+   null,
+   null
+  ],
+  [
+   110.58,
+   "NORMAL",
+   null,
+   null
+  ],
+  [
+   112.66,
+   "STALL_PENDING",
+   null,
+   null
+  ],
+  [
+   112.76,
+   "NORMAL",
+   null,
+   null
+  ],
+  [
+   118.7,
+   "STALL_PENDING",
+   null,
+   null
+  ],
+  [
+   118.78,
+   "NORMAL",
+   null,
+   null
+  ],
+  [
+   120.78,
+   "STALL_PENDING",
+   null,
+   null
+  ],
+  [
+   120.94,
+   "NORMAL",
+   null,
+   null
+  ],
+  [
+   137.74,
+   "STALL_PENDING",
+   null,
+   null
+  ],
+  [
+   137.88,
+   "NORMAL",
+   null,
+   null
+  ]
+ ],
+ "gate_state_samples": {
+  "NORMAL": 296,
+  "STALL_PENDING": 5
+ },
+ "nav_goals": 52,
+ "goal_terminal": {
+  "4": 0,
+  "5": 0,
+  "6": 51
+ },
+ "icp": {
+  "contract": [
+   "None"
+  ],
+  "inliers_min": 332.0,
+  "ratio_min": null,
+  "residual_max": 0.02
+ },
+ "mem_states": [],
+ "nav_cmd_interval_s": {
+  "n": 199,
+  "median": 0.05,
+  "p99": 0.051,
+  "max": 0.051
+ },
+ "cm_out_interval_s": {
+  "n": 96,
+  "median": 0.102,
+  "p99": 0.172,
+  "max": 0.172
+ },
+ "gate_out_interval_s": {
+  "n": 499,
+  "median": 0.02,
+  "p99": 0.021,
+  "max": 0.022
+ },
+ "inject": {
+  "at_s": 15.0,
+  "robot_speed_before": 0.32,
+  "gate_cmd_nonzero_until_s": 135.0,
+  "robot_moving_until_s": 134.91,
+  "distance_after_m": 22.02,
+  "run_after_inject_s": 135.0,
+  "min_lidar_after_m": 0.289
+ }
+}

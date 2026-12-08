@@ -1,0 +1,200 @@
+--- G3/gid_probe/src/gid_probe_sub.cpp
++++ G4/gid_probe_g4/src/gid_probe_sub_g4.cpp
+@@ -1,5 +1,6 @@
+-// 확인용 수신기: ROS 2 Humble에서 **메시지마다** 발행자 GID가 유효하게 오는지, 그래프의 endpoint GID와 같은지 기록한다.
+-// 판정은 하지 않고 JSON 한 줄씩만 표준 출력에 남긴다(check_gid_probe.py가 판정). 발행·서비스·파라미터 서비스·rosout 없음.
++// 확인용 수신기(G-4): G-0~G-3의 gid_probe_sub.cpp에 **두 번째 토픽(프로브 응답)** 구독과 토픽 이름 기록만 더했다.
++// 메시지마다 발행자 GID(24 B)·구현 식별자·시각·토픽을, 50 ms마다 토픽별 그래프의 endpoint GID(조회 시각 포함)를 JSON 한 줄로 남긴다.
++// 판정은 하지 않는다(check_gid_g4.py가 판정). 발행·서비스·파라미터 서비스·rosout 없음.
+ #include <chrono>
+ #include <cstdint>
+ #include <cstdio>
+@@ -7,14 +8,15 @@
+ #include <memory>
+ #include <sstream>
+ #include <string>
++#include <vector>
+ 
+ #include "rclcpp/rclcpp.hpp"
+ #include "std_msgs/msg/string.hpp"
+ 
+ namespace
+ {
+-// GID 24바이트를 16진 문자열로. Fast DDS에서 앞 12바이트는 참가자 prefix, 다음 4바이트는 writer 엔티티 ID로 알려져 있으나
+-// **이 도구는 그 해석을 가정하지 않고** 전체를 그대로 남긴다.
++// GID 24바이트를 16진 문자열로. Fast DDS rmw는 앞 12 B에 참가자 prefix, 다음 4 B에 엔티티 ID를 넣고 나머지를 비운다
++// (설치 머리글 guid_utils.hpp 기준). **이 도구는 해석하지 않고** 전체를 그대로 남긴다.
+ std::string hex(const uint8_t * p, size_t n)
+ {
+   static const char * d = "0123456789abcdef";
+@@ -38,35 +40,44 @@
+ int main(int argc, char ** argv)
+ {
+   rclcpp::init(argc, argv);
+-  // 4C 수신부와 같은 노드 설정: 불필요한 발행·서비스를 만들지 않는다(SROS2 권한을 구독 하나로 좁히기 위함).
++  // 4C 수신부와 같은 노드 설정: 불필요한 발행·서비스를 만들지 않는다(SROS2 권한을 구독으로만 좁히기 위함).
+   auto options = rclcpp::NodeOptions().enable_rosout(false).start_parameter_services(false).start_parameter_event_publisher(false);
+   auto node = std::make_shared<rclcpp::Node>("gid_probe_sub", options);
+-  const std::string topic = "/gid_probe/health";
++  // 4C의 두 증거 경로(상태·프로브 응답)에 해당하는 시험 토픽.
++  const std::vector<std::string> topics = {"/gid_probe/health", "/gid_probe/probe_resp"};
+ 
+-  auto callback = [](std_msgs::msg::String::ConstSharedPtr msg, const rclcpp::MessageInfo & info) {
+-      const rmw_message_info_t & m = info.get_rmw_message_info();
+-      std::printf(
+-        "{\"kind\":\"msg\",\"gid\":\"%s\",\"impl\":\"%s\",\"source_ts\":%lld,\"received_ts\":%lld,\"body\":\"%s\"}\n",
+-        hex(m.publisher_gid.data, RMW_GID_STORAGE_SIZE).c_str(),
+-        m.publisher_gid.implementation_identifier ? m.publisher_gid.implementation_identifier : "null",
+-        static_cast<long long>(m.source_timestamp), static_cast<long long>(m.received_timestamp), safe(msg->data).c_str());
+-      std::fflush(stdout);
+-    };
+-  auto sub = node->create_subscription<std_msgs::msg::String>(topic, rclcpp::QoS(5).reliable(), callback);
++  std::vector<rclcpp::SubscriptionBase::SharedPtr> subs;
++  for (const auto & topic : topics) {
++    auto callback = [topic](std_msgs::msg::String::ConstSharedPtr msg, const rclcpp::MessageInfo & info) {
++        const rmw_message_info_t & m = info.get_rmw_message_info();
++        std::printf(
++          "{\"kind\":\"msg\",\"topic\":\"%s\",\"gid\":\"%s\",\"impl\":\"%s\",\"source_ts\":%lld,\"received_ts\":%lld,\"body\":\"%s\"}\n",
++          topic.c_str(), hex(m.publisher_gid.data, RMW_GID_STORAGE_SIZE).c_str(),
++          m.publisher_gid.implementation_identifier ? m.publisher_gid.implementation_identifier : "null",
++          static_cast<long long>(m.source_timestamp), static_cast<long long>(m.received_timestamp), safe(msg->data).c_str());
++        std::fflush(stdout);
++      };
++    subs.push_back(node->create_subscription<std_msgs::msg::String>(topic, rclcpp::QoS(5).reliable(), callback));
++  }
+ 
+-  // 그래프가 보는 발행자 목록(0.2 s마다). 메시지의 GID와 대조할 기준이다.
++  // 그래프가 보는 토픽별 발행자 목록(50 ms마다). 메시지의 GID와 대조할 기준이며, 4C의 '그래프 확인 유예'를 정하기 위해
++  // 조회 시각(벽시계 ns — 메시지의 received_ts와 같은 PC 시계)을 함께 남긴다.
+   auto timer = node->create_wall_timer(
+-    std::chrono::milliseconds(200), [node, topic]() {
+-      std::ostringstream out;
+-      out << "{\"kind\":\"graph\",\"publishers\":[";
+-      bool first = true;
+-      for (const auto & p : node->get_publishers_info_by_topic(topic)) {
+-        out << (first ? "" : ",") << "{\"node\":\"" << safe(p.node_name()) << "\",\"gid\":\""
+-            << hex(p.endpoint_gid().data(), p.endpoint_gid().size()) << "\"}";
+-        first = false;
++    std::chrono::milliseconds(50), [node, topics]() {
++      for (const auto & topic : topics) {
++        const auto now_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
++          std::chrono::system_clock::now().time_since_epoch()).count();
++        std::ostringstream out;
++        out << "{\"kind\":\"graph\",\"t_ns\":" << static_cast<long long>(now_ns) << ",\"topic\":\"" << topic << "\",\"publishers\":[";
++        bool first = true;
++        for (const auto & p : node->get_publishers_info_by_topic(topic)) {
++          out << (first ? "" : ",") << "{\"node\":\"" << safe(p.node_name()) << "\",\"gid\":\""
++              << hex(p.endpoint_gid().data(), p.endpoint_gid().size()) << "\"}";
++          first = false;
++        }
++        out << "]}";
++        std::printf("%s\n", out.str().c_str());
+       }
+-      out << "]}";
+-      std::printf("%s\n", out.str().c_str());
+       std::fflush(stdout);
+     });
+ 
+--- G3/gid_probe/run_gid_probe.sh
++++ G4/gid_probe_g4/run_gid_g4.sh
+@@ -1,17 +1,21 @@
+ #!/usr/bin/env bash
+-# GID 확인 시험 실행기(격리 netns의 loopback만, 실차·호스트 네트워크 접근 없음). 사용: run_gid_probe.sh <새 run_id> <plain|sros2>
+-# 빌드는 별도 단계다(docs/GID_PROBE_PLAN.md). 공용 잠금·PID namespace·시간 한도는 tools/guarded.sh를 그대로 쓴다.
++# G-4 GID 확인 실행기(격리 netns의 loopback만). 사용: run_gid_g4.sh <새 run_id> <plain|sros2>
++# G-0~G-3의 run_gid_probe.sh와 같은 틀(허용 목록 환경, 공용 잠금·PID namespace·120 s 한도). 바뀐 것: 수신기·발행 구성·판정기,
++# umask 077, 실행 폴더에 '*' .gitignore, 키 폴더 권한 제한. 빌드는 별도 단계다.
+ set -euo pipefail
++umask 077                                     # 실행 기록과 키를 본인만 읽게 만든다
+ HERE="$(cd "$(dirname "$0")" && pwd)"; EXP="$(cd "$HERE/.." && pwd)"
+ if [ "${D5_CLEAN_ENV:-0}" != 1 ]; then exec "$EXP/tools/clean_env.sh" bash "$HERE/$(basename "$0")" "$@"; fi
+-BIN="$EXP/build_gid/install/gid_probe/lib/gid_probe/gid_probe_sub"
++BIN="$EXP/build_gid_g4/install/gid_probe_g4/lib/gid_probe_g4/gid_probe_sub_g4"
+ if [ "${1:-}" != "--inner" ]; then
+   ID="${1:?run_id}"; MODE="${2:?plain|sros2}"; OUT="$EXP/runs/$ID"
++  [ "$MODE" = plain ] || [ "$MODE" = sros2 ] || { echo "mode must be plain or sros2" >&2; exit 2; }
+   [ ! -e "$OUT" ] || { echo "run 폴더가 이미 있음: $OUT" >&2; exit 3; }
+   [ -x "$BIN" ] || { echo "빌드 산출물 없음: $BIN" >&2; exit 4; }
+   mkdir -p "$OUT"
++  printf '*\n' > "$OUT/.gitignore"            # 이 실행의 기록이 실수로 추적되지 않게 한다
+   . "$EXP/tools/guarded.sh"; set +e; guarded_run "$OUT" 120 -rn "$HERE/$(basename "$0")" --inner "$OUT" "$MODE"; RC=$?
+-  echo "GID_PROBE rc=$RC out=$OUT"; exit $RC
++  echo "GID_G4 rc=$RC out=$OUT"; exit $RC
+ fi
+ OUT="$2"; MODE="$3"
+ set +u; source /opt/ros/humble/setup.bash; set -u
+@@ -19,23 +23,29 @@
+ export ROS_DOMAIN_ID=231 ROS_LOCALHOST_ONLY=0 RMW_IMPLEMENTATION=rmw_fastrtps_cpp PYTHONDONTWRITEBYTECODE=1
+ python3 -I "$EXP/security/static_peer_xml.py" "$OUT/peers.xml" 1200 0 127.0.0.1 > /dev/null
+ export FASTRTPS_DEFAULT_PROFILES_FILE="$OUT/peers.xml"
+-SUB=(); PUB=()
++SUB=(); PUB=(); OTHER=(); KS=""
+ if [ "$MODE" = sros2 ]; then
+-  # 키는 이 실행의 /tmp 0700 임시 폴더에만 만든다. 지우지 않으며 폴더 경로를 남긴다(삭제는 별도 승인).
+-  KS="$(mktemp -d /tmp/d5gidsec-XXXXXX)"; chmod 700 "$KS"; echo "$KS" > "$OUT/keystore_path.txt"
++  # 키는 이 실행의 /tmp 0700 임시 폴더에만 만든다. 지우지 않으며 경로를 남긴다(삭제는 별도 승인).
++  KS="$(mktemp -d /tmp/d5gidsec-g4-XXXXXX)"; chmod 700 "$KS"; echo "$KS" > "$OUT/keystore_path.txt"
+   ros2 security create_keystore "$KS/ks" > "$OUT/sec.log" 2>&1
+-  for e in /gid_probe/sub /gid_probe/pub; do ros2 security create_enclave "$KS/ks" "$e" >> "$OUT/sec.log" 2>&1; done
++  for e in /gid_probe/sub /gid_probe/pub /gid_probe/pub_other; do ros2 security create_enclave "$KS/ks" "$e" >> "$OUT/sec.log" 2>&1; done
+   python3 -I "$EXP/security/sign_governance.py" "$KS/ks" SIGN ENCRYPT ENCRYPT "$OUT/governance.xml" 'rt/camera/depth/*' >> "$OUT/sec.log" 2>&1
++  chmod -R go-rwx "$KS"
+   export ROS_SECURITY_ENABLE=true ROS_SECURITY_STRATEGY=Enforce ROS_SECURITY_KEYSTORE="$KS/ks"
+   SUB=(env ROS_SECURITY_ENCLAVE_OVERRIDE=/gid_probe/sub); PUB=(env ROS_SECURITY_ENCLAVE_OVERRIDE=/gid_probe/pub)
++  OTHER=(env ROS_SECURITY_ENCLAVE_OVERRIDE=/gid_probe/pub_other)
+ fi
+ "${SUB[@]}" "$BIN" > "$OUT/sub.jsonl" 2> "$OUT/sub.err" & S=$!
+-sleep 2
+-"${PUB[@]}" python3 -s -u "$HERE/pub.py" a 8 > "$OUT/pub_a.log" 2>&1 & A=$!
+ sleep 3
+-"${PUB[@]}" python3 -s -u "$HERE/pub.py" b 8 > "$OUT/pub_b.log" 2>&1 & B=$!
+-wait "$A"
+-"${PUB[@]}" python3 -s -u "$HERE/pub.py" a2 6 > "$OUT/pub_a2.log" 2>&1 || true
+-wait "$B" || true
+-kill -INT "$S" 2>/dev/null || true; sleep 1; kill -KILL "$S" 2>/dev/null || true
+-python3 -I -B "$HERE/check_gid_probe.py" "$OUT/sub.jsonl" | tee "$OUT/gid_result.json"
++"${PUB[@]}" python3 -s -u "$HERE/pub_g4.py" multi p1 8 8 > "$OUT/pub_p1.log" 2>&1 & P1=$!
++"${PUB[@]}" python3 -s -u "$HERE/pub_g4.py" pair p2 8 > "$OUT/pub_p2.log" 2>&1 & P2=$!
++P4=""
++if [ "$MODE" = sros2 ]; then                   # 다른 보안 신원의 참가자(앞부분 비교용 관측)
++  "${OTHER[@]}" python3 -s -u "$HERE/pub_g4.py" pair p4 14 > "$OUT/pub_p4.log" 2>&1 & P4=$!
++fi
++wait "$P2"                                     # p2가 끝난 뒤에 p3을 띄운다 = 프로세스 재시작
++"${PUB[@]}" python3 -s -u "$HERE/pub_g4.py" pair p3 8 > "$OUT/pub_p3.log" 2>&1
++wait "$P1"
++[ -z "$P4" ] || wait "$P4"
++sleep 1; kill -INT "$S" 2>/dev/null || true; sleep 1; kill -KILL "$S" 2>/dev/null || true
++python3 -I -B "$HERE/check_gid_g4.py" "$MODE" "$OUT/sub.jsonl" | tee "$OUT/g4_result.json"
+--- G3/gid_probe/CMakeLists.txt
++++ G4/gid_probe_g4/CMakeLists.txt
+@@ -1,11 +1,11 @@
+ cmake_minimum_required(VERSION 3.8)
+-project(gid_probe)
++project(gid_probe_g4)
+ find_package(ament_cmake REQUIRED)
+ find_package(rclcpp REQUIRED)
+ find_package(std_msgs REQUIRED)
+-add_executable(gid_probe_sub src/gid_probe_sub.cpp)
+-target_compile_features(gid_probe_sub PUBLIC cxx_std_17)
+-target_compile_options(gid_probe_sub PRIVATE -Wall -Wextra -Wpedantic)
+-ament_target_dependencies(gid_probe_sub rclcpp std_msgs)
+-install(TARGETS gid_probe_sub DESTINATION lib/${PROJECT_NAME})
++add_executable(gid_probe_sub_g4 src/gid_probe_sub_g4.cpp)
++target_compile_features(gid_probe_sub_g4 PUBLIC cxx_std_17)
++target_compile_options(gid_probe_sub_g4 PRIVATE -Wall -Wextra -Wpedantic)
++ament_target_dependencies(gid_probe_sub_g4 rclcpp std_msgs)
++install(TARGETS gid_probe_sub_g4 DESTINATION lib/${PROJECT_NAME})
+ ament_package()
+--- G3/gid_probe/package.xml
++++ G4/gid_probe_g4/package.xml
+@@ -1,8 +1,8 @@
+ <?xml version="1.0"?>
+ <package format="3">
+-  <name>gid_probe</name>
++  <name>gid_probe_g4</name>
+   <version>0.0.1</version>
+-  <description>ROS 2 Humble 메시지별 발행자 GID 확인용(시험 전용)</description>
++  <description>ROS 2 Humble 참가자·발행자 GID 관계 확인용(G-4, 시험 전용)</description>
+   <maintainer email="noreply@example.com">capstone</maintainer>
+   <license>Apache-2.0</license>
+   <buildtool_depend>ament_cmake</buildtool_depend>

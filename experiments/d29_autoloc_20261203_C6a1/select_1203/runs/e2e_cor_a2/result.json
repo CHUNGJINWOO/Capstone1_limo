@@ -1,0 +1,46 @@
+{
+ "scenario": "COR",
+ "results": [
+  [
+   "ready",
+   true,
+   "({'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.04}, 'VALID', None)"
+  ],
+  [
+   "S2_corridor_no_candidates_no_auto",
+   true,
+   "{'status': 'WAIT_INITIAL_POSE', 'detail': 'map loaded; set the initial pose', 'ratio': None, 'source': None, 'refused': None, 'note': None, 'search': ('CORRIDOR', 0), 'inputs': 'VALID', 'need': None, 'gate': ('VALID', ''), 'err': None}"
+  ],
+  [
+   "S2_mission_refused",
+   true,
+   "(True, (409, ('localization_not_confirmed', 'localization on the loaded map is not CONFIRMED')))"
+  ],
+  [
+   "S2_typed_true_pose_in_featureless_corridor_not_confirmed",
+   true,
+   "(202, {'status': 'CONVERGING', 'detail': 'pose and match OK; waiting for planner GridBased.allow_unknown=false before CONFIRMED', 'ratio': 0.905, 'source': 'manual', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'VALID', 'need': None, 'gate': ('VALID', ''), 'err': (0.05, 0.4)})"
+  ],
+  [
+   "S2_typed_wrong_pose_along_corridor_not_confirmed",
+   true,
+   "(202, {'status': 'CONVERGING', 'detail': 'pose and match OK; waiting for planner GridBased.allow_unknown=false before CONFIRMED', 'ratio': 1.0, 'source': 'manual', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'VALID', 'need': None, 'gate': ('VALID', ''), 'err': (4.94, 0.1)})"
+  ],
+  [
+   "S2_no_motion",
+   true,
+   "0"
+  ],
+  [
+   "no_collision_in_model",
+   true,
+   ""
+  ],
+  [
+   "no_motor_topic_publisher",
+   true,
+   "0"
+  ]
+ ],
+ "info": {}
+}

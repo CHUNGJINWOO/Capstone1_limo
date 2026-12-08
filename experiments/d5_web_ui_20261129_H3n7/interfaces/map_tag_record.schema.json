@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "map_tag_record/0.1",
+  "title": "Map Registry의 태그 설치 기록(제안, DB·API 미구현). 좌표는 지정한 지도 버전의 map 좌표계.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tag_family", "tag_id", "size_m", "map_version_id", "map_content_sha256", "pose_map_tag", "survey_method", "status"],
+  "properties": {
+    "tag_record_id": {"type": "string"},
+    "tag_family": {"type": "string", "maxLength": 32},
+    "tag_id": {"type": "integer", "minimum": 0},
+    "size_m": {"type": "number", "exclusiveMinimum": 0},
+    "map_version_id": {"type": "string"},
+    "map_content_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "area_id": {"type": ["string", "null"]},
+    "pose_map_tag": {
+      "type": "object", "additionalProperties": false, "required": ["x", "y", "z", "roll", "pitch", "yaw"],
+      "properties": {"x": {"type": "number"}, "y": {"type": "number"}, "z": {"type": "number"}, "roll": {"type": "number"}, "pitch": {"type": "number"}, "yaw": {"type": "number"}}
+    },
+    "survey_method": {"type": "string", "maxLength": 200},
+    "evidence": {"type": "object"},
+    "status": {"enum": ["PROPOSED", "VERIFIED", "RETIRED"]}
+  }
+}

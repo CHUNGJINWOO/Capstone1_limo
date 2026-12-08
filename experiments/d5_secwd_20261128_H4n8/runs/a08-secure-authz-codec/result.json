@@ -1,0 +1,60 @@
+{
+ "scenario": "authz",
+ "summary": {
+  "PASS": 5,
+  "FAIL": 5
+ },
+ "checks": [
+  {
+   "name": "normal_central_chain_ready",
+   "status": "FAIL",
+   "detail": "{'wd': {'t': 1795853827.32618, 'kind': 'wd', 'state': 'LOCKED', 'reason': 'NO_HEARTBEAT_YET', 'last_fault': None, 'heartbeat_age_s': None, 'agent_boot_id': None, 'nav_active': None, 'forwarded': 0}, 'gate': ['CENTRAL_BLOCKED:WAIT_EDGE_SESSION', 'LOCALIZATION_INVALID:NO_MAP_TF', 'MAP_UNAVAILABLE', 'COSTMAP_UNAVAILABLE', 'NOT_ARMED']}"
+  },
+  {
+   "name": "normal_arm",
+   "status": "FAIL",
+   "detail": "{'error': {'code': 'central_offline', 'message': 'Central 상태 보고가 없습니다'}}"
+  },
+  {
+   "name": "normal_central_command_reaches_wheels",
+   "status": "FAIL",
+   "detail": "{'nonzero': 0, 'refused': []}"
+  },
+  {
+   "name": "codec_intruder_ran",
+   "status": "PASS",
+   "detail": "{'label': 'codec', 'started': True, 'publish': {'cmd_envelope': {'created': False, 'reason': 'Failed to create publisher: create_publisher() could not create data writer, at ./src/publisher.cpp:280, at ./src/rcl/pu'}, 'edge_output': {'created': False, 'reason': 'Failed to create publisher: create_publisher() could not create data writer, at ./src/publisher.cpp:280, at ./src/rcl/pu'}, 'gate_input': {'created': False, 'reason': 'Failed to create publisher: create_publisher() could not create data writer, at ./src/publisher.cpp:280, at ./src/rcl/pu'}, 'wheel_input': {'created': False, 'reason': '"
+  },
+  {
+   "name": "codec_participant_running_for_attempt",
+   "status": "PASS",
+   "detail": "{'started': True, 'heartbeat_observed': False, 'subscribe': 'denied: skipped (denied creation crashed the process in a07)', 'error': None}"
+  },
+  {
+   "name": "codec_no_marked_command_at_wheels",
+   "status": "PASS",
+   "detail": "{'marked_wheel_rows': 0}"
+  },
+  {
+   "name": "codec_forged_publishers_not_delivered",
+   "status": "PASS",
+   "detail": "{'matched': {}, 'created_writers': [], 'init_error': None}"
+  },
+  {
+   "name": "codec_forbidden_services_unreachable",
+   "status": "PASS",
+   "detail": "{'all': {'open_session': (None, None), 'approve_drive': (None, None), 'edge_reset': (None, None), 'safety_reset': (None, None)}, 'reached_forbidden': {}}"
+  },
+  {
+   "name": "codec_chain_unaffected",
+   "status": "FAIL",
+   "detail": "{'wd': ('LOCKED', 'NO_HEARTBEAT_YET'), 'safety': ('FAILSAFE_SENSOR_TIMEOUT', [])}"
+  },
+  {
+   "name": "normal_driving_continues_after_attacks",
+   "status": "FAIL",
+   "detail": "{'nonzero': 0, 'missions': [], 'refused': []}"
+  }
+ ],
+ "results": {}
+}

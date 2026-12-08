@@ -1,0 +1,723 @@
+diff -ruN -x __pycache__ base_fleet_control/agent/limo_robot_agent/limo_robot_agent/agent_node.py fleet_control/agent/limo_robot_agent/limo_robot_agent/agent_node.py
+--- base_fleet_control/agent/limo_robot_agent/limo_robot_agent/agent_node.py	2026-11-22 20:29:44.110447939 +0900
++++ fleet_control/agent/limo_robot_agent/limo_robot_agent/agent_node.py	2026-12-02 00:51:28.973715711 +0900
+@@ -60,6 +60,8 @@
+     tmp.declare_parameter('sim_r8_supervisor', False)
+     tmp.declare_parameter('web_mapping_enabled', False)     # web START/PAUSE/RESUME/SAVE/STOP worker (SIM/mock, isolated ROS only)
+     tmp.declare_parameter('web_mapping_slam_params', '')
++    tmp.declare_parameter('onboard_mapping', False)          # [D28] 온보드 launch가 띄운 SLAM·Nav2를 쓰는 맵핑(모터 출력 잠금에서만)
++    tmp.declare_parameter('onboard_explore_params', '')
+     tmp.declare_parameter('map_save_enabled', False)        # web "save current SLAM map + register" (save only; needs missions disabled)
+     tmp.declare_parameter('web_gate_reset', False)           # admin web Gate reset worker (needs Gate r12 reset_readiness; isolated sim only)
+     tmp.declare_parameter('require_motion_watchdog', False)  # mapping goals need a fresh OK watchdog (separate process)
+@@ -109,6 +111,12 @@
+         # 2026-11-22: explicit real-mode block (was only indirectly refused by the Gate reset_readiness / locked-graph checks).
+         sys.exit('web_gate_reset requires SIM/mock simulated mode on an isolated localhost ROS domain (blocked on the real robot)')
+     web_mapping_enabled, web_mapping_slam_params = bool(g('web_mapping_enabled')), g('web_mapping_slam_params')
++    onboard_mapping, onboard_explore_params = bool(g('onboard_mapping')), g('onboard_explore_params')
++    if onboard_mapping and (mode != 'real' or sim or allow or web_mapping_enabled or slam_sim_enabled or manual_enabled or auto_enabled
++                            or web_bench_enabled or locked_arbiter or bool(g('map_save_enabled')) or real_locked_requested or recording_enabled
++                            or os.environ.get('ROS_LOCALHOST_ONLY') != '1' or os.environ.get('ROS_DOMAIN_ID') in (None, '', '0')):
++        # [D28] 맵핑 스택 실행만 연다. 임무·수동·기록은 켤 수 없고 ROS는 로봇 안에만 있어야 한다. 구동 허가가 아니다.
++        sys.exit('onboard_mapping requires a real Agent with missions/manual/recording/other mapping disabled, ROS_LOCALHOST_ONLY=1 and a non-zero ROS_DOMAIN_ID')
+     map_save_enabled = bool(g('map_save_enabled'))
+     if map_save_enabled and allow:
+         sys.exit('map_save_enabled requires allow_missions:=false (save only, no motion paths)')
+@@ -182,6 +190,8 @@
+     if map_save_enabled:        # the serialize_map client must exist BEFORE the executor spins: adding it afterwards stopped every subscription on the real robot
+         from .map_save_worker import RosSaver
+         ros_saver = RosSaver(robot)
++    if onboard_mapping:                                      # executor가 돌기 전에 구독·발행·클라이언트를 만든다
++        robot.enable_onboard()
+     ex = MultiThreadedExecutor(num_threads=4); ex.add_node(robot)
+     spin_thread = threading.Thread(target=ex.spin, daemon=True)
+     spin_thread.start()
+@@ -193,7 +203,7 @@
+         token,
+         lambda: dict(robot.snapshot(), map_save=savew.snapshot() if savew else None, mapping_worker=mapping.snapshot() if mapping else {'enabled': False, 'status': 'UNAVAILABLE'}, manual_web_bench=bench.snapshot() if bench else None, gate_reset=gresetw.snapshot() if gresetw else {'enabled': False}, localization=locw.snapshot() if locw else {'enabled': False, 'status': 'UNAVAILABLE'}, velocity_arbiter=arbiter.snapshot() if arbiter else None, joystick=manual.snapshot() if manual else {'enabled': False, 'connected': False}, mapping_mode=(('MANUAL_MAPPING' if slam.snapshot().get('status') == 'RUNNING' else slam.snapshot().get('status')) if manual else 'IDLE'), recording=recording.snapshot() if recording else {'enabled': False, 'status': 'UNAVAILABLE'}, slam=slam.snapshot() if slam else {'enabled': False, 'status': 'UNAVAILABLE'}),
+         robot,
+-        dict(info, gate_reset=g_gate_reset, navigation_localization=nav_loc_enabled, manual_web_bench=web_bench_enabled, locked_velocity_arbiter=locked_arbiter, mapping_worker=web_mapping_enabled, map_save=map_save_enabled),
++        dict(info, gate_reset=g_gate_reset, navigation_localization=nav_loc_enabled, manual_web_bench=web_bench_enabled, locked_velocity_arbiter=locked_arbiter, mapping_worker=web_mapping_enabled or onboard_mapping, **({'mapping_profile': 'onboard_motor_locked'} if onboard_mapping else {}), map_save=map_save_enabled),
+         sdir,
+         map_fn=robot.map_for_upload,
+         period_s=period,
+@@ -206,6 +216,10 @@
+     if web_mapping_enabled:
+         from .mapping_worker import MappingWorker
+         mapping = MappingWorker(robot, agent, sdir, slam_params=web_mapping_slam_params or None)
++    if onboard_mapping:
++        from .onboard_mapping_worker import OnboardMappingWorker
++        agent.map_min_interval_s = 2.0                       # 지도는 바뀌어도 2 s보다 자주 올리지 않는다
++        mapping = OnboardMappingWorker(robot, agent, sdir, explore_params=onboard_explore_params or None)
+     if map_save_enabled:
+         from .map_save_worker import MapSaveWorker
+         savew = MapSaveWorker(agent, sdir, ros_saver)
+diff -ruN -x __pycache__ base_fleet_control/agent/limo_robot_agent/limo_robot_agent/core.py fleet_control/agent/limo_robot_agent/limo_robot_agent/core.py
+--- base_fleet_control/agent/limo_robot_agent/limo_robot_agent/core.py	2026-11-23 02:42:39.980932403 +0900
++++ fleet_control/agent/limo_robot_agent/limo_robot_agent/core.py	2026-12-02 00:51:28.973715711 +0900
+@@ -365,13 +365,19 @@
+             self.last_state_ok_mono = time.monotonic()
+         self.log(f'connected and reconciled (boot {self.server_boot})')
+ 
++    map_min_interval_s = 0.0
++    _map_sent_mono = -1e9
++
+     def _maybe_upload_map(self):
++        if time.monotonic() - self._map_sent_mono < self.map_min_interval_s:
++            return
+         if not self.map_fn: return
+         if time.time() - getattr(self, '_last_map_t', 0) < 3.0: return                  # at most one map upload per 3 s
+         m = self.map_fn(self.last_map_version)
+         if m is None: return
+         version, meta, png = m
+         import base64
++        self._map_sent_mono = time.monotonic()
+         self.http.post('/agent/map', {'robot_id': self.robot_id, 'agent_boot_id': self.boot_id, 'version': version, 'meta': meta, 'png_base64': base64.b64encode(png).decode()}, timeout=15)
+         self.last_map_version = version; self._last_map_t = time.time(); self.log(f'map v{version} uploaded ({len(png)} bytes)')
+ 
+diff -ruN -x __pycache__ base_fleet_control/agent/limo_robot_agent/limo_robot_agent/onboard_mapping_worker.py fleet_control/agent/limo_robot_agent/limo_robot_agent/onboard_mapping_worker.py
+--- base_fleet_control/agent/limo_robot_agent/limo_robot_agent/onboard_mapping_worker.py	1970-01-01 09:00:00.000000000 +0900
++++ fleet_control/agent/limo_robot_agent/limo_robot_agent/onboard_mapping_worker.py	2026-12-02 00:55:15.488374661 +0900
+@@ -0,0 +1,216 @@
++"""[D28] 경량 온보드 자동 맵핑 작업기: 기존 MappingWorker의 명령·journal·Lease fence·UNKNOWN/RECONCILE·저장을 그대로 쓴다.
++
++다른 점
++- SLAM·Nav2는 로봇의 launch가 소유한다. 이 작업기는 띄우지도 끄지도 않는다.
++- 탐색기(explore_lite)만 이 작업기가 소유한다. explore_lite는 기동 즉시 탐색을 시작하므로 START 때 띄우고 STOP 때 끝낸다.
++- PAUSE·STOP은 /explore/resume=false와 NavigateToPose 전체 취소(정지 방향)를 함께 보내고, 목표·컨트롤러가 끝난 증거를 확인한다.
++- 모터 출력이 잠긴 상태(기존 locked(): /cmd_vel 발행·구독 없음, /cmd_vel_locked 발행)에서만 시작·재개·유지한다. 구동 허가는 만들지 않는다.
++- /safety/status(최종 안전 계층)가 낡았거나 래치면 맵핑을 UNKNOWN으로 끝낸다. 자동 재개는 없다.
++"""
++import base64
++import hashlib
++import json
++import subprocess
++import time
++from pathlib import Path
++
++from .local_process import spawn_owned, write_json
++from .mapping_worker import MappingWorker, executable
++
++EXPLORE_NODES = {'explore_node', 'explore', 'explore_lite', 'fleet_frontier_candidates'}
++SAFETY_MAX_AGE_S = 1.0
++IDLE_STABLE_S = 1.0
++
++
++class OnboardMappingWorker(MappingWorker):
++    def __init__(self, robot, agent, state_dir, explore_params=None, explore_command=None, map_saver_command=None):
++        # 기반 클래스가 작업 thread를 바로 시작하므로 필요한 속성을 먼저 둔다.
++        self.explore_params = explore_params
++        self.explore_command = list(explore_command) if explore_command else None
++        self.estop_seen = None
++        super().__init__(robot, agent, state_dir, slam_params=None)
++        self.tools_error = None
++        try:
++            if self.explore_command is None:
++                self.explore_command = [str(executable('explore_lite', 'explore'))]
++            self.map_saver = map_saver_command or executable('nav2_map_server', 'map_saver_cli')
++        except Exception as exc:                    # START 실패로 보고한다(대체 실행 파일로 몰래 바꾸지 않는다)
++            self.tools_error = f'{type(exc).__name__}: {exc}'
++
++    def snapshot(self):
++        return dict(super().snapshot(), profile='onboard_motor_locked', frontier_candidates=None,
++                    safety_ok=self.safety_problem() is None, safety_problem=self.safety_problem(), motor_locked=self.locked())
++
++    # ------------------------------------------------------------ 조건
++    def safety_problem(self):
++        status, age = self.robot.safety_status()
++        if status is None or age is None or not 0 <= age <= SAFETY_MAX_AGE_S:
++            return 'SAFETY_STATUS_STALE_OR_MISSING'
++        if status.get('latched') is not False:
++            return 'SAFETY_LATCHED:' + str(status.get('reason'))[:80]
++        if status.get('motor_output') != 'LOCKED':
++            return 'SAFETY_MOTOR_OUTPUT_NOT_LOCKED'
++        return None
++
++    def stack_problem(self):
++        if not self.locked():
++            return 'MOTOR_PATH_NOT_LOCKED'
++        problem = self.safety_problem()
++        if problem:
++            return problem
++        if (self.robot._age('map') if self.robot._age('map') is not None else float('inf')) >= 10:   # slam map_update_interval 1 s
++            return 'MAP_STALE_OR_MISSING'
++        if not self.single_node(self.robot.get_publishers_info_by_topic('/map'), 'slam_toolbox'):
++            return 'MAP_PUBLISHER_NOT_SLAM_TOOLBOX'
++        if not self.robot.nav.server_is_ready():
++            return 'NAV2_NOT_READY'
++        return None
++
++    def explore_names(self):
++        return {name for name, _ in self.robot.get_node_names_and_namespaces()} & EXPLORE_NODES
++
++    def ready(self):
++        return (len(self.processes) == 1 and self.processes[0].poll() is None and self.stack_problem() is None
++                and self.robot.explore_resume_subscribers() == 1)
++
++    # ------------------------------------------------------------ 탐색기
++    def launch(self, session):
++        if self.tools_error:
++            raise RuntimeError('mapping tools unavailable: ' + self.tools_error)
++        problem = self.stack_problem()
++        if problem:
++            raise RuntimeError('onboard stack not ready: ' + problem)
++        if self.explore_names() or self.robot.explore_resume_subscribers():
++            raise RuntimeError('an explorer is already running (launch must not start explore)')
++        sim = str(self.robot._use_sim_time()).lower()
++        cmd = list(self.explore_command) + ['--ros-args']
++        if self.explore_params:
++            cmd += ['--params-file', self.explore_params]
++        cmd += ['-p', 'use_sim_time:=' + sim]
++        with (session / 'explore.log').open('x') as log:
++            self.processes.append(spawn_owned(cmd, stdin=subprocess.DEVNULL, stdout=log, stderr=log))
++        write_json(session / 'processes.json', [{'pid': self.processes[-1].pid, 'cmd': [str(x) for x in cmd]}])
++
++    def halt_goal(self):
++        """정지 방향: 탐색 중지 + NavigateToPose 전체 취소. 목표·컨트롤러 종료가 이어서 관찰돼야 True."""
++        stable = {'since': None}
++
++        def idle():
++            nav = self.robot._nav2_goals()
++            quiet = (nav['publishers'] == 1 and nav['active_count'] == 0 and self.robot.active is None and self.follow_path_terminal())
++            stable['since'] = (stable['since'] or time.monotonic()) if quiet else None
++            return stable['since'] is not None and time.monotonic() - stable['since'] >= IDLE_STABLE_S
++
++        sent = {'t': 0.0}
++
++        def drive_stop():
++            if time.monotonic() - sent['t'] >= 0.5:
++                sent['t'] = time.monotonic()
++                self.robot.explore_resume(False)
++                self.robot.cancel_all_navigation()
++            return idle()
++
++        return self.wait(drive_stop, 8)
++
++    def operate(self, c, session, cid):
++        action = c['action']
++        if action not in ('START', 'RESUME'):
++            return super().operate(c, session, cid)
++        self.status = 'STARTING'
++        if action == 'START':
++            self.plan = dict(c.get('plan') or {'mode': 'NEW_MAP'})
++            if self.plan.get('mode') != 'NEW_MAP':
++                return 'FAILED', {}, 'CONTINUE_MAP is not implemented in this worker', None
++            self.goal = None
++            self.attempted.clear()
++            self.outcomes = []; self.recorded = set(); self.last_decision = None; self.repositions = 0; self.decisions = []
++            self.stop_reason = None
++            self.geofence_rejected = 0
++            if self.plan.get('geofence'):
++                return 'FAILED', {}, 'geofence is not enforced by explore_lite; remove it', None
++            self.started_mono = time.monotonic()
++            session.mkdir()
++            nav = self.robot._nav2_goals()
++            if self.robot.active is not None or nav['publishers'] != 1 or nav['active_count'] != 0:
++                return 'UNKNOWN', {}, 'Nav2 slot not proven idle', None
++            self.launch(session)                    # explore_lite는 뜨면 바로 탐색한다
++        else:
++            problem = self.stack_problem()
++            if problem is None and not self.nav_idle():
++                problem = 'NAV2_NOT_IDLE'
++            if problem:
++                return 'UNKNOWN', {}, 'cannot resume: ' + problem, None
++            self.stop_reason = None
++        ready = self.wait(lambda: self.ready() and self.agent.connected, 15)
++        if ready:
++            if action == 'RESUME':
++                self.robot.explore_resume(True)     # 모든 조건을 확인한 뒤 한 번만
++            self.status = 'MAPPING'
++        return ('OK' if ready else 'UNKNOWN'), dict(slam_running=ready, frontier_running=ready), (
++            'onboard SLAM map and explorer observed' if ready else 'onboard stack readiness timed out: ' + str(self.stack_problem())), None
++
++    def offer(self):
++        """목표는 explore_lite가 낸다. 여기서는 유지 조건(안전 상태·시간·배터리)만 본다."""
++        problem = self.safety_problem()
++        if problem:
++            self.lose_session('safety: ' + problem)
++            return
++        if self.stop_reason is None:
++            reason = self.limit_reached()
++            if reason and reason != 'MAX_GOALS':
++                self.stop_reason = reason           # 탐색만 멈춘다. PAUSE·SAVE·STOP은 운영자가 정한다.
++                self.last_decision = {'decision': 'STOP', 'reason': reason}
++        if self.stop_reason:
++            now = time.monotonic()
++            if now - getattr(self, '_limit_sent', 0.0) >= 1.0:
++                self._limit_sent = now
++                self.robot.explore_resume(False)
++                self.robot.cancel_all_navigation()
++
++    def reconcile(self):
++        halted = self.halt_goal()
++        self.stop_processes()
++        gone = self.wait(lambda: not self.explore_names(), 5)
++        evidence = dict(processes_stopped=not self.processes, graph_clear=bool(gone), goal_terminal=bool(halted))
++        ok = all(evidence.values())
++        return ('OK' if ok else 'FAILED'), evidence, (
++            'explorer stopped, no active goal' if ok else 'reconciliation evidence incomplete: '
++            + ', '.join(k for k, v in evidence.items() if not v))
++
++    def execute_reconcile(self, c):
++        # 서버만 UNKNOWN일 수 있다(이 작업기가 명령을 받기 전에 증거가 끊김). 기존 규칙은 IDLE 작업기가 RECONCILE을 무시해
++        # 빠져나올 길이 없었다. 흔적이 없는 IDLE이면 UNKNOWN으로 바꿔 같은 정지 증거(탐색기·목표 없음)를 확인하고 보고한다.
++        if (self.status == 'IDLE' and not self.processes and not self.state.get('session_id') and not self.state.get('pending')
++                and c.get('kind') == 'mapping' and c.get('robot_id') == self.agent.robot_id and c.get('expires_at', 0) > time.time()):
++            self.status = 'UNKNOWN'
++            self.detail = 'server requested reconciliation for a session this worker never ran'
++        return super().execute_reconcile(c)
++
++    # ------------------------------------------------------------ 비상정지(정지 방향 전용)
++    def request(self, action, timeout=2.0, **fields):
++        reply = super().request(action, timeout=timeout, **fields)
++        if action == 'poll' and isinstance(reply, dict) and reply.get('estop'):
++            self.estop_seen = time.monotonic()
++            self.robot.publish_estop()             # true만 발행한다. 해제는 로봇에서만.
++            self.robot.explore_resume(False)
++            self.robot.cancel_all_navigation()
++        return reply
++
++    # ------------------------------------------------------------ 저장 업로드(증거 문구만 이 구성에 맞춤)
++    def upload_saved(self, directory, ref):
++        files = {'yaml': Path(directory) / 'map.yaml', 'pgm': Path(directory) / 'map.pgm',
++                 'posegraph': Path(directory) / 'graph.posegraph', 'data': Path(directory) / 'graph.data'}
++        payload = dict(robot_id=self.agent.robot_id, agent_boot_id=self.agent.boot_id, **ref,
++                       yaml_b64=base64.b64encode(files['yaml'].read_bytes()).decode('ascii'),
++                       pgm_b64=base64.b64encode(files['pgm'].read_bytes()).decode('ascii'),
++                       posegraph_b64=base64.b64encode(files['posegraph'].read_bytes()).decode('ascii'),
++                       posegraph_data_b64=base64.b64encode(files['data'].read_bytes()).decode('ascii'),
++                       evidence={'sensors': {'slam_raster': {'lidar': True, 'depth': False, 'memory': False,
++                                                             'basis': 'onboard launch slam_toolbox (LiDAR only; Depth is costmap only)'}},
++                                 'field_verification': 'UNVERIFIED', 'robot_mode': self.robot.mode,
++                                 'simulated': self.robot.simulated})
++        result = self.agent.http.post('/agent/mapping-map', payload, timeout=30)
++        sums = {k: hashlib.sha256(v.read_bytes()).hexdigest() for k, v in files.items()}
++        if not (result.get('integrity') or {}).get('ok'):
++            raise RuntimeError('registry integrity check failed')
++        return result.get('map_version_id'), sums
+diff -ruN -x __pycache__ base_fleet_control/agent/limo_robot_agent/limo_robot_agent/ros_adapter.py fleet_control/agent/limo_robot_agent/limo_robot_agent/ros_adapter.py
+--- base_fleet_control/agent/limo_robot_agent/limo_robot_agent/ros_adapter.py	2026-11-26 08:39:32.999830762 +0900
++++ fleet_control/agent/limo_robot_agent/limo_robot_agent/ros_adapter.py	2026-12-02 00:51:28.973715711 +0900
+@@ -5,6 +5,7 @@
+      permits one Safety Gate endpoint with simulated time; all other publishers are refused.
+ It never publishes velocity and never calls the gate's reset service."""
+ import collections, json, math, threading, time, uuid
++from pathlib import Path
+ 
+ import rclpy
+ from action_msgs.msg import GoalStatus, GoalStatusArray
+@@ -159,6 +160,73 @@
+         self.edge_link = EdgeLinkView()  # 분산 구성이 아니면 토픽이 없어 state['edge'].status='NOT_CONFIGURED'
+         self.create_subscription(String, EDGE_LINK_TOPIC, lambda m: self.edge_link.on_message(m.data), 10)
+ 
++    # ------------------------------------------------------------ [D28] 온보드 맵핑 입출력(켠 경우에만 만든다)
++    onboard = False
++
++    def enable_onboard(self):
++        from std_msgs.msg import Bool
++        from action_msgs.srv import CancelGoal
++        self.onboard = True
++        self._safety = None
++        self._bool = Bool
++        self._cancel_type = CancelGoal
++        self.create_subscription(String, '/safety/status', self._on_safety_status, 10)
++        self._explore_pub = self.create_publisher(Bool, '/explore/resume', 10)
++        self._estop_pub = self.create_publisher(Bool, '/safety/estop', 10)
++        self._cancel_cli = self.create_client(CancelGoal, 'navigate_to_pose/_action/cancel_goal')
++
++    def _on_safety_status(self, msg):
++        try:
++            d = json.loads(msg.data) if len(msg.data) <= 4000 else None
++        except ValueError:
++            d = None
++        with self.lock:
++            self._safety = (time.monotonic(), d) if isinstance(d, dict) else None
++
++    def safety_status(self):
++        with self.lock:
++            s = self._safety
++        return (None, None) if s is None else (s[1], time.monotonic() - s[0])
++
++    def explore_resume(self, on):
++        self._explore_pub.publish(self._bool(data=bool(on)))
++
++    def explore_resume_subscribers(self):
++        return self.count_subscribers('/explore/resume')
++
++    def publish_estop(self):
++        self._estop_pub.publish(self._bool(data=True))      # 정지만. false는 어떤 경로에서도 발행하지 않는다.
++
++    def cancel_all_navigation(self):
++        """NavigateToPose의 모든 목표 취소(0 UUID·0 시각 = 전체). 정지 방향 요청이며 결과는 상태 토픽으로 확인한다."""
++        if not self._cancel_cli.service_is_ready():
++            return False
++        self._cancel_cli.call_async(self._cancel_type.Request())
++        return True
++
++    def onboard_report(self):
++        """웹에 보일 온보드 상태: 안전 계층, 모터 잠금, 온도·스로틀, 오류. 값이 없으면 None(정상으로 채우지 않는다)."""
++        status, age = self.safety_status()
++        mp, _ = self._motor_path_status()
++        temp = throttle = None
++        try:
++            for zone in Path('/sys/class/thermal').glob('thermal_zone*'):
++                if (zone / 'type').read_text().strip() == 'x86_pkg_temp':
++                    temp = int((zone / 'temp').read_text()) / 1000.0
++                    break
++        except (OSError, ValueError):
++            pass
++        try:
++            throttle = int(Path('/sys/devices/system/cpu/cpu0/thermal_throttle/package_throttle_count').read_text())
++        except (OSError, ValueError):
++            pass
++        safety = None
++        if status is not None:
++            safety = {'state': str(status.get('state'))[:40], 'latched': status.get('latched') if type(status.get('latched')) is bool else None,
++                      'reason': str(status.get('reason'))[:120], 'stall_suspect': status.get('stall_suspect') is True, 'motor_output': str(status.get('motor_output'))[:16], 'age_s': round(age, 2)}
++        return {'profile': 'onboard_motor_locked', 'motor_path': mp, 'cmd_vel_subscribers': self.count_subscribers('/cmd_vel'),
++                'safety': safety, 'pkg_temp_c': temp, 'throttle_count': throttle}
++
+     # ------------------------------------------------------------ subscriptions
+     def _stamp(self, key): self.t[key] = time.monotonic()
+     def _age(self, key): return None if key not in self.t else time.monotonic() - self.t[key]
+@@ -525,6 +593,7 @@
+             'mission': mis,
+             'execution': execution,
+             'errors': errs,
++            **({'onboard': self.onboard_report()} if self.onboard else {}),
+         }
+ 
+     def _use_sim_time(self):
+diff -ruN -x __pycache__ base_fleet_control/server/fleet_server/http_api.py fleet_control/server/fleet_server/http_api.py
+--- base_fleet_control/server/fleet_server/http_api.py	2026-11-21 18:48:19.698949032 +0900
++++ fleet_control/server/fleet_server/http_api.py	2026-12-02 00:51:28.975715735 +0900
+@@ -16,6 +16,14 @@
+ MAP_UPLOAD_READ_S = 10.0
+ 
+ 
++def _finite_only(v):
++    """NaN·Inf는 null로 바꾼다(값 없음). 정상값으로 채우지 않는다."""
++    if isinstance(v, float) and not (v - v == 0.0): return None
++    if isinstance(v, dict): return {k: _finite_only(x) for k, x in v.items()}
++    if isinstance(v, (list, tuple)): return [_finite_only(x) for x in v]
++    return v
++
++
+ def check_bind_address(addr: str):
+     """Refuse wildcard / public addresses: only loopback, private (RFC1918) or Tailscale CGNAT (100.64.0.0/10) addresses may be bound."""
+     ip = ipaddress.ip_address(addr)
+@@ -40,7 +48,9 @@
+ 
+         # ------------------------------------------------ helpers
+         def _send(self, status, body=b'', ctype='application/json', extra=None):
+-            if isinstance(body, (dict, list)): body = json.dumps(body).encode()
++            if isinstance(body, (dict, list)):
++                try: body = json.dumps(body, allow_nan=False).encode()
++                except ValueError: body = json.dumps(_finite_only(body), allow_nan=False).encode()
+             self.send_response(status)
+             self.send_header('Content-Type', ctype); self.send_header('Content-Length', str(len(body)))
+             self.send_header('Cache-Control', 'no-store'); self.send_header('X-Content-Type-Options', 'nosniff'); self.send_header('X-Frame-Options', 'DENY')
+@@ -464,6 +474,10 @@
+                 m = re.fullmatch(r'/robots/([A-Za-z0-9_.-]{1,64})/mapping', sub)
+                 if m:
+                     return self._send(202, fleet.request_operation(m.group(1), p.name, self._body()))
++                m = re.fullmatch(r'/robots/([A-Za-z0-9_.-]{1,64})/estop', sub)
++                if m:
++                    self._body()
++                    return self._send(202, fleet.request_estop(m.group(1), p.name))
+                 m = re.fullmatch(r'/robots/([A-Za-z0-9_.-]{1,64})/map-save', sub)
+                 if m:
+                     return self._send(202, fleet.map_save_request(m.group(1), p.name, self._body()))
+diff -ruN -x __pycache__ base_fleet_control/server/fleet_server/__main__.py fleet_control/server/fleet_server/__main__.py
+--- base_fleet_control/server/fleet_server/__main__.py	2026-11-21 20:15:40.131404603 +0900
++++ fleet_control/server/fleet_server/__main__.py	2026-12-02 00:51:28.974715723 +0900
+@@ -19,6 +19,7 @@
+     require_supervisor_ready: bool = False
+     required_services: tuple = ()      # empty -> readiness.REQUIRED_SERVICES
+     required_topics: tuple = ()        # empty -> readiness.REQUIRED_TOPICS
++    onboard_locked_mapping: bool = False   # [D28] 온보드 Agent의 '모터 출력 잠금 맵핑'을 받는다(기본 꺼짐)
+ 
+ 
+ def main():
+@@ -27,6 +28,7 @@
+     s = sub.add_parser('serve'); s.add_argument('--data-dir', required=True); s.add_argument('--port', type=int, default=8080); s.add_argument('--bind', action='append', default=[])
+     s.add_argument('--tailscale', action='store_true', help='also bind this machine\'s Tailscale IPv4 address (read from `tailscale ip -4`)')
+     s.add_argument('--offline-after', type=float, default=6.0)
++    s.add_argument('--onboard-locked-mapping', action='store_true', help='D28: accept mapping from an onboard real Agent only while its motor output is locked (no motion authority)')
+     s.add_argument('--require-operating-mode', action='store_true', help='every robot starts in IDLE and MANUAL/MAPPING/NAVIGATION commands need an explicit mode transition')
+     s.add_argument('--require-supervisor-ready', action='store_true', help='Phase 4: MAPPING / NAVIGATION / missions only when the robot supervisor reports READY')
+     s.add_argument('--required-services', default='', help='comma list of supervisor services that must be reported (default stack,watchdog,agent)')
+@@ -41,8 +43,10 @@
+         ip = subprocess.run(['tailscale', 'ip', '-4'], capture_output=True, text=True).stdout.split()
+         if not ip: sys.exit('tailscale ip -4 returned nothing; not binding Tailscale')
+         addrs.append(ip[0])
++    if a.onboard_locked_mapping and a.require_operating_mode:
++        sys.exit('--onboard-locked-mapping cannot be combined with --require-operating-mode (this profile has no operating-mode selector)')
+     for x in addrs: check_bind_address(x)                                   # validate BEFORE touching the database (a refused start must not log 'server started')
+-    db = DB(os.path.join(a.data_dir, 'fleet.db')); fleet = Fleet(db, Cfg(offline_after_s=a.offline_after, require_operating_mode=a.require_operating_mode, require_supervisor_ready=a.require_supervisor_ready,
++    db = DB(os.path.join(a.data_dir, 'fleet.db')); fleet = Fleet(db, Cfg(offline_after_s=a.offline_after, require_operating_mode=a.require_operating_mode, require_supervisor_ready=a.require_supervisor_ready, onboard_locked_mapping=a.onboard_locked_mapping,
+                              required_services=tuple(x for x in a.required_services.split(',') if x), required_topics=tuple(x for x in a.required_topics.split(',') if x))); auth = Auth(a.data_dir)
+     import re
+     for o in a.video_origin:
+diff -ruN -x __pycache__ base_fleet_control/server/fleet_server/mapping.py fleet_control/server/fleet_server/mapping.py
+--- base_fleet_control/server/fleet_server/mapping.py	2026-11-23 01:14:03.947874034 +0900
++++ fleet_control/server/fleet_server/mapping.py	2026-12-02 00:51:28.974715723 +0900
+@@ -120,13 +120,55 @@
+                 self.db.x('INSERT INTO operation_requests(robot_id,kind,actor,idem,body) VALUES(?,?,?,?,?)',
+                           (session['robot_id'], session['kind'], session['owner'], c['idempotency_key'], json.dumps(c)))
+ 
++    def _onboard_profile(self, robot_id):
++        """[D28] 서버가 옵션으로 켰고, Agent가 임무 꺼진 실차 온보드 맵핑 프로파일을 선언했을 때만 True."""
++        agent = (self.robots.get(robot_id) or {}).get('agent') or {}
++        return (getattr(self.cfg, 'onboard_locked_mapping', False) is True and agent.get('mapping_profile') == 'onboard_motor_locked'
++                and agent.get('mode') == 'real' and agent.get('simulated') is False and agent.get('missions_enabled') is False)
++
++    def onboard_motion_problem(self, robot_id):
++        """[D28] START·RESUME에만 쓰는 증거: 새 상태에서 모터 출력 잠금, 안전 계층 정상. 없으면 사유(정지 요청에는 보지 않는다)."""
++        r = self.robots.get(robot_id) or {}
++        if not r.get('online') or not 0 <= time.time() - (r.get('state_ts') or 0) < WORKER_STALE_S:
++            return 'ROBOT_STATE_STALE'
++        state = r.get('state') or {}
++        report = state.get('onboard') if isinstance(state.get('onboard'), dict) else {}
++        if report.get('motor_path') != 'LOCKED' or report.get('cmd_vel_subscribers') != 0:
++            return 'MOTOR_OUTPUT_NOT_LOCKED'
++        safety = report.get('safety') if isinstance(report.get('safety'), dict) else {}
++        age = safety.get('age_s')
++        if not isinstance(age, (int, float)) or isinstance(age, bool) or not 0 <= age <= 1.5:
++            return 'SAFETY_STATUS_STALE'
++        if safety.get('latched') is not False:
++            return 'SAFETY_LATCHED'
++        if safety.get('motor_output') != 'LOCKED':
++            return 'SAFETY_MOTOR_OUTPUT_NOT_LOCKED'
++        lidar = state.get('lidar') if isinstance(state.get('lidar'), dict) else {}
++        if lidar.get('status') != 'OK':
++            return 'LIDAR_NOT_OK'
++        return None
++
++    def request_estop(self, robot_id, principal):
++        """[D28] 비상정지 요청(정지 방향 전용, Lease 불필요, operator·admin). Agent의 다음 맵핑 poll에 실린다. 해제 경로는 없다."""
++        from .service import ApiError
++        with self.lock:
++            if not self._onboard_profile(robot_id):
++                raise ApiError(409, 'estop_unavailable', 'onboard mapping agent required')
++            self._estop_until = dict(getattr(self, '_estop_until', {}), **{robot_id: time.monotonic() + 10.0})
++            self.db.event('estop_requested', f'{principal}: emergency stop requested', robot_id, level='warning')
++            r = self.robots.get(robot_id) or {}
++            return {'requested': True, 'agent_online': bool(r.get('online')), 'note': '요청 접수입니다. 정지 확인이 아닙니다. 물리 비상정지를 대신하지 않습니다.'}
++
++    def estop_pending(self, robot_id):
++        return time.monotonic() < getattr(self, '_estop_until', {}).get(robot_id, 0.0)
++
+     def _mapping_real_block(self, robot_id):
+         """Raise mapping_real_blocked for an Agent that reports a real robot, BEFORE the readiness check (2026-11-21: readiness is
+         now enforced for real Agents, and must not hide the explicit real-robot block reason). The full check stays in
+         _mapping_worker_robot."""
+         from .service import ApiError
+         agent = (self.robots.get(robot_id) or {}).get('agent') or {}
+-        if agent.get('mode') == 'real' or agent.get('simulated') is False:
++        if (agent.get('mode') == 'real' or agent.get('simulated') is False) and not self._onboard_profile(robot_id):
+             raise ApiError(409, 'mapping_real_blocked', 'real-robot mapping is blocked until field safety conditions clear')
+ 
+     def _mapping_worker_robot(self, robot_id, *, allow_stop=False):
+@@ -138,7 +180,7 @@
+             raise ApiError(409, 'worker_unavailable', 'agent does not run a mapping worker')
+         # Real-robot mapping stays blocked: power cut-outs, USB-UART loss, Depth jitter and the physical
+         # E-Stop are unresolved. Only simulated/mock or isolated-ROS agents may host the worker.
+-        if agent.get('simulated') is not True or agent.get('mode') not in ('mock', 'sim'):
++        if (agent.get('simulated') is not True or agent.get('mode') not in ('mock', 'sim')) and not self._onboard_profile(robot_id):
+             raise ApiError(409, 'mapping_real_blocked', 'real-robot mapping is blocked until field safety conditions clear')
+         if not allow_stop and not self.agent_contract_ok(robot_id):
+             raise ApiError(409, 'agent_protocol', 'incompatible agent protocol or safety contract for mapping')
+@@ -187,6 +229,10 @@
+             if action in ('START', 'RESUME'):
+                 self.require_mode(robot_id, 'MAPPING', 'mode_not_mapping')
+                 self._require_mapping_slot_free(robot_id, r, action)
++            if action in ('START', 'RESUME') and self._onboard_profile(robot_id):
++                problem = self.onboard_motion_problem(robot_id)
++                if problem:
++                    raise ApiError(409, 'onboard_not_locked_or_unsafe', problem)
+             if action == 'RECONCILE':
+                 if body.get('session_id') != state.get('session_id'):
+                     raise ApiError(409, 'session_conflict', 'current session id required')
+@@ -317,6 +363,8 @@
+                     # R1.4.2: boot AND session must both match the session that owns the STOP (poll used to ignore a foreign session_id)
+                     mine = own_stop and isinstance(body.get('session_id'), str) and body.get('session_id') == s.get('session_id')
+                     resp = {'command': c if mine and c['status'] == 'QUEUED' else None}
++                    if self.estop_pending(robot_id):
++                        resp['estop'] = True
+                     if 'session_id' in body: resp['renew'] = False       # never keep an incompatible worker's session alive
+                     return resp
+                 if act not in ('accept', 'result') or not own_stop:
+@@ -325,6 +373,8 @@
+                 renew = (s['state'] in ('MAPPING', 'PAUSED') and s.get('session_id') == body.get('session_id')
+                          and s.get('boot') == boot)
+                 response = {'command': c if c and c['status'] == 'QUEUED' else None}
++                if self.estop_pending(robot_id):
++                    response['estop'] = True
+                 if 'session_id' in body:
+                     response['renew'] = renew
+                     if renew:
+diff -ruN -x __pycache__ base_fleet_control/server/fleet_server/operating_mode.py fleet_control/server/fleet_server/operating_mode.py
+--- base_fleet_control/server/fleet_server/operating_mode.py	2026-11-23 00:03:34.145947060 +0900
++++ fleet_control/server/fleet_server/operating_mode.py	2026-12-02 00:51:28.974715723 +0900
+@@ -161,6 +161,9 @@
+             lease = self.lease_view(robot_id)
+             if not lease or lease['owner'] != actor or type(body.get('epoch')) is not int or lease['epoch'] != body['epoch']:
+                 raise ApiError(409, 'lease_required', 'current owner and epoch required')
++            if self._onboard_profile(robot_id):
++                # [D28] 이 구성에는 Watchdog·속도 선택기가 없어 모드 전환 증거를 만들 수 없다. 맵핑은 mapping 명령으로만 한다.
++                raise ApiError(409, 'mode_unsupported', 'onboard mapping profile has no operating-mode selector; use mapping START')
+             if target == 'MAPPING':
+                 self._mapping_real_block(robot_id)                  # real-robot block first: its reason must stay visible
+             if target != 'IDLE':
+diff -ruN -x __pycache__ base_fleet_control/server/fleet_server/readiness.py fleet_control/server/fleet_server/readiness.py
+--- base_fleet_control/server/fleet_server/readiness.py	2026-11-21 20:17:18.177446557 +0900
++++ fleet_control/server/fleet_server/readiness.py	2026-12-02 00:51:28.974715723 +0900
+@@ -192,6 +192,13 @@
+ 
+     def require_ready(self, robot_id, what):
+         from .service import ApiError
++        if what.lower().startswith('mapping') and self._onboard_profile(robot_id):
++            # [D28] 온보드 맵핑만: supervisor·Motion Watchdog·기존 Gate 대신 안전 계층·모터 잠금 증거를 본다. 임무·이동은 아래 기존 규칙.
++            r = self.robots.get(robot_id) or {}
++            problem = ('RECONCILIATION_REQUIRED' if r.get('reconciliation_required') or not r.get('reconciled') else self.onboard_motion_problem(robot_id))
++            if problem:
++                raise ApiError(409, 'robot_not_ready', f'{what} refused: {problem}')
++            return
+         if not self._supervisor_required(self.robots.get(robot_id)):
+             return                     # explicitly simulated mock robot on a server without --require-supervisor-ready (legacy E2E)
+         rd = self.readiness(robot_id)
+diff -ruN -x __pycache__ base_fleet_control/server/fleet_server/static/app.js fleet_control/server/fleet_server/static/app.js
+--- base_fleet_control/server/fleet_server/static/app.js	2026-11-26 08:40:00.254130503 +0900
++++ fleet_control/server/fleet_server/static/app.js	2026-12-02 00:51:28.975715735 +0900
+@@ -1358,6 +1358,7 @@
+   // the graph, Gate, watchdog, lease and both Nav2 status streams.
+   const manualHost = document.createElement('section');
+   manualHost.className = 'card';
++  manualHost.id = 'manualCard';
+   $('leaseCard').after(manualHost);
+   const manualPanel = window.ManualControlPanel.mount(manualHost, {
+     request: api,
+diff -ruN -x __pycache__ base_fleet_control/server/fleet_server/static/index.html fleet_control/server/fleet_server/static/index.html
+--- base_fleet_control/server/fleet_server/static/index.html	2026-11-26 08:40:00.252130481 +0900
++++ fleet_control/server/fleet_server/static/index.html	2026-12-02 00:51:28.976715746 +0900
+@@ -320,7 +320,7 @@
+ <div class="small" id="regHistBody"></div>
+ </fieldset>
+ </div>
+-</details><section class="card"><h2>SLAM 맵핑 · SIM ONLY</h2><p id="slamStatus" role="status">UNKNOWN</p><p id="slamPath" class="small muted">지도 미저장</p><p id="slamRecording" class="small muted">녹화 상태 미수신</p><button id="slamStart" disabled type="button">SLAM 시작</button> <button id="slamSave" disabled type="button">지도 저장</button> <button id="slamStop" disabled type="button">STOP · 지도 저장 후 종료</button><p id="slamError" class="bad small" role="alert"></p><p class="small muted">격리 시뮬레이션 전용 · 선택한 층에 UNVERIFIED 등록</p></section><section class="card" id="webMapCard"><h2>웹 자동 맵핑 (SLAM + Frontier) · SIM/격리 · 모터 잠금</h2><p id="webMapStatus" role="status">상태 미수신</p><p class="small muted" id="webMapWorker">Worker 상태 미수신</p><p class="small" id="webMapEvidence"></p><p class="small muted" id="webMapSave">SAVE 등록 대상 없음</p><div class="toolbar-row small"><label>모드 <select id="webMapMode"><option value="NEW_MAP">NEW MAP</option><option value="CONTINUE_MAP">CONTINUE MAP (선택한 저장 지도 이어 그리기)</option></select></label><label>최대 목표 <input id="webMapMaxGoals" type="number" min="1" max="200" value="40" class="in-s"/></label><label>최대 시간(s) <input id="webMapMaxDur" type="number" min="30" max="3600" value="900" class="in-m"/></label><label>최저 배터리(V) <input id="webMapMinV" type="number" step="0.1" min="9" max="13" placeholder="미사용" class="in-s"/></label></div><div class="toolbar-row small"><label>허용 영역 Geofence (map 좌표 JSON, 선택) <input id="webMapFence" type="text" placeholder="[[x1,y1],[x2,y2],[x3,y3]]" class="in-fence"/></label></div><button id="webMapSTART" disabled type="button">START</button> <button id="webMapPAUSE" disabled type="button">PAUSE</button> <button id="webMapRESUME" disabled type="button">RESUME</button> <button id="webMapSAVE" disabled type="button">SAVE (PAUSED에서)</button> <button class="danger" id="webMapSTOP" disabled type="button">STOP</button> <button id="webMapRECONCILE" disabled type="button" title="UNKNOWN 세션을 Worker 증거로 STOPPED 처리">상태 조정 (RECONCILE)</button><p class="small" id="webMapError" role="alert"></p><div class="phase" id="webMapPhase" role="status" aria-label="명령 진행 상태"></div><ul class="block-list small" id="webMapBlocks" aria-label="버튼이 비활성인 이유"></ul><p class="small muted">HTTP 접수와 실제 ROS 완료는 다릅니다. UNKNOWN은 자동 해제·자동 재개하지 않습니다. 맵핑 중에는 지도 클릭 이동 임무가 차단됩니다. 실차 Agent에서는 서버가 거부합니다.</p></section><section class="card" id="mapSaveCard"><h2>현재 SLAM 지도 저장 · 등록 (저장 전용 · 이동 없음)</h2><p class="small muted">로봇의 현재 SLAM 지도와 Pose Graph를 저장해 위에서 선택한 건물·층·영역에 <b>UNVERIFIED</b>로 등록합니다. 맵핑을 시작하거나 로봇을 움직이지 않고, 등록된 지도는 로봇에 적용되지 않습니다. 이미지와 Pose Graph는 따로 저장되므로 같은 시점이라고 단정하지 않고 증거를 함께 기록합니다.</p><div class="small" id="mapSaveTarget"></div><div class="toolbar-row small"><label>지도 이름 <input autocomplete="off" id="mapSaveLabel" maxlength="64" placeholder="예: h107_20261120" type="text"/></label><label>YAML 임계값 <select id="mapSavePolicy"><option value="reject">안전하지 않으면 거부</option><option value="derive">안전하지 않으면 보정본 등록 (원본 보존)</option></select></label></div><div class="toolbar-row small"><label class="grow">메모(선택) <input autocomplete="off" id="mapSaveNote" maxlength="500" placeholder="예: 정지 상태에서 저장" type="text"/></label></div><button disabled id="mapSaveBtn" type="button">현재 지도 저장 후 등록</button><div class="phase" id="mapSavePhase" role="status" aria-label="저장 진행 상태"></div><ul class="block-list small" id="mapSaveBlocks" aria-label="저장할 수 없는 이유"></ul><div id="mapSaveResult"></div></section></div><div class="tab-panel hidden safety-layout" data-panel="safety"><section class="card safety-summary"><div><small>SAFETY / CURRENT</small><h2>현재 안전 및 차단 상태</h2><div id="safetyHeadline">UNKNOWN · 로봇 상태 미수신</div></div><button class="small" data-open="history" type="button">원문 진단 ↗</button></section><div class="card" id="selectedRobotCard">
++</details><section class="card" id="slamSimCard"><h2>SLAM 맵핑 · SIM ONLY</h2><p id="slamStatus" role="status">UNKNOWN</p><p id="slamPath" class="small muted">지도 미저장</p><p id="slamRecording" class="small muted">녹화 상태 미수신</p><button id="slamStart" disabled type="button">SLAM 시작</button> <button id="slamSave" disabled type="button">지도 저장</button> <button id="slamStop" disabled type="button">STOP · 지도 저장 후 종료</button><p id="slamError" class="bad small" role="alert"></p><p class="small muted">격리 시뮬레이션 전용 · 선택한 층에 UNVERIFIED 등록</p></section><section class="card" id="webMapCard"><h2>웹 자동 맵핑 (SLAM + Frontier) · SIM/격리 · 모터 잠금</h2><p id="webMapStatus" role="status">상태 미수신</p><p class="small muted" id="webMapWorker">Worker 상태 미수신</p><p class="small" id="webMapEvidence"></p><p class="small muted" id="webMapSave">SAVE 등록 대상 없음</p><div class="toolbar-row small"><label>모드 <select id="webMapMode"><option value="NEW_MAP">NEW MAP</option><option value="CONTINUE_MAP">CONTINUE MAP (선택한 저장 지도 이어 그리기)</option></select></label><label>최대 목표 <input id="webMapMaxGoals" type="number" min="1" max="200" value="40" class="in-s"/></label><label>최대 시간(s) <input id="webMapMaxDur" type="number" min="30" max="3600" value="900" class="in-m"/></label><label>최저 배터리(V) <input id="webMapMinV" type="number" step="0.1" min="9" max="13" placeholder="미사용" class="in-s"/></label></div><div class="toolbar-row small"><label>허용 영역 Geofence (map 좌표 JSON, 선택) <input id="webMapFence" type="text" placeholder="[[x1,y1],[x2,y2],[x3,y3]]" class="in-fence"/></label></div><button id="webMapSTART" disabled type="button">START</button> <button id="webMapPAUSE" disabled type="button">PAUSE</button> <button id="webMapRESUME" disabled type="button">RESUME</button> <button id="webMapSAVE" disabled type="button">SAVE (PAUSED에서)</button> <button class="danger" id="webMapSTOP" disabled type="button">STOP</button> <button id="webMapRECONCILE" disabled type="button" title="UNKNOWN 세션을 Worker 증거로 STOPPED 처리">상태 조정 (RECONCILE)</button><p class="small" id="webMapError" role="alert"></p><div class="phase" id="webMapPhase" role="status" aria-label="명령 진행 상태"></div><ul class="block-list small" id="webMapBlocks" aria-label="버튼이 비활성인 이유"></ul><p class="small muted">HTTP 접수와 실제 ROS 완료는 다릅니다. UNKNOWN은 자동 해제·자동 재개하지 않습니다. 맵핑 중에는 지도 클릭 이동 임무가 차단됩니다. 실차 Agent에서는 서버가 거부합니다.</p></section><section class="card" id="mapSaveCard"><h2>현재 SLAM 지도 저장 · 등록 (저장 전용 · 이동 없음)</h2><p class="small muted">로봇의 현재 SLAM 지도와 Pose Graph를 저장해 위에서 선택한 건물·층·영역에 <b>UNVERIFIED</b>로 등록합니다. 맵핑을 시작하거나 로봇을 움직이지 않고, 등록된 지도는 로봇에 적용되지 않습니다. 이미지와 Pose Graph는 따로 저장되므로 같은 시점이라고 단정하지 않고 증거를 함께 기록합니다.</p><div class="small" id="mapSaveTarget"></div><div class="toolbar-row small"><label>지도 이름 <input autocomplete="off" id="mapSaveLabel" maxlength="64" placeholder="예: h107_20261120" type="text"/></label><label>YAML 임계값 <select id="mapSavePolicy"><option value="reject">안전하지 않으면 거부</option><option value="derive">안전하지 않으면 보정본 등록 (원본 보존)</option></select></label></div><div class="toolbar-row small"><label class="grow">메모(선택) <input autocomplete="off" id="mapSaveNote" maxlength="500" placeholder="예: 정지 상태에서 저장" type="text"/></label></div><button disabled id="mapSaveBtn" type="button">현재 지도 저장 후 등록</button><div class="phase" id="mapSavePhase" role="status" aria-label="저장 진행 상태"></div><ul class="block-list small" id="mapSaveBlocks" aria-label="저장할 수 없는 이유"></ul><div id="mapSaveResult"></div></section></div><div class="tab-panel hidden safety-layout" data-panel="safety"><section class="card safety-summary"><div><small>SAFETY / CURRENT</small><h2>현재 안전 및 차단 상태</h2><div id="safetyHeadline">UNKNOWN · 로봇 상태 미수신</div></div><button class="small" data-open="history" type="button">원문 진단 ↗</button></section><div class="card" id="selectedRobotCard">
+ <div class="sec-head">
+ <h2>선택 로봇 상세 상태 <span class="badge" id="selRobotTitle">선택 없음</span></h2>
+ <span class="muted small" id="selRobotAge"></span>
+diff -ruN -x __pycache__ base_fleet_control/server/fleet_server/static/mapping_panel.js fleet_control/server/fleet_server/static/mapping_panel.js
+--- base_fleet_control/server/fleet_server/static/mapping_panel.js	2026-11-20 18:50:51.954865549 +0900
++++ fleet_control/server/fleet_server/static/mapping_panel.js	2026-12-02 00:51:28.975715735 +0900
+@@ -51,11 +51,78 @@
+     return groups;
+   }
+ 
++  function isOnboard(robot) { return !!(robot && robot.agent && robot.agent.mapping_profile === 'onboard_motor_locked'); }
++
++  /** [D28] 온보드 상태 줄. 값이 없으면 '미수신', 로봇이 오프라인이면 마지막 값임을 밝힌다. 정상으로 추정하지 않는다. */
++  function onboardLines(robot) {
++    if (!isOnboard(robot)) return [];
++    const s = robot.state || {};
++    const o = s.onboard || null;
++    const out = [];
++    const add = (label, text, tone) => out.push({ label, text, tone: robot.online ? tone : 'bad' });
++    if (!robot.online) add('연결', '오프라인 — 아래는 마지막으로 받은 값', 'bad');
++    if (!o) { add('온보드 상태', '미수신', 'bad'); return out; }
++    const num = (v, d) => (typeof v === 'number' && Number.isFinite(v)) ? v.toFixed(d) : null;
++    const locked = o.motor_path === 'LOCKED' && o.cmd_vel_subscribers === 0;
++    add('모터 출력', locked ? '잠금 (/cmd_vel 발행·구독 없음)' : `잠금 미확인: 경로 ${o.motor_path || 'UNKNOWN'}, /cmd_vel 구독 ${o.cmd_vel_subscribers ?? '?'}`, locked ? 'ok' : 'bad');
++    const f = o.safety;
++    if (!f) add('안전 계층', '/safety/status 미수신', 'bad');
++    else {
++      const fresh = typeof f.age_s === 'number' && f.age_s <= 1.5;
++      add('안전 계층', `${f.state}${f.reason ? ' · ' + f.reason : ''} · 출력 ${f.motor_output}${fresh ? '' : ` · 오래됨(${num(f.age_s, 1) ?? '?'} s)`}`,
++        fresh && f.latched === false && f.motor_output === 'LOCKED' ? 'ok' : 'bad');
++    }
++    if (f && f.stall_suspect === true) add('걸림 의심', '모터 잠금 상태의 참고 표시(래치 없음)', 'warn');
++    const v = num(s.battery && s.battery.voltage_v, 2);
++    add('배터리', v === null ? '전압 미수신' : `${v} V (잔량 %는 제공되지 않음)`, v === null ? 'warn' : '');
++    const t = num(o.pkg_temp_c, 0);
++    add('CPU 온도', t === null ? '미수신' : `${t} °C${Number.isInteger(o.throttle_count) ? ` · 부팅 후 스로틀 ${o.throttle_count}회` : ''}`, t === null ? 'warn' : '');
++    const errs = Array.isArray(s.errors) ? s.errors.slice(0, 8) : [];
++    add('오류', errs.length ? errs.join(' / ') : '보고된 오류 없음', errs.length ? 'warn' : '');
++    return out;
++  }
++
++  let estopNote = '';
++  async function requestEstop() {
++    const robot = deps && deps.getRobot();
++    if (!robot) return;
++    estopNote = '비상정지 요청 전송 중'; render();
++    try {
++      const r = await deps.api(`/robots/${encodeURIComponent(robot.robot_id)}/estop`, { method: 'POST', body: '{}' });
++      const j = await r.json().catch(() => ({}));
++      if (!r.ok) throw Error((j.error && `${j.error.code}: ${j.error.message}`) || `HTTP ${r.status}`);
++      estopNote = j.agent_online ? '요청 접수 — 안전 계층 상태가 LATCHED인지 확인하세요(접수 ≠ 정지 확인)' : '요청은 접수됐지만 Agent가 오프라인입니다. 현장에서 정지하세요';
++    } catch (e) { estopNote = '비상정지 요청 실패: ' + e.message + ' — 현장에서 정지하세요'; }
++    render();
++  }
++
++  function renderOnboard(robot, me) {
++    if (typeof document === 'undefined' || !document.body) return;
++    const on = isOnboard(robot);
++    document.body.classList.toggle('onboard-profile', on);
++    const card = el('webMapCard');
++    if (!card) return;
++    const h = card.querySelector('h2');
++    if (h) { if (!h.dataset.base) h.dataset.base = h.textContent; h.textContent = on ? '온보드 자동 맵핑 · 모터 출력 잠금(구동 허가 아님)' : h.dataset.base; }
++    let box = el('webMapOnboard');
++    if (!box) {
++      box = document.createElement('div'); box.id = 'webMapOnboard';
++      box.innerHTML = '<button type="button" id="webMapESTOP" class="danger">비상정지 요청 (정지 전용 · 해제는 로봇에서)</button><p id="webMapEstopNote" class="small" role="status"></p><ul id="webMapOnboardList" class="small"></ul>';
++      card.insertBefore(box, el('webMapStatus'));
++      el('webMapESTOP').addEventListener('click', requestEstop);
++    }
++    box.hidden = !on;
++    el('webMapESTOP').disabled = !(me && (me.role === 'operator' || me.role === 'admin'));
++    el('webMapEstopNote').textContent = estopNote;
++    el('webMapOnboardList').innerHTML = onboardLines(robot).map((l) => `<li class="${l.tone}"><b>${esc(l.label)}</b> ${esc(l.text)}</li>`).join('');
++  }
++
+   /** The three places that keep real-robot mapping blocked, as visible, factual statements (null for SIM/mock agents).
+       They are NOT bypassed by the UI: enabling a button here would still be refused by the Agent and the server. */
+   function realRobotBlocks(robot) {
+     const a = robot && robot.agent;
+     if (!a || !(a.mode === 'real' || a.simulated === false)) return null;
++    if (isOnboard(robot)) return null;      // 서버·Agent가 함께 켠 온보드 모터 잠금 구성: 상태는 아래 온보드 카드가 보여준다
+     return [
+       { id: 'ui', text: `웹: 이 Agent는 Mapping Worker를 실행하지 않아 버튼이 비활성입니다 (agent.mapping_worker=${a.mapping_worker === true})`, active: a.mapping_worker !== true },
+       { id: 'agent', text: 'Agent: 웹 맵핑 Worker는 SIM/mock · 격리 ROS(localhost) · 모터 잠금에서만 시작되며 실차 Agent는 시작 단계에서 거부합니다', active: true },
+@@ -217,6 +284,7 @@
+       missionActive: !!(robot && robot.state && robot.state.execution && robot.state.execution.active),
+       operatingMode: robot && robot.operating_mode ? robot.operating_mode.mode : null,
+     };
++    renderOnboard(robot, me);
+     const allowed = allowedActions(session, ctx);
+     for (const [a, v] of Object.entries(allowed)) {
+       const b = el('webMap' + a);
+@@ -251,5 +319,5 @@
+ 
+   function currentState() { return session ? session.state : null; }
+ 
+-  return { allowedActions, groupReasons, realRobotBlocks, commandPhase, phaseHtml, needsLeaseRenewal, summary, evidenceText, startOptions, init, refresh, render, esc, currentState };
++  return { isOnboard, onboardLines, allowedActions, groupReasons, realRobotBlocks, commandPhase, phaseHtml, needsLeaseRenewal, summary, evidenceText, startOptions, init, refresh, render, esc, currentState };
+ });
+diff -ruN -x __pycache__ base_fleet_control/server/fleet_server/static/style.css fleet_control/server/fleet_server/static/style.css
+--- base_fleet_control/server/fleet_server/static/style.css	2026-11-20 11:27:57.257743114 +0900
++++ fleet_control/server/fleet_server/static/style.css	2026-12-02 00:51:28.976715746 +0900
+@@ -262,3 +262,10 @@
+   .phase .step{font-size:11px;padding:2px 6px}
+   #regUploadPanel .reg-kv th{width:auto}
+ }
++
++/* [D28] 온보드 맵핑 구성: 수동 조종·목표 지정·방문객·운용 모드 화면을 숨긴다(서버·Agent의 거부는 그대로). */
++body.onboard-profile :is(#manualCard,#navigationCard,#operatingModeCard,#guideAdminCard,#operationMission,#operationNewMission,#missionCreateCard,#goalDrawer,#goalDrawerBackdrop,#mapSaveCard,#slamSimCard,#gateResetCard,#edgeLinkCard,#systemReadinessCard){display:none !important}
++#webMapOnboard ul{padding-left:18px;margin:6px 0}
++#webMapOnboard li.bad{color:var(--bad,#c62828)}
++#webMapOnboard li.warn{color:var(--warn,#a15c00)}
++#webMapESTOP{min-height:48px;width:100%;font-weight:700}

@@ -1,0 +1,295 @@
+{
+ "depth_mode": "none",
+ "link_events": {
+  "down": 1795769646.5742764,
+  "up": 1795769648.5867288
+ },
+ "topics": {
+  "/scan": {
+   "budget_ms": 300,
+   "windows": {
+    "PRE": {
+     "expected": 51,
+     "delivered": 51,
+     "loss_pct": 0.0,
+     "stale_discarded": 0,
+     "usable_pct": 100.0,
+     "age_ms": {
+      "p50": 2.03,
+      "p95": 2.55,
+      "p99": 2.63,
+      "max": 2.63
+     },
+     "jitter_p99_ms": 0.73,
+     "max_gap_ms": 100.7,
+     "integrity_fail": 0
+    },
+    "OUTAGE": {
+     "expected": 20,
+     "delivered": 8,
+     "loss_pct": 60.0,
+     "stale_discarded": 8,
+     "usable_pct": 0.0,
+     "age_ms": {
+      "p50": 753.9,
+      "p95": 2052.12,
+      "p99": 2052.12,
+      "max": 2052.12
+     },
+     "jitter_p99_ms": 99.6,
+     "max_gap_ms": 0.7,
+     "integrity_fail": 0
+    },
+    "RECOVERY": {
+     "expected": 13,
+     "delivered": 12,
+     "loss_pct": 7.69,
+     "stale_discarded": 0,
+     "usable_pct": 92.31,
+     "age_ms": {
+      "p50": 2.06,
+      "p95": 2.87,
+      "p99": 2.87,
+      "max": 2.87
+     },
+     "jitter_p99_ms": 0.81,
+     "max_gap_ms": 100.8,
+     "integrity_fail": 0
+    },
+    "POST": {
+     "expected": 216,
+     "delivered": 216,
+     "loss_pct": 0.0,
+     "stale_discarded": 0,
+     "usable_pct": 100.0,
+     "age_ms": {
+      "p50": 1.99,
+      "p95": 2.62,
+      "p99": 2.94,
+      "max": 3.3
+     },
+     "jitter_p99_ms": 1.22,
+     "max_gap_ms": 101.3,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/imu": {
+   "budget_ms": 100,
+   "windows": {
+    "PRE": {
+     "expected": 508,
+     "delivered": 508,
+     "loss_pct": 0.0,
+     "stale_discarded": 0,
+     "usable_pct": 100.0,
+     "age_ms": {
+      "p50": 1.64,
+      "p95": 1.98,
+      "p99": 2.33,
+      "max": 3.01
+     },
+     "jitter_p99_ms": 1.17,
+     "max_gap_ms": 11.5,
+     "integrity_fail": 0
+    },
+    "OUTAGE": {
+     "expected": 201,
+     "delivered": 13,
+     "loss_pct": 93.53,
+     "stale_discarded": 13,
+     "usable_pct": 0.0,
+     "age_ms": {
+      "p50": 335.29,
+      "p95": 1982.34,
+      "p99": 1982.34,
+      "max": 1982.34
+     },
+     "jitter_p99_ms": 9.69,
+     "max_gap_ms": 0.6,
+     "integrity_fail": 0
+    },
+    "RECOVERY": {
+     "expected": 109,
+     "delivered": 102,
+     "loss_pct": 6.42,
+     "stale_discarded": 0,
+     "usable_pct": 93.58,
+     "age_ms": {
+      "p50": 1.65,
+      "p95": 2.12,
+      "p99": 2.94,
+      "max": 3.07
+     },
+     "jitter_p99_ms": 1.57,
+     "max_gap_ms": 11.3,
+     "integrity_fail": 0
+    },
+    "POST": {
+     "expected": 2182,
+     "delivered": 2182,
+     "loss_pct": 0.0,
+     "stale_discarded": 0,
+     "usable_pct": 100.0,
+     "age_ms": {
+      "p50": 1.58,
+      "p95": 1.95,
+      "p99": 2.16,
+      "max": 3.12
+     },
+     "jitter_p99_ms": 1.05,
+     "max_gap_ms": 11.6,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/odom": {
+   "budget_ms": 200,
+   "windows": {
+    "PRE": {
+     "expected": 254,
+     "delivered": 254,
+     "loss_pct": 0.0,
+     "stale_discarded": 0,
+     "usable_pct": 100.0,
+     "age_ms": {
+      "p50": 1.97,
+      "p95": 2.47,
+      "p99": 3.13,
+      "max": 3.39
+     },
+     "jitter_p99_ms": 1.68,
+     "max_gap_ms": 21.7,
+     "integrity_fail": 0
+    },
+    "OUTAGE": {
+     "expected": 101,
+     "delivered": 53,
+     "loss_pct": 47.52,
+     "stale_discarded": 53,
+     "usable_pct": 0.0,
+     "age_ms": {
+      "p50": 820.02,
+      "p95": 1313.68,
+      "p99": 2072.57,
+      "max": 2072.57
+     },
+     "jitter_p99_ms": 19.84,
+     "max_gap_ms": 0.6,
+     "integrity_fail": 0
+    },
+    "RECOVERY": {
+     "expected": 55,
+     "delivered": 52,
+     "loss_pct": 5.45,
+     "stale_discarded": 0,
+     "usable_pct": 94.55,
+     "age_ms": {
+      "p50": 2.06,
+      "p95": 3.16,
+      "p99": 4.51,
+      "max": 4.51
+     },
+     "jitter_p99_ms": 3.3,
+     "max_gap_ms": 21.6,
+     "integrity_fail": 0
+    },
+    "POST": {
+     "expected": 1090,
+     "delivered": 1090,
+     "loss_pct": 0.0,
+     "stale_discarded": 0,
+     "usable_pct": 100.0,
+     "age_ms": {
+      "p50": 1.91,
+      "p95": 2.36,
+      "p99": 2.96,
+      "max": 3.8
+     },
+     "jitter_p99_ms": 1.27,
+     "max_gap_ms": 21.9,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/ctrl": {
+   "budget_ms": 200,
+   "windows": {
+    "PRE": {
+     "expected": 122,
+     "delivered": 122,
+     "loss_pct": 0.0,
+     "stale_discarded": 0,
+     "usable_pct": 100.0,
+     "age_ms": {
+      "p50": 1.57,
+      "p95": 1.97,
+      "p99": 2.1,
+      "max": 2.18
+     },
+     "jitter_p99_ms": 0.66,
+     "max_gap_ms": 50.7,
+     "integrity_fail": 0
+    },
+    "OUTAGE": {
+     "expected": 40,
+     "delivered": 10,
+     "loss_pct": 75.0,
+     "stale_discarded": 8,
+     "usable_pct": 5.0,
+     "age_ms": {
+      "p50": 353.07,
+      "p95": 1802.03,
+      "p99": 1802.03,
+      "max": 1802.03
+     },
+     "jitter_p99_ms": 49.8,
+     "max_gap_ms": 0.3,
+     "integrity_fail": 0
+    },
+    "RECOVERY": {
+     "expected": 20,
+     "delivered": 20,
+     "loss_pct": 0.0,
+     "stale_discarded": 0,
+     "usable_pct": 100.0,
+     "age_ms": {
+      "p50": 1.57,
+      "p95": 54.31,
+      "p99": 54.31,
+      "max": 54.31
+     },
+     "jitter_p99_ms": 49.81,
+     "max_gap_ms": 50.6,
+     "integrity_fail": 0
+    },
+    "POST": {
+     "expected": 459,
+     "delivered": 459,
+     "loss_pct": 0.0,
+     "stale_discarded": 0,
+     "usable_pct": 100.0,
+     "age_ms": {
+      "p50": 1.51,
+      "p95": 1.92,
+      "p99": 2.04,
+      "max": 2.4
+     },
+     "jitter_p99_ms": 0.74,
+     "max_gap_ms": 50.8,
+     "integrity_fail": 0
+    }
+   }
+  }
+ },
+ "env": "ROS_DOMAIN_ID=220\nRMW_IMPLEMENTATION=rmw_zenoh_cpp",
+ "central_logs_tail": {
+  "central.txt": "CENTRAL_DONE rows=4542 ctrl_sent=641 depth_decode_ms_p50=0.00 p99=0.00"
+ },
+ "central_crashed": false,
+ "net_diag": {
+  "snmp_error": "FileNotFoundError(2, 'No such file or directory')",
+  "qdisc_edge": null,
+  "qdisc_central": null
+ }
+}

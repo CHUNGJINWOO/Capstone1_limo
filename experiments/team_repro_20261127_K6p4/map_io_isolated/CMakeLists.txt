@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.16)
+project(limo_map_io_isolated LANGUAGES CXX)
+find_package(ament_cmake REQUIRED)
+find_package(nav2_map_server REQUIRED)
+find_package(nav_msgs REQUIRED)
+add_executable(map_roundtrip map_roundtrip.cpp)
+target_compile_features(map_roundtrip PRIVATE cxx_std_17)
+ament_target_dependencies(map_roundtrip nav2_map_server nav_msgs)

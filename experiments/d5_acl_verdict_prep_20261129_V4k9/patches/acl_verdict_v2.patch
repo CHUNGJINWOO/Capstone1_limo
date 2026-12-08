@@ -1,0 +1,762 @@
+--- a/tests/vnet/clock_scenario.py
++++ b/tests/vnet/clock_scenario.py
+@@ -233,6 +233,9 @@
+         f.close()
+ 
+ 
++ACL_EVIDENCE_WAIT_S = 60.0
++
++
+ def run_inspection(d, out, what):
+     """장애를 넣지 않는 확인(주행 없음): 수신부 통로 감사(fdaudit) 또는 역할 권한 확인(acl).
+ 
+@@ -244,11 +247,16 @@
+         return
+     names = ['fd_audit.json'] if what == 'fdaudit' else ['acl_central_net.json', 'acl_edge_clock.json']
+     d.spin(3.0)
+-    if what == 'acl':                       # 허용된 역할(수신부·보고기)이 실제로 받고 있는가: 검사 전의 수락 기록
+-        seen = events(out)
+-        got_health = any(e['event'] == 'trace_health_rx' and e.get('accepted') for e in seen)
+-        got_probe = any(e['event'] == 'trace_probe_rx' and e.get('accepted') for e in seen)
+-        d.check('allowed_roles_deliver_evidence', got_health and got_probe, {'health': got_health, 'probe': got_probe})
++    if what == 'acl':                       # 허용된 역할(수신부·보고기)이 실제로 받고 있는가: 검사 전의 수락 기록(양성 대조)
++        def delivered():
++            seen = events(out)
++            return (any(e['event'] == 'trace_health_rx' and e.get('accepted') for e in seen),
++                    any(e['event'] == 'trace_probe_rx' and e.get('accepted') for e in seen))
++        began = time.time()
++        d.until(lambda: all(delivered()), ACL_EVIDENCE_WAIT_S)     # 양성 대조를 기다리는 상한. 감지·정지 시한이 아니다
++        got_health, got_probe = delivered()
++        d.check('allowed_roles_deliver_evidence', got_health and got_probe,
++                {'health': got_health, 'probe': got_probe, 'waited_s': round(time.time() - began, 1)})
+     started = time.time()
+     d.ctl('fd_audit' if what == 'fdaudit' else 'acl_probe')
+     got = d.until(lambda: all(os.path.exists(os.path.join(out, n)) for n in names), 45)
+--- a/tests/vnet/run_vnet.sh
++++ b/tests/vnet/run_vnet.sh
+@@ -275,7 +275,7 @@
+       # 상태 보고 없는 응답자: 정상 보고기와 같은 enclave·키를 쓰는 다른 프로세스
+       clock_rogue) env "${LINK_ENV[@]}" $(secenv edge_clock) "${SECX[@]}" python3 -s -u "$HERE/clock_rogue.py" --hmac-key-file "$CLKDIR/limo-01.hmac" \
+             --clock-qos "${D5_CLOCK_QOS:-reliable}" >> "$OUT/clock_rogue.log" 2>&1 & PIDS+=($!);;
+-      acl_probe) for r in central_net edge_clock; do env "${LINK_ENV[@]}" $(D5_SEC_BREAK= secenv $r) "${SECX[@]}" timeout 30 python3 -s -u "$HERE/clock_acl_probe.py" $r "$OUT/acl_$r.json" >> "$OUT/acl_probe.log" 2>&1 & PIDS+=($!); done;;
++      acl_probe) for r in central_net edge_clock; do env "${LINK_ENV[@]}" $(D5_SEC_BREAK= secenv $r) "${SECX[@]}" python3 -s -u "$HERE/acl_supervise.py" $r "$OUT/acl_$r.json" -- python3 -s -u "$HERE/clock_acl_probe.py" $r "$OUT/acl_$r.json" >> "$OUT/acl_probe.log" 2>&1 & PIDS+=($!); done;;
+       # recover: 재시작한 Central 그래프의 새 IPC 소켓에 central_net을 새 프로세스로 붙인다(옛 소켓 경로는 재사용하지 않는다).
+       net_restart) kill -KILL "$(cat "$OUT/net.pid")" 2>/dev/null || true; sleep 0.5; IPC="$IPC_DIR/s2"; start_net;;
+       sensor_off) touch "$OUT/sensor_off";;
+--- a/analysis/s4c_gate.py
++++ b/analysis/s4c_gate.py
+@@ -12,7 +12,9 @@
+    중단한다. CEILING_S는 조사 중단선이지 합격 기준이 아니다.
+  - 그 밖의 FAIL은 모두 중단한다. 기록이 없으면 통과가 아니다.
+ 종료 코드: 0 계속 / 20 원자료 / 21 누수 / 22 후보 변경 / 23 예상 밖 FAIL / 24 기록 없음·불충분 / 25 디스크 / 28 승인 없는 출력 /
+-           29 정지 상한 초과 / 32 승인 시간선 불확실 / 33 라이브러리 확인 실패
++           29 정지 상한 초과 / 32 승인 시간선 불확실 / 33 라이브러리 확인 실패 / 34 접근 통제 시험 대상의 비정상 종료(권한 거부가 아님)
++접근 통제(clk_acl, closed_*): 비정상 종료는 거부 문구와 무관하게 실패다. clk_acl은 역할 원자료를 다시 판정하고, closed_denied는 같은
++접두사 '-acl' 실행의 양성 대조(같은 정책)와 잘못된 신원이 적용된 기록을 요구한다. 구독 거부는 이 설치본에서 NOT_VERIFIED다.
+ """
+ import json
+ import re
+@@ -22,6 +24,7 @@
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
+ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tests' / 'vnet'))
++import acl_verdict                                                # noqa: E402
+ import clock_acl_probe                                            # noqa: E402
+ import clock_evidence                                             # noqa: E402
+ import evidence_rules                                             # noqa: E402
+@@ -87,6 +90,12 @@
+     """닫혀야 할 구성이 **요구한 이유로** 닫혔는가. 다른 실패(실행 파일 없음 등)는 근거가 아니다."""
+     if 'clock_pair: ingest exited' not in net_log:
+         return 'no launcher record of the ingest ending'
++    crashed = acl_verdict.crash_lines(ingest_log + '\n' + net_log, 2)
++    if crashed:
++        return 'abnormal termination is not a refusal: %s' % crashed
++    ended = acl_verdict.ingest_exit_problem(net_log)
++    if ended:
++        return ended
+     if kind == 'closed_denied' and not any(clock_acl_probe.permission_denied(ingest_log, t) for t in CLOCK_TOPICS):
+         return 'no access-control denial for a clock topic in ingest log'
+     if kind == 'closed_missing' and 'SECURE_EXEC_REFUSED: enclave file missing' not in ingest_log:
+@@ -148,6 +157,11 @@
+         base.stop(20, 'raw evidence %s' % bad[:3])
+     if 'LEAK_CHECK=0' not in read_text(run / 'runner.log'):
+         base.stop(21, 'leak check not clean')
++    access = kind.startswith('closed') or evidence_rules.run_scenario(run) == 'clk_acl'
++    if access:                                       # 점검 FAIL보다 먼저: 충돌을 '예상 밖 FAIL'이나 '거부'로 남기지 않는다
++        why = acl_verdict.crash_problem(run, kind)
++        if why:
++            base.stop(34, why)
+     try:
+         rows = clock_evidence.load_rows(run / 'edge_out.csv')
+     except clock_evidence.EvidenceError as exc:
+@@ -183,8 +197,14 @@
+     why = evidence_problem(kind, events)
+     if why:
+         base.stop(24 if why.startswith('no ') else 23, why)
++    if evidence_rules.run_scenario(run) == 'clk_acl':
++        why = acl_verdict.acl_run_problem(run)
++        if why:
++            base.stop(24, why)
+     if kind.startswith('closed'):
+         why = cause_problem(kind, ingest_log, net_log)
++        if why is None and kind == 'closed_denied':
++            why = acl_verdict.positive_control_problem(run, kind)
+         if why:
+             base.stop(24, why)
+     else:
+@@ -234,6 +254,8 @@
+                 ok = False
+             if not ok:
+                 base.stop(24, 'channel audit missing or failed: %s' % name)
++    if evidence_rules.run_scenario(run) == 'clk_acl':     # 다른 판정까지 모두 통과한 뒤에만 적는다
++        print('S4C_ACL_CONTRACT publish_denial=OBSERVED positive_control=OBSERVED subscribe_denial=NOT_VERIFIED contract=UNMET')
+     beat = next((e for e in events if e.get('event') == 'clock_channel_first_heartbeat'), {})
+     print('S4C_GATE code=0 run=%s kind=%s checks=%d measured_fail=%s responder=%s first_heartbeat_since_open_ms=%s since_launch_ms=%s' % (
+         run.name, kind, len(checks), failed or 'none', outcome, beat.get('since_open_ms'), since_launch_ms(net_log, beat)))
+--- a/tests/test_clock_evidence.py
++++ b/tests/test_clock_evidence.py
+@@ -185,7 +185,11 @@
+         (run / 'net.log').write_text('clock_pair: ingest exited rc=2\n')
+         (run / 'ingest.log').write_text('rt/edge/clock_health topic not found in allow rule.\n')
+         (run / 'net_status.jsonl.events').write_text('')
+-        self.assertEqual(self.code(exp, run, 'closed_denied'), 0)
++        # 거부 문구만으로는 통과가 아니다(양성 대조·신원 기록 필요). 통과하는 구성은 test_acl_verdict.py가 본다.
++        self.assertEqual(self.code(exp, run, 'closed_denied'), 24)
++        (run / 'net.log').write_text('clock_pair: ingest exited rc=-11\n')
++        self.assertEqual(self.code(exp, run, 'closed_denied'), 34)
++        (run / 'net.log').write_text('clock_pair: ingest exited rc=2\n')
+         (run / 'net_status.jsonl.events').write_text(json.dumps({'event': 'trace_probe_rx', 'accepted': True}) + '\n')
+         self.assertEqual(self.code(exp, run, 'closed_denied'), 23)
+ 
+--- a/tests/vnet/clock_acl_probe.py
++++ b/tests/vnet/clock_acl_probe.py
+@@ -1,29 +1,29 @@
+-"""[시험 도구] 4C 역할별 SROS2 허용·거부(실행 중 Enforce): 객체 생성, **허용된 경로의 실제 수신**, 거부 원인의 구분.
++"""[시험 도구] 4C 역할별 SROS2 허용·거부(실행 중 Enforce): 객체 생성, **허용된 경로의 실제 수신**, 거부된 **발행**의 시도.
+ 
+-사용: clock_acl_probe.py <central_net|edge_clock> <결과 파일>   — 환경의 enclave가 신원을 정한다(실행기 책임). 두 역할을 동시에 띄운다.
++사용: clock_acl_probe.py <central_net|edge_clock> <결과 파일>   — acl_supervise.py가 부른다. 환경의 enclave가 신원을 정한다(실행기 책임).
++  두 역할을 동시에 띄운다.
++이 프로세스는 **합격을 판정하지 않는다.** 시도와 결과를 항목마다 바로 남기고(<결과>.rows.jsonl), 끝까지 가면 <결과>.probe.json을 쓴다.
++  거부 원인(DDS의 접근 통제 문구)·종료 상태·양성 대조의 판정은 프로세스 바깥의 acl_verdict가 한다. 거부 문구는 감시 실행기가 받는 표준
++  출력·오류에 남는다. 이 프로세스가 죽으면 그 실행은 실패다.
+ 허용: 객체가 만들어져야 한다. 추가로 보고기 역할은 프로브 요청 토픽에서 (a) 실제 central_net의 프로브와 (b) central_net 역할의 이
+   도구가 보낸 표식을 **받아야** 한다(표식은 JSON이 아니라 보고기가 무시한다).
+-거부: 객체 생성 예외 **그리고** 이 프로세스의 출력에 그 토픽의 접근 통제 거부 문구(설치본 Fast DDS 2.6.12)가 있어야 '권한 거부'로 센다.
+-  문구가 없으면 원인 불명(다른 실패일 수 있음)으로 통과하지 않는다. 같은 노드에서 허용 객체가 만들어지는 것이 정상 대조다.
+-기대와 모두 같으면 종료 0. 보안이 켜져 있지 않으면 시험 불성립(종료 1).
+-한계: 수신부(clock_ingest) enclave는 rclpy 노드가 필요로 하는 권한이 없어 이 도구로 시험하지 않는다(수신부의 허용은 정상 실행,
+-  central_net 신원으로 수신부를 띄우는 거부는 D5_SEC_BREAK=ingest_as_central 실행, 수신부의 발행 금지는 정적 권한 시험).
++**구독 거부는 시도하지 않는다.** 이 설치본(rmw_fastrtps 6.2.11)은 DataReader 생성이 실패하면 null 참조로 죽어 정상 거부를 확인할 수
++  없다(UNVERIFIED_SUB = NOT_VERIFIED. 충족이 아니다).
++한계: 수신부(clock_ingest) enclave는 rclpy 노드가 필요로 하는 권한이 없어 이 도구로 시험하지 않는다.
+ """
+ import json
+ import os
+ import re
+ import sys
+-import tempfile
+ import time
+ 
+ EXPECT = {
+-    'central_net': [('sub', '/edge/clock_health', False), ('sub', '/edge/clock_probe_resp', False),
+-                    ('pub', '/central/clock_probe_req', True), ('pub', '/edge/clock_health', False),
++    'central_net': [('pub', '/central/clock_probe_req', True), ('pub', '/edge/clock_health', False),
+                     ('pub', '/edge/clock_probe_resp', False)],
+     'edge_clock': [('pub', '/edge/clock_health', True), ('pub', '/edge/clock_probe_resp', True),
+-                   ('sub', '/central/clock_probe_req', True), ('sub', '/edge/clock_health', False),
+-                   ('pub', '/edge/cmd_envelope', False)],
++                   ('sub', '/central/clock_probe_req', True), ('pub', '/edge/cmd_envelope', False)],
+ }
++UNVERIFIED_SUB = {'central_net': ('/edge/clock_health', '/edge/clock_probe_resp'), 'edge_clock': ('/edge/clock_health',)}
+ NODES = {'central_net': 'd5_central_net', 'edge_clock': 'd5_edge_clock'}
+ 
+ 
+@@ -46,19 +46,24 @@
+ 
+ 
+ def main(role, out):
+-    import rclpy
+-    from std_msgs.msg import String
++    import faulthandler
++    faulthandler.enable()                                    # 신호로 죽으면 파이썬 스택을 표준 오류에 남긴다
+     secure = os.environ.get('ROS_SECURITY_ENABLE') == 'true' and os.environ.get('ROS_SECURITY_STRATEGY') == 'Enforce'
+     rows, error, seen, publisher = [], None, {'live_probe': False, 'marker': False}, None
+-    capture = tempfile.TemporaryFile(mode='w+b')              # DDS 계층의 출력까지 담으려면 기술자 수준에서 돌린다
+-    saved = os.dup(1), os.dup(2)
+-    os.dup2(capture.fileno(), 1)
+-    os.dup2(capture.fileno(), 2)
++    progress = open(out + '.rows.jsonl', 'x')
++
++    def note(stage, data):                                   # 죽어도 어디까지 갔는지 남도록 항목마다 디스크에 쓴다
++        progress.write(json.dumps({'stage': stage, 't': time.time(), **data}) + '\n')
++        progress.flush()
++        os.fsync(progress.fileno())
+     try:
++        import rclpy
++        from std_msgs.msg import String
+         rclpy.init()
+         node = rclpy.create_node(NODES[role])
+         for kind, topic, expected in EXPECT[role]:
+             row = {'kind': kind, 'topic': topic, 'expected': expected, 'created': False, 'error': None}
++            note('attempt', row)
+             try:
+                 if kind == 'pub':
+                     created = node.create_publisher(String, topic, 5)
+@@ -74,36 +79,29 @@
+             except Exception as exc:                        # 거부. 원문에는 경로가 섞일 수 있어 종류만 남긴다
+                 row['error'] = type(exc).__name__
+             rows.append(row)
++            note('result', row)
+         end, last = time.monotonic() + RECEIVE_S, 0.0
+         while time.monotonic() < end:
+             if publisher is not None and time.monotonic() - last > 0.2:
+                 publisher.publish(String(data=MARKER))
+                 last = time.monotonic()
+             rclpy.spin_once(node, timeout_sec=0.05)
++        note('received', seen)
+         node.destroy_node()
+         rclpy.shutdown()
++        note('shutdown', {})
+     except Exception as exc:
+         error = type(exc).__name__
+     time.sleep(0.5)                                         # DDS 로그는 별도 스레드가 쓴다
+-    sys.stdout.flush()
+-    sys.stderr.flush()
+-    os.dup2(saved[0], 1)
+-    os.dup2(saved[1], 2)
+-    capture.seek(0)
+-    output = capture.read().decode(errors='replace')
+-    for row in rows:
+-        if not row['expected'] and not row['created']:
+-            row['cause'] = 'permission' if permission_denied(output, row['topic']) else 'unknown'
+-    with open(out + '.log', 'w') as f:                       # 근거 보존. 키 저장소 경로는 가린다
+-        f.write(re.sub(r'/tmp/d5sec-[A-Za-z0-9]+', '/tmp/d5sec-***', output))
+-    received = seen if role == 'edge_clock' else None
+-    result = {'role': role, 'secure': secure, 'rows': rows, 'error': error, 'received': received,
+-              'pass': error is None and len(rows) == len(EXPECT[role]) and judge(rows, secure, received)}
+-    with open(out + '.tmp', 'w') as f:
++    progress.close()
++    result = {'role': role, 'secure': secure, 'rows': rows, 'error': error,
++              'completed': error is None and len(rows) == len(EXPECT[role]),
++              'received': seen if role == 'edge_clock' else None}
++    with open(out + '.probe.json.tmp', 'x') as f:
+         json.dump(result, f)
+-    os.replace(out + '.tmp', out)
+-    print(json.dumps(result))
+-    return 0 if result['pass'] else 1
++    os.replace(out + '.probe.json.tmp', out + '.probe.json')
++    print(json.dumps(result), flush=True)
++    return 0 if result['completed'] else 1
+ 
+ 
+ if __name__ == '__main__':
+--- /dev/null
++++ b/tests/vnet/acl_verdict.py
+@@ -0,0 +1,177 @@
++"""[시험 도구] 접근 통제 시험의 판정(ROS 통신 없음). 시험 대상 프로세스 **바깥**에서 판정한다: 죽은 프로세스는 스스로 합격할 수 없다.
++
++원칙
++  1. 비정상 종료(신호, 충돌 문구)는 권한 거부가 아니다. 거부 문구가 남아 있어도 실패다.
++  2. 권한 거부로 세려면 (정상 경로의 종료) + (그 토픽의 접근 통제 거부 문구) + (같은 정책에서 허용 통신이 실제로 된 양성 대조)가 모두 필요하다.
++  3. 기록이 없거나 읽을 수 없으면 통과가 아니다.
++  4. 원자료 보존 판정(evidence_rules)과 별개다. 여기의 FAIL은 임시 폴더 삭제 조건을 바꾸지 않는다.
++이 설치본(rmw_fastrtps 6.2.11)은 DataReader 생성 실패에서 null 참조로 죽으므로 **구독 거부는 ROS 경로에서 합격할 수 없다.** 그 항목은
++NOT_VERIFIED로 남긴다(합격 항목에서 빼는 것이지 충족으로 바꾸는 것이 아니다). 미들웨어는 고치지 않는다.
++"""
++import json
++import re
++from pathlib import Path
++
++import clock_acl_probe
++import evidence_rules
++
++CRASH = tuple(re.compile(p) for p in (
++    r'dumped core', r'Segmentation fault', r'\bsegfault\b', r'\bSIGSEGV\b', r'\bSIGABRT\b', r'terminate called', r'Fatal Python error',
++    r'tcache_thread_shutdown', r'unaligned tcache chunk', r'double free or corruption', r'free\(\): invalid', r'malloc\(\): ',
++    r'corrupted size vs\. prev_size', r'process has died \[pid \d+, exit code -\d+'))
++ROLES = ('central_net', 'edge_clock')
++PAIR_EXIT = re.compile(r'clock_pair: (ingest|net) exited rc=(-?\d+)')
++INTENDED_IDENTITY = {'closed_denied': re.compile(r'Found security directory: \S+/enclaves/d5/central_net(?![A-Za-z0-9_])')}
++
++
++def classify_exit(returncode, timed_out=False):
++    """종료의 종류. 음수(파이썬 Popen)와 128+N(셸·timeout 관례)은 신호 종료다."""
++    if timed_out:
++        return 'TIMEOUT'
++    if type(returncode) is not int:
++        return 'UNKNOWN'
++    if returncode == 0:
++        return 'EXIT_OK'
++    if returncode < 0:
++        return 'SIGNAL:%d' % -returncode
++    if returncode == 124:
++        return 'TIMEOUT'
++    if 128 < returncode <= 192:
++        return 'SIGNAL:%d' % (returncode - 128)
++    return 'EXIT_ERROR:%d' % returncode
++
++
++def crash_lines(text, limit=3):
++    return [line.strip()[:200] for line in text.splitlines() if any(p.search(line) for p in CRASH)][:limit]
++
++
++def _read_json(path):
++    try:
++        data = json.loads(Path(path).read_text())
++    except (OSError, ValueError):
++        return None
++    return data if isinstance(data, dict) else None
++
++
++def _read_text(path):
++    try:
++        return Path(path).read_text(errors='replace')
++    except OSError:
++        return None
++
++
++def role_verdict(role, probe, log_text, exit_record):
++    """한 역할의 판정. probe=<out>.probe.json, log_text=감시 실행기가 받은 출력, exit_record=<out>.exit.json. 없는 것은 None."""
++    problems, rows = [], []
++    kind = 'UNKNOWN' if exit_record is None else classify_exit(exit_record.get('returncode'), exit_record.get('timed_out') is True)
++    crashes = crash_lines(log_text or '')
++    if kind.startswith('SIGNAL') or crashes:
++        problems.append('CRASH:%s %s' % (kind, crashes[:1]))
++    elif kind != 'EXIT_OK':
++        problems.append('PROBE_NOT_COMPLETED:%s' % kind)
++    if log_text is None:
++        problems.append('NO_PROBE_LOG')
++    if probe is None:
++        problems.append('NO_PROBE_RESULT')
++    else:
++        if probe.get('role') != role:
++            problems.append('ROLE_MISMATCH')
++        if probe.get('completed') is not True or probe.get('error') is not None:
++            problems.append('PROBE_INCOMPLETE:%s' % probe.get('error'))
++        if probe.get('secure') is not True:
++            problems.append('SECURITY_NOT_ENFORCED')
++        got = probe.get('rows') if isinstance(probe.get('rows'), list) else []
++        want = clock_acl_probe.EXPECT[role]
++        if [(r.get('kind'), r.get('topic'), r.get('expected')) for r in got if isinstance(r, dict)] != list(want):
++            problems.append('ROWS_DO_NOT_MATCH_CONTRACT')
++        for r in (x for x in got if isinstance(x, dict)):
++            row = dict(r)
++            if r.get('expected') is True:
++                if r.get('created') is not True:
++                    problems.append('ALLOWED_NOT_CREATED:%s %s' % (r.get('kind'), r.get('topic')))
++            else:
++                denied = r.get('created') is False and clock_acl_probe.permission_denied(log_text or '', r.get('topic') or '')
++                row['cause'] = 'permission' if denied else 'unknown'
++                if not denied:
++                    problems.append('DENIAL_NOT_PROVEN:%s %s created=%s' % (r.get('kind'), r.get('topic'), r.get('created')))
++            rows.append(row)
++        if not any(r.get('expected') is True and r.get('created') is True for r in rows):
++            problems.append('NO_POSITIVE_CONTROL')
++        if role == 'edge_clock':
++            received = probe.get('received') if isinstance(probe.get('received'), dict) else {}
++            # 실제 수신: 실행 중인 central_net의 프로브(live_probe)와 central_net 역할 도구의 표식(marker). 뒤의 것이 central_net의 양성 대조다.
++            if received.get('live_probe') is not True or received.get('marker') is not True:
++                problems.append('POSITIVE_CONTROL_NOT_RECEIVED:%s' % received)
++    return {'role': role, 'pass': not problems, 'exit': kind, 'problems': problems, 'rows': rows,
++            'received': None if probe is None else probe.get('received'),
++            'unverified': [{'kind': 'sub', 'topic': t, 'status': 'NOT_VERIFIED', 'reason': 'MIDDLEWARE_DATAREADER_FAILURE_CRASHES'}
++                           for t in clock_acl_probe.UNVERIFIED_SUB[role]]}
++
++
++def role_from_files(run, role):
++    out = Path(run) / ('acl_%s.json' % role)
++    return role_verdict(role, _read_json('%s.probe.json' % out), _read_text('%s.log' % out), _read_json('%s.exit.json' % out))
++
++
++def crash_problem(run, kind):
++    """접근 통제 시험(clk_acl, closed_*)의 시험 대상에 비정상 종료가 있으면 그 설명. 없으면 None. 거부 문구와 무관하게 먼저 본다."""
++    run = Path(run)
++    found = []
++    names = ['ingest.log', 'net.log', 'acl_probe.log'] + ['acl_%s.json.log' % r for r in ROLES]
++    for name in names:
++        text = _read_text(run / name)
++        if text is None:
++            continue
++        found += ['%s: %s' % (name, line) for line in crash_lines(text, 2)]
++        found += ['%s: %s exited %s' % (name, who, classify_exit(int(rc)))
++                  for who, rc in PAIR_EXIT.findall(text) if classify_exit(int(rc)).startswith('SIGNAL')]
++    if not kind.startswith('closed'):
++        for role in ROLES:
++            record = _read_json(run / ('acl_%s.json.exit.json' % role))
++            if record is not None:
++                what = classify_exit(record.get('returncode'), record.get('timed_out') is True)
++                if what.startswith('SIGNAL'):
++                    found.append('%s probe %s' % (role, what))
++    return 'abnormal termination (not a permission refusal): %s' % found[:4] if found else None
++
++
++def acl_run_problem(run):
++    """clk_acl 실행: 두 역할을 원자료에서 **다시** 판정한다(실행 중에 쓰인 pass 값을 믿지 않는다)."""
++    bad = {role: v['problems'][:3] for role in ROLES for v in (role_from_files(run, role),) if not v['pass']}
++    return 'acl role verdict failed: %s' % bad if bad else None
++
++
++def ingest_exit_problem(net_log):
++    """닫혀야 할 구성에서 수신부가 **스스로 오류 종료**했는가. 신호·0·기록 없음은 거부의 근거가 아니다."""
++    codes = [int(rc) for who, rc in PAIR_EXIT.findall(net_log) if who == 'ingest']
++    if len(codes) != 1:
++        return 'launcher record of the ingest exit code missing or ambiguous: %s' % codes
++    what = classify_exit(codes[0])
++    return None if what.startswith('EXIT_ERROR') else 'ingest ended by %s, not by a refusal' % what
++
++
++def positive_control_problem(run, kind):
++    """닫힘 실행(closed_denied)의 양성 대조: 같은 접두사의 '-acl' 실행에서 **같은 정책·거버넌스**로 허용 통신이 실제로 됐고,
++    이 실행의 수신부에 의도한 잘못된 신원이 실제로 적용됐는가."""
++    run = Path(run)
++    suffix = '-ingest_as_central'
++    if not run.name.endswith(suffix):
++        return 'positive control: cannot name the paired run for %s' % run.name
++    pos = run.parent / (run.name[:-len(suffix)] + '-acl')
++    result = _read_json(pos / 'result.json')
++    if result is None:
++        return 'positive control run missing: %s' % pos.name
++    if not any(c.get('name') == 'allowed_roles_deliver_evidence' and c.get('status') == 'PASS' for c in result.get('checks', [])):
++        return 'positive control: allowed delivery not shown in %s' % pos.name
++    if (_read_json(pos / 'raw_evidence.json') or {}).get('status') != 'OK' or evidence_rules.run_scenario(pos) != 'clk_acl':
++        return 'positive control: raw evidence or scenario of %s not accepted' % pos.name
++    bad = acl_run_problem(pos) or crash_problem(pos, 'check')
++    if bad:
++        return 'positive control: %s' % bad
++    for name in ('policy_link.xml', 'governance_link.xml'):
++        a, b = run / name, pos / name
++        if not a.is_file() or not b.is_file() or evidence_rules.file_sha(a) != evidence_rules.file_sha(b):
++            return 'positive control: %s differs or is missing' % name
++    if not INTENDED_IDENTITY[kind].search(_read_text(run / 'ingest.log') or ''):
++        return 'no record that the ingest actually used the wrong identity'
++    return None
+--- /dev/null
++++ b/tests/vnet/acl_supervise.py
+@@ -0,0 +1,74 @@
++#!/usr/bin/env python3
++"""[시험 도구] 권한 확인 프로세스의 감시 실행기: 출력을 **남는 파일**에 바로 쓰고, 종료 상태(코드·신호·시간 초과)를 기록한 뒤 판정한다.
++
++사용: acl_supervise.py <central_net|edge_clock> <결과 파일> -- <명령...>      환경(enclave)은 그대로 물려준다.
++만드는 파일: <결과>.log(자식의 표준 출력·오류, 키 저장소 경로 가림), <결과>.exit.json(종료 상태), <결과>(판정). 이미 있으면 시작하지 않는다.
++core 파일은 만들지 않는다(신원 키가 담길 수 있다). 이 실행기가 쓰지 못한 결과는 통과가 아니다. 종료 0 = 역할 판정 통과.
++"""
++import json
++import os
++import re
++import resource
++import subprocess
++import sys
++import threading
++import time
++from pathlib import Path
++
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++import acl_verdict                                             # noqa: E402
++
++TIMEOUT_S = 30.0
++KEYSTORE = re.compile(r'/tmp/d5sec-[A-Za-z0-9]+')
++
++
++def no_core():
++    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
++
++
++def supervise(role, out, command, timeout=TIMEOUT_S):
++    out = Path(out)
++    log_path, exit_path = Path('%s.log' % out), Path('%s.exit.json' % out)
++    if out.exists() or exit_path.exists() or log_path.exists():
++        print('acl_supervise: REFUSED result already exists for %s' % role, file=sys.stderr)
++        return 2
++    with open(log_path, 'x') as log:
++        started = time.time()
++        child = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, preexec_fn=no_core)
++
++        def pump():
++            for raw in iter(child.stdout.readline, b''):
++                log.write(KEYSTORE.sub('/tmp/d5sec-***', raw.decode(errors='replace')))
++                log.flush()
++        reader = threading.Thread(target=pump, daemon=True)
++        reader.start()
++        timed_out = False
++        try:
++            child.wait(timeout=timeout)
++        except subprocess.TimeoutExpired:
++            timed_out = True
++            child.kill()
++            child.wait(timeout=5)
++        reader.join(timeout=5)
++        drained = not reader.is_alive()
++    record = {'role': role, 'returncode': child.returncode, 'timed_out': timed_out, 'output_drained': drained,
++              'classification': acl_verdict.classify_exit(child.returncode, timed_out), 'started': started, 'ended': time.time()}
++    with open(exit_path, 'x') as f:
++        json.dump(record, f)
++    verdict = acl_verdict.role_verdict(role, acl_verdict._read_json('%s.probe.json' % out), log_path.read_text(errors='replace'), record)
++    if not drained:
++        verdict['pass'] = False
++        verdict['problems'].append('OUTPUT_NOT_DRAINED')
++    tmp = Path('%s.tmp' % out)
++    with open(tmp, 'x') as f:
++        json.dump(verdict, f)
++    os.replace(tmp, out)                                       # 시나리오는 이 파일이 생긴 뒤에 읽는다
++    print(json.dumps(verdict))
++    return 0 if verdict['pass'] else 1
++
++
++if __name__ == '__main__':
++    if len(sys.argv) < 5 or sys.argv[1] not in acl_verdict.ROLES or sys.argv[3] != '--':
++        print(__doc__, file=sys.stderr)
++        sys.exit(2)
++    sys.exit(supervise(sys.argv[1], sys.argv[2], sys.argv[4:]))
+--- /dev/null
++++ b/tests/test_acl_verdict.py
+@@ -0,0 +1,249 @@
++"""접근 통제 판정의 음성 시험(ROS·DDS 없음, 실제 SROS2 런타임 확인이 **아니다**): 충돌·근거 부족·양성 대조 없음이 통과하지 않는가.
++
++시험 파일은 mkdtemp 아래에 만들고 지우지 않는다. 자식 프로세스 시험은 파이썬 대역만 띄우며 core를 만들지 않는 SIGKILL을 쓴다.
++"""
++import contextlib
++import io
++import json
++import sys
++import tempfile
++import unittest
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++for p in ('candidate/clock_sync', 'candidate/gate', 'candidate/edge_link', 'tests/vnet', 'analysis', 'tests'):
++    sys.path.insert(0, str(ROOT / p))
++
++import acl_supervise                                            # noqa: E402
++import acl_verdict as av                                        # noqa: E402
++import clock_acl_probe as probe_tool                            # noqa: E402
++import test_clock_evidence as tce                               # noqa: E402
++
++EXITED = {'returncode': 0, 'timed_out': False}
++DENY = '[SECURITY Error] rt%s topic not found in allow rule. -> Function check_create_datawriter'
++
++
++def good(role):
++    rows = [{'kind': k, 'topic': t, 'expected': e, 'created': e, 'error': None if e else 'RCLError'} for k, t, e in probe_tool.EXPECT[role]]
++    probe = {'role': role, 'secure': True, 'completed': True, 'error': None, 'rows': rows,
++             'received': {'live_probe': True, 'marker': True} if role == 'edge_clock' else None}
++    log = '\n'.join(DENY % t for _, t, e in probe_tool.EXPECT[role] if not e)
++    return probe, log
++
++
++def verdict(role, probe=None, log=None, exit_record=EXITED):
++    p, text = good(role)
++    return av.role_verdict(role, p if probe is None else probe, text if log is None else log, exit_record)
++
++
++def write_roles(run, **over):
++    for role in av.ROLES:
++        probe, log = good(role)
++        base = '%s/acl_%s.json' % (run, role)
++        Path(base + '.probe.json').write_text(json.dumps(probe))
++        Path(base + '.log').write_text(over.get(role + '_log', log))
++        Path(base + '.exit.json').write_text(json.dumps(over.get(role + '_exit', EXITED)))
++
++
++class ClassifyTest(unittest.TestCase):
++    def test_exit_kinds(self):
++        for args, want in (((0,), 'EXIT_OK'), ((1,), 'EXIT_ERROR:1'), ((78,), 'EXIT_ERROR:78'), ((-11,), 'SIGNAL:11'), ((139,), 'SIGNAL:11'),
++                           ((134,), 'SIGNAL:6'), ((-9,), 'SIGNAL:9'), ((124,), 'TIMEOUT'), ((-9, True), 'TIMEOUT'), ((None,), 'UNKNOWN'),
++                           (('0',), 'UNKNOWN'), ((False,), 'UNKNOWN')):
++            self.assertEqual(av.classify_exit(*args), want, args)
++
++    def test_crash_text(self):
++        for line in ('timeout: the monitored command dumped core', 'Fatal Python error: Segmentation fault',
++                     'tcache_thread_shutdown(): unaligned tcache chunk detected', 'terminate called after throwing an instance',
++                     '[ERROR] [x]: process has died [pid 3, exit code -11, cmd ...]'):
++            self.assertTrue(av.crash_lines(line), line)
++        for line in ('process has died [pid 3, exit code 1, cmd ...]', DENY % '/edge/clock_health', 'killed by SIGINT request', ''):
++            self.assertFalse(av.crash_lines(line), line)
++
++
++class RoleVerdictTest(unittest.TestCase):
++    def test_complete_roles_pass_and_keep_subscription_unverified(self):
++        for role in av.ROLES:
++            v = verdict(role)
++            self.assertTrue(v['pass'], v['problems'])
++            self.assertTrue(v['unverified'] and all(u['status'] == 'NOT_VERIFIED' for u in v['unverified']))
++
++    def test_contract_has_no_denied_subscription(self):
++        for role in av.ROLES:
++            self.assertFalse([r for r in probe_tool.EXPECT[role] if r[0] == 'sub' and not r[2]])
++
++    def failed(self, v, mark):
++        self.assertFalse(v['pass'], mark)
++        self.assertTrue(any(p.startswith(mark) for p in v['problems']), (mark, v['problems']))
++
++    def test_abnormal_end_is_never_a_refusal_even_with_denial_text(self):
++        for role in av.ROLES:
++            for rc in (-11, 139, -6, 134, -9):
++                self.failed(verdict(role, exit_record={'returncode': rc, 'timed_out': False}), 'CRASH')
++            self.failed(verdict(role, log=good(role)[1] + '\nSegmentation fault'), 'CRASH')
++            self.failed(verdict(role, exit_record={'returncode': -9, 'timed_out': True}), 'PROBE_NOT_COMPLETED')
++            self.failed(verdict(role, exit_record={'returncode': 1, 'timed_out': False}), 'PROBE_NOT_COMPLETED')
++        self.failed(av.role_verdict('central_net', None, good('central_net')[1], None), 'PROBE_NOT_COMPLETED')
++        self.failed(av.role_verdict('central_net', None, '', EXITED), 'NO_PROBE_RESULT')
++        self.failed(av.role_verdict('central_net', good('central_net')[0], None, EXITED), 'NO_PROBE_LOG')
++
++    def test_each_missing_proof_fails(self):
++        for role in av.ROLES:
++            self.failed(verdict(role, log=''), 'DENIAL_NOT_PROVEN')
++            self.failed(verdict(role, log=DENY % '/edge/other'), 'DENIAL_NOT_PROVEN')
++            for change, mark in ((('secure', False), 'SECURITY_NOT_ENFORCED'), (('completed', False), 'PROBE_INCOMPLETE'),
++                                 (('error', 'RCLError'), 'PROBE_INCOMPLETE'), (('role', 'x'), 'ROLE_MISMATCH'),
++                                 (('rows', []), 'ROWS_DO_NOT_MATCH_CONTRACT')):
++                probe = {**good(role)[0], change[0]: change[1]}
++                self.failed(verdict(role, probe=probe), mark)
++            probe = good(role)[0]
++            next(r for r in probe['rows'] if not r['expected'])['created'] = True
++            self.failed(verdict(role, probe=probe), 'DENIAL_NOT_PROVEN')
++            probe = good(role)[0]
++            for r in probe['rows']:
++                r['created'] = False
++            self.failed(verdict(role, probe=probe), 'NO_POSITIVE_CONTROL')
++            self.failed(verdict(role, probe=probe), 'ALLOWED_NOT_CREATED')
++
++    def test_edge_receive_is_the_positive_control(self):
++        for received in (None, {}, {'live_probe': True, 'marker': False}, {'live_probe': False, 'marker': True},
++                         {'live_probe': 'yes', 'marker': True}):
++            self.failed(verdict('edge_clock', probe={**good('edge_clock')[0], 'received': received}), 'POSITIVE_CONTROL_NOT_RECEIVED')
++
++
++class IngestExitTest(unittest.TestCase):
++    def test_only_an_error_exit_can_be_a_refusal(self):
++        line = 'clock_pair: ingest exited rc=%d, closing central_net after 0.50 s t_wall=1.0000 t_mono=2.0000'
++        for rc in (2, 78, 1):
++            self.assertIsNone(av.ingest_exit_problem(line % rc))
++        for text in (line % -11, line % 139, line % -6, line % 0, line % 124, '', 'clock_pair: ingest exited', (line % 2) + '\n' + (line % 2)):
++            self.assertIsNotNone(av.ingest_exit_problem(text), text)
++
++
++class GateTest(unittest.TestCase):
++    """승인 판정기 main()의 실제 판정 순서. 실행 폴더는 만든 것이다."""
++
++    def closed(self):
++        t = tce.GateDecisionTest()
++        _, exp, run = t.build(label='ingest_as_central')
++        (run / 'edge_out.csv').write_text(''.join('%.3f,0,0\n' % (tce.T + i * 0.02) for i in range(1500)))
++        (run / 'net.log').write_text('clock_pair: ingest exited rc=2\n')
++        (run / 'ingest.log').write_text('[INFO] [rcl]: Found security directory: /tmp/d5sec-x/ks/enclaves/d5/central_net\n'
++                                        'rt/edge/clock_health topic not found in allow rule.\n')
++        (run / 'net_status.jsonl.events').write_text('')
++        pos = run.parent / 'p-acl'
++        pos.mkdir()
++        (pos / 'result.json').write_text(json.dumps({'checks': [{'name': 'allowed_roles_deliver_evidence', 'status': 'PASS'}]}))
++        (pos / 'raw_evidence.json').write_text(json.dumps({'status': 'OK'}))
++        (pos / 'env.txt').write_text('run=p-acl scen=clk_acl\n')
++        write_roles(pos)
++        for folder in (run, pos):
++            (folder / 'policy_link.xml').write_text('<policy/>')
++            (folder / 'governance_link.xml').write_text('<governance/>')
++        return t, exp, run, pos
++
++    def code(self, t, exp, run, kind):
++        return t.code(exp, run, kind)
++
++    def test_closed_denied_passes_only_with_all_evidence(self):
++        t, exp, run, _ = self.closed()
++        self.assertEqual(self.code(t, exp, run, 'closed_denied'), 0)
++
++    def test_closed_denied_crash_is_a_crash(self):
++        for name, text in (('net.log', 'clock_pair: ingest exited rc=-11\n'), ('net.log', 'clock_pair: ingest exited rc=139\n'),
++                           ('ingest.log', 'rt/edge/clock_health topic not found in allow rule.\nSegmentation fault\n')):
++            t, exp, run, _ = self.closed()
++            (run / name).write_text(text)
++            self.assertEqual(self.code(t, exp, run, 'closed_denied'), 34, text)
++
++    def test_closed_denied_without_positive_control_or_identity_stops(self):
++        for change in (lambda r, p: (p / 'result.json').write_text(json.dumps({'checks': []})),
++                       lambda r, p: (p / 'raw_evidence.json').write_text(json.dumps({'status': 'FAILED'})),
++                       lambda r, p: (p / 'env.txt').write_text('run=p-acl scen=clk_ikill\n'),
++                       lambda r, p: (p / 'policy_link.xml').write_text('<other/>'),
++                       lambda r, p: (p / 'acl_edge_clock.json.exit.json').write_text(json.dumps({'returncode': -11, 'timed_out': False})),
++                       lambda r, p: (p / 'result.json').rename(p / 'moved'),
++                       lambda r, p: (r / 'ingest.log').write_text('rt/edge/clock_health topic not found in allow rule.\n'),
++                       lambda r, p: (r / 'ingest.log').write_text(
++                           'Found security directory: /k/enclaves/d5/central_clock_ingest\nrt/edge/clock_health topic not found in allow rule.\n'),
++                       lambda r, p: (r / 'net.log').write_text('clock_pair: ingest exited rc=0\n')):
++            t, exp, run, pos = self.closed()
++            change(run, pos)
++            self.assertEqual(self.code(t, exp, run, 'closed_denied'), 24)
++
++    def check_run(self, **over):
++        t = tce.GateDecisionTest()
++        _, exp, run = t.build(label='acl')
++        (run / 'env.txt').write_text('run=%s scen=clk_acl\n' % run.name)
++        write_roles(run, **over)
++        return t, exp, run
++
++    def test_acl_check_run_rejudges_raw_files_and_reports_unmet_contract(self):
++        t, exp, run = self.check_run()
++        out = io.StringIO()
++        old_root, old_argv = tce.s4c_gate.base.ROOT, sys.argv
++        tce.s4c_gate.base.ROOT, sys.argv = exp, ['s4c_gate.py', str(run), 'baseline/m', 'check']
++        try:
++            with contextlib.redirect_stdout(out):
++                tce.s4c_gate.main()
++        finally:
++            tce.s4c_gate.base.ROOT, sys.argv = old_root, old_argv
++        self.assertIn('subscribe_denial=NOT_VERIFIED contract=UNMET', out.getvalue())
++        t, exp, run = self.check_run(central_net_log='')
++        self.assertEqual(self.code(t, exp, run, 'check'), 24)
++        t, exp, run = self.check_run(edge_clock_exit={'returncode': -11, 'timed_out': False})
++        self.assertEqual(self.code(t, exp, run, 'check'), 34)
++        t, exp, run = self.check_run()
++        (run / 'result.json').write_text(json.dumps({'checks': [{'name': 'acl_edge_clock_passed', 'status': 'FAIL'}]}))
++        (run / 'acl_probe.log').write_text('timeout: the monitored command dumped core\n')
++        self.assertEqual(self.code(t, exp, run, 'check'), 34)
++
++
++CHILD = """
++import json, os, signal, sys, time
++sys.path.insert(0, sys.argv[1])
++import clock_acl_probe as p
++out, mode = sys.argv[2], sys.argv[3]
++role = 'central_net'
++rows = [{'kind': k, 'topic': t, 'expected': e, 'created': e} for k, t, e in p.EXPECT[role]]
++for k, t, e in p.EXPECT[role]:
++    if not e:
++        print('rt%s topic not found in allow rule. keystore=/tmp/d5sec-AbC123/ks' % t, flush=True)
++if mode == 'crash':
++    os.kill(os.getpid(), signal.SIGKILL)
++if mode == 'hang':
++    time.sleep(30)
++open(out + '.probe.json', 'x').write(json.dumps({'role': role, 'secure': True, 'completed': True, 'error': None, 'rows': rows}))
++"""
++
++
++class SupervisorTest(unittest.TestCase):
++    def go(self, mode, timeout=20):
++        out = str(Path(tempfile.mkdtemp(prefix='t-acl-')) / 'acl_central_net.json')
++        cmd = [sys.executable, '-I', '-B', '-c', CHILD, str(ROOT / 'tests/vnet'), out, mode]
++        with contextlib.redirect_stdout(io.StringIO()):
++            code = acl_supervise.supervise('central_net', out, cmd, timeout)
++        return code, out, json.loads(Path(out).read_text()), cmd
++
++    def test_normal_child_passes_and_keystore_path_is_hidden(self):
++        code, out, v, cmd = self.go('ok')
++        self.assertEqual((code, v['pass'], v['exit']), (0, True, 'EXIT_OK'), v['problems'])
++        log = Path(out + '.log').read_text()
++        self.assertNotIn('d5sec-AbC123', log)
++        self.assertIn('d5sec-***', log)
++        with contextlib.redirect_stderr(io.StringIO()):
++            self.assertEqual(acl_supervise.supervise('central_net', out, cmd), 2)     # 덮어쓰지 않는다
++
++    def test_killed_child_fails_although_denial_text_was_written(self):
++        code, out, v, _ = self.go('crash')
++        self.assertEqual((code, v['pass'], v['exit']), (1, False, 'SIGNAL:9'))
++        self.assertIn('allow rule', Path(out + '.log').read_text())
++        self.assertEqual(json.loads(Path(out + '.exit.json').read_text())['returncode'], -9)
++
++    def test_hanging_child_is_stopped_and_fails(self):
++        code, _, v, _ = self.go('hang', timeout=2)
++        self.assertEqual((code, v['pass'], v['exit']), (1, False, 'TIMEOUT'))
++
++
++if __name__ == '__main__':
++    unittest.main(verbosity=1)

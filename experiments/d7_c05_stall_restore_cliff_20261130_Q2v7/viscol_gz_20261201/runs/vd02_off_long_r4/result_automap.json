@@ -1,0 +1,213 @@
+{
+ "scenario": "automap",
+ "plan": "long",
+ "summary": {
+  "PASS": 14,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "gazebo_gt_and_gate_observed",
+   "status": "PASS",
+   "detail": "([0.0, -0.0, -0.0, 0.0, 0.0], ['INITIALIZING:None'])"
+  },
+  {
+   "name": "no_motion_before_arm",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': None}"
+  },
+  {
+   "name": "nudge_goal_before_mapping",
+   "status": "PASS",
+   "detail": "{'attempts': [(0.6, ('SUCCEEDED', ''))], 'moved_m': 0.51}"
+  },
+  {
+   "name": "mapping_start_running",
+   "status": "PASS",
+   "detail": "RUNNING"
+  },
+  {
+   "name": "frontier_goals_succeeded",
+   "status": "PASS",
+   "detail": "{'succeeded': 5, 'outcomes': {'SUCCEEDED:': 5, 'REJECTED:FRONTIER_NO_SAFE_APPROACH': 1, 'CANCELED:GOAL_FOOTPRINT_BECAME_OCCUPIED': 1, 'ACTIVE:': 1}, 'end': 'TIME'}"
+  },
+  {
+   "name": "map_grew_while_exploring",
+   "status": "PASS",
+   "detail": "{'known_start': 3325, 'known_end': 29254, 'gt_distance_m': 24.47}"
+  },
+  {
+   "name": "final_pause_stationary",
+   "status": "PASS",
+   "detail": "('PAUSED', 0, 0.0)"
+  },
+  {
+   "name": "gate_save_ok",
+   "status": "PASS",
+   "detail": "{'t_mono': 112874.421, 'type': 'save_result', 'ok': True, 'path': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/viscol_gz_20261201/candidate/central/runs/vd02_off_long_r4-map/maps/d5_final_map', 'grid_hash': 'd5f48f0106c199cf30faab0f47601d30b469c2fe857fe12c7ea053b557b4420e', 'files': {'d5_final_map.yaml': '3f9771b48e1aab9302e1d144c0d89ac3917befdb4258c84727ac23b7ef532e82', 'd5_final_map.pgm': '9d14d2dfff760ea0b8b57be05769a1cd93533f63dd384ee26aaacc29db75b846'}, 'gate_seq': 24, 'gate_t_mono': 112874.420589, 'gate_t_wall': 1796139908.963813, 'gate_b"
+  },
+  {
+   "name": "gate_save_does_not_overwrite",
+   "status": "PASS",
+   "detail": "{'t_mono': 112874.421, 'type': 'save_rejected', 'code': 'SAVE_TARGET_EXISTS', 'gate_seq': 25, 'gate_t_mono': 112874.421369, 'gate_t_wall': 1796139908.964593, 'gate_boot': 'd59dcb43aefc', 'binding': {'central_session': '906712b6a90641d686f5dc2c20aeface', 'edge_boot': '3839657762074341894', 'edge_session': 'edge-3839657762074341894', 'edge_epoch': 1, 'fault_epoch': 1, 'arm_id': 'b8652f3883f5', 'armed': True}}"
+  },
+  {
+   "name": "cli_save_with_posegraph_ok",
+   "status": "PASS",
+   "detail": "SAVE_OK dir=/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/viscol_gz_20261201/runs/vd02_off_long_r4/cli_save pose x=-1.559 y=-0.489 yaw=-158.7deg hit=0.99"
+  },
+  {
+   "name": "stop_stopped",
+   "status": "PASS",
+   "detail": "STOPPED"
+  },
+  {
+   "name": "no_motion_after_stop",
+   "status": "PASS",
+   "detail": "(0, 0.0)"
+  },
+  {
+   "name": "driven_path_map_center_distance_not_contact",
+   "status": "FAIL",
+   "detail": "{'min_center_to_occupied_m': -0.021, 'limit_m': 0.12}"
+  }
+ ],
+ "results": {
+  "2689c3ac56df": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-5f0a8096bc157f96": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-330d174e05d52b7e": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-6c922155f6c1ece1": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-7b113851607aea0b": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-5554f3d4bd328ffc": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-b269d4676eac7029": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "GOAL_FOOTPRINT_BECAME_OCCUPIED"
+   ],
+   [
+    "CANCELED",
+    "GOAL_FOOTPRINT_BECAME_OCCUPIED"
+   ]
+  ],
+  "frontier-0f0ffefd0d39abfd": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-40cb1ab365f9bda5": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "MAPPING_PAUSE"
+   ],
+   [
+    "CANCELED",
+    "MAPPING_PAUSE"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,92 @@
+{
+ "run": "m4_o6_p1_20261130",
+ "stages": {
+  "1_맵핑_시작": {
+   "status": "PASS",
+   "failed": [],
+   "missing_required": []
+  },
+  "2_탐색_이동": {
+   "status": "PASS",
+   "failed": [],
+   "missing_required": []
+  },
+  "3_정지_확인": {
+   "status": "PASS",
+   "failed": [],
+   "missing_required": []
+  },
+  "4_저장": {
+   "status": "PASS",
+   "failed": [],
+   "missing_required": []
+  }
+ },
+ "safety": {
+  "stop_windows": [
+   {
+    "state": "PAUSED",
+    "seconds": 6.6,
+    "cmd_samples": 328,
+    "nonzero_cmd": 0,
+    "gt_samples": 328,
+    "gt_max_move_m": 0.0,
+    "status": "STILL"
+   },
+   {
+    "state": "STOPPED",
+    "seconds": 8.8,
+    "cmd_samples": 442,
+    "nonzero_cmd": 0,
+    "gt_samples": 443,
+    "gt_max_move_m": 0.0,
+    "status": "STILL"
+   }
+  ],
+  "stall_latched_samples": 0,
+  "gate_state_samples": {
+   "INITIALIZING": 15,
+   "NORMAL": 1820,
+   "STALL_PENDING": 16
+  },
+  "core_safety_issue": false
+ },
+ "problems": [],
+ "save": {
+  "final_map_cells": {
+   "occupied": 1143,
+   "free": 21020,
+   "total": 58149
+  },
+  "saved_map_json": true,
+  "checkpoint": "NOT_RUN"
+ },
+ "overall": "PASS",
+ "exploration": {
+  "frontier_requests": 8,
+  "final_outcomes": {
+   "CANCELED:MAPPING_PAUSE": 1,
+   "CANCELED:MAPPING_STOP": 1,
+   "REJECTED:FRONTIER_NO_SAFE_APPROACH": 3,
+   "SUCCEEDED": 3
+  },
+  "known_cells_start": 3249,
+  "known_cells_end": 22163,
+  "gt_distance_m": 9.89
+ },
+ "resume": {
+  "status": "NO_ID_REUSE",
+  "reused": [],
+  "active_before_pause": 5,
+  "active_after_resume": 1,
+  "last_target_before": [
+   0.1064124437059526,
+   2.5918427727124715
+  ],
+  "first_target_after": [
+   0.1064124437059526,
+   2.5918427727124715
+  ]
+ },
+ "stall_first": null
+}

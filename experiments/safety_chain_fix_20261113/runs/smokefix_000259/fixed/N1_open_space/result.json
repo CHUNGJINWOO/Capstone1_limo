@@ -1,0 +1,39 @@
+{
+ "name": "N1_open_space",
+ "variant": "fixed",
+ "verdict": "FAIL",
+ "detail": "speed ratio 0.0 (>= 0.9), min gap +9.900 m, states []",
+ "what": "Free driving: full speed, no fault",
+ "min_gap_m": 9.9,
+ "collision": false,
+ "final_pose": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.7136,
+   "INITIALIZING",
+   [
+    "scan_slam:MISSING",
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -6.8122,
+   "NORMAL",
+   []
+  ],
+  [
+   -6.4726,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "collision_monitor:NO_OUTPUT_WHILE_INPUT_LIVE"
+   ]
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 886,
+ "n_cm_out": 54
+}

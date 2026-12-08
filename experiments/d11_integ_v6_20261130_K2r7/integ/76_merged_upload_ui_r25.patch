@@ -1,0 +1,109 @@
+--- a/candidate/fleet_control/server/fleet_server/static/app.js
++++ b/candidate/fleet_control/server/fleet_server/static/app.js
+@@ -1382,6 +1382,7 @@
+         return (f && f.areas) || [];
+       },
+       getBuildingInfo: () => findBuilding(registryState.selectedBuildingId),
++      getFloorMaps: () => registryMapsByFloor[registryState.selectedFloorId] || [],      // [D18 S1] 통합 지도의 원본 선택 목록
+       getFloorInfo: () => {
+         const b = findBuilding(registryState.selectedBuildingId);
+         const f = findFloor(b, registryState.selectedFloorId);
+--- a/candidate/fleet_control/server/fleet_server/static/index.html
++++ b/candidate/fleet_control/server/fleet_server/static/index.html
+@@ -265,7 +265,7 @@
+ <option value="derive">안전하지 않으면 보정본 등록 (원본 보존)</option>
+ </select></label>
+ </div>
+-<div class="toolbar-row"><label class="grow">통합 지도(LiDAR+Depth)면 원본 지도 버전 ID(선택) <input autocomplete="off" id="regUpDerivedFrom" maxlength="80" placeholder="비우면 일반 등록" type="text"/></label></div>
++<div class="toolbar-row"><label class="grow">통합 지도(LiDAR+Depth)면 원본 지도 선택 <select id="regUpDerivedFrom"><option value="">통합 지도 아님 (일반 등록)</option></select></label></div>
+ <div class="toolbar-row"><label class="grow">메모(선택) <input autocomplete="off" id="regUpNote" maxlength="500" placeholder="예: 한 자리에서 저장한 지도" type="text"/></label></div>
+ <div class="toolbar-row">
+ <label>map.yaml * <input accept=".yaml,.yml" id="regUpYaml" type="file"/></label>
+--- a/candidate/fleet_control/server/fleet_server/static/registry_upload.js
++++ b/candidate/fleet_control/server/fleet_server/static/registry_upload.js
+@@ -113,6 +113,12 @@
+     return { kind: 'bad', text: `이 YAML의 임계값(free ${c.free}, occupied ${c.occ}, negate ${c.negate})은 미확인 칸을 빈 공간/점유로 읽게 만들며 자동 보정할 수 없습니다. map.yaml을 고쳐 다시 저장하세요.` };
+   }
+ 
++  /** [D18 S1] 통합 지도의 원본으로 고를 수 있는 이 층의 지도: 통합본·거부·폐기는 뺀다(최종 판정은 서버). */
++  function sourceOptions(maps) {
++    return (maps || []).filter((m) => m && !(m.verification_evidence || {}).derivation && !['REJECTED', 'REVOKED'].includes(m.verification_status))
++      .map((m) => ({ id: m.map_version_id, text: `${m.map_version_id} (${m.verification_status})` }));
++  }
++
+   /** Rows describing what the server STORED (GET /map-registry/maps/{id}/meta): the "saved result" check. */
+   function evidenceRows(meta) {
+     if (!meta || typeof meta !== 'object') return [];
+@@ -201,6 +207,13 @@
+         return `임계값 안전 검사 거부: free_thresh ${d.free_thresh}로는 미확인 칸 ${d.unknown_cells}개를 ${d.free_thresh > d.p_unknown ? '빈 공간' : '점유'}으로 읽습니다.`
+           + (d.fixable_by_free_thresh ? ' "보정본 등록"을 선택하면 free_thresh=' + d.derived_free_thresh + '인 복사본으로 등록합니다(원본 보존).' : ' 자동 보정할 수 없으니 map.yaml을 고쳐 다시 저장하세요.');
+       }
++      if (e.detail && /^derived_/.test(e.detail.code || '')) {                  // [D18 S1] 통합 지도 대조 거부
++        const d = e.detail;
++        const names = { occupied_to_free: '장애물→빈 칸', occupied_to_unknown: '장애물→미확인', unknown_to_free: '미확인→빈 칸', free_to_unknown: '빈 칸→미확인',
++          size: '크기', resolution: '해상도', origin: '원점', frame_id: '좌표계' };
++        const why = d.cells ? Object.entries(d.cells).map(([k, n]) => `${names[k] || k} ${n}칸`).join(', ') : (d.differs || []).map((k) => names[k] || k).join(', ');
++        return `통합 지도 검사 거부: ${why ? '원본과 다름 — ' + why : '형식이 원본과 맞지 않음'}. 저장하지 않았습니다.${tail}`;
++      }
+       return `정책 위반 또는 검증 실패(예: YAML/PGM 비정상).${tail}`;
+     }
+     if (status === 429) return '인증 실패가 반복되어 잠시 차단되었습니다. 잠시 후 다시 시도하세요.';
+@@ -340,6 +353,19 @@
+         asel.dataset.opts = aopts;
+         if (prevA && areas.some((a) => a.area_id === prevA)) asel.value = prevA;
+       }
++      const dsel = $('regUpDerivedFrom');
++      const sources = sourceOptions(ctx.getFloorMaps ? ctx.getFloorMaps() : []);
++      const dopts = '<option value="">통합 지도 아님 (일반 등록)</option>' + sources.map((s) => `<option value="${esc(s.id)}">${esc(s.text)}</option>`).join('');
++      if (dsel.dataset.opts !== dopts) {
++        const prevD = dsel.value;
++        dsel.innerHTML = dopts;
++        dsel.dataset.opts = dopts;
++        if (sources.some((s) => s.id === prevD)) dsel.value = prevD;      // 층이 바뀌면 이전 선택은 버린다
++      }
++      ['regUpPg', 'regUpPgData'].forEach((id) => {          // 통합본에는 pose graph를 붙이지 않는다: 앞 업로드의 선택이 남지 않게 비운다
++        if (dsel.value) $(id).value = '';
++        $(id).disabled = !!dsel.value;
++      });
+       $('regUpRole').textContent = w ? '' : '지도 등록은 관리자만 할 수 있습니다. 이력 조회는 가능합니다.';
+       const facs = ctx.getFacilities();
+       const fsel = $('regBldFac');
+@@ -382,7 +408,7 @@
+     }
+ 
+     ['regUpYaml', 'regUpPgm'].forEach((id) => { $(id).addEventListener('change', () => { previewFiles().catch(() => {}); }); });
+-    ['regUpPolicy', 'regUpMode'].forEach((id) => { $(id).addEventListener('change', () => update()); });
++    ['regUpPolicy', 'regUpMode', 'regUpDerivedFrom'].forEach((id) => { $(id).addEventListener('change', () => update()); });
+ 
+     async function readU8(file) { return new Uint8Array(await file.arrayBuffer()); }
+ 
+@@ -609,7 +635,7 @@
+   return {
+     init(ctx) { instance = init(ctx); return instance; },
+     update() { if (instance) instance.update(); },
+-    summarizeYaml, pgmHeader, pgmDataOffset, thresholdCheck, thresholdMessage, evidenceRows, approvalRows, approvalActions, siteEvaluationBody, bytesToB64, sha256Hex, validateInputs, describeError, describeResult,
++    summarizeYaml, pgmHeader, pgmDataOffset, thresholdCheck, thresholdMessage, sourceOptions, evidenceRows, approvalRows, approvalActions, siteEvaluationBody, bytesToB64, sha256Hex, validateInputs, describeError, describeResult,
+     MAX_YAML, MAX_PGM, MAX_POSEGRAPH,
+   };
+ });
+--- a/webtests/test_d18_ui.cjs
++++ b/webtests/test_d18_ui.cjs
+@@ -45,6 +45,18 @@
+   assert.ok(row[1].includes('a#b') && row[1].includes('4칸') && row[1].includes('주행은 원본'), String(row));
+   assert.ok(!R.evidenceRows({ verification_evidence: {} }).some((r) => r[0] === '통합 지도'));
+ });
++test('원본 선택 목록은 통합본·거부·폐기를 빼고 상태를 보여 준다', () => {
++  const got = R.sourceOptions([{ map_version_id: 'o#1', verification_status: 'UNVERIFIED', verification_evidence: {} },
++    { map_version_id: 'm#2', verification_status: 'UNVERIFIED', verification_evidence: { derivation: { kind: 'lidar_depth_merge' } } },
++    { map_version_id: 'r#3', verification_status: 'REVOKED' }]);
++  assert.deepEqual(got, [{ id: 'o#1', text: 'o#1 (UNVERIFIED)' }]);
++  assert.deepEqual(R.sourceOptions(undefined), []);
++});
++test('통합 지도 거부는 바뀐 칸을 알려 준다', () => {
++  const text = R.describeError(422, { error: { code: 'policy_violation', message: 'x', detail: { code: 'derived_cells_refused', cells: { unknown_to_free: 2 } } } });
++  assert.ok(text.includes('미확인→빈 칸 2칸') && text.includes('저장하지 않았습니다'), text);
++  assert.ok(R.describeError(422, { error: { detail: { code: 'derived_grid_mismatch', differs: ['origin'] } } }).includes('원점'));
++});
+ test('SAVE 결과가 정해지면 한 번만 알린다(대기 중에는 알리지 않는다)', async () => {
+   const answers = [{ command_id: 'c1' }, { status: 'EXECUTING' }, { status: 'SUCCEEDED', detail: 'saved' }];
+   const done = [];

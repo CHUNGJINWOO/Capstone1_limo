@@ -1,0 +1,68 @@
+--- a/tests/gazebo/driver_gz.py
++++ b/tests/gazebo/driver_gz.py
+@@ -450,6 +450,15 @@
+ # 저장 지도 주행·저장 지도 arm 없음. 목표는 실시간 SLAM 지도에서 취소용 1건, 링크 끊김 이동용 1건.
+ S3_CANCEL_STOP_S = 1.5
+ S3_LINK_STOP_S = 0.8
++S3_LEASE_TTL_S = 300          # 서버 Lease 상한(ownership.LEASE_MAX_TTL). 시나리오가 길어질 수 있어 단계마다 갱신한다
++
++
++def s3_renew(d, f, label):
++    """단계 시작 전에 관리자 Lease를 갱신한다. 실패하면 점검에 남기고 False(이후 단계의 거부를 원인과 구분하기 위해)."""
++    st, r = f.api('POST', '/robots/limo/lock', 'admin', {'action': 'renew', 'ttl_s': S3_LEASE_TTL_S})
++    if st != 200:
++        d.check('lease_renew_' + label, False, (st, r))
++    return st == 200
+ 
+ 
+ def s3_ctl(d, name):
+@@ -502,9 +511,10 @@
+                ('/map-registry/floors', {'floor_id': 'floor-s3', 'building_id': 'b-s3', 'level_name': 'L1'})]
+         made = [f.api('POST', path, 'admin', body)[0] for path, body in reg]
+         d.check('registry_floor_created', all(s == 201 for s in made), made)
+-        st, lease = f.api('POST', '/robots/limo/lock', 'admin', {'action': 'acquire', 'ttl_s': 600})
++        st, lease = f.api('POST', '/robots/limo/lock', 'admin', {'action': 'acquire', 'ttl_s': S3_LEASE_TTL_S})
+         lease = lease.get('lease', lease)
+-        d.check('lease_acquired', st == 200 and lease.get('epoch'), (st, lease))
++        if not d.check('lease_acquired', st == 200 and bool(lease.get('epoch')), (st, lease)):
++            return                                          # Lease 없이는 이동을 여는 요청이 없다(방향: 멈춤)
+         t0 = time.time()
+         st, r = f.op('arm', lease)
+         d.check('arm_via_web_api', r.get('status') == 'SUCCEEDED', (st, r))
+@@ -514,10 +524,12 @@
+         st, r = f.op('mapping_start', lease)
+         d.check('web_mapping_start', r.get('status') == 'SUCCEEDED' and bool(f.wait(lambda: gmap() == 'RUNNING', 10)), (st, r, gmap()))
+         d.check('mapping_moves_positive_control', d.until(lambda: d.travelled(t0) > 0.5, 90), round(d.travelled(t0), 3))
++        s3_renew(d, f, 'pause')
+         st, r = f.op('mapping_pause', lease)
+         paused = bool(f.wait(lambda: gmap() == 'PAUSED', 20))
+         d.check('web_mapping_pause_confirmed', paused, (st, r, gmap()))
+         s3_still(d, 'no_motion_while_paused', time.time())
++        s3_renew(d, f, 'resume')
+         if not (d.gate or {}).get('armed'):
+             f.op('arm', lease)
+         t0 = time.time()
+@@ -528,6 +540,7 @@
+         stopped = bool(f.wait(lambda: gmap() == 'STOPPED', 20))
+         d.check('web_mapping_stop_confirmed', stopped, (st, r, gmap()))
+         s3_still(d, 'no_motion_after_stop', time.time())
++        s3_renew(d, f, 'save')
+         st, r = f.op('save', lease, timeout=60, name='s3_map', floor_id='floor-s3')
+         text = json.dumps(r, ensure_ascii=False)
+         mvid = next((w for w in re.findall(r'registered ([A-Za-z0-9._:@#-]+)', text)), None)
+@@ -538,6 +551,7 @@
+         # 실시간 지도 목표 1건과 취소
+         if not (d.gate or {}).get('armed'):
+             f.op('arm', lease)
++        s3_renew(d, f, 'goal')
+         mid, tried = s3_goal(d, f, lease, 's3-cancel')
+         d.check('live_map_goal_moving', bool(mid), tried)
+         if mid:
+@@ -552,6 +566,7 @@
+         if not (d.gate or {}).get('armed'):
+             st, r = f.op('arm', lease)
+             d.check('rearm_before_link_test', r.get('status') == 'SUCCEEDED', (st, r))
++        s3_renew(d, f, 'link')
+         mid, tried = s3_goal(d, f, lease, 's3-link')
+         d.check('link_test_goal_moving', bool(mid), tried)
+         if mid:

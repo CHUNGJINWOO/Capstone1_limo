@@ -1,0 +1,42 @@
+{
+ "name": "R1c_depth_low_obstacle_approach",
+ "variant": "fixed2",
+ "verdict": "PASS",
+ "detail": "travelled 1.244 m before stopping (obstacle 1.5 m ahead, needs > 0.6), min gap +0.067 m, at rest at end: True",
+ "what": "Low obstacle seen only by Depth, 1.5 m ahead: the robot must approach normally, then stop without touching it",
+ "min_gap_m": 0.067,
+ "collision": false,
+ "final_pose": [
+  1.243,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.7259,
+   "INITIALIZING",
+   [
+    "scan_slam:MISSING",
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -6.624,
+   "NORMAL",
+   []
+  ],
+  [
+   0.1757,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   0.4155,
+   "NORMAL",
+   []
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 1187,
+ "n_cm_out": 209
+}

@@ -1,0 +1,171 @@
+diff -ru '--exclude=__pycache__' base_fleet_control/agent/limo_robot_agent/limo_robot_agent/distributed_adapter.py tree/candidate/fleet_control/agent/limo_robot_agent/limo_robot_agent/distributed_adapter.py
+--- a/fleet_control/agent/limo_robot_agent/limo_robot_agent/distributed_adapter.py	2026-11-30 15:00:59.877758494 +0900
++++ b/fleet_control/agent/limo_robot_agent/limo_robot_agent/distributed_adapter.py	2026-12-01 21:37:08.631232459 +0900
+@@ -173,6 +173,13 @@
+                               'watchdog': 'NOT_CONNECTED',
+                               'codec': 'zstd3' if sensors.get('depth') else None, 'sensors': sensors,
+                               'block_reasons': [binder['edge_reason']] if binder.get('edge_state') in ('TIMEOUT_STOPPED', 'FAULT_LATCHED') else []}
++            # 시계 게이트가 닫히면 연결 보고가 와도 센서·TF가 Central로 넘어가지 않는다. 표시용으로 그대로 전한다(판정에 쓰지 않음).
++            bundle['edge']['link_connected'] = e.get('link_connected') is True
++            if type(hb_age) in (int, float) and math.isfinite(hb_age) and hb_age >= 0:
++                bundle['edge']['heartbeat_age_s'] = round(hb_age, 3)
++            cg = e.get('clock_gate')
++            if isinstance(cg, dict) and type(cg.get('ok')) is bool:
++                bundle['edge']['clock_gate'] = {'ok': cg['ok'], 'reason': str(cg.get('reason'))[:80], 'latched': cg.get('latched') is True}
+         if g is not None and c is not None:
+             m = g.get('map') or {}
+             loc = g.get('localization') or {}
+diff -ru '--exclude=__pycache__' base_fleet_control/server/fleet_server/distributed.py tree/candidate/fleet_control/server/fleet_server/distributed.py
+--- a/fleet_control/server/fleet_server/distributed.py	2026-11-28 14:08:18.000000000 +0900
++++ b/fleet_control/server/fleet_server/distributed.py	2026-12-01 21:37:08.633232484 +0900
+@@ -26,6 +26,19 @@
+     return 'ONLINE' if report.get('connected') is True else 'UNKNOWN'
+ 
+ 
++def _link_detail(report, age, online):
++    """표시용: 연결 판정(OFFLINE)의 이유를 지연과 끊김으로 나눈다. 보고가 낡았거나 항목이 없으면 None(추측하지 않는다)."""
++    if not online or age is None or not isinstance(report, dict):
++        return None
++    source_age = _age(report.get('report_age_s'))
++    if source_age is None or source_age + age > 2.0 or type(report.get('link_connected')) is not bool:
++        return None
++    heartbeat = _age(report.get('heartbeat_age_s'))
++    state = ('LINK_DOWN' if not report['link_connected'] else 'NORMAL' if report.get('connected') is True else
++             'NO_HEARTBEAT' if heartbeat is None else 'DELAYED' if heartbeat >= 0.5 else 'UNKNOWN')
++    return {'state': state, 'heartbeat_age_s': heartbeat}
++
++
+ def runtime_view(robot):
+     """로봇별 인증 Agent가 전달한 현재 표본만 사용한다. 누락된 필드는 이전 표본에서 복원하지 않는다."""
+     now = time.time()
+@@ -37,6 +50,7 @@
+     online = robot.get('online') is True
+     edge, central = bundle.get('edge'), bundle.get('central')
+     edge_state, central_state = _link(edge, age, online), _link(central, age, online)
++    edge_link = _link_detail(edge, age, online)
+     edge = edge if edge_state == 'ONLINE' else {}
+     central = central if central_state == 'ONLINE' else {}
+     sensors = {}
+@@ -57,9 +71,12 @@
+         if isinstance(advertised, list):
+             reasons.extend(x for v in advertised[:12] if (x := _text(v)))
+     epoch = edge.get('epoch')
++    cg = edge.get('clock_gate')           # 새로운 Edge 보고에 있을 때만. 없으면 None(열림으로 간주하지 않는다)
++    clock_gate = ({'ok': cg['ok'], 'reason': _text(cg.get('reason')), 'latched': cg.get('latched') is True}
++                  if isinstance(cg, dict) and type(cg.get('ok')) is bool else None)
+     return {'edge': edge_state, 'central': central_state, 'edge_session': _text(edge.get('session_id')),
+             'edge_boot': _text(edge.get('boot_id')), 'edge_epoch': epoch if type(epoch) is int and epoch >= 0 else None,
+-            'central_session': _text(central.get('central_session')), 'sensors': sensors,
++            'central_session': _text(central.get('central_session')), 'sensors': sensors, 'clock_gate': clock_gate, 'edge_link': edge_link,
+             'codec': _text(edge.get('codec')), 'safety_gate': _text(edge.get('safety_gate')),
+             'watchdog': _text(edge.get('watchdog')),
+             **{k: _text(central.get(k)) for k in ('slam', 'amcl', 'nav2', 'frontier', 'map_id', 'map_version', 'localization')},
+diff -ru '--exclude=__pycache__' base_fleet_control/server/fleet_server/static/app.js tree/candidate/fleet_control/server/fleet_server/static/app.js
+--- a/fleet_control/server/fleet_server/static/app.js	2026-12-01 11:06:39.445262389 +0900
++++ b/fleet_control/server/fleet_server/static/app.js	2026-12-01 23:00:19.226146889 +0900
+@@ -1151,6 +1151,7 @@
+       info.textContent = dist ? [
+         `Edge ${dist.edge} · Central ${dist.central}`,
+         `Edge 세션 ${dist.edge_session ?? 'UNKNOWN'} / epoch ${dist.edge_epoch ?? 'UNKNOWN'} · Central ${dist.central_session ?? 'UNKNOWN'}`,
++        ...(dist.clock_gate ? [`시계 게이트 ${dist.clock_gate.ok ? '열림' : `닫힘 · ${dist.clock_gate.reason ?? 'UNKNOWN'} · 센서 전달 차단`}`] : []),
+         ...Object.entries(dist.sensors).map(([name, v]) => `${name.toUpperCase()} ${v.status}${v.data_age_s == null ? '' : ` / ${v.data_age_s.toFixed(2)}초`}`),
+         // Watchdog 상태는 Edge 요약에 없고 Central 게이트의 안전 증거(safety_profile)에 있다. 없으면 UNKNOWN.
+         `코덱 ${dist.codec ?? 'UNKNOWN'} · Gate ${dist.safety_gate ?? 'UNKNOWN'} · Watchdog ${dist.safety_profile?.evidence?.watchdog ?? 'UNKNOWN'}`,
+@@ -1164,7 +1165,8 @@
+     // [D18] 분산 구성의 맵핑 START·PAUSE·RESUME·SAVE·STOP은 '분산 운영' 카드에 있다. 단일 구성용 카드는 숨겨 혼동을 없앤다.
+     document.querySelectorAll('[data-legacy-single]').forEach((el) => el.classList.toggle('hidden', Boolean(sel?.distributed)));
+     $('recordingStatus').textContent = `${selectedRobotId || '로봇 미선택'} · ${recStatus}${rec?.session_id ? ` · 세션 ${rec.session_id}` : ''} · ${rec?.detail || ''}${rec?.returncode != null ? ` · 종료 코드 ${rec.returncode}` : ''}`;
+-    $('recordingPath').textContent = rec?.run_dir ? `저장 경로: ${rec.run_dir}${rec.bag_bytes != null ? ` · ${rec.bag_bytes} bytes` : ''}` : '저장 경로 미확인';
++    $('recordingPath').textContent = sel?.state?.distributed && !rec ? 'Central 원본 기록(rosbag)은 웹에 연결되어 있지 않습니다. 기록 여부·완결 여부는 Central 기록 도구에서 확인하세요.'
++      : rec?.run_dir ? `저장 경로: ${rec.run_dir}${rec.bag_bytes != null ? ` · ${rec.bag_bytes} bytes` : ''}` : '저장 경로 미확인';
+     const recRole = me && (me.role === 'admin');
+     $('recordingStart').disabled = !recRole || recordingBusy || !rec?.enabled || !['IDLE','VERIFIED','FAILED'].includes(recStatus);
+     $('recordingStop').disabled = !recRole || recordingBusy || !rec?.enabled || recStatus !== 'RECORDING' || !rec.session_id;
+@@ -1857,8 +1859,10 @@
+     const bat = s.battery || {};
+     $('robotTelemetry').innerHTML = `<div class="telemetry-grid">${metric('배터리', fresh && Number.isFinite(bat.voltage_v) ? H.fmt(bat.voltage_v, 1) + ' V' : '미수신', '백분율 미제공')}${metric('주행 속도', '미수신', '속도 API 미제공')}</div><div class="sensor-health">${[
+       ['CPU / 메모리', 'UNAVAILABLE'], ['온도', 'UNAVAILABLE'],
+-      ['LiDAR', fresh ? s.lidar?.status || 'UNKNOWN' : 'UNKNOWN'],
+-      ['Depth', fresh ? s.depth_camera?.status || 'UNKNOWN' : 'UNKNOWN'],
++      // 분산 Agent(state.distributed를 보고)는 state.lidar가 없다. 서버가 판정한 Central 수신 나이를 쓴다(끊김·오래된 보고는 UNKNOWN).
++      // r.distributed는 분산 설정 서버가 모든 로봇에 붙이므로, 단일 구성 Agent를 가려내는 데 쓰지 않는다.
++      ['LiDAR', !fresh ? 'UNKNOWN' : s.distributed ? r.distributed?.sensors?.lidar?.status || 'UNKNOWN' : s.lidar?.status || 'UNKNOWN'],
++      ['Depth', !fresh ? 'UNKNOWN' : s.distributed ? r.distributed?.sensors?.depth?.status || 'UNKNOWN' : s.depth_camera?.status || 'UNKNOWN'],
+       ['IMU', 'UNAVAILABLE'], ['Odometry', fresh && sg.wheel_odom_stale === true ? 'STALE' : 'UNKNOWN'],
+     ].map(([k,v]) => `<div><span>${H.esc(k)}</span><strong class="${H.toneForStatus(v)}">${v === 'OK' ? '✓ ' : '· '}${H.esc(v)}</strong></div>`).join('')}</div>`;
+     const standby = fresh && s.standby_status?.mode === 'STANDBY' && s.standby_status.drive_ready === false
+diff -ru '--exclude=__pycache__' base_fleet_control/server/fleet_server/static/distributed_ops_panel.js tree/candidate/fleet_control/server/fleet_server/static/distributed_ops_panel.js
+--- a/fleet_control/server/fleet_server/static/distributed_ops_panel.js	2026-11-30 21:49:58.971021752 +0900
++++ b/fleet_control/server/fleet_server/static/distributed_ops_panel.js	2026-12-01 21:37:08.634232496 +0900
+@@ -144,6 +144,31 @@
+     return `선택한 지도: ${place} (Central 적용 확인 전 · 로봇 위치로 보지 마세요)`;
+   }
+ 
++  /** 시계 게이트 문장. 보고가 없으면 null(열림이라고 쓰지 않는다). 연결 ONLINE은 센서가 Central에 전달된다는 뜻이 아니다. */
++  function clockGateText(d) {
++    const g = d && d.clock_gate;
++    if (!g || typeof g.ok !== 'boolean') return null;
++    if (g.ok) return '열림 · 센서 전달 가능(주행 허가 아님)';
++    const wait = String(g.reason || '').startsWith('CLOCK_REPROVING') ? '복구 대기(연속 정상 확인 중, 다시 열려도 자동 재개 없음) · ' : '';
++    return `닫힘 · ${wait}${g.reason || '사유 미수신'}${g.latched ? ' · 다시 시작할 때까지 유지' : ''} · 닫힌 동안 LIMO 센서·TF가 Central로 넘어가지 않아 지도가 갱신되지 않습니다`;
++  }
++
++  /** 통신 상태: 정상·지연·끊김을 나눠 적는다. 보고가 없으면 null. */
++  function linkText(d) {
++    const l = d && d.edge_link;
++    if (!l) return null;
++    const hb = typeof l.heartbeat_age_s === 'number' ? ` ${l.heartbeat_age_s.toFixed(1)} s` : '';
++    return { NORMAL: 'LIMO 통신 정상', DELAYED: `LIMO 통신 지연 · 하트비트${hb}`, NO_HEARTBEAT: 'LIMO 하트비트 없음',
++      LINK_DOWN: 'Central 내부 통신 끊김' }[l.state] || 'LIMO 통신 상태 미확인';
++  }
++
++  /** 승인이 무효가 된 뒤의 안내. 게이트가 사유를 남겼고 아직 다시 arm하지 않았을 때만. */
++  function invalidationText(d) {
++    const g = d && d.goal_gate;
++    if (!g || g.armed === true || typeof g.last_invalidation !== 'string' || !g.last_invalidation) return null;
++    return `이전 승인 무효 · ${g.last_invalidation} · 이전 명령은 다시 실행하지 않음 · 원인 확인 뒤 제어권·Arm부터 다시`;
++  }
++
+   /** 연결·센서·안전 증거·구동 가능 상태를 따로 보여 준다. 하나가 정상이어도 다른 줄을 정상으로 만들지 않는다. */
+   function statusRows(robot, connected) {
+     const d = connected && robot && robot.online ? robot.distributed : null;
+@@ -158,11 +183,16 @@
+     const good = required ? required.items.filter((i) => i.ok).length : 0;
+     const summary = motionSummary(robot, connected);
+     const authority = d.drive_authority === true ? '게이트가 현재 목표의 구동을 허가 중' : '지금 구동 허가 없음';
++    const clock = clockGateText(d), closed = Boolean(clock) && d.clock_gate.ok === false;
++    const comm = linkText(d), voided = invalidationText(d);
+     return [
+-      { label: '연결', text: `Edge ${d.edge || 'UNKNOWN'} · Central ${d.central || 'UNKNOWN'}`, ok: link },
++      { label: '연결', text: `Edge ${d.edge || 'UNKNOWN'} · Central ${d.central || 'UNKNOWN'}${closed ? ' · 센서 전달 차단(시계 게이트)' : ''}`, ok: link && !closed },
+       { label: '센서', text: sensorText, ok: sensors.length > 0 && sensors.every(([, v]) => v.status === 'FRESH') },
+       { label: '안전 증거', text: required ? required.note : '안전 증거 미수신', ok: Boolean(required && d.safety_profile.drive_allowed_by_profile && required.items.length && good === required.items.length) },
+       { label: '구동 가능', text: `${summary.state === 'ADMISSIBLE' ? '새 임무 접수 가능' : summary.state === 'BLOCKED' ? '새 임무 차단' : 'UNKNOWN'} · ${authority}`, ok: summary.state === 'ADMISSIBLE' },
++      ...(clock ? [{ label: '시계 게이트', text: clock, ok: !closed }] : []),
++      ...(comm ? [{ label: '통신', text: comm, ok: d.edge_link.state === 'NORMAL' }] : []),
++      ...(voided ? [{ label: '승인', text: voided, ok: false }] : []),
+     ];
+   }
+ 
+@@ -471,5 +501,5 @@
+     return { render, tracker, stop: () => clearInterval(timer) };
+   }
+ 
+-  return { saveTarget, statusRows, mapStages, explainReason, safetyEvidence, locationLabel, OPS, STOP_OPS, SOFTWARE_STOP_NOTICE, createCancelRequester, newCancelId, centralMapLabel, cancelState, mappingLabel, mappingStartText, motionSummary, readiness, evaluate, describe, createTracker, mount };
++  return { saveTarget, statusRows, mapStages, explainReason, safetyEvidence, clockGateText, linkText, invalidationText, locationLabel, OPS, STOP_OPS, SOFTWARE_STOP_NOTICE, createCancelRequester, newCancelId, centralMapLabel, cancelState, mappingLabel, mappingStartText, motionSummary, readiness, evaluate, describe, createTracker, mount };
+ });
+diff -ru '--exclude=__pycache__' base_fleet_control/server/fleet_server/static/edge_panel.js tree/candidate/fleet_control/server/fleet_server/static/edge_panel.js
+--- a/fleet_control/server/fleet_server/static/edge_panel.js	2026-11-30 14:23:35.510118162 +0900
++++ b/fleet_control/server/fleet_server/static/edge_panel.js	2026-12-01 21:33:54.113924357 +0900
+@@ -30,8 +30,9 @@
+     }
+     const e = (state && state.distributed && state.distributed.edge) || {};
+     const stops = Array.isArray(e.block_reasons) ? e.block_reasons.map(String) : [];
+-    return { level: stops.length ? 'warn' : 'none', title: stops.length ? 'Edge 정지 사유 보고' : 'Edge 연결 보고 수신', next: '연결 보고는 안전 정상이나 주행 허가가 아닙니다.',
+-      lines: ['서버 판정: ONLINE(Agent 보고가 새로움)', `Edge 안전 게이트 보고: ${d.safety_gate || '미확인'}`, `Watchdog 보고: ${d.watchdog || '미확인'}`,
++    const shut = Boolean(d.clock_gate) && d.clock_gate.ok === false;      // 연결 보고는 와도 센서 전달이 막힌 상태
++    return { level: stops.length || shut ? 'warn' : 'none', title: shut ? 'Edge 보고 수신 · 시계 게이트 닫힘(센서 전달 차단)' : stops.length ? 'Edge 정지 사유 보고' : 'Edge 연결 보고 수신', next: '연결 보고는 안전 정상이나 주행 허가가 아닙니다.',
++      lines: ['서버 판정: ONLINE(Agent 보고가 새로움)', ...(shut ? [`시계 게이트: ${d.clock_gate.reason || '사유 미수신'}${d.clock_gate.latched ? ' (다시 시작할 때까지 유지)' : ''}`] : []), `Edge 안전 게이트 보고: ${d.safety_gate || '미확인'}`, `Watchdog 보고: ${d.watchdog || '미확인'}`,
+         `Edge 정지 사유: ${stops.join(', ') || '보고 없음'}`, `부팅 ${e.boot_id ?? '-'} · 세대 ${e.epoch ?? '-'}`] };
+   }
+ 

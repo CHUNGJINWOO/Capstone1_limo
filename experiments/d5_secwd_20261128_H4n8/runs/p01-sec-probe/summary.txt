@@ -1,0 +1,10 @@
+A_plain_control pub_created=True sent=80 | sub_created=True received=72 intact=72 |  
+B_secure_both pub_created=True sent=80 | sub_created=True received=0 intact=0 |  
+C_unauth_subscriber pub_created=True sent=80 | sub_created=True received=0 intact=0 |  
+D_unauth_publisher pub_created=True sent=80 | sub_created=True received=0 intact=0 |  
+E_other_ca_publisher pub_created=True sent=80 | sub_created=True received=0 intact=0 |  
+F_noperm_subscriber pub_created=True sent=80 | sub_created=False received=None intact=None |  no result file
+G_noperm_publisher pub_created=False sent=0 | sub_created=True received=0 intact=0 | RCLError: Failed to create publisher: create_publisher() could not create data writer, at  
+H_missing_enclave pub_created=False sent=0 | sub_created=True received=0 intact=0 | RCLError: failed to initialize rcl: SECURITY ERROR: directory '/tmp/d5sec-J50Vji/ks/enclav 
+I_secure_clients_plain_server pub_created=True sent=80 | sub_created=True received=0 intact=0 |  
+keystore_removed_on_exit

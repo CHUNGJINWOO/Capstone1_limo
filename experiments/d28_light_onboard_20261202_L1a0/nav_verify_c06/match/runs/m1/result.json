@@ -1,0 +1,251 @@
+{
+ "seed": 1,
+ "assumptions": {
+  "beams": 244,
+  "fov_deg": 220,
+  "rmax": 8.0,
+  "noise_sigma": 0.02
+ },
+ "cases": {
+  "H:a_correct": {
+   "n": 300,
+   "min": 0.995,
+   "p5": 0.996,
+   "median": 1.0,
+   "p95": 1.0,
+   "max": 1.0,
+   "frac_ge_OK": 1.0,
+   "frac_ge_LOST": 1.0
+  },
+  "H:b_offset_0.3m": {
+   "n": 300,
+   "min": 0.094,
+   "p5": 0.13,
+   "median": 0.283,
+   "p95": 0.536,
+   "max": 0.767,
+   "frac_ge_OK": 0.02,
+   "frac_ge_LOST": 0.193
+  },
+  "H:b_offset_0.5m": {
+   "n": 300,
+   "min": 0.029,
+   "p5": 0.088,
+   "median": 0.207,
+   "p95": 0.428,
+   "max": 0.742,
+   "frac_ge_OK": 0.003,
+   "frac_ge_LOST": 0.07
+  },
+  "H:b_offset_1.0m": {
+   "n": 300,
+   "min": 0.0,
+   "p5": 0.04,
+   "median": 0.115,
+   "p95": 0.302,
+   "max": 0.554,
+   "frac_ge_OK": 0.0,
+   "frac_ge_LOST": 0.01
+  },
+  "H:b_offset_1.5m": {
+   "n": 300,
+   "min": 0.0,
+   "p5": 0.018,
+   "median": 0.081,
+   "p95": 0.243,
+   "max": 0.519,
+   "frac_ge_OK": 0.0,
+   "frac_ge_LOST": 0.01
+  },
+  "H:b_offset_2.0m": {
+   "n": 300,
+   "min": 0.0,
+   "p5": 0.021,
+   "median": 0.09,
+   "p95": 0.266,
+   "max": 0.41,
+   "frac_ge_OK": 0.0,
+   "frac_ge_LOST": 0.003
+  },
+  "H:b_yaw_10deg": {
+   "n": 300,
+   "min": 0.154,
+   "p5": 0.196,
+   "median": 0.325,
+   "p95": 0.516,
+   "max": 0.615,
+   "frac_ge_OK": 0.003,
+   "frac_ge_LOST": 0.247
+  },
+  "H:b_yaw_20deg": {
+   "n": 300,
+   "min": 0.075,
+   "p5": 0.127,
+   "median": 0.213,
+   "p95": 0.352,
+   "max": 0.498,
+   "frac_ge_OK": 0.0,
+   "frac_ge_LOST": 0.027
+  },
+  "H:b_yaw_30deg": {
+   "n": 300,
+   "min": 0.026,
+   "p5": 0.096,
+   "median": 0.161,
+   "p95": 0.305,
+   "max": 0.481,
+   "frac_ge_OK": 0.0,
+   "frac_ge_LOST": 0.01
+  },
+  "H:b_offset_1.5m_yaw_20deg": {
+   "n": 300,
+   "min": 0.004,
+   "p5": 0.037,
+   "median": 0.109,
+   "p95": 0.214,
+   "max": 0.359,
+   "frac_ge_OK": 0.0,
+   "frac_ge_LOST": 0.0
+  },
+  "H:c_scan_on_MC_map_same_pose": {
+   "n": 300,
+   "min": 0.0,
+   "p5": 0.0,
+   "median": 0.024,
+   "p95": 0.138,
+   "max": 0.262,
+   "frac_ge_OK": 0.0,
+   "frac_ge_LOST": 0.0
+  },
+  "H:c_scan_on_MC_map_random_pose": {
+   "n": 300,
+   "min": 0.004,
+   "p5": 0.022,
+   "median": 0.097,
+   "p95": 0.258,
+   "max": 0.42,
+   "frac_ge_OK": 0.0,
+   "frac_ge_LOST": 0.01
+  },
+  "MC:a_correct": {
+   "n": 300,
+   "min": 0.992,
+   "p5": 0.996,
+   "median": 1.0,
+   "p95": 1.0,
+   "max": 1.0,
+   "frac_ge_OK": 1.0,
+   "frac_ge_LOST": 1.0
+  },
+  "MC:b_offset_0.3m": {
+   "n": 300,
+   "min": 0.0,
+   "p5": 0.045,
+   "median": 0.321,
+   "p95": 0.856,
+   "max": 0.982,
+   "frac_ge_OK": 0.23,
+   "frac_ge_LOST": 0.41
+  },
+  "MC:b_offset_0.5m": {
+   "n": 300,
+   "min": 0.0,
+   "p5": 0.004,
+   "median": 0.165,
+   "p95": 0.83,
+   "max": 0.982,
+   "frac_ge_OK": 0.14,
+   "frac_ge_LOST": 0.237
+  },
+  "MC:b_offset_1.0m": {
+   "n": 300,
+   "min": 0.0,
+   "p5": 0.0,
+   "median": 0.059,
+   "p95": 0.523,
+   "max": 0.891,
+   "frac_ge_OK": 0.037,
+   "frac_ge_LOST": 0.083
+  },
+  "MC:b_offset_1.5m": {
+   "n": 300,
+   "min": 0.0,
+   "p5": 0.0,
+   "median": 0.026,
+   "p95": 0.396,
+   "max": 0.803,
+   "frac_ge_OK": 0.02,
+   "frac_ge_LOST": 0.05
+  },
+  "MC:b_offset_2.0m": {
+   "n": 300,
+   "min": 0.0,
+   "p5": 0.0,
+   "median": 0.026,
+   "p95": 0.397,
+   "max": 0.816,
+   "frac_ge_OK": 0.017,
+   "frac_ge_LOST": 0.05
+  },
+  "MC:b_yaw_10deg": {
+   "n": 300,
+   "min": 0.155,
+   "p5": 0.231,
+   "median": 0.408,
+   "p95": 0.585,
+   "max": 0.683,
+   "frac_ge_OK": 0.037,
+   "frac_ge_LOST": 0.523
+  },
+  "MC:b_yaw_20deg": {
+   "n": 300,
+   "min": 0.023,
+   "p5": 0.11,
+   "median": 0.242,
+   "p95": 0.42,
+   "max": 0.515,
+   "frac_ge_OK": 0.0,
+   "frac_ge_LOST": 0.08
+  },
+  "MC:b_yaw_30deg": {
+   "n": 300,
+   "min": 0.014,
+   "p5": 0.066,
+   "median": 0.179,
+   "p95": 0.328,
+   "max": 0.464,
+   "frac_ge_OK": 0.0,
+   "frac_ge_LOST": 0.013
+  },
+  "MC:b_offset_1.5m_yaw_20deg": {
+   "n": 300,
+   "min": 0.0,
+   "p5": 0.009,
+   "median": 0.082,
+   "p95": 0.277,
+   "max": 0.667,
+   "frac_ge_OK": 0.003,
+   "frac_ge_LOST": 0.02
+  },
+  "MC:c_scan_on_H_map_same_pose": {
+   "n": 300,
+   "min": 0.0,
+   "p5": 0.0,
+   "median": 0.0,
+   "p95": 0.168,
+   "max": 0.274,
+   "frac_ge_OK": 0.0,
+   "frac_ge_LOST": 0.0
+  },
+  "MC:c_scan_on_H_map_random_pose": {
+   "n": 300,
+   "min": 0.0,
+   "p5": 0.023,
+   "median": 0.106,
+   "p95": 0.245,
+   "max": 0.393,
+   "frac_ge_OK": 0.0,
+   "frac_ge_LOST": 0.0
+  }
+ }
+}

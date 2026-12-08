@@ -1,0 +1,20 @@
+{
+ "scenario": "nav",
+ "summary": {
+  "PASS": 0,
+  "FAIL": 2
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "FAIL",
+   "detail": "['LOCALIZATION_INVALID:NO_MAP_TF', 'COSTMAP_UNAVAILABLE', 'NOT_ARMED']"
+  },
+  {
+   "name": "watchdog_authorized_before_scenario",
+   "status": "FAIL",
+   "detail": "{'output_topic': '/cmd_vel_raw', 'output_gid': 'e3c8cce79c2d12ae76f69db9000011030000000000000000', 'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'ready_to_submit': True, 'shutting_down': False, 'boot_id': 'fb10784575a04176be7702965331a9d6', 'trips': 0, 'heartbeat_age_s': 0.035, 'gate_status_age_s': 0.079, 'control_loop_age_s': 0.079, 'agent_boot_id': '7665c70345484222842cb08ace8d489b:a881c6fc7e41', 'nav_active': None, 'nav_status_publishers': 1, 'nav_status_gid': 'f50903c22185baad90e4a2b4000014030000000000000000', 'nav_status_received': False, 'status_resubscriptions': 0"
+  }
+ ],
+ "results": {}
+}

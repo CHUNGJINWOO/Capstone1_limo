@@ -1,0 +1,30 @@
+--- a/tests/gazebo/driver_gz.py
++++ b/tests/gazebo/driver_gz.py
+@@ -487,6 +487,18 @@
+     return s3_arm(d, f, lease, label) if arm else True
+ 
+ 
++def s3_save(f, lease, name, floor_id, timeout=60):
++    """저장 요청. Fleet.op(name, ...)는 첫 인자가 요청 종류라 저장 이름(name)을 함께 넘길 수 없어 API를 직접 부른다."""
++    st, r = f.api('POST', '/robots/limo/distributed-op', 'admin',
++                  {'op': 'save', 'lease_epoch': lease['epoch'], 'name': name, 'floor_id': floor_id})
++    if st != 202:
++        return st, r
++    cid = r['command_id']
++    done = f.wait(lambda: (lambda c: c if c.get('status') in ('SUCCEEDED', 'FAILED', 'REJECTED', 'EXPIRED') else None)(
++        f.api('GET', '/robots/limo/distributed-op/%s' % cid, 'admin')[1]), timeout)
++    return st, done or {'status': 'TIMEOUT'}
++
++
+ def s3_ctl(d, name):
+     """실행기에 central_net 정지/재개를 요청하고, 실행기가 적은 실제 시각(벽시각)을 돌려준다."""
+     ctl = os.path.join(OUT, 'ctl')
+@@ -569,7 +581,7 @@
+         s3_still(d, 'no_motion_after_stop', time.time())
+         if not s3_ready(d, f, lease, 'save', arm=False):
+             return
+-        st, r = f.op('save', lease, timeout=60, name='s3_map', floor_id='floor-s3')
++        st, r = s3_save(f, lease, 's3_map', 'floor-s3')
+         text = json.dumps(r, ensure_ascii=False)
+         mvid = next((w for w in re.findall(r'registered ([A-Za-z0-9._:@#-]+)', text)), None)
+         version = f.api('GET', '/map-registry/maps/%s' % mvid, 'admin')[1] if mvid else {}

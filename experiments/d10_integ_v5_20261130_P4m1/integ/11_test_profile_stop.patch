@@ -1,0 +1,25 @@
+--- a/webtests/test_d5_v3_profile.py
++++ b/webtests/test_d5_v3_profile.py
+@@ -77,13 +77,17 @@
+         self.assertEqual(self.mapping(), 'RUNNING')
+ 
+     def assert_stopped_and_closed(self, reason):
++        # [V4] 정지 요청 뒤 0.6 s: 승인과 주행은 즉시 닫히지만, 요청 전에 쌓인 정지 시간(모의값 2 s)으로 정지를 확인하지 않는다.
+         self.step(3)
+-        self.assertIsNone(self.g.arm)
++        self.assertEqual(self.mapping(), 'PAUSE_REQUESTED')
++        for _ in range(2):                                       # 확인 전과 확인 뒤 모두 같은 차단 조건을 본다
++            self.assertIsNone(self.g.arm)
++            self.assertIn(reason, self.g.last_invalidation)
++            view = self.view()
++            self.assertFalse(view['motion_allowed'], view)
++            self.assertFalse(view['drive_authority'])
++            self.step(5)                                         # 요청 뒤 관측한 정지가 1.0 s를 넘는다
+         self.assertEqual(self.mapping(), 'PAUSED')
+-        self.assertIn(reason, self.g.last_invalidation)
+-        view = self.view()
+-        self.assertFalse(view['motion_allowed'], view)
+-        self.assertFalse(view['drive_authority'])
+ 
+     def assert_no_automatic_resume(self):
+         self.evidence_over = {}

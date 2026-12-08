@@ -1,0 +1,74 @@
+{
+ "scenario": "wd_wdkill",
+ "summary": {
+  "PASS": 9,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "fleet_distributed_view_online",
+   "status": "PASS",
+   "detail": "['CENTRAL_BLOCKED:DEPTH_MISSING_OR_STALE', 'LOCALIZATION_INVALID:NO_MAP_TF', 'COSTMAP_UNAVAILABLE', 'NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "chain_ready_watchdog_authorized",
+   "status": "PASS",
+   "detail": "{'wd': {'t': 1795852489.4943464, 'kind': 'wd', 'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'last_fault': None, 'heartbeat_age_s': 0.009, 'agent_boot_id': 'e1c3505a69a04fc79a7a915a11212b36:2d9c3bab071c', 'nav_active': None, 'forwarded': 43}, 'safety': {'t': 1795852489.4640076, 'kind': 'gate', 'state': 'NORMAL', 'cmd_blocked': False, 'fault_latched': False, 'fault_reasons': []}, 'relay': {'t': 1795852489.26518, 'kind': 'relay', 'accepted': 33, 'stale_token': 0, 'replayed': 0, 'no_agent': 9, 'bad': 0, 'cancel_timeout': 2}, 'gate': ['NOT_ARMED']}"
+  },
+  {
+   "name": "arm_succeeded",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_f66ed01f5ab9', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed d9d382b26ae0'})"
+  },
+  {
+   "name": "no_motion_before_mission",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "final_output_moving_through_full_chain",
+   "status": "PASS",
+   "detail": "{'mission': (201, 'EXECUTING'), 'final_nonzero': 20, 'raw_nonzero': 21}"
+  },
+  {
+   "name": "single_expected_writers",
+   "status": "PASS",
+   "detail": "{'/fleet/nav_cmd_vel': ['edge_command_gate'], '/cmd_vel_raw': ['fleet_motion_watchdog'], '/cmd_vel_locked': ['stall_detector_node'], '/fleet/agent_heartbeat': ['d5_edge_supervision']}"
+  },
+  {
+   "name": "wdkill_final_output_stops_within_limit",
+   "status": "PASS",
+   "detail": "{'last_nonzero_ms': 246, 'limit_ms': 600, 'basis': '기존 체인 시험 C8의 +0.6 s(Safety Gate 입력 0.25 s 만료 포함)', 'watchdog_first_non_authorized': None, 'safety': {'t': 1795852500.863874, 'kind': 'gate', 'state': 'NORMAL', 'cmd_blocked': False, 'fault_latched': False, 'fault_reasons': []}, 'edge': 'LINK_LOST'}"
+  },
+  {
+   "name": "wdkill_stays_zero",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "wdkill_no_resume_without_new_request",
+   "status": "PASS",
+   "detail": "{'final_nonzero_after_recovery': 0, 'watchdog_state': ['MOTION_AUTHORIZED'], 'mission': 'CANCELED'}"
+  }
+ ],
+ "results": {
+  "c_d2aa373c6379": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "GENERATION_CHANGED"
+   ],
+   [
+    "CANCELED",
+    "GENERATION_CHANGED"
+   ]
+  ]
+ }
+}

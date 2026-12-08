@@ -1,0 +1,205 @@
+{
+ "variant": "fixed",
+ "scenario": "explore",
+ "rep": "3",
+ "supervisor": false,
+ "duration_s": 150.0,
+ "distance_gt_m": 4.03,
+ "min_lidar_range_m": 0.288,
+ "min_centre_dist_to_tinyrobot_m": 1.268,
+ "tinyrobot_contact_conservative": false,
+ "min_centre_dist_to_box_m": null,
+ "final_pose": [
+  12.575,
+  -6.558,
+  -3.113
+ ],
+ "last_translation_s": 35.002,
+ "stop_episodes": [
+  {
+   "start": 35.202,
+   "duration_s": 19.9,
+   "kind": "NORMAL_STOP",
+   "gate": "NORMAL",
+   "memory_block": null,
+   "open_at_end": false
+  },
+  {
+   "start": 59.396,
+   "duration_s": 31.9,
+   "kind": "NORMAL_STOP",
+   "gate": "NORMAL",
+   "memory_block": null,
+   "open_at_end": false
+  },
+  {
+   "start": 95.595,
+   "duration_s": 31.7,
+   "kind": "NORMAL_STOP",
+   "gate": "NORMAL",
+   "memory_block": null,
+   "open_at_end": false
+  },
+  {
+   "start": 131.691,
+   "duration_s": 11.1,
+   "kind": "NORMAL_STOP",
+   "gate": "NORMAL",
+   "memory_block": null,
+   "open_at_end": false
+  },
+  {
+   "start": 143.993,
+   "duration_s": 6.0,
+   "kind": "NORMAL_STOP",
+   "gate": "NORMAL",
+   "memory_block": null,
+   "open_at_end": true
+  }
+ ],
+ "normal_stops": 5,
+ "normal_stop_total_s": 100.6,
+ "gate_state_changes": [
+  [
+   25.864,
+   "STALL_PENDING",
+   [],
+   false
+  ],
+  [
+   26.004,
+   "NORMAL",
+   [],
+   false
+  ],
+  [
+   31.385,
+   "STALL_PENDING",
+   [],
+   false
+  ],
+  [
+   31.484,
+   "NORMAL",
+   [],
+   false
+  ]
+ ],
+ "gate_state_samples": {
+  "NORMAL": 300
+ },
+ "nav_goals": 17,
+ "goal_terminal": {
+  "SUCCEEDED": 0,
+  "CANCELED": 0,
+  "ABORTED": 16
+ },
+ "goals_started_after": [
+  [
+   2.257,
+   "e1de5eef"
+  ],
+  [
+   4.288,
+   "e35a3759"
+  ],
+  [
+   6.317,
+   "49d4aad0"
+  ],
+  [
+   8.319,
+   "48e61c48"
+  ],
+  [
+   10.321,
+   "fa7c8f5f"
+  ],
+  [
+   12.312,
+   "957a84c2"
+  ],
+  [
+   14.321,
+   "ae5fe41f"
+  ],
+  [
+   20.311,
+   "890c7782"
+  ],
+  [
+   22.323,
+   "021aec92"
+  ],
+  [
+   24.332,
+   "92ec0196"
+  ],
+  [
+   26.31,
+   "b466de30"
+  ],
+  [
+   30.302,
+   "c94bac49"
+  ],
+  [
+   66.413,
+   "069c8b63"
+  ],
+  [
+   72.295,
+   "ee3ee682"
+  ],
+  [
+   104.455,
+   "7067c16f"
+  ],
+  [
+   136.39,
+   "3255001f"
+  ],
+  [
+   144.308,
+   "ef78ba26"
+  ]
+ ],
+ "mem_block_events": [],
+ "mem_last": {
+  "t": 149.991,
+  "k": "mem",
+  "cells": 1559,
+  "depth_cells": 592,
+  "near": null,
+  "noise_dropped": null,
+  "pose_jumps": null,
+  "self_ignored": null
+ },
+ "supervisor_events": [],
+ "injections": [],
+ "cm_gap_while_moving_s": {
+  "n": 45,
+  "median": 0.089,
+  "p99": 0.143,
+  "max": 0.16,
+  "over_watchdog_0p25": 0
+ },
+ "nav_cmd_interval_s": {
+  "n": 2328,
+  "median": 0.05,
+  "p99": 0.101,
+  "max": 5.176
+ },
+ "cm_out_interval_s": {
+  "n": 303,
+  "median": 0.102,
+  "p99": 0.174,
+  "max": 0.234
+ },
+ "gate_out_interval_s": {
+  "n": 7249,
+  "median": 0.02,
+  "p99": 0.021,
+  "max": 0.022
+ }
+}

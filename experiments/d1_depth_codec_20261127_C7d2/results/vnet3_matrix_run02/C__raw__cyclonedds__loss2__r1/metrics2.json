@@ -1,0 +1,103 @@
+{
+ "depth_mode": "raw",
+ "link_events": {},
+ "topics": {
+  "/scan": {
+   "budget_ms": 300,
+   "windows": {
+    "STEADY": {
+     "expected": 140,
+     "delivered": 139,
+     "loss_pct": 0.71,
+     "stale_discarded": 0,
+     "usable_pct": 99.29,
+     "age_ms": {
+      "p50": 1.29,
+      "p95": 1.94,
+      "p99": 2.38,
+      "max": 2.63
+     },
+     "jitter_p99_ms": 1.39,
+     "max_gap_ms": 200.2,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/imu": {
+   "budget_ms": 100,
+   "windows": {
+    "STEADY": {
+     "expected": 1400,
+     "delivered": 1396,
+     "loss_pct": 0.29,
+     "stale_discarded": 0,
+     "usable_pct": 99.71,
+     "age_ms": {
+      "p50": 0.82,
+      "p95": 1.72,
+      "p99": 51.99,
+      "max": 91.04
+     },
+     "jitter_p99_ms": 10.66,
+     "max_gap_ms": 120.2,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/odom": {
+   "budget_ms": 200,
+   "windows": {
+    "STEADY": {
+     "expected": 700,
+     "delivered": 700,
+     "loss_pct": 0.0,
+     "stale_discarded": 0,
+     "usable_pct": 100.0,
+     "age_ms": {
+      "p50": 1.21,
+      "p95": 1.84,
+      "p99": 21.46,
+      "max": 21.83
+     },
+     "jitter_p99_ms": 20.38,
+     "max_gap_ms": 40.8,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/ctrl": {
+   "budget_ms": 200,
+   "windows": {
+    "STEADY": {
+     "expected": 321,
+     "delivered": 321,
+     "loss_pct": 0.0,
+     "stale_discarded": 0,
+     "usable_pct": 100.0,
+     "age_ms": {
+      "p50": 0.98,
+      "p95": 2.34,
+      "p99": 51.16,
+      "max": 54.06
+     },
+     "jitter_p99_ms": 50.29,
+     "max_gap_ms": 102.8,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/depth": {
+   "error": "no samples"
+  }
+ },
+ "env": "ROS_DOMAIN_ID=220\nRMW_IMPLEMENTATION=rmw_cyclonedds_cpp",
+ "central_logs_tail": {
+  "central.txt": "CENTRAL_DONE rows=2396 ctrl_sent=341 depth_decode_ms_p50=0.00 p99=0.00"
+ },
+ "central_crashed": false,
+ "net_diag": {
+  "snmp_error": "FileNotFoundError(2, 'No such file or directory')",
+  "qdisc_edge": null,
+  "qdisc_central": null
+ }
+}

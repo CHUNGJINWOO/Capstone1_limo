@@ -1,0 +1,29 @@
+{
+ "name": "R4a_scan_slam_lost_memory_alive",
+ "variant": "baseline",
+ "verdict": "PASS",
+ "detail": "robot at rest 0.0 s after the fault (limit 1.3), Gate command zero after 0.0 s, Gate states after fault [], min gap +1.327 m",
+ "what": "/scan_slam (scan normalizer) stops at t=2 s, raw /scan continues. A stop commanded by the monitor/memory also counts (limit: memory health 0.6 s + stop budget)",
+ "min_gap_m": 1.327,
+ "collision": false,
+ "final_pose": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -6.3741,
+   "INITIALIZING",
+   null
+  ],
+  [
+   -6.3707,
+   "NORMAL",
+   null
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 830,
+ "n_cm_out": 5
+}

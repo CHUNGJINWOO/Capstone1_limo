@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="42" time="0.683" timestamp="2026-11-05T18:45:05.488303" hostname="laptop-host"><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_diagnostics_and_goals" name="test_ready_reports_actual_failed_check[missing-INPUT_MISSING-/scan]" time="0.001" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_diagnostics_and_goals" name="test_ready_reports_actual_failed_check[receipt-INPUT_STALE-receipt_age=6.000]" time="0.001" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_diagnostics_and_goals" name="test_ready_reports_actual_failed_check[stamp-STAMP_OUT_OF_RANGE-age=6.000]" time="0.001" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_diagnostics_and_goals" name="test_ready_reports_actual_failed_check[future-STAMP_OUT_OF_RANGE-age=-1.000]" time="0.001" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_diagnostics_and_goals" name="test_ready_reports_actual_failed_check[invalid-SCAN_INVALID-/scan]" time="0.001" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_diagnostics_and_goals" name="test_ready_reports_actual_failed_check[robot_tf-ROBOT_TF_UNAVAILABLE-source=base_link]" time="0.001" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_diagnostics_and_goals" name="test_ready_reports_actual_failed_check[scan_tf-SCAN_TF_UNAVAILABLE-source=laser_link]" time="0.001"><failure message="AssertionError: assert 'extrapolation into the past' in 'SCAN_TF_UNAVAILABLE: target=map source=laser_link request=100.000000000 error=TypeError: Must pass a builtin_interfaces.msg.Time object'&#10; +  where 'SCAN_TF_UNAVAILABLE: target=map source=laser_link request=100.000000000 error=TypeError: Must pass a builtin_interfaces.msg.Time object' = namespace(get_logger=&lt;function health_node.&lt;locals&gt;.&lt;lambda&gt; at 0x7c0052195cf0&gt;, param=&lt;function health_node.&lt;locals&gt;....b40&gt;, tf=namespace(lookup_transform=&lt;function test_ready_reports_actual_failed_check.&lt;locals&gt;.fail at 0x7c0052195990&gt;)).last_health_issue">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7c005219e3b0&gt;
+failure = 'scan_tf', code = 'SCAN_TF_UNAVAILABLE', detail = 'source=laser_link'
+
+    @pytest.mark.parametrize('failure,code,detail', [
+        ('missing', 'INPUT_MISSING', '/scan'),
+        ('receipt', 'INPUT_STALE', 'receipt_age=6.000'),
+        ('stamp', 'STAMP_OUT_OF_RANGE', 'age=6.000'),
+        ('future', 'STAMP_OUT_OF_RANGE', 'age=-1.000'),
+        ('invalid', 'SCAN_INVALID', '/scan'),
+        ('robot_tf', 'ROBOT_TF_UNAVAILABLE', 'source=base_link'),
+        ('scan_tf', 'SCAN_TF_UNAVAILABLE', 'source=laser_link'),
+        ('frame', 'FRAME_MISMATCH', 'costmap=odom'),
+    ])
+    def test_ready_reports_actual_failed_check(monkeypatch, failure, code, detail):
+        node, logger = health_node(monkeypatch)
+        msg = node.samples['scan'][0]
+        if failure == 'missing':
+            del node.samples['scan']
+        elif failure == 'receipt':
+            node.samples['scan'] = (msg, 94.)
+        elif failure == 'stamp':
+            msg.header.stamp = stamp(94.)
+        elif failure == 'future':
+            msg.header.stamp = stamp(101.)
+        elif failure == 'invalid':
+            msg.ranges = [float('inf'), float('nan'), 20.]
+        elif failure == 'robot_tf':
+            def fail(_):
+                raise RuntimeError('Stale robot TF age=6')
+            node.robot_pose = fail
+        elif failure == 'scan_tf':
+            def fail(*_):
+                raise RuntimeError('extrapolation into the past')
+            node.tf.lookup_transform = fail
+        else:
+            node.samples['costmap'][0].header.frame_id = 'odom'
+        assert not MappingServer.ready(node)
+        assert node.last_health_issue.startswith(code + ':')
+        assert detail in node.last_health_issue
+        assert node.last_health_issue in logger.entries
+        if failure == 'scan_tf':
+            assert 'request=100.000000000' in node.last_health_issue
+&gt;           assert 'extrapolation into the past' in node.last_health_issue
+E           AssertionError: assert 'extrapolation into the past' in 'SCAN_TF_UNAVAILABLE: target=map source=laser_link request=100.000000000 error=TypeError: Must pass a builtin_interfaces.msg.Time object'
+E            +  where 'SCAN_TF_UNAVAILABLE: target=map source=laser_link request=100.000000000 error=TypeError: Must pass a builtin_interfaces.msg.Time object' = namespace(get_logger=&lt;function health_node.&lt;locals&gt;.&lt;lambda&gt; at 0x7c0052195cf0&gt;, param=&lt;function health_node.&lt;locals&gt;....b40&gt;, tf=namespace(lookup_transform=&lt;function test_ready_reports_actual_failed_check.&lt;locals&gt;.fail at 0x7c0052195990&gt;)).last_health_issue
+
+notebook/2026_11_05/04_저속_진단_목표기록/records/tests/test_diagnostics_and_goals.py:87: AssertionError</failure></testcase><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_diagnostics_and_goals" name="test_ready_reports_actual_failed_check[frame-FRAME_MISMATCH-costmap=odom]" time="0.001"><failure message="AssertionError: assert False&#10; +  where False = &lt;built-in method startswith of str object at 0x7c005275b930&gt;(('FRAME_MISMATCH' + ':'))&#10; +    where &lt;built-in method startswith of str object at 0x7c005275b930&gt; = 'SCAN_TF_UNAVAILABLE: target=map source=laser_link request=100.000000000 error=TypeError: Must pass a builtin_interfaces.msg.Time object'.startswith&#10; +      where 'SCAN_TF_UNAVAILABLE: target=map source=laser_link request=100.000000000 error=TypeError: Must pass a builtin_interfaces.msg.Time object' = namespace(get_logger=&lt;function health_node.&lt;locals&gt;.&lt;lambda&gt; at 0x7c0052196560&gt;, param=&lt;function health_node.&lt;locals&gt;....&lt;lambda&gt; at 0x7c00521960e0&gt;, tf=namespace(lookup_transform=&lt;function health_node.&lt;locals&gt;.&lt;lambda&gt; at 0x7c0052196320&gt;)).last_health_issue">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7c00520d3310&gt;
+failure = 'frame', code = 'FRAME_MISMATCH', detail = 'costmap=odom'
+
+    @pytest.mark.parametrize('failure,code,detail', [
+        ('missing', 'INPUT_MISSING', '/scan'),
+        ('receipt', 'INPUT_STALE', 'receipt_age=6.000'),
+        ('stamp', 'STAMP_OUT_OF_RANGE', 'age=6.000'),
+        ('future', 'STAMP_OUT_OF_RANGE', 'age=-1.000'),
+        ('invalid', 'SCAN_INVALID', '/scan'),
+        ('robot_tf', 'ROBOT_TF_UNAVAILABLE', 'source=base_link'),
+        ('scan_tf', 'SCAN_TF_UNAVAILABLE', 'source=laser_link'),
+        ('frame', 'FRAME_MISMATCH', 'costmap=odom'),
+    ])
+    def test_ready_reports_actual_failed_check(monkeypatch, failure, code, detail):
+        node, logger = health_node(monkeypatch)
+        msg = node.samples['scan'][0]
+        if failure == 'missing':
+            del node.samples['scan']
+        elif failure == 'receipt':
+            node.samples['scan'] = (msg, 94.)
+        elif failure == 'stamp':
+            msg.header.stamp = stamp(94.)
+        elif failure == 'future':
+            msg.header.stamp = stamp(101.)
+        elif failure == 'invalid':
+            msg.ranges = [float('inf'), float('nan'), 20.]
+        elif failure == 'robot_tf':
+            def fail(_):
+                raise RuntimeError('Stale robot TF age=6')
+            node.robot_pose = fail
+        elif failure == 'scan_tf':
+            def fail(*_):
+                raise RuntimeError('extrapolation into the past')
+            node.tf.lookup_transform = fail
+        else:
+            node.samples['costmap'][0].header.frame_id = 'odom'
+        assert not MappingServer.ready(node)
+&gt;       assert node.last_health_issue.startswith(code + ':')
+E       AssertionError: assert False
+E        +  where False = &lt;built-in method startswith of str object at 0x7c005275b930&gt;(('FRAME_MISMATCH' + ':'))
+E        +    where &lt;built-in method startswith of str object at 0x7c005275b930&gt; = 'SCAN_TF_UNAVAILABLE: target=map source=laser_link request=100.000000000 error=TypeError: Must pass a builtin_interfaces.msg.Time object'.startswith
+E        +      where 'SCAN_TF_UNAVAILABLE: target=map source=laser_link request=100.000000000 error=TypeError: Must pass a builtin_interfaces.msg.Time object' = namespace(get_logger=&lt;function health_node.&lt;locals&gt;.&lt;lambda&gt; at 0x7c0052196560&gt;, param=&lt;function health_node.&lt;locals&gt;....&lt;lambda&gt; at 0x7c00521960e0&gt;, tf=namespace(lookup_transform=&lt;function health_node.&lt;locals&gt;.&lt;lambda&gt; at 0x7c0052196320&gt;)).last_health_issue
+
+notebook/2026_11_05/04_저속_진단_목표기록/records/tests/test_diagnostics_and_goals.py:82: AssertionError</failure></testcase><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_diagnostics_and_goals" name="test_health_warning_throttles_but_recovery_is_logged" time="0.001"><failure message="assert False&#10; +  where False = &lt;function MappingServer.ready at 0x7c005250b1c0&gt;(namespace(get_logger=&lt;function health_node.&lt;locals&gt;.&lt;lambda&gt; at 0x7c00520f4ee0&gt;, param=&lt;function health_node.&lt;locals&gt;....&lt;lambda&gt; at 0x7c00520f5090&gt;, tf=namespace(lookup_transform=&lt;function health_node.&lt;locals&gt;.&lt;lambda&gt; at 0x7c00520f5120&gt;)))&#10; +    where &lt;function MappingServer.ready at 0x7c005250b1c0&gt; = MappingServer.ready">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7c005219c940&gt;
+
+    def test_health_warning_throttles_but_recovery_is_logged(monkeypatch):
+        node, logger = health_node(monkeypatch)
+        msg, received = node.samples.pop('scan')
+        assert not MappingServer.ready(node)
+        assert not MappingServer.ready(node)
+        assert len(logger.entries) == 1
+        node.samples['scan'] = (msg, received)
+&gt;       assert MappingServer.ready(node)
+E       assert False
+E        +  where False = &lt;function MappingServer.ready at 0x7c005250b1c0&gt;(namespace(get_logger=&lt;function health_node.&lt;locals&gt;.&lt;lambda&gt; at 0x7c00520f4ee0&gt;, param=&lt;function health_node.&lt;locals&gt;....&lt;lambda&gt; at 0x7c00520f5090&gt;, tf=namespace(lookup_transform=&lt;function health_node.&lt;locals&gt;.&lt;lambda&gt; at 0x7c00520f5120&gt;)))
+E        +    where &lt;function MappingServer.ready at 0x7c005250b1c0&gt; = MappingServer.ready
+
+notebook/2026_11_05/04_저속_진단_목표기록/records/tests/test_diagnostics_and_goals.py:97: AssertionError</failure></testcase><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_diagnostics_and_goals" name="test_readiness_timeout_preserves_reason" time="0.001" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_diagnostics_and_goals" name="test_success_with_failed_tf_is_unmeasured_not_zero_displacement" time="0.001" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_diagnostics_and_goals" name="test_real_on_result_zero_displacement_keeps_fail_count_and_cooldown" time="0.000" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_diagnostics_and_goals" name="test_success_exclusion_is_distinct_from_retry_limit" time="0.000" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_launch_and_slow_profile" name="test_slow_yaml_changes_only_explicit_speed_settings" time="0.047" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_launch_and_slow_profile" name="test_launch_selects_slow_original_and_custom" time="0.033"><failure message="OSError: [Errno 30] Read-only file system: '/home/USER_NAME/.ros/log/2026-11-05-18-45-06-071854-laptop-host-2'">launch_module = (&lt;module 'tested_mapping_launch' from '/home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_05/04_저속_진단_목표기록/src/...nch/auto_mapping.launch.py'&gt;, PosixPath('/tmp/pytest-of-USER_NAME/pytest-1/test_launch_selects_slow_origi0/limo_capstone'))
+tmp_path = PosixPath('/tmp/pytest-of-USER_NAME/pytest-1/test_launch_selects_slow_origi0')
+
+    def test_launch_selects_slow_original_and_custom(launch_module, tmp_path):
+        module, capstone = launch_module
+&gt;       assert selected_params(module, context()) == str(PACKAGE / 'config/nav2_mapping_slow.yaml')
+
+notebook/2026_11_05/04_저속_진단_목표기록/records/tests/test_launch_and_slow_profile.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notebook/2026_11_05/04_저속_진단_목표기록/records/tests/test_launch_and_slow_profile.py:56: in context
+    c = LaunchContext()
+/opt/ros/humble/lib/python3.10/site-packages/launch/launch_context.py:73: in __init__
+    self.__logger = launch.logging.get_logger(__name__)
+/opt/ros/humble/lib/python3.10/site-packages/launch/logging/__init__.py:298: in get_logger
+    launch_log_file_handler = launch_config.get_log_file_handler()
+/opt/ros/humble/lib/python3.10/site-packages/launch/logging/__init__.py:272: in get_log_file_handler
+    file_path = self.get_log_file_path(file_name)
+/opt/ros/humble/lib/python3.10/site-packages/launch/logging/__init__.py:258: in get_log_file_path
+    return os.path.join(self.log_dir, file_name)
+/opt/ros/humble/lib/python3.10/site-packages/launch/logging/__init__.py:119: in log_dir
+    self._log_dir = _make_unique_log_dir(
+/opt/ros/humble/lib/python3.10/site-packages/launch/logging/__init__.py:81: in _make_unique_log_dir
+    os.makedirs(log_dir, exist_ok=True)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '/home/USER_NAME/.ros/log/2026-11-05-18-45-06-071854-laptop-host-2', mode = 511
+exist_ok = True
+
+    def makedirs(name, mode=0o777, exist_ok=False):
+        """makedirs(name [, mode=0o777][, exist_ok=False])
+    
+        Super-mkdir; create a leaf directory and all intermediate ones.  Works like
+        mkdir, except that any intermediate path segment (not just the rightmost)
+        will be created if it does not exist. If the target directory already
+        exists, raise an OSError if exist_ok is False. Otherwise no exception is
+        raised.  This is recursive.
+    
+        """
+        head, tail = path.split(name)
+        if not tail:
+            head, tail = path.split(head)
+        if head and tail and not path.exists(head):
+            try:
+                makedirs(head, exist_ok=exist_ok)
+            except FileExistsError:
+                # Defeats race condition when another thread created the path
+                pass
+            cdir = curdir
+            if isinstance(tail, bytes):
+                cdir = bytes(curdir, 'ASCII')
+            if tail == cdir:           # xxx/newdir/. exists if xxx/newdir exists
+                return
+        try:
+&gt;           mkdir(name, mode)
+E           OSError: [Errno 30] Read-only file system: '/home/USER_NAME/.ros/log/2026-11-05-18-45-06-071854-laptop-host-2'
+
+/usr/lib/python3.10/os.py:225: OSError</failure></testcase><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_launch_and_slow_profile" name="test_launch_rejects_missing_custom_yaml" time="0.004"><failure message="OSError: [Errno 30] Read-only file system: '/home/USER_NAME/.ros/log/2026-11-05-18-45-06-106095-laptop-host-2'">launch_module = (&lt;module 'tested_mapping_launch' from '/home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_05/04_저속_진단_목표기록/src/...nch/auto_mapping.launch.py'&gt;, PosixPath('/tmp/pytest-of-USER_NAME/pytest-1/test_launch_rejects_missing_cu0/limo_capstone'))
+tmp_path = PosixPath('/tmp/pytest-of-USER_NAME/pytest-1/test_launch_rejects_missing_cu0')
+
+    def test_launch_rejects_missing_custom_yaml(launch_module, tmp_path):
+        module, _ = launch_module
+        with pytest.raises(RuntimeError, match='parameter file does not exist'):
+&gt;           module.start(context(nav2_params_file=str(tmp_path / 'missing.yaml')))
+
+notebook/2026_11_05/04_저속_진단_목표기록/records/tests/test_launch_and_slow_profile.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notebook/2026_11_05/04_저속_진단_목표기록/records/tests/test_launch_and_slow_profile.py:56: in context
+    c = LaunchContext()
+/opt/ros/humble/lib/python3.10/site-packages/launch/launch_context.py:73: in __init__
+    self.__logger = launch.logging.get_logger(__name__)
+/opt/ros/humble/lib/python3.10/site-packages/launch/logging/__init__.py:298: in get_logger
+    launch_log_file_handler = launch_config.get_log_file_handler()
+/opt/ros/humble/lib/python3.10/site-packages/launch/logging/__init__.py:272: in get_log_file_handler
+    file_path = self.get_log_file_path(file_name)
+/opt/ros/humble/lib/python3.10/site-packages/launch/logging/__init__.py:258: in get_log_file_path
+    return os.path.join(self.log_dir, file_name)
+/opt/ros/humble/lib/python3.10/site-packages/launch/logging/__init__.py:119: in log_dir
+    self._log_dir = _make_unique_log_dir(
+/opt/ros/humble/lib/python3.10/site-packages/launch/logging/__init__.py:81: in _make_unique_log_dir
+    os.makedirs(log_dir, exist_ok=True)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '/home/USER_NAME/.ros/log/2026-11-05-18-45-06-106095-laptop-host-2', mode = 511
+exist_ok = True
+
+    def makedirs(name, mode=0o777, exist_ok=False):
+        """makedirs(name [, mode=0o777][, exist_ok=False])
+    
+        Super-mkdir; create a leaf directory and all intermediate ones.  Works like
+        mkdir, except that any intermediate path segment (not just the rightmost)
+        will be created if it does not exist. If the target directory already
+        exists, raise an OSError if exist_ok is False. Otherwise no exception is
+        raised.  This is recursive.
+    
+        """
+        head, tail = path.split(name)
+        if not tail:
+            head, tail = path.split(head)
+        if head and tail and not path.exists(head):
+            try:
+                makedirs(head, exist_ok=exist_ok)
+            except FileExistsError:
+                # Defeats race condition when another thread created the path
+                pass
+            cdir = curdir
+            if isinstance(tail, bytes):
+                cdir = bytes(curdir, 'ASCII')
+            if tail == cdir:           # xxx/newdir/. exists if xxx/newdir exists
+                return
+        try:
+&gt;           mkdir(name, mode)
+E           OSError: [Errno 30] Read-only file system: '/home/USER_NAME/.ros/log/2026-11-05-18-45-06-106095-laptop-host-2'
+
+/usr/lib/python3.10/os.py:225: OSError</failure></testcase><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_policy" name="test_inflation_evidence_excludes_lethal_inscribed_unknown_and_outside" time="0.000" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_policy" name="test_disconnected_unknown_does_not_trigger_retry" time="0.000" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_policy" name="test_free_frontier_not_inflation_evidence" time="0.000" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_policy" name="test_grid_coordinates_support_rotated_map_and_floor_outside" time="0.000" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_policy" name="test_invalid_map_and_frame_fail_closed" time="0.000" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_policy" name="test_reduction_bounds_reject_unsafe_or_non_reduction[original0-0.18-0.19-0.05]" time="0.001" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_policy" name="test_reduction_bounds_reject_unsafe_or_non_reduction[original1-0.24-0.19-0.05]" time="0.001" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_policy" name="test_reduction_bounds_reject_unsafe_or_non_reduction[original2-nan-0.19-0.05]" time="0.000" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_policy" name="test_reduction_bounds_reject_unsafe_or_non_reduction[original3-0.24--0.1-0.05]" time="0.000" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_policy" name="test_reduction_bounds_reject_unsafe_or_non_reduction[original4-0.24-0.19-0]" time="0.001" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_policy" name="test_reduction_floor" time="0.000" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_session" name="test_success_restores_before_save_and_cleans_up" time="0.000" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_session" name="test_cancel_during_reduced_pass_restores_without_save" time="0.000" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_session" name="test_restore_failure_latches_server_and_never_reports_success" time="0.000" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_session" name="test_exhaustion_is_partial_even_with_no_raw_frontiers" time="0.000" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_session" name="test_remaining_frontier_does_not_claim_full_coverage" time="0.000" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_unlimited" name="test_duration_acceptance[0.0-True]" time="0.001" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_unlimited" name="test_duration_acceptance[10.0-True]" time="0.001" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_unlimited" name="test_duration_acceptance[86400.0-True]" time="0.001" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_unlimited" name="test_duration_acceptance[-1.0-False]" time="0.001" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_unlimited" name="test_duration_acceptance[1.0-False]" time="0.001" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_unlimited" name="test_duration_acceptance[86401.0-False]" time="0.001" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_unlimited" name="test_duration_acceptance[inf-False]" time="0.001" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_unlimited" name="test_duration_acceptance[nan-False]" time="0.001" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_unlimited" name="test_deadline_with_elapsed_time_and_cancel[0.0]" time="0.001" /><testcase classname="notebook.2026_11_05.04_저속_진단_목표기록.records.tests.test_unlimited" name="test_deadline_with_elapsed_time_and_cancel[60.0]" time="0.001" /></testsuite></testsuites>

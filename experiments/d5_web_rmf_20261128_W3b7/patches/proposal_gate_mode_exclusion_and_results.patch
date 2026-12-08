@@ -1,0 +1,32 @@
+--- a/candidate/gate/goal_gate_core.py
++++ b/candidate/gate/goal_gate_core.py
+@@ -415,6 +415,8 @@
+                 return [('event', {'type': 'mapping_rejected', 'op': op, 'code': 'NOT_PAUSED'})]
+             if self.state == CANCEL_UNCONFIRMED:
+                 return [('event', {'type': 'mapping_rejected', 'op': op, 'code': 'CANCEL_UNCONFIRMED'})]
++            if self.goal is not None and self.goal.req.source != 'frontier':
++                return [('event', {'type': 'mapping_rejected', 'op': op, 'code': 'NAVIGATION_GOAL_ACTIVE'})]
+             self.mapping = 'RUNNING'
+             return [('explore', True), ('event', {'type': 'mapping', 'state': self.mapping})]
+         if op in ('pause', 'stop'):
+@@ -455,6 +457,9 @@
+             return self._reject(req.request_id, 'CANCEL_UNCONFIRMED')
+         if self.foreign:
+             return self._reject(req.request_id, 'FOREIGN_NAV_GOAL_ACTIVE')
++        # 맵핑과 항법은 동시에 켜지지 않는다: 운영자·안내 목표는 맵핑이 IDLE/STOPPED일 때만 받는다(PAUSED도 세션이 열려 있다).
++        if req.source != 'frontier' and self.mapping not in ('IDLE', 'STOPPED'):
++            return self._reject(req.request_id, 'MAPPING_ACTIVE:' + self.mapping)
+         if req.source == 'frontier':
+             if self.mapping != 'RUNNING':
+                 return self._reject(req.request_id, 'MAPPING_NOT_RUNNING')
+@@ -653,7 +658,9 @@
+         if self.foreign:
+             blocks.append('FOREIGN_NAV_GOAL_ACTIVE')
+         es = c.get('edge_session') or [None, None]
+-        return {'state': self.state, 'mapping': self.mapping, 'armed': self.arm is not None,
++        # 최근 요청의 판정. Agent가 결과 토픽을 놓친 경우(재시작 등)에도 요청 ID로 종료 증거를 확인할 수 있게 한다.
++        recent = [{'request_id': rid, 'outcome': v['outcome'], 'code': v['code']} for rid, v in list(self.requests.items())[-20:]]
++        return {'recent_results': recent, 'state': self.state, 'mapping': self.mapping, 'armed': self.arm is not None,
+                 'arm_id': self.arm.arm_id if self.arm else None, 'arm_pending': self.arm_pending is not None,
+                 'block_reasons': blocks, 'drive_authority': self.authority()['authorize'],
+                 'central_session': c.get('session'),

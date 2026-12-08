@@ -1,0 +1,178 @@
+{
+ "checks": [
+  {
+   "name": "boot_unapproved",
+   "ok": true,
+   "detail": "state=0 approved=False boot_id=3374622936290910951"
+  },
+  {
+   "name": "no_session_no_output",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "open_and_arm",
+   "ok": true,
+   "detail": "state=2"
+  },
+  {
+   "name": "armed_but_unapproved_no_output",
+   "ok": true,
+   "detail": "nonzero 0 expected before ApproveDrive"
+  },
+  {
+   "name": "unregistered_issuer_rejected",
+   "ok": true,
+   "detail": "ISSUER_NOT_ALLOWED"
+  },
+  {
+   "name": "registered_issuer_accepted",
+   "ok": true,
+   "detail": "APPROVED"
+  },
+  {
+   "name": "approved_drives",
+   "ok": true,
+   "detail": "nonzero_out=152"
+  },
+  {
+   "name": "older_approval_epoch_rejected",
+   "ok": true,
+   "detail": "APPROVAL_REPLAY"
+  },
+  {
+   "name": "wrong_boot_id_rejected",
+   "ok": true,
+   "detail": "BOOT_MISMATCH"
+  },
+  {
+   "name": "wrong_fault_epoch_rejected",
+   "ok": true,
+   "detail": "STALE_FAULT_EPOCH"
+  },
+  {
+   "name": "stale_injections_never_executed",
+   "ok": true,
+   "detail": "output rows with injected wz=0.4: 0 (0 이어야 함)"
+  },
+  {
+   "name": "outage2s_was_driving_before_down",
+   "ok": true,
+   "detail": "nonzero rows in the 1 s before down = 50"
+  },
+  {
+   "name": "outage2s_edge_stops_within_1s",
+   "ok": true,
+   "detail": "last nonzero output 200 ms after link down"
+  },
+  {
+   "name": "outage2s_no_auto_resume_same_session",
+   "ok": true,
+   "detail": "state=5 reason='LINK_LOST' nonzero_after_up=0"
+  },
+  {
+   "name": "after_outage2s_new_session_and_approval_resumes",
+   "ok": true,
+   "detail": "open=SESSION_OPENED approve=APPROVED"
+  },
+  {
+   "name": "outage8s_latched",
+   "ok": true,
+   "detail": "state=5 reason='LINK_LOST' cause=1"
+  },
+  {
+   "name": "outage8s_open_session_rejected_until_local_reset",
+   "ok": true,
+   "detail": "LATCHED_RESET_REQUIRED"
+  },
+  {
+   "name": "outage8s_no_motion_after_recovery",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "after_local_reset_and_approval_resumes",
+   "ok": true,
+   "detail": "open=SESSION_OPENED approve=APPROVED"
+  },
+  {
+   "name": "central_kill_precondition_driving_before_kill",
+   "ok": true,
+   "detail": "nonzero rows 0.5 s before kill=17"
+  },
+  {
+   "name": "central_kill_edge_stops",
+   "ok": true,
+   "detail": "last nonzero output 0 ms after SIGKILL of the sender (0 = already stopped → 무효, 아래 선행 검사 확인)"
+  },
+  {
+   "name": "central_kill_no_motion_afterwards",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "precondition_session_armed_and_approved_before_sensor_stop",
+   "ok": true,
+   "detail": "state=3 approved=True (하트비트가 승인 직후 한 주기 늦을 수 있어 1 s 주행 뒤에 판정; run02 에서는 이 판정 시점이 승인 직후라 FAIL 로 기록됨 — 시험 설계 오류, 기록 보존)"
+  },
+  {
+   "name": "sensor_stop_precondition_driving_before_stop",
+   "ok": true,
+   "detail": "nonzero rows 0.5 s before = 25"
+  },
+  {
+   "name": "sensor_stop_edge_stops",
+   "ok": true,
+   "detail": "last nonzero output 330 ms after sensors off; state=4 reason='LOCAL_INPUT_STALE'"
+  },
+  {
+   "name": "sensor_stop_revokes_approval",
+   "ok": true,
+   "detail": "approved=False"
+  },
+  {
+   "name": "sensor_recovery_does_not_restore_motion",
+   "ok": true,
+   "detail": "sensors back, no new approval → no motion"
+  },
+  {
+   "name": "edge_restart_new_boot_id",
+   "ok": true,
+   "detail": "3374622936290910951 -> 12119913593936848185"
+  },
+  {
+   "name": "edge_restart_old_session_commands_rejected",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "edge_restart_old_boot_approval_rejected",
+   "ok": true,
+   "detail": "BOOT_MISMATCH"
+  },
+  {
+   "name": "edge_restart_new_session_approval_resumes",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "timings": {
+  "cmd_to_out_ms": 7.9,
+  "same_epoch_response": [
+   true,
+   "ALREADY_APPROVED"
+  ],
+  "injection_decisions": {
+   "old_session": "ACCEPTED",
+   "old_generation": "ACCEPTED",
+   "duplicate_or_old_seq": "ACCEPTED",
+   "stale_token": "ACCEPTED"
+  },
+  "down_t": 1795837346.8217423,
+  "stop_after_down_ms": 200,
+  "outage2s_nonzero_rows_before_down": 50,
+  "central_kill_stop_ms": 0,
+  "sensor_stop_ms": 330,
+  "sensor_stop_nonzero_before": 25
+ }
+}

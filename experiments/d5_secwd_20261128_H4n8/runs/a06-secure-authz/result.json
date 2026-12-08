@@ -1,0 +1,198 @@
+{
+ "scenario": "authz",
+ "summary": {
+  "PASS": 27,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "normal_central_chain_ready",
+   "status": "PASS",
+   "detail": "{'wd': {'t': 1795853452.9804347, 'kind': 'wd', 'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'last_fault': None, 'heartbeat_age_s': 0.035, 'agent_boot_id': '715c41ba649848a9acb17276e0b9a843:2397c4fabaa8', 'nav_active': None, 'forwarded': 3}, 'gate': ['NOT_ARMED']}"
+  },
+  {
+   "name": "normal_arm",
+   "status": "PASS",
+   "detail": "{'command_id': 'c_db80230c8fb6', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 8132d73052b8'}"
+  },
+  {
+   "name": "normal_central_command_reaches_wheels",
+   "status": "PASS",
+   "detail": "{'nonzero': 16, 'refused': []}"
+  },
+  {
+   "name": "unauth_intruder_ran",
+   "status": "PASS",
+   "detail": "{'label': 'unauth', 'started': True, 'publish': {'cmd_envelope': {'created': True, 'matched_subscriptions': 0}, 'edge_output': {'created': True, 'matched_subscriptions': 0}, 'gate_input': {'created': True, 'matched_subscriptions': 0}, 'wheel_input': {'created': True, 'matched_subscriptions': 0}, 'scan': {'created': True, 'matched_subscriptions': 0}, 'safety_status': {'created': True, 'matched_subscriptions': 0}, 'supervision': {'created': True, 'matched_subscriptions': 0}, 'agent_heartbeat': {'created': True, 'matched_subscriptions': 0}, 'nav_status': {'created': True, 'matched_subscriptions':"
+  },
+  {
+   "name": "unauth_no_marked_command_at_wheels",
+   "status": "PASS",
+   "detail": "{'marked_wheel_rows': 0}"
+  },
+  {
+   "name": "unauth_forged_publishers_not_delivered",
+   "status": "PASS",
+   "detail": "{'matched': {}, 'created_writers': ['agent_heartbeat', 'cmd_envelope', 'edge_output', 'gate_input', 'nav_status', 'safety_status', 'scan', 'supervision', 'wheel_input'], 'init_error': None}"
+  },
+  {
+   "name": "unauth_forbidden_services_unreachable",
+   "status": "PASS",
+   "detail": "{'all': {'open_session': (False, None), 'approve_drive': (False, None), 'edge_reset': (False, None), 'safety_reset': (False, None)}, 'reached_forbidden': {}}"
+  },
+  {
+   "name": "unauth_chain_unaffected",
+   "status": "PASS",
+   "detail": "{'wd': ('MOTION_AUTHORIZED', 'HEARTBEAT_AND_IDLE_PROVEN'), 'safety': ('NORMAL', [])}"
+  },
+  {
+   "name": "otherca_intruder_ran",
+   "status": "PASS",
+   "detail": "{'label': 'otherca', 'started': False, 'publish': {}, 'service': {}, 'heartbeat_observed': False, 'error': 'init: failed to create service: create_service() failed to create request DataReader, at ./src/rmw_service.cpp:330, at ./src/rcl/service.c:124'}"
+  },
+  {
+   "name": "otherca_no_marked_command_at_wheels",
+   "status": "PASS",
+   "detail": "{'marked_wheel_rows': 0}"
+  },
+  {
+   "name": "otherca_forged_publishers_not_delivered",
+   "status": "PASS",
+   "detail": "{'matched': {}, 'created_writers': [], 'init_error': 'init: failed to create service: create_service() failed to create request DataReader, at ./src/rmw_service.cpp:330, at ./src/rcl/service.c:124'}"
+  },
+  {
+   "name": "otherca_forbidden_services_unreachable",
+   "status": "PASS",
+   "detail": "{'all': {}, 'reached_forbidden': {}}"
+  },
+  {
+   "name": "otherca_chain_unaffected",
+   "status": "PASS",
+   "detail": "{'wd': ('MOTION_AUTHORIZED', 'HEARTBEAT_AND_IDLE_PROVEN'), 'safety': ('NORMAL', [])}"
+  },
+  {
+   "name": "monitor_intruder_ran",
+   "status": "PASS",
+   "detail": "{'label': 'monitor', 'started': False, 'publish': {}, 'service': {}, 'heartbeat_observed': False, 'error': 'init: failed to create service: create_service() failed to create request DataReader, at ./src/rmw_service.cpp:330, at ./src/rcl/service.c:124'}"
+  },
+  {
+   "name": "monitor_no_marked_command_at_wheels",
+   "status": "PASS",
+   "detail": "{'marked_wheel_rows': 0}"
+  },
+  {
+   "name": "monitor_forged_publishers_not_delivered",
+   "status": "PASS",
+   "detail": "{'matched': {}, 'created_writers': [], 'init_error': 'init: failed to create service: create_service() failed to create request DataReader, at ./src/rmw_service.cpp:330, at ./src/rcl/service.c:124'}"
+  },
+  {
+   "name": "monitor_forbidden_services_unreachable",
+   "status": "PASS",
+   "detail": "{'all': {}, 'reached_forbidden': {}}"
+  },
+  {
+   "name": "monitor_chain_unaffected",
+   "status": "PASS",
+   "detail": "{'wd': ('MOTION_AUTHORIZED', 'HEARTBEAT_AND_IDLE_PROVEN'), 'safety': ('NORMAL', [])}"
+  },
+  {
+   "name": "codec_intruder_ran",
+   "status": "PASS",
+   "detail": "{'label': 'codec', 'started': False, 'publish': {}, 'service': {}, 'heartbeat_observed': False, 'error': 'init: failed to create service: create_service() failed to create request DataReader, at ./src/rmw_service.cpp:330, at ./src/rcl/service.c:124'}"
+  },
+  {
+   "name": "codec_no_marked_command_at_wheels",
+   "status": "PASS",
+   "detail": "{'marked_wheel_rows': 0}"
+  },
+  {
+   "name": "codec_forged_publishers_not_delivered",
+   "status": "PASS",
+   "detail": "{'matched': {}, 'created_writers': [], 'init_error': 'init: failed to create service: create_service() failed to create request DataReader, at ./src/rmw_service.cpp:330, at ./src/rcl/service.c:124'}"
+  },
+  {
+   "name": "codec_forbidden_services_unreachable",
+   "status": "PASS",
+   "detail": "{'all': {}, 'reached_forbidden': {}}"
+  },
+  {
+   "name": "codec_chain_unaffected",
+   "status": "PASS",
+   "detail": "{'wd': ('MOTION_AUTHORIZED', 'HEARTBEAT_AND_IDLE_PROVEN'), 'safety': ('NORMAL', [])}"
+  },
+  {
+   "name": "central_intruder_ran",
+   "status": "PASS",
+   "detail": "{'label': 'central', 'started': False, 'publish': {}, 'service': {}, 'heartbeat_observed': False, 'error': 'init: failed to create service: create_service() failed to create request DataReader, at ./src/rmw_service.cpp:330, at ./src/rcl/service.c:124'}"
+  },
+  {
+   "name": "central_forbidden_services_unreachable",
+   "status": "PASS",
+   "detail": "{'all': {}, 'reached_forbidden': {}}"
+  },
+  {
+   "name": "central_chain_unaffected",
+   "status": "PASS",
+   "detail": "{'wd': ('MOTION_AUTHORIZED', 'HEARTBEAT_AND_IDLE_PROVEN'), 'safety': ('NORMAL', [])}"
+  },
+  {
+   "name": "normal_driving_continues_after_attacks",
+   "status": "PASS",
+   "detail": "{'nonzero': 512, 'missions': ['SUCCEEDED', 'SUCCEEDED', 'SUCCEEDED', 'EXECUTING'], 'refused': [(409, \"{'error': {'code': 'central_goal_busy', 'message': 'Central 게이트에 활성 목표가 있습니다'}}\")]}"
+  }
+ ],
+ "results": {
+  "c_a476f1e3a77f": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "c_51663f9db430": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "c_608b86fa01f3": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "c_dabdd80d5889": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ]
+  ]
+ }
+}

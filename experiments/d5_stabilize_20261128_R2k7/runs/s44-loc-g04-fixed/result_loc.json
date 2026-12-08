@@ -1,0 +1,40 @@
+{
+ "scenario": "loc",
+ "summary": {
+  "PASS": 3,
+  "FAIL": 3
+ },
+ "checks": [
+  {
+   "name": "saved_map_loaded",
+   "status": "PASS",
+   "detail": "{'map_id': 'd5gz-map', 'map_version': 'r9a02ada54f9dab3d', 'live': False, 'content_hash': '62d48a0c2be6af48'}"
+  },
+  {
+   "name": "saved_map_unknown_preserved",
+   "status": "PASS",
+   "detail": "{'unknown': 50460, 'free': 13545, 'occupied': 717}"
+  },
+  {
+   "name": "localization_unconfirmed_before_initial_pose",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'NO_MAP_TF', 'age_s': 1000000000.0, 'pose': None}"
+  },
+  {
+   "name": "goal_rejected_without_localization",
+   "status": "FAIL",
+   "detail": "('NONE', 'None')"
+  },
+  {
+   "name": "initial_pose_gives_unconfirmed_state",
+   "status": "FAIL",
+   "detail": "{'ok': False, 'reason': 'NO_MAP_TF', 'age_s': 1000000000.0, 'pose': None}"
+  },
+  {
+   "name": "localization_confirmed",
+   "status": "FAIL",
+   "detail": "{'ok': False, 'reason': 'NO_MAP_TF', 'age_s': 1000000000.0, 'pose': None}"
+  }
+ ],
+ "results": {}
+}

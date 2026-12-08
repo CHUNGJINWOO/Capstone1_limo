@@ -1,0 +1,56 @@
+{
+  "costmap": {
+    "/local_costmap/costmap": {
+      "frame": "odom",
+      "target_cell_values": [
+        100
+      ],
+      "message_count": 32
+    },
+    "/global_costmap/costmap": {
+      "frame": "map",
+      "target_cell_values": [
+        100
+      ],
+      "message_count": 15
+    }
+  },
+  "plans": [],
+  "image": {
+    "encoding": "32FC1",
+    "width": 320,
+    "height": 240,
+    "frame_id": "depth_camera_link"
+  },
+  "mask": {
+    "frame": "map",
+    "origin": [
+      -3.0,
+      -3.0
+    ],
+    "resolution": 0.05000000074505806,
+    "width": 120,
+    "height": 120,
+    "occupied": 252
+  },
+  "counts": {
+    "/camera/depth_image": 188,
+    "/cliff_detection/sim_observation": 282,
+    "/keepout_filter_mask": 1,
+    "/tf": 3672,
+    "/local_costmap/costmap": 32,
+    "/global_costmap/costmap": 15
+  },
+  "cliff_statuses": [
+    {
+      "state": "UNKNOWN",
+      "reason": "depth_camera_info_or_tf_error",
+      "count": 188
+    },
+    {
+      "state": "UNKNOWN",
+      "reason": "depth_or_tf_not_fresh",
+      "count": 94
+    }
+  ]
+}

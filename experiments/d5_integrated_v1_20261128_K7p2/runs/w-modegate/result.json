@@ -1,0 +1,31 @@
+{
+ "scenario": "modegate",
+ "summary": {
+  "PASS": 2,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "watchdog_process_reports_status",
+   "status": "PASS",
+   "detail": "{'t': 1795875011.3423293, 'kind': 'wd', 'state': 'LOCKED', 'reason': 'NO_HEARTBEAT_YET', 'last_fault': None, 'heartbeat_age_s': None, 'agent_boot_id': None, 'nav_active': None, 'forwarded': 0}"
+  },
+  {
+   "name": "mode_gate_blocks_motion_while_watchdog_alive",
+   "status": "PASS",
+   "detail": "{'mission': (201, \"{'mission_id': 'm_74edf32edd58', 'robot_id': 'limo', 'type': 'navigate_to_pose',\"), 'edge_gate_nonzero': 540, 'watchdog_out_nonzero': 0, 'final_nonzero': 0, 'wd_rows': 60, 'forwarded_max': 0, 'wd_states': ['MOTION_AUTHORIZED']}"
+  }
+ ],
+ "results": {
+  "c_b8872a486055": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ]
+  ]
+ }
+}

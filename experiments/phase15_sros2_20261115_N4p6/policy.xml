@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<policy version="0.2.0"><enclaves>
+  <enclave path="/server"><profiles><profile ns="/" node="mock_server">
+    <actions execute="ALLOW"><action>/test_nav</action></actions>
+  </profile></profiles></enclave>
+  <enclave path="/agent"><profiles><profile ns="/" node="agent_probe">
+    <actions call="ALLOW"><action>/test_nav</action></actions>
+  </profile></profiles></enclave>
+  <enclave path="/other"><profiles><profile ns="/" node="other_probe">
+    <actions call="ALLOW"><action>/test_nav</action></actions>
+  </profile></profiles></enclave>
+  <enclave path="/unauthorized"><profiles><profile ns="/" node="unauthorized_probe">
+    <topics publish="ALLOW" subscribe="ALLOW"><topic>/test_dummy</topic></topics>
+  </profile></profiles></enclave>
+</enclaves></policy>

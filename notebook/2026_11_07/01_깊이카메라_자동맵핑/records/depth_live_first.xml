@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="15.984" timestamp="2026-11-07T17:40:37.149493" hostname="laptop-host"><testcase classname="notebook.2026_11_07.01_깊이카메라_자동맵핑.records.tests.test_depth_transport" name="test_filter_costmap_mark_clear_and_camera_failure_gate" time="15.669"><failure message="AssertionError: Timeout; see /home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_07/01_깊이카메라_자동맵핑/records/live_runs/b5c250bffc">@pytest.mark.skipif(os.environ.get('DEPTH_TRANSPORT_TEST') != '1', reason='isolated ROS sockets required')
+    def test_filter_costmap_mark_clear_and_camera_failure_gate():
+        out = Path(__file__).resolve().parents[1]/'live_runs'/uuid.uuid4().hex[:10]
+        out.mkdir(parents=True)
+        observation = {'physical_camera': False, 'nav2_costmap': True, 'checks': []}
+        fixture = {'local_costmap': {'local_costmap': {'ros__parameters': {'plugins': ['inflation_layer']}}},
+                   'global_costmap': {'global_costmap': {'ros__parameters': {'plugins': ['inflation_layer']}}}}
+        layer = add_camera_layer(fixture, {'min_range': .2, 'max_range': 2.5})[
+            'local_costmap']['local_costmap']['ros__parameters']['depth_camera_layer']
+        params = {'global_frame': 'base_footprint', 'robot_base_frame': 'base_footprint',
+                  'use_sim_time': False, 'rolling_window': True, 'width': 6, 'height': 6,
+                  'resolution': .05, 'robot_radius': .19, 'update_frequency': 10., 'publish_frequency': 10.,
+                  'always_send_full_costmap': True, 'track_unknown_space': False,
+                  'plugins': ['depth_camera_layer'], 'depth_camera_layer': layer}
+        paramfile = out/'costmap.yaml'
+        paramfile.write_text(yaml.safe_dump({'/**': {'ros__parameters': params}}))
+        log = (out/'costmap.log').open('w')
+        proc = subprocess.Popen(['ros2', 'run', 'nav2_costmap_2d', 'nav2_costmap_2d',
+                                 '--ros-args', '--params-file', str(paramfile),
+                                 '-r', '__node:=depth_test_costmap'], stdout=log, stderr=subprocess.STDOUT)
+        rclpy.init(args=['--ros-args', '-p', 'require_depth_ready:=true'])
+        filtering, server, helper = DepthObstacleFilter(), MappingServer(), Node('depth_test_source')
+        # 기본 SLAM/LiDAR 입력만 모의하고 깊이·TF·필터·costmap은 실제 통신한다.
+        server.robot_pose = lambda _: (0., 0.)
+        grid = [None]
+        statuses = []
+        helper.create_subscription(String, '/auto_mapping/depth_status',
+                                   lambda m: statuses.append(json.loads(m.data)), 10)
+        pub = helper.create_publisher(PointCloud2, '/camera/depth/points', qos_profile_sensor_data)
+        broadcaster = StaticTransformBroadcaster(helper)
+        tf = TransformStamped()
+        tf.header.frame_id, tf.child_frame_id = 'base_footprint', 'camera_depth_optical_frame'
+        tf.header.stamp = helper.get_clock().now().to_msg()
+        tf.transform.translation.z = .2
+        tf.transform.rotation.x, tf.transform.rotation.y = -.5, .5
+        tf.transform.rotation.z, tf.transform.rotation.w = -.5, .5
+        broadcaster.sendTransform(tf)
+        points = [[0., 0., 1.], [0., .18, 1.], [0., -.4, 1.]]
+        publish = [True]
+        def send():
+            if publish[0]:
+                header = Header(frame_id='camera_depth_optical_frame', stamp=helper.get_clock().now().to_msg())
+                pub.publish(create_cloud_xyz32(header, points))
+        helper.create_timer(.1, send)
+        executor = MultiThreadedExecutor(num_threads=4)
+        for node in (filtering, server, helper):
+            executor.add_node(node)
+        thread = threading.Thread(target=executor.spin, daemon=True)
+        thread.start()
+    
+        def wait(predicate, seconds=15):
+            end = time.monotonic()+seconds
+            while time.monotonic() &lt; end:
+                if predicate():
+                    return
+                time.sleep(.05)
+            raise AssertionError('Timeout; see '+str(out))
+    
+        def ready():
+            stamp = helper.get_clock().now().to_msg()
+            raw = OccupancyGrid();raw.header.frame_id = 'base_footprint';raw.header.stamp = stamp
+            scan = LaserScan();scan.header = raw.header;scan.range_min = .01;scan.range_max = 10.;scan.ranges = [1.]
+            for key, msg in (('map', raw), ('costmap', raw), ('scan', scan)):
+                server.sample(key, msg)
+            return server.ready()
+    
+        def cell(x, y=0.):
+            g = grid[0]
+            if g is None:
+                return None
+            ix = int((x-g.info.origin.position.x)/g.info.resolution)
+            iy = int((y-g.info.origin.position.y)/g.info.resolution)
+            return g.data[iy*g.info.width+ix] if 0 &lt;= ix &lt; g.info.width and 0 &lt;= iy &lt; g.info.height else None
+    
+        try:
+            services = []
+            def find_service():
+                services[:] = [n for n, types in helper.get_service_names_and_types()
+                               if 'lifecycle_msgs/srv/ChangeState' in types]
+                return len(services) == 1
+            wait(find_service)
+            client = helper.create_client(ChangeState, services[0])
+            wait(client.service_is_ready)
+            for transition in (Transition.TRANSITION_CONFIGURE, Transition.TRANSITION_ACTIVATE):
+                request = ChangeState.Request();request.transition.id = transition
+                future = client.call_async(request)
+                wait(future.done)
+                assert future.result().success
+            topics = []
+            def find_topic():
+                topics[:] = [n for n, types in helper.get_topic_names_and_types()
+                             if 'nav_msgs/msg/OccupancyGrid' in types]
+                return len(topics) == 1
+&gt;           wait(find_topic)
+
+notebook/2026_11_07/01_깊이카메라_자동맵핑/records/tests/test_depth_transport.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+predicate = &lt;function test_filter_costmap_mark_clear_and_camera_failure_gate.&lt;locals&gt;.find_topic at 0x758c7f4a3880&gt;
+seconds = 15
+
+    def wait(predicate, seconds=15):
+        end = time.monotonic()+seconds
+        while time.monotonic() &lt; end:
+            if predicate():
+                return
+            time.sleep(.05)
+&gt;       raise AssertionError('Timeout; see '+str(out))
+E       AssertionError: Timeout; see /home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_07/01_깊이카메라_자동맵핑/records/live_runs/b5c250bffc
+
+notebook/2026_11_07/01_깊이카메라_자동맵핑/records/tests/test_depth_transport.py:86: AssertionError</failure></testcase></testsuite></testsuites>

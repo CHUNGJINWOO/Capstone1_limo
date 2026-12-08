@@ -1,0 +1,3 @@
+$ command -v tegrastats >/dev/null && timeout 3 tegrastats --interval 1000 | head -2 || echo tegrastats_absent
+tegrastats_absent
+[exit 0]

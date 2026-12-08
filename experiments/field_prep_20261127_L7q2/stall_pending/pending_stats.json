@@ -1,0 +1,1744 @@
+{
+ "summary": {
+  "bags_with_status": 23,
+  "total_status_s": 8832.5,
+  "episodes": 186,
+  "dur_percentiles": {
+   "50": 0.1,
+   "90": 0.2,
+   "95": 0.255,
+   "99": 0.409,
+   "100": 0.58
+  },
+  "count_over": {
+   "0.2": 27,
+   "0.3": 9,
+   "0.4": 4,
+   "0.5": 1,
+   "0.75": 0,
+   "1.0": 0,
+   "1.4": 0
+  },
+  "ended": {
+   "NORMAL": 186
+  },
+  "sum5s_percentiles": {
+   "50": 0.279,
+   "95": 0.914,
+   "99": 1.581,
+   "100": 1.681
+  },
+  "count_sum5s_over": {
+   "0.5": 45,
+   "0.75": 22,
+   "1.0": 8,
+   "1.5": 3
+  },
+  "non_normal_end": [],
+  "longest": [
+   {
+    "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag",
+    "dur": 0.58,
+    "next": "NORMAL",
+    "sum5s": 0.8
+   },
+   {
+    "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag",
+    "dur": 0.46,
+    "next": "NORMAL",
+    "sum5s": 0.62
+   },
+   {
+    "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag",
+    "dur": 0.4,
+    "next": "NORMAL",
+    "sum5s": 0.761
+   },
+   {
+    "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag",
+    "dur": 0.4,
+    "next": "NORMAL",
+    "sum5s": 1.582
+   },
+   {
+    "bag": "raw_results/limo_runs/20261119_auto_map_02/rosbag",
+    "dur": 0.399,
+    "next": "NORMAL",
+    "sum5s": 0.399
+   },
+   {
+    "bag": "raw_results/limo_runs/20261119_auto_map_02/rosbag",
+    "dur": 0.34,
+    "next": "NORMAL",
+    "sum5s": 0.34
+   },
+   {
+    "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag",
+    "dur": 0.32,
+    "next": "NORMAL",
+    "sum5s": 0.841
+   },
+   {
+    "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag",
+    "dur": 0.301,
+    "next": "NORMAL",
+    "sum5s": 0.803
+   },
+   {
+    "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag",
+    "dur": 0.301,
+    "next": "NORMAL",
+    "sum5s": 0.502
+   },
+   {
+    "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag",
+    "dur": 0.26,
+    "next": "NORMAL",
+    "sum5s": 0.659
+   },
+   {
+    "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag",
+    "dur": 0.239,
+    "next": "NORMAL",
+    "sum5s": 0.359
+   },
+   {
+    "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag",
+    "dur": 0.239,
+    "next": "NORMAL",
+    "sum5s": 0.918
+   }
+  ]
+ },
+ "per_bag": {
+  "raw_results/limo_runs/20261119_auto_map_01/rosbag": {
+   "duration_s": 78.7,
+   "status_msgs": 591,
+   "status_gap_p50": 0.1,
+   "states": {
+    "INITIALIZING": 13,
+    "NORMAL": 448,
+    "STALL_PENDING": 37,
+    "FAILSAFE_SENSOR_TIMEOUT": 93
+   },
+   "time_source": "gate sim_time",
+   "pending_episodes": 21,
+   "max_pending_s": 0.58,
+   "next_state": {
+    "NORMAL": 21
+   }
+  },
+  "raw_results/limo_runs/20261119_auto_map_02/rosbag": {
+   "duration_s": 98.4,
+   "status_msgs": 641,
+   "status_gap_p50": 0.1,
+   "states": {
+    "NORMAL": 306,
+    "STALL_PENDING": 14,
+    "FAILSAFE_SENSOR_TIMEOUT": 321
+   },
+   "time_source": "gate sim_time",
+   "pending_episodes": 9,
+   "max_pending_s": 0.399,
+   "next_state": {
+    "NORMAL": 9
+   }
+  },
+  "raw_results/limo_runs/20261119_auto_map_03/rosbag": {
+   "duration_s": 100.5,
+   "status_msgs": 952,
+   "status_gap_p50": 0.1,
+   "states": {
+    "INITIALIZING": 222,
+    "FAILSAFE_SENSOR_TIMEOUT": 730
+   },
+   "time_source": "gate sim_time",
+   "pending_episodes": 0,
+   "max_pending_s": 0,
+   "next_state": {}
+  },
+  "raw_results/limo_runs/20261119_auto_map_depth/rosbag": {
+   "duration_s": 503.8,
+   "status_msgs": 5139,
+   "status_gap_p50": 0.1,
+   "states": {
+    "INITIALIZING": 21,
+    "NORMAL": 4991,
+    "STALL_PENDING": 127
+   },
+   "time_source": "gate sim_time",
+   "pending_episodes": 61,
+   "max_pending_s": 0.4,
+   "next_state": {
+    "NORMAL": 61
+   }
+  },
+  "raw_results/limo_runs/20261119_auto_map_full_02/rosbag": {
+   "duration_s": 45.1,
+   "status_msgs": 474,
+   "status_gap_p50": 0.1,
+   "states": {
+    "INITIALIZING": 18,
+    "NORMAL": 397,
+    "STALL_PENDING": 40,
+    "FAILSAFE_SENSOR_TIMEOUT": 19
+   },
+   "time_source": "gate sim_time",
+   "pending_episodes": 21,
+   "max_pending_s": 0.22,
+   "next_state": {
+    "NORMAL": 21
+   }
+  },
+  "raw_results/limo_runs/20261119_auto_map_full_03/rosbag": {
+   "duration_s": 152.8,
+   "status_msgs": 1256,
+   "status_gap_p50": 0.1,
+   "states": {
+    "NORMAL": 1194,
+    "STALL_PENDING": 39,
+    "FAILSAFE_SENSOR_TIMEOUT": 23
+   },
+   "time_source": "gate sim_time",
+   "pending_episodes": 22,
+   "max_pending_s": 0.26,
+   "next_state": {
+    "NORMAL": 22
+   }
+  },
+  "raw_results/limo_runs/20261119_auto_map_resumed/rosbag": {
+   "duration_s": 127.3,
+   "status_msgs": 1319,
+   "status_gap_p50": 0.1,
+   "states": {
+    "INITIALIZING": 6,
+    "NORMAL": 1259,
+    "STALL_PENDING": 54
+   },
+   "time_source": "gate sim_time",
+   "pending_episodes": 26,
+   "max_pending_s": 0.201,
+   "next_state": {
+    "NORMAL": 26
+   }
+  },
+  "raw_results/limo_runs/20261119_locked_verify/rosbag": {
+   "duration_s": 13.1,
+   "status_msgs": 113,
+   "status_gap_p50": 0.1,
+   "states": {
+    "NORMAL": 113
+   },
+   "time_source": "gate sim_time",
+   "pending_episodes": 0,
+   "max_pending_s": 0,
+   "next_state": {}
+  },
+  "robot_originals_20261122/limo-real-auto-mapping__20261113_run_001/bag": {
+   "duration_s": 127.0,
+   "status_msgs": 1271,
+   "status_gap_p50": 0.1,
+   "states": {
+    "NORMAL": 1271
+   },
+   "time_source": "gate sim_time",
+   "pending_episodes": 0,
+   "max_pending_s": 0,
+   "next_state": {}
+  },
+  "robot_originals_20261122/limo-real-auto-mapping__20261113_run_004/bag": {
+   "duration_s": 48.2,
+   "status_msgs": 483,
+   "status_gap_p50": 0.1,
+   "states": {
+    "NORMAL": 483
+   },
+   "time_source": "gate sim_time",
+   "pending_episodes": 0,
+   "max_pending_s": 0,
+   "next_state": {}
+  },
+  "robot_originals_20261122/limo-real-auto-mapping__20261113_run_005/bag": {
+   "duration_s": 10.1,
+   "status_msgs": 102,
+   "status_gap_p50": 0.1,
+   "states": {
+    "NORMAL": 102
+   },
+   "time_source": "gate sim_time",
+   "pending_episodes": 0,
+   "max_pending_s": 0,
+   "next_state": {}
+  },
+  "robot_originals_20261122/limo-real-auto-mapping__20261113_run_006/bag": {
+   "duration_s": 75.4,
+   "status_msgs": 755,
+   "status_gap_p50": 0.1,
+   "states": {
+    "NORMAL": 755
+   },
+   "time_source": "gate sim_time",
+   "pending_episodes": 0,
+   "max_pending_s": 0,
+   "next_state": {}
+  },
+  "robot_originals_20261122/limo-real-auto-mapping__20261113_run_007/bag": {
+   "duration_s": 61.4,
+   "status_msgs": 615,
+   "status_gap_p50": 0.1,
+   "states": {
+    "NORMAL": 615
+   },
+   "time_source": "gate sim_time",
+   "pending_episodes": 0,
+   "max_pending_s": 0,
+   "next_state": {}
+  },
+  "robot_originals_20261122/limo-real-auto-mapping__20261113_run_008/bag": {
+   "duration_s": 469.3,
+   "status_msgs": 4695,
+   "status_gap_p50": 0.1,
+   "states": {
+    "NORMAL": 1309,
+    "FAILSAFE_SENSOR_TIMEOUT": 3386
+   },
+   "time_source": "gate sim_time",
+   "pending_episodes": 0,
+   "max_pending_s": 0,
+   "next_state": {}
+  },
+  "robot_originals_20261122/limo-real-auto-mapping__20261113_run_009/bag": {
+   "duration_s": 409.5,
+   "status_msgs": 4094,
+   "status_gap_p50": 0.1,
+   "states": {
+    "NORMAL": 4093,
+    "FAILSAFE_SENSOR_TIMEOUT": 1
+   },
+   "time_source": "gate sim_time",
+   "pending_episodes": 0,
+   "max_pending_s": 0,
+   "next_state": {}
+  },
+  "robot_originals_20261122/limo-real-auto-mapping__20261113_run_010/bag": {
+   "duration_s": 309.1,
+   "status_msgs": 3096,
+   "status_gap_p50": 0.1,
+   "states": {
+    "NORMAL": 3089,
+    "STALL_PENDING": 2,
+    "FAILSAFE_ICP_DEGRADED": 5
+   },
+   "time_source": "gate sim_time",
+   "pending_episodes": 1,
+   "max_pending_s": 0.061,
+   "next_state": {
+    "NORMAL": 1
+   }
+  },
+  "robot_originals_20261122/limo-real-auto-mapping__20261113_run_011/bag": {
+   "duration_s": 821.6,
+   "status_msgs": 8475,
+   "status_gap_p50": 0.1,
+   "states": {
+    "FAILSAFE_SENSOR_TIMEOUT": 7235,
+    "NORMAL": 1240
+   },
+   "time_source": "gate sim_time",
+   "pending_episodes": 0,
+   "max_pending_s": 0,
+   "next_state": {}
+  },
+  "robot_originals_20261122/limo-real-auto-mapping__20261113_run_012/bag": {
+   "duration_s": 3055.9,
+   "status_msgs": 30600,
+   "status_gap_p50": 0.1,
+   "states": {
+    "NORMAL": 29852,
+    "FAILSAFE_SENSOR_TIMEOUT": 748
+   },
+   "time_source": "gate sim_time",
+   "pending_episodes": 0,
+   "max_pending_s": 0,
+   "next_state": {}
+  },
+  "robot_originals_20261122/limo-real-auto-mapping__20261113_run_016/bag": {
+   "duration_s": 763.9,
+   "status_msgs": 7656,
+   "status_gap_p50": 0.1,
+   "states": {
+    "NORMAL": 7631,
+    "STALL_PENDING": 9,
+    "FAILSAFE_SENSOR_TIMEOUT": 16
+   },
+   "time_source": "gate sim_time",
+   "pending_episodes": 4,
+   "max_pending_s": 0.179,
+   "next_state": {
+    "NORMAL": 4
+   }
+  },
+  "robot_originals_20261122/limo-real-auto-mapping__20261113_run_019/bag": {
+   "duration_s": 244.5,
+   "status_msgs": 2456,
+   "status_gap_p50": 0.1,
+   "states": {
+    "NORMAL": 2440,
+    "STALL_PENDING": 7,
+    "FAILSAFE_SENSOR_TIMEOUT": 9
+   },
+   "time_source": "gate sim_time",
+   "pending_episodes": 3,
+   "max_pending_s": 0.2,
+   "next_state": {
+    "NORMAL": 3
+   }
+  },
+  "robot_originals_20261122/limo-real-auto-mapping__20261113_run_020/bag": {
+   "duration_s": 167.1,
+   "status_msgs": 1698,
+   "status_gap_p50": 0.1,
+   "states": {
+    "NORMAL": 1258,
+    "STALL_PENDING": 33,
+    "FAILSAFE_SENSOR_TIMEOUT": 407
+   },
+   "time_source": "gate sim_time",
+   "pending_episodes": 18,
+   "max_pending_s": 0.22,
+   "next_state": {
+    "NORMAL": 18
+   }
+  },
+  "robot_originals_20261122/limo-real-auto-mapping__20261118_run_003/bag": {
+   "duration_s": 350.7,
+   "status_msgs": 3509,
+   "status_gap_p50": 0.1,
+   "states": {
+    "NORMAL": 75,
+    "FAILSAFE_SENSOR_TIMEOUT": 3434
+   },
+   "time_source": "gate sim_time",
+   "pending_episodes": 0,
+   "max_pending_s": 0,
+   "next_state": {}
+  },
+  "robot_originals_20261122/limo-real-auto-mapping__20261118_run_004_bag_recovered_copy/bag": {
+   "duration_s": 799.1,
+   "status_msgs": 7995,
+   "status_gap_p50": 0.1,
+   "states": {
+    "NORMAL": 6797,
+    "FAILSAFE_SENSOR_TIMEOUT": 1198
+   },
+   "time_source": "gate sim_time",
+   "pending_episodes": 0,
+   "max_pending_s": 0,
+   "next_state": {}
+  }
+ },
+ "episodes": [
+  {
+   "t0": 1795069735.436,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.09999990463256836,
+   "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag"
+  },
+  {
+   "t0": 1795069736.056,
+   "dur": 0.06100010871887207,
+   "next": "NORMAL",
+   "sum5s": 0.16100001335144043,
+   "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag"
+  },
+  {
+   "t0": 1795069738.836,
+   "dur": 0.10000014305114746,
+   "next": "NORMAL",
+   "sum5s": 0.2610001564025879,
+   "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag"
+  },
+  {
+   "t0": 1795069739.236,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.36100006103515625,
+   "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag"
+  },
+  {
+   "t0": 1795069739.856,
+   "dur": 0.40000009536743164,
+   "next": "NORMAL",
+   "sum5s": 0.7610001564025879,
+   "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag"
+  },
+  {
+   "t0": 1795069740.616,
+   "dur": 0.12000012397766113,
+   "next": "NORMAL",
+   "sum5s": 0.7810003757476807,
+   "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag"
+  },
+  {
+   "t0": 1795069742.216,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.820000171661377,
+   "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag"
+  },
+  {
+   "t0": 1795069745.856,
+   "dur": 0.10000014305114746,
+   "next": "NORMAL",
+   "sum5s": 0.20000004768371582,
+   "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag"
+  },
+  {
+   "t0": 1795069747.497,
+   "dur": 0.0989999771118164,
+   "next": "NORMAL",
+   "sum5s": 0.19900012016296387,
+   "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag"
+  },
+  {
+   "t0": 1795069754.576,
+   "dur": 0.12000012397766113,
+   "next": "NORMAL",
+   "sum5s": 0.12000012397766113,
+   "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag"
+  },
+  {
+   "t0": 1795069755.376,
+   "dur": 0.10000014305114746,
+   "next": "NORMAL",
+   "sum5s": 0.2200002670288086,
+   "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag"
+  },
+  {
+   "t0": 1795069759.956,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.20000004768371582,
+   "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag"
+  },
+  {
+   "t0": 1795069773.516,
+   "dur": 0.11999988555908203,
+   "next": "NORMAL",
+   "sum5s": 0.11999988555908203,
+   "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag"
+  },
+  {
+   "t0": 1795069782.016,
+   "dur": 0.11999988555908203,
+   "next": "NORMAL",
+   "sum5s": 0.11999988555908203,
+   "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag"
+  },
+  {
+   "t0": 1795069783.816,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.2199997901916504,
+   "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag"
+  },
+  {
+   "t0": 1795069784.556,
+   "dur": 0.059999942779541016,
+   "next": "NORMAL",
+   "sum5s": 0.2799997329711914,
+   "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag"
+  },
+  {
+   "t0": 1795069787.196,
+   "dur": 0.45999979972839355,
+   "next": "NORMAL",
+   "sum5s": 0.6199996471405029,
+   "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag"
+  },
+  {
+   "t0": 1795069791.276,
+   "dur": 0.019999980926513672,
+   "next": "NORMAL",
+   "sum5s": 0.4799997806549072,
+   "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag"
+  },
+  {
+   "t0": 1795069794.476,
+   "dur": 0.20000004768371582,
+   "next": "NORMAL",
+   "sum5s": 0.2200000286102295,
+   "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag"
+  },
+  {
+   "t0": 1795069795.676,
+   "dur": 0.5799999237060547,
+   "next": "NORMAL",
+   "sum5s": 0.7999999523162842,
+   "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag"
+  },
+  {
+   "t0": 1795069798.856,
+   "dur": 0.12000012397766113,
+   "next": "NORMAL",
+   "sum5s": 0.9000000953674316,
+   "bag": "raw_results/limo_runs/20261119_auto_map_01/rosbag"
+  },
+  {
+   "t0": 1795070384.36,
+   "dur": 0.10000014305114746,
+   "next": "NORMAL",
+   "sum5s": 0.10000014305114746,
+   "bag": "raw_results/limo_runs/20261119_auto_map_02/rosbag"
+  },
+  {
+   "t0": 1795070389.54,
+   "dur": 0.3400001525878906,
+   "next": "NORMAL",
+   "sum5s": 0.3400001525878906,
+   "bag": "raw_results/limo_runs/20261119_auto_map_02/rosbag"
+  },
+  {
+   "t0": 1795070403.28,
+   "dur": 0.3989999294281006,
+   "next": "NORMAL",
+   "sum5s": 0.3989999294281006,
+   "bag": "raw_results/limo_runs/20261119_auto_map_02/rosbag"
+  },
+  {
+   "t0": 1795070408.6,
+   "dur": 0.11900019645690918,
+   "next": "NORMAL",
+   "sum5s": 0.11900019645690918,
+   "bag": "raw_results/limo_runs/20261119_auto_map_02/rosbag"
+  },
+  {
+   "t0": 1795070409.02,
+   "dur": 0.07999992370605469,
+   "next": "NORMAL",
+   "sum5s": 0.19900012016296387,
+   "bag": "raw_results/limo_runs/20261119_auto_map_02/rosbag"
+  },
+  {
+   "t0": 1795070420.979,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.09999990463256836,
+   "bag": "raw_results/limo_runs/20261119_auto_map_02/rosbag"
+  },
+  {
+   "t0": 1795070422.48,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.19999980926513672,
+   "bag": "raw_results/limo_runs/20261119_auto_map_02/rosbag"
+  },
+  {
+   "t0": 1795070422.859,
+   "dur": 0.12000012397766113,
+   "next": "NORMAL",
+   "sum5s": 0.31999993324279785,
+   "bag": "raw_results/limo_runs/20261119_auto_map_02/rosbag"
+  },
+  {
+   "t0": 1795070423.36,
+   "dur": 0.11900019645690918,
+   "next": "NORMAL",
+   "sum5s": 0.43900012969970703,
+   "bag": "raw_results/limo_runs/20261119_auto_map_02/rosbag"
+  },
+  {
+   "t0": 1795089530.336,
+   "dur": 0.0989999771118164,
+   "next": "NORMAL",
+   "sum5s": 0.0989999771118164,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089531.235,
+   "dur": 0.10100007057189941,
+   "next": "NORMAL",
+   "sum5s": 0.20000004768371582,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089539.295,
+   "dur": 0.12099981307983398,
+   "next": "NORMAL",
+   "sum5s": 0.12099981307983398,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089543.096,
+   "dur": 0.0989999771118164,
+   "next": "NORMAL",
+   "sum5s": 0.2199997901916504,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089543.996,
+   "dur": 0.0989999771118164,
+   "next": "NORMAL",
+   "sum5s": 0.3189997673034668,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089546.996,
+   "dur": 0.20000004768371582,
+   "next": "NORMAL",
+   "sum5s": 0.39800000190734863,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089547.375,
+   "dur": 0.10100007057189941,
+   "next": "NORMAL",
+   "sum5s": 0.49900007247924805,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089548.175,
+   "dur": 0.12100005149841309,
+   "next": "NORMAL",
+   "sum5s": 0.5210001468658447,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089548.376,
+   "dur": 0.0989999771118164,
+   "next": "NORMAL",
+   "sum5s": 0.6200001239776611,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089549.456,
+   "dur": 0.31999993324279785,
+   "next": "NORMAL",
+   "sum5s": 0.8410000801086426,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089550.675,
+   "dur": 0.10100007057189941,
+   "next": "NORMAL",
+   "sum5s": 0.942000150680542,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089552.996,
+   "dur": 0.07999992370605469,
+   "next": "NORMAL",
+   "sum5s": 0.7209999561309814,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089553.576,
+   "dur": 0.07999992370605469,
+   "next": "NORMAL",
+   "sum5s": 0.5809998512268066,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089557.056,
+   "dur": 0.11899995803833008,
+   "next": "NORMAL",
+   "sum5s": 0.27899980545043945,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089561.656,
+   "dur": 0.10000014305114746,
+   "next": "NORMAL",
+   "sum5s": 0.21900010108947754,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089561.856,
+   "dur": 0.10000014305114746,
+   "next": "NORMAL",
+   "sum5s": 0.319000244140625,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089566.036,
+   "dur": 0.0989999771118164,
+   "next": "NORMAL",
+   "sum5s": 0.29900026321411133,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089566.236,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.3990001678466797,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089566.636,
+   "dur": 0.10000014305114746,
+   "next": "NORMAL",
+   "sum5s": 0.41900014877319336,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089575.516,
+   "dur": 0.19899988174438477,
+   "next": "NORMAL",
+   "sum5s": 0.19899988174438477,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089582.796,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.09999990463256836,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089586.296,
+   "dur": 0.0989999771118164,
+   "next": "NORMAL",
+   "sum5s": 0.19899988174438477,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089593.475,
+   "dur": 0.10100007057189941,
+   "next": "NORMAL",
+   "sum5s": 0.10100007057189941,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089601.256,
+   "dur": 0.11999988555908203,
+   "next": "NORMAL",
+   "sum5s": 0.11999988555908203,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089603.256,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.2199997901916504,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089605.236,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.31999969482421875,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089609.136,
+   "dur": 0.12000012397766113,
+   "next": "NORMAL",
+   "sum5s": 0.2200000286102295,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089617.716,
+   "dur": 0.0989999771118164,
+   "next": "NORMAL",
+   "sum5s": 0.0989999771118164,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089627.496,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.09999990463256836,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089631.576,
+   "dur": 0.0989999771118164,
+   "next": "NORMAL",
+   "sum5s": 0.19899988174438477,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089634.575,
+   "dur": 0.10100007057189941,
+   "next": "NORMAL",
+   "sum5s": 0.20000004768371582,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089660.815,
+   "dur": 0.10099983215332031,
+   "next": "NORMAL",
+   "sum5s": 0.10099983215332031,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089661.896,
+   "dur": 0.11900019645690918,
+   "next": "NORMAL",
+   "sum5s": 0.2200000286102295,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089668.396,
+   "dur": 0.10000014305114746,
+   "next": "NORMAL",
+   "sum5s": 0.10000014305114746,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089681.056,
+   "dur": 0.12000012397766113,
+   "next": "NORMAL",
+   "sum5s": 0.12000012397766113,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089682.256,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.2200000286102295,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089715.156,
+   "dur": 0.020000219345092773,
+   "next": "NORMAL",
+   "sum5s": 0.020000219345092773,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089745.495,
+   "dur": 0.12100005149841309,
+   "next": "NORMAL",
+   "sum5s": 0.12100005149841309,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089745.895,
+   "dur": 0.12100005149841309,
+   "next": "NORMAL",
+   "sum5s": 0.24200010299682617,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089753.875,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.09999990463256836,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089755.075,
+   "dur": 0.10100007057189941,
+   "next": "NORMAL",
+   "sum5s": 0.20099997520446777,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089756.275,
+   "dur": 0.30099987983703613,
+   "next": "NORMAL",
+   "sum5s": 0.5019998550415039,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089757.375,
+   "dur": 0.30100011825561523,
+   "next": "NORMAL",
+   "sum5s": 0.8029999732971191,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089757.976,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.9029998779296875,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089758.375,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 1.0029997825622559,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089758.776,
+   "dur": 0.19899988174438477,
+   "next": "NORMAL",
+   "sum5s": 1.1019997596740723,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089759.075,
+   "dur": 0.07999992370605469,
+   "next": "NORMAL",
+   "sum5s": 1.181999683380127,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089759.276,
+   "dur": 0.40000009536743164,
+   "next": "NORMAL",
+   "sum5s": 1.5819997787475586,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089760.076,
+   "dur": 0.10000014305114746,
+   "next": "NORMAL",
+   "sum5s": 1.5809998512268066,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089760.676,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 1.680999755859375,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089762.755,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 1.178999662399292,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089764.056,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.7999999523162842,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089772.736,
+   "dur": 0.0989999771118164,
+   "next": "NORMAL",
+   "sum5s": 0.0989999771118164,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089779.516,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.09999990463256836,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089781.016,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.19999980926513672,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089788.796,
+   "dur": 0.20000004768371582,
+   "next": "NORMAL",
+   "sum5s": 0.20000004768371582,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089806.256,
+   "dur": 0.11999988555908203,
+   "next": "NORMAL",
+   "sum5s": 0.11999988555908203,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089808.156,
+   "dur": 0.10000014305114746,
+   "next": "NORMAL",
+   "sum5s": 0.2200000286102295,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089824.415,
+   "dur": 0.10100007057189941,
+   "next": "NORMAL",
+   "sum5s": 0.10100007057189941,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089861.135,
+   "dur": 0.20099997520446777,
+   "next": "NORMAL",
+   "sum5s": 0.20099997520446777,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795089914.935,
+   "dur": 0.1809999942779541,
+   "next": "NORMAL",
+   "sum5s": 0.1809999942779541,
+   "bag": "raw_results/limo_runs/20261119_auto_map_depth/rosbag"
+  },
+  {
+   "t0": 1795074893.187,
+   "dur": 0.2200000286102295,
+   "next": "NORMAL",
+   "sum5s": 0.2200000286102295,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_02/rosbag"
+  },
+  {
+   "t0": 1795074895.507,
+   "dur": 0.10000014305114746,
+   "next": "NORMAL",
+   "sum5s": 0.32000017166137695,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_02/rosbag"
+  },
+  {
+   "t0": 1795074896.787,
+   "dur": 0.12000012397766113,
+   "next": "NORMAL",
+   "sum5s": 0.4400002956390381,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_02/rosbag"
+  },
+  {
+   "t0": 1795074897.387,
+   "dur": 0.11999988555908203,
+   "next": "NORMAL",
+   "sum5s": 0.5600001811981201,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_02/rosbag"
+  },
+  {
+   "t0": 1795074899.967,
+   "dur": 0.019999980926513672,
+   "next": "NORMAL",
+   "sum5s": 0.3600001335144043,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_02/rosbag"
+  },
+  {
+   "t0": 1795074903.487,
+   "dur": 0.07999992370605469,
+   "next": "NORMAL",
+   "sum5s": 0.09999990463256836,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_02/rosbag"
+  },
+  {
+   "t0": 1795074907.267,
+   "dur": 0.10000014305114746,
+   "next": "NORMAL",
+   "sum5s": 0.18000006675720215,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_02/rosbag"
+  },
+  {
+   "t0": 1795074907.467,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.2799999713897705,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_02/rosbag"
+  },
+  {
+   "t0": 1795074907.767,
+   "dur": 0.10000014305114746,
+   "next": "NORMAL",
+   "sum5s": 0.38000011444091797,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_02/rosbag"
+  },
+  {
+   "t0": 1795074908.367,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.48000001907348633,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_02/rosbag"
+  },
+  {
+   "t0": 1795074910.447,
+   "dur": 0.11999988555908203,
+   "next": "NORMAL",
+   "sum5s": 0.5199999809265137,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_02/rosbag"
+  },
+  {
+   "t0": 1795074911.447,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.619999885559082,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_02/rosbag"
+  },
+  {
+   "t0": 1795074913.747,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.31999969482421875,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_02/rosbag"
+  },
+  {
+   "t0": 1795074917.247,
+   "dur": 0.20000004768371582,
+   "next": "NORMAL",
+   "sum5s": 0.2999999523162842,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_02/rosbag"
+  },
+  {
+   "t0": 1795074918.287,
+   "dur": 0.1400001049041748,
+   "next": "NORMAL",
+   "sum5s": 0.440000057220459,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_02/rosbag"
+  },
+  {
+   "t0": 1795074922.427,
+   "dur": 0.20000004768371582,
+   "next": "NORMAL",
+   "sum5s": 0.3400001525878906,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_02/rosbag"
+  },
+  {
+   "t0": 1795074923.327,
+   "dur": 0.10000014305114746,
+   "next": "NORMAL",
+   "sum5s": 0.3000001907348633,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_02/rosbag"
+  },
+  {
+   "t0": 1795074923.627,
+   "dur": 0.19999980926513672,
+   "next": "NORMAL",
+   "sum5s": 0.5,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_02/rosbag"
+  },
+  {
+   "t0": 1795074924.207,
+   "dur": 0.11999988555908203,
+   "next": "NORMAL",
+   "sum5s": 0.619999885559082,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_02/rosbag"
+  },
+  {
+   "t0": 1795074924.607,
+   "dur": 0.11999988555908203,
+   "next": "NORMAL",
+   "sum5s": 0.7399997711181641,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_02/rosbag"
+  },
+  {
+   "t0": 1795074929.107,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.3399996757507324,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_02/rosbag"
+  },
+  {
+   "t0": 1795078819.144,
+   "dur": 0.10099983215332031,
+   "next": "NORMAL",
+   "sum5s": 0.10099983215332031,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag"
+  },
+  {
+   "t0": 1795078857.224,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.09999990463256836,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag"
+  },
+  {
+   "t0": 1795078858.324,
+   "dur": 0.10000014305114746,
+   "next": "NORMAL",
+   "sum5s": 0.20000004768371582,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag"
+  },
+  {
+   "t0": 1795078860.204,
+   "dur": 0.11999988555908203,
+   "next": "NORMAL",
+   "sum5s": 0.31999993324279785,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag"
+  },
+  {
+   "t0": 1795078878.384,
+   "dur": 0.07999992370605469,
+   "next": "NORMAL",
+   "sum5s": 0.07999992370605469,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag"
+  },
+  {
+   "t0": 1795078880.364,
+   "dur": 0.11999988555908203,
+   "next": "NORMAL",
+   "sum5s": 0.19999980926513672,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag"
+  },
+  {
+   "t0": 1795078884.845,
+   "dur": 0.2390000820159912,
+   "next": "NORMAL",
+   "sum5s": 0.35899996757507324,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag"
+  },
+  {
+   "t0": 1795078885.185,
+   "dur": 0.07899999618530273,
+   "next": "NORMAL",
+   "sum5s": 0.437999963760376,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag"
+  },
+  {
+   "t0": 1795078885.644,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.4179999828338623,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag"
+  },
+  {
+   "t0": 1795078886.144,
+   "dur": 0.12100005149841309,
+   "next": "NORMAL",
+   "sum5s": 0.5390000343322754,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag"
+  },
+  {
+   "t0": 1795078886.345,
+   "dur": 0.1399998664855957,
+   "next": "NORMAL",
+   "sum5s": 0.6789999008178711,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag"
+  },
+  {
+   "t0": 1795078888.145,
+   "dur": 0.2390000820159912,
+   "next": "NORMAL",
+   "sum5s": 0.9179999828338623,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag"
+  },
+  {
+   "t0": 1795078890.044,
+   "dur": 0.08000016212463379,
+   "next": "NORMAL",
+   "sum5s": 0.7590000629425049,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag"
+  },
+  {
+   "t0": 1795078891.125,
+   "dur": 0.01900005340576172,
+   "next": "NORMAL",
+   "sum5s": 0.5990002155303955,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag"
+  },
+  {
+   "t0": 1795078891.164,
+   "dur": 0.25999999046325684,
+   "next": "NORMAL",
+   "sum5s": 0.6590001583099365,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag"
+  },
+  {
+   "t0": 1795078897.084,
+   "dur": 0.019999980926513672,
+   "next": "NORMAL",
+   "sum5s": 0.019999980926513672,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag"
+  },
+  {
+   "t0": 1795078899.845,
+   "dur": 0.05900001525878906,
+   "next": "NORMAL",
+   "sum5s": 0.07899999618530273,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag"
+  },
+  {
+   "t0": 1795078901.405,
+   "dur": 0.0989999771118164,
+   "next": "NORMAL",
+   "sum5s": 0.17799997329711914,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag"
+  },
+  {
+   "t0": 1795078901.604,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.2779998779296875,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag"
+  },
+  {
+   "t0": 1795078905.384,
+   "dur": 0.11999988555908203,
+   "next": "NORMAL",
+   "sum5s": 0.3189997673034668,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag"
+  },
+  {
+   "t0": 1795078909.484,
+   "dur": 0.10000014305114746,
+   "next": "NORMAL",
+   "sum5s": 0.2200000286102295,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag"
+  },
+  {
+   "t0": 1795078909.684,
+   "dur": 0.020999908447265625,
+   "next": "NORMAL",
+   "sum5s": 0.24099993705749512,
+   "bag": "raw_results/limo_runs/20261119_auto_map_full_03/rosbag"
+  },
+  {
+   "t0": 1795086974.245,
+   "dur": 0.12100005149841309,
+   "next": "NORMAL",
+   "sum5s": 0.12100005149841309,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795086979.426,
+   "dur": 0.11899995803833008,
+   "next": "NORMAL",
+   "sum5s": 0.11899995803833008,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795086981.925,
+   "dur": 0.12100005149841309,
+   "next": "NORMAL",
+   "sum5s": 0.24000000953674316,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795087031.826,
+   "dur": 0.0989999771118164,
+   "next": "NORMAL",
+   "sum5s": 0.0989999771118164,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795087035.526,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.19899988174438477,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795087036.026,
+   "dur": 0.20000004768371582,
+   "next": "NORMAL",
+   "sum5s": 0.3989999294281006,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795087036.745,
+   "dur": 0.08100008964538574,
+   "next": "NORMAL",
+   "sum5s": 0.48000001907348633,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795087037.325,
+   "dur": 0.20099997520446777,
+   "next": "NORMAL",
+   "sum5s": 0.5820000171661377,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795087037.725,
+   "dur": 0.10100007057189941,
+   "next": "NORMAL",
+   "sum5s": 0.6830000877380371,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795087037.905,
+   "dur": 0.12000012397766113,
+   "next": "NORMAL",
+   "sum5s": 0.8030002117156982,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795087047.585,
+   "dur": 0.10100007057189941,
+   "next": "NORMAL",
+   "sum5s": 0.10100007057189941,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795087047.985,
+   "dur": 0.20100021362304688,
+   "next": "NORMAL",
+   "sum5s": 0.3020002841949463,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795087048.286,
+   "dur": 0.20000004768371582,
+   "next": "NORMAL",
+   "sum5s": 0.5020003318786621,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795087048.785,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.6020002365112305,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795087049.486,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.7020001411437988,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795087051.786,
+   "dur": 0.0989999771118164,
+   "next": "NORMAL",
+   "sum5s": 0.8010001182556152,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795087052.285,
+   "dur": 0.19999980926513672,
+   "next": "NORMAL",
+   "sum5s": 1.000999927520752,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795087058.266,
+   "dur": 0.11999988555908203,
+   "next": "NORMAL",
+   "sum5s": 0.11999988555908203,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795087058.786,
+   "dur": 0.07899999618530273,
+   "next": "NORMAL",
+   "sum5s": 0.19899988174438477,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795087059.066,
+   "dur": 0.0989999771118164,
+   "next": "NORMAL",
+   "sum5s": 0.29799985885620117,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795087062.966,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.39799976348876953,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795087067.846,
+   "dur": 0.12000012397766113,
+   "next": "NORMAL",
+   "sum5s": 0.2200000286102295,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795087088.226,
+   "dur": 0.07999992370605469,
+   "next": "NORMAL",
+   "sum5s": 0.07999992370605469,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795087094.506,
+   "dur": 0.0989999771118164,
+   "next": "NORMAL",
+   "sum5s": 0.0989999771118164,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795087095.506,
+   "dur": 0.0989999771118164,
+   "next": "NORMAL",
+   "sum5s": 0.1979999542236328,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1795087097.085,
+   "dur": 0.11999988555908203,
+   "next": "NORMAL",
+   "sum5s": 0.31799983978271484,
+   "bag": "raw_results/limo_runs/20261119_auto_map_resumed/rosbag"
+  },
+  {
+   "t0": 1794543287.117,
+   "dur": 0.06099987030029297,
+   "next": "NORMAL",
+   "sum5s": 0.06099987030029297,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_010/bag"
+  },
+  {
+   "t0": 1794561381.756,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.09999990463256836,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_016/bag"
+  },
+  {
+   "t0": 1794561382.656,
+   "dur": 0.1790001392364502,
+   "next": "NORMAL",
+   "sum5s": 0.27900004386901855,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_016/bag"
+  },
+  {
+   "t0": 1794561384.936,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.3789999485015869,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_016/bag"
+  },
+  {
+   "t0": 1794561416.456,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.09999990463256836,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_016/bag"
+  },
+  {
+   "t0": 1794562291.74,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.09999990463256836,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_019/bag"
+  },
+  {
+   "t0": 1794562292.121,
+   "dur": 0.20000004768371582,
+   "next": "NORMAL",
+   "sum5s": 0.2999999523162842,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_019/bag"
+  },
+  {
+   "t0": 1794562302.42,
+   "dur": 0.07999992370605469,
+   "next": "NORMAL",
+   "sum5s": 0.07999992370605469,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_019/bag"
+  },
+  {
+   "t0": 1794562587.767,
+   "dur": 0.10000014305114746,
+   "next": "NORMAL",
+   "sum5s": 0.10000014305114746,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_020/bag"
+  },
+  {
+   "t0": 1794562588.167,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.20000004768371582,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_020/bag"
+  },
+  {
+   "t0": 1794562595.147,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.09999990463256836,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_020/bag"
+  },
+  {
+   "t0": 1794562595.347,
+   "dur": 0.20000004768371582,
+   "next": "NORMAL",
+   "sum5s": 0.2999999523162842,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_020/bag"
+  },
+  {
+   "t0": 1794562595.647,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.39999985694885254,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_020/bag"
+  },
+  {
+   "t0": 1794562620.067,
+   "dur": 0.019999980926513672,
+   "next": "NORMAL",
+   "sum5s": 0.019999980926513672,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_020/bag"
+  },
+  {
+   "t0": 1794562646.307,
+   "dur": 0.10000014305114746,
+   "next": "NORMAL",
+   "sum5s": 0.10000014305114746,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_020/bag"
+  },
+  {
+   "t0": 1794562646.707,
+   "dur": 0.11999988555908203,
+   "next": "NORMAL",
+   "sum5s": 0.2200000286102295,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_020/bag"
+  },
+  {
+   "t0": 1794562646.907,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.31999993324279785,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_020/bag"
+  },
+  {
+   "t0": 1794562647.207,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.4199998378753662,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_020/bag"
+  },
+  {
+   "t0": 1794562647.407,
+   "dur": 0.059999942779541016,
+   "next": "NORMAL",
+   "sum5s": 0.4799997806549072,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_020/bag"
+  },
+  {
+   "t0": 1794562651.107,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.5799996852874756,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_020/bag"
+  },
+  {
+   "t0": 1794562651.307,
+   "dur": 0.20000004768371582,
+   "next": "NORMAL",
+   "sum5s": 0.679999589920044,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_020/bag"
+  },
+  {
+   "t0": 1794562651.707,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.679999589920044,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_020/bag"
+  },
+  {
+   "t0": 1794562660.447,
+   "dur": 0.039999961853027344,
+   "next": "NORMAL",
+   "sum5s": 0.039999961853027344,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_020/bag"
+  },
+  {
+   "t0": 1794562662.067,
+   "dur": 0.2200000286102295,
+   "next": "NORMAL",
+   "sum5s": 0.25999999046325684,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_020/bag"
+  },
+  {
+   "t0": 1794562663.167,
+   "dur": 0.09999990463256836,
+   "next": "NORMAL",
+   "sum5s": 0.3599998950958252,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_020/bag"
+  },
+  {
+   "t0": 1794562663.567,
+   "dur": 0.10000014305114746,
+   "next": "NORMAL",
+   "sum5s": 0.46000003814697266,
+   "bag": "robot_originals_20261122/limo-real-auto-mapping__20261113_run_020/bag"
+  }
+ ]
+}

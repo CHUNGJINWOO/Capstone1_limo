@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy version="0.2.0"><enclaves>
+<enclave path="/probe/server"><profiles><profile ns="/" node="probe_server">
+<topics publish="ALLOW"><topic>/parameter_events</topic><topic>/rosout</topic></topics>
+<topics subscribe="ALLOW"><topic>/parameter_events</topic></topics>
+<services reply="ALLOW"><service>~/describe_parameters</service><service>~/get_parameter_types</service><service>~/get_parameters</service><service>~/list_parameters</service><service>~/set_parameters</service><service>~/set_parameters_atomically</service></services>
+</profile></profiles></enclave>
+<enclave path="/probe/pub"><profiles><profile ns="/" node="probe_pub">
+<topics publish="ALLOW"><topic>/parameter_events</topic><topic>/probe/topic</topic><topic>/rosout</topic></topics>
+<topics subscribe="ALLOW"><topic>/parameter_events</topic></topics>
+<services reply="ALLOW"><service>~/describe_parameters</service><service>~/get_parameter_types</service><service>~/get_parameters</service><service>~/list_parameters</service><service>~/set_parameters</service><service>~/set_parameters_atomically</service></services>
+</profile></profiles></enclave>
+<enclave path="/probe/sub"><profiles><profile ns="/" node="probe_sub">
+<topics publish="ALLOW"><topic>/parameter_events</topic><topic>/rosout</topic></topics>
+<topics subscribe="ALLOW"><topic>/parameter_events</topic><topic>/probe/topic</topic></topics>
+<services reply="ALLOW"><service>~/describe_parameters</service><service>~/get_parameter_types</service><service>~/get_parameters</service><service>~/list_parameters</service><service>~/set_parameters</service><service>~/set_parameters_atomically</service></services>
+</profile></profiles></enclave>
+<enclave path="/probe/noperm_sub"><profiles><profile ns="/" node="probe_sub">
+<topics publish="ALLOW"><topic>/parameter_events</topic><topic>/rosout</topic></topics>
+<topics subscribe="ALLOW"><topic>/parameter_events</topic><topic>/probe/other</topic></topics>
+<services reply="ALLOW"><service>~/describe_parameters</service><service>~/get_parameter_types</service><service>~/get_parameters</service><service>~/list_parameters</service><service>~/set_parameters</service><service>~/set_parameters_atomically</service></services>
+</profile></profiles></enclave>
+<enclave path="/probe/noperm_pub"><profiles><profile ns="/" node="probe_pub">
+<topics publish="ALLOW"><topic>/parameter_events</topic><topic>/probe/other</topic><topic>/rosout</topic></topics>
+<topics subscribe="ALLOW"><topic>/parameter_events</topic></topics>
+<services reply="ALLOW"><service>~/describe_parameters</service><service>~/get_parameter_types</service><service>~/get_parameters</service><service>~/list_parameters</service><service>~/set_parameters</service><service>~/set_parameters_atomically</service></services>
+</profile></profiles></enclave>
+</enclaves></policy>

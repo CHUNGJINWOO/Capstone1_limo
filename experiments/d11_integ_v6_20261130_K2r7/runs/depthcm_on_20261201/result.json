@@ -1,0 +1,55 @@
+{
+ "scenario": "depthreal",
+ "summary": {
+  "PASS": 9,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "camera_info_reaches_central",
+   "status": "PASS",
+   "detail": "{'count_20s': 305, 'frame': 'camera_color_optical_frame'}"
+  },
+  {
+   "name": "central_point_cloud_published",
+   "status": "PASS",
+   "detail": "{'count_20s': 286, 'age_p50_ms': 29, 'age_max_ms': 49, 'frame': 'camera_color_optical_frame', 'points': 256000}"
+  },
+  {
+   "name": "camera_optical_tf_connected",
+   "status": "PASS",
+   "detail": "{'camera_depth_optical_frame': [0.08, 0.0, 0.2], 'camera_color_optical_frame': [0.0794, 0.0299, 0.2003]}"
+  },
+  {
+   "name": "no_depth_or_calibration_block",
+   "status": "PASS",
+   "detail": "{'blocks_seen': [], 'samples': 0}"
+  },
+  {
+   "name": "depth_delivery_ready",
+   "status": "PASS",
+   "detail": "{'ready': True, 'reason': None, 'last_stamp_ns': 1796046265533938909, 'drive_authority': False}"
+  },
+  {
+   "name": "costmap_depth_layer_as_configured",
+   "status": "PASS",
+   "detail": "{'local': ['obstacle_layer', 'depth_camera_layer', 'inflation_layer'], 'global': ['static_layer', 'obstacle_layer', 'depth_camera_layer', 'inflation_layer']}"
+  },
+  {
+   "name": "depth_obstacle_points_published",
+   "status": "PASS",
+   "detail": "{'count': 59, 'points': 13968, 'frame': 'camera_color_optical_frame'}"
+  },
+  {
+   "name": "depth_obstacles_marked_in_both_costmaps",
+   "status": "PASS",
+   "detail": "{'local': {'cells': 31, 'inside': 31, 'occupied': 31, 'frame': 'odom'}, 'global': {'cells': 31, 'inside': 31, 'occupied': 31, 'frame': 'map'}}"
+  },
+  {
+   "name": "no_motion",
+   "status": "PASS",
+   "detail": "0"
+  }
+ ],
+ "results": {}
+}

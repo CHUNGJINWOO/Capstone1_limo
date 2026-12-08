@@ -1,0 +1,786 @@
+{
+ "scenario": "map",
+ "summary": {
+  "PASS": 18,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "watchdog_authorized_before_scenario",
+   "status": "PASS",
+   "detail": "{'output_topic': '/cmd_vel_raw', 'output_gid': 'e3c8cce79c2d75b8a3a2b445000011030000000000000000', 'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'ready_to_submit': True, 'shutting_down': False, 'boot_id': 'e4974f66ac564a3cb578a62fdb7fdaa4', 'trips': 0, 'heartbeat_age_s': 0.033, 'gate_status_age_s': 0.094, 'control_loop_age_s': 0.008, 'agent_boot_id': 'ec4680539dff4cb5809cc09718ec232d:76e28d9e41dd', 'nav_active': None, 'nav_status_publishers': 1, 'nav_status_gid': 'f50903c22185fb44e904400d000014030000000000000000', 'nav_status_received': False, 'status_resubscriptions': 0"
+  },
+  {
+   "name": "gazebo_gt_and_gate_observed",
+   "status": "PASS",
+   "detail": "([0.0, -0.0, -0.0, 0.0, 0.0], ['INITIALIZING:None'])"
+  },
+  {
+   "name": "no_motion_before_arm",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': None}"
+  },
+  {
+   "name": "operator_goal_via_edge_succeeded",
+   "status": "PASS",
+   "detail": "([(0.6, ('SUCCEEDED', ''))], ['STALL_PENDING:None'], [0.5176, 0.0096, -0.0022, 0.0431, -0.0581])"
+  },
+  {
+   "name": "mapping_start_running",
+   "status": "PASS",
+   "detail": "RUNNING"
+  },
+  {
+   "name": "frontier_goals_through_gate",
+   "status": "FAIL",
+   "detail": "{'CANCELED:FRONTIER_PREEMPTED': 23, 'REJECTED:PATH_THROUGH_UNKNOWN': 4, 'ACTIVE:': 1, 'REJECTED:FRONTIER_NO_SAFE_APPROACH': 14}"
+  },
+  {
+   "name": "map_grew_while_exploring",
+   "status": "PASS",
+   "detail": "{'known_start': 3340, 'known_end': 23048, 'gt_distance_m': 9.91, 'latches': ['STALL_PENDING:None']}"
+  },
+  {
+   "name": "pause_request_then_paused_with_stationary_evidence",
+   "status": "PASS",
+   "detail": "('PAUSE_REQUESTED', 'PAUSED', {'odom_age_s': 0.05177427800663281, 'stationary_s': 1.0622243550023995}, 1.4663972854614258)"
+  },
+  {
+   "name": "no_motion_while_paused",
+   "status": "PASS",
+   "detail": "(0, 0.0)"
+  },
+  {
+   "name": "save_while_paused_ok",
+   "status": "PASS",
+   "detail": "{'t_mono': 105046.183, 'type': 'save_result', 'ok': True, 'path': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d5_secstab_20261128_J6r3/candidate/central/runs/gz01-secwd-map-map/maps/d5_pause_map', 'grid_hash': '36744dc0e8fa78bc7cff1f3bd2e5c6f18e5f480d270fe784263ca0310b29b8e7', 'files': {'d5_pause_map.yaml': '93a5cda1bc33046fa5c1030a013441d917846872856a1415ba2f2bbf59e880b3', 'd5_pause_map.pgm': '690f8023d970fcf723e90b173b905ca155925afef4a277eb1491e036e5822ad3'}}"
+  },
+  {
+   "name": "save_does_not_overwrite",
+   "status": "PASS",
+   "detail": "{'t_mono': 105046.185, 'type': 'save_rejected', 'code': 'SAVE_TARGET_EXISTS'}"
+  },
+  {
+   "name": "resume_running",
+   "status": "PASS",
+   "detail": "('RUNNING', [{'t_mono': 105046.183, 'type': 'save_result', 'ok': True, 'path': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d5_secstab_20261128_J6r3/candidate/central/runs/gz01-secwd-map-map/maps/d5_pause_map', 'grid_hash': '36744dc0e8fa78bc7cff1f3bd2e5c6f18e5f480d270fe784263ca0310b29b8e7', 'files': {'d5_pause_map.yaml': '93a5cda1bc33046fa5c1030a013441d917846872856a1415ba2f2bbf59e880b3', 'd5_pause_map.pgm': '690f8023d970fcf723e90b173b905ca155925afef4a277eb1491e036e5822ad3'}}, {'t_mono': 105046.185, 'type': 'save_rejected', 'code': 'SAVE_TARGET_EXISTS'}, {'t_mono': 105046.186, 'type': "
+  },
+  {
+   "name": "moves_again_after_resume",
+   "status": "PASS",
+   "detail": "(0.15, [], [('frontier-eee8bbd653054ccc', [('PENDING', 'WAIT_PREVIOUS_TERMINAL'), ('VALIDATING', ''), ('ACTIVE', ''), ('CANCELING', 'FRONTIER_PREEMPTED'), ('CANCELED', 'FRONTIER_PREEMPTED')]), ('frontier-71cc0d64ab76e0b0', [('PENDING', 'WAIT_PREVIOUS_TERMINAL'), ('VALIDATING', ''), ('ACTIVE', ''), ('CANCELING', 'MAPPING_PAUSE'), ('CANCELED', 'MAPPING_PAUSE')]), ('frontier-848fbe7d8098c2d9', [('VALIDATING', ''), ('ACTIVE', '')])])"
+  },
+  {
+   "name": "save_rejected_while_running",
+   "status": "PASS",
+   "detail": "('RUNNING', {'t_mono': 105047.847, 'type': 'save_rejected', 'code': 'MAPPING_NOT_PAUSED:RUNNING'})"
+  },
+  {
+   "name": "stop_stopped",
+   "status": "PASS",
+   "detail": "STOPPED"
+  },
+  {
+   "name": "no_motion_after_stop",
+   "status": "PASS",
+   "detail": "(0, 0.0)"
+  },
+  {
+   "name": "save_final_ok",
+   "status": "PASS",
+   "detail": "{'t_mono': 105054.933, 'type': 'save_result', 'ok': True, 'path': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d5_secstab_20261128_J6r3/candidate/central/runs/gz01-secwd-map-map/maps/d5_final_map', 'grid_hash': '36744dc0e8fa78bc7cff1f3bd2e5c6f18e5f480d270fe784263ca0310b29b8e7', 'files': {'d5_final_map.yaml': 'a6a785f96d7aae4d4400c27634c3e51f5f8bd7603dd2ae60cb19deb9f5c4f439', 'd5_final_map.pgm': '690f8023d970fcf723e90b173b905ca155925afef4a277eb1491e036e5822ad3'}}"
+  }
+ ],
+ "results": {
+  "0ca31d5b2128": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-d822f1a995168b9b": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-796d1cc12e4cf47f": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-be89136ee25516bd": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-1cc0fa52f85eebf6": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-75afc0db943b4530": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-b4d0d66260bf18c3": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-2e0882ca79d19be1": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-f6cae120a328eec0": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-81217a4619943309": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-9b49a26e2e43f89c": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-6d2aac8e8b7e9d1b": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-3028db9335d3c460": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-431be59b1b9ecb64": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-9ea9f649e87b544d": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "REJECTED",
+    "PATH_THROUGH_UNKNOWN"
+   ]
+  ],
+  "frontier-6ef7b31fbced0893": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-2263692624db9ec4": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-b4049f03ee04b425": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-b3cd22935d4b394c": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-b8ad1090d79d8fdc": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-7a5c11d9fdadc5b1": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-e64c3254a8440ef2": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-5e636725aa169ad9": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-f70ca768e2308794": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "REJECTED",
+    "PATH_THROUGH_UNKNOWN"
+   ]
+  ],
+  "frontier-701942598fa7e464": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-e236a9e8ba4c823e": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-bd0a67f019d0481f": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-4285dde3cc6c3352": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-f0666b8e315e5b2b": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-5e0e1410b36f66b1": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-a2f262816ad0a9ed": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-1d1f7654a51ff271": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-2ec7e0771dbe21af": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-714abea9a10bedc7": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-c75065f384ae95d1": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "REJECTED",
+    "PATH_THROUGH_UNKNOWN"
+   ]
+  ],
+  "frontier-6ac9330856a054fa": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-6527b10d81d1bc9b": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "REJECTED",
+    "PATH_THROUGH_UNKNOWN"
+   ]
+  ],
+  "frontier-839e99ed5054f1d8": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-c110f9c4c23f61c3": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-b82ce882aea8cbaa": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-5546f020e1ba5491": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-eee8bbd653054ccc": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-71cc0d64ab76e0b0": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "MAPPING_PAUSE"
+   ],
+   [
+    "CANCELED",
+    "MAPPING_PAUSE"
+   ]
+  ],
+  "frontier-848fbe7d8098c2d9": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "MAPPING_STOP"
+   ],
+   [
+    "CANCELED",
+    "MAPPING_STOP"
+   ]
+  ]
+ }
+}

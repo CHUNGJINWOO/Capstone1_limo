@@ -1,0 +1,72 @@
+{
+ "scenario": "nav",
+ "summary": {
+  "PASS": 9,
+  "FAIL": 2
+ },
+ "checks": [
+  {
+   "name": "watchdog_authorized_before_scenario",
+   "status": "PASS",
+   "detail": "{'output_topic': '/cmd_vel_raw', 'output_gid': 'e3c8cce79c2d302847828ed3000011030000000000000000', 'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'ready_to_submit': True, 'shutting_down': False, 'boot_id': 'ef650b23ca4b4ffaa4b81376a4efe964', 'trips': 0, 'heartbeat_age_s': 0.005, 'gate_status_age_s': 0.002, 'control_loop_age_s': 0.032, 'agent_boot_id': 'd410e0e6cec54ce3bdfe6566cb7fd626:adf3b47bf25c', 'nav_active': None, 'nav_status_publishers': 1, 'nav_status_gid': 'f50903c221852c19ce1f7221000014030000000000000000', 'nav_status_received': False, 'status_resubscriptions': 1"
+  },
+  {
+   "name": "saved_map_loaded",
+   "status": "PASS",
+   "detail": "{'map_id': 'd5gz-map', 'map_version': 'rd332cc7e8bb7510a', 'live': False, 'content_hash': '322c21b9e4304c58'}"
+  },
+  {
+   "name": "saved_map_unknown_preserved",
+   "status": "PASS",
+   "detail": "{'unknown': 44195, 'free': 22749, 'occupied': 1396}"
+  },
+  {
+   "name": "localization_unconfirmed_before_initial_pose",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'NO_MAP_TF', 'age_s': 1000000000.0, 'pose': None}"
+  },
+  {
+   "name": "goal_rejected_without_localization",
+   "status": "FAIL",
+   "detail": "('REJECTED', 'EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT')"
+  },
+  {
+   "name": "initial_pose_gives_unconfirmed_state",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'UNCONFIRMED', 'age_s': 0.11, 'pose': [-0.0037, -0.0092, -0.0018]}"
+  },
+  {
+   "name": "localization_confirmed",
+   "status": "PASS",
+   "detail": "{'ok': True, 'reason': 'OK', 'age_s': 0.11, 'pose': [-0.0037, -0.0092, -0.0018]}"
+  },
+  {
+   "name": "stage1_stationary_localization_ok",
+   "status": "PASS",
+   "detail": "{'ok': True, 'reason': 'OK', 'age_s': 0.11, 'pose': [-0.0037, -0.0092, -0.0018]}"
+  },
+  {
+   "name": "stage1_stationary_error_within_xy_tolerance",
+   "status": "PASS",
+   "detail": "{'xy_m': 0.01, 'yaw_deg': -0.1, 'est': [-0.004, -0.009, -0.002], 'ref': [0.0, 0.0, 0.0]}"
+  },
+  {
+   "name": "stage1_no_motion",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "stage2_not_blocked",
+   "status": "FAIL",
+   "detail": "(['EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT', 'NOT_ARMED'], ['FAILSAFE_SENSOR_TIMEOUT:None', 'INITIALIZING:None'])"
+  }
+ ],
+ "results": {
+  "7faa9135c1fd": [
+   [
+    "REJECTED",
+    "EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT"
+   ]
+  ]
+ }
+}

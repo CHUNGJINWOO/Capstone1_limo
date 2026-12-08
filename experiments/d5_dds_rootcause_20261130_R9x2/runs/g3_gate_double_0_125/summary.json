@@ -1,0 +1,26 @@
+{
+ "mode": "double",
+ "n": 150,
+ "delay_ms": "0:125",
+ "cmd": [
+  "python3",
+  "-s",
+  "-B",
+  "../d5_dds_d1run_20261130_R9x3/candidate/gate/goal_gate_node.py",
+  "--ros-args",
+  "-p",
+  "use_sim_time:=false",
+  "-p",
+  "safety_profile:=mock",
+  "-p",
+  "map_mode:=live",
+  "-p",
+  "log_path:={dir}/gate_log.jsonl",
+  "-p",
+  "save_dir:={dir}/maps"
+ ],
+ "rc_counts": {
+  "-2": 149,
+  "0": 1
+ }
+}

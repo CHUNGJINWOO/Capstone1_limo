@@ -1,0 +1,53 @@
+{
+ "name": "R2b_scan_lagging_2s",
+ "variant": "fixed2",
+ "verdict": "PASS",
+ "detail": "robot at rest 1.605 s after the fault (limit 2.0), Gate command zero after 1.358 s, Gate states after fault ['FAILSAFE_SENSOR_TIMEOUT'], min gap +0.573 m",
+ "what": "From t=3 s scans arrive at 10 Hz with advancing stamps that are 2 s old (delayed pipeline)",
+ "min_gap_m": 0.573,
+ "collision": false,
+ "final_pose": [
+  0.654,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.6013,
+   "INITIALIZING",
+   [
+    "scan_slam:MISSING",
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -6.5197,
+   "NORMAL",
+   []
+  ],
+  [
+   0.18,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   0.4184,
+   "NORMAL",
+   []
+  ],
+  [
+   4.3815,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "scan:STAMP_OLD",
+    "lidar_odom:STAMP_OLD",
+    "est_odom:STAMP_OLD",
+    "scan_slam:STAMP_OLD",
+    "tf:odom<-base_footprint:AGE_1.00s"
+   ]
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 981,
+ "n_cm_out": 240
+}

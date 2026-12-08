@@ -1,0 +1,94 @@
+--- a/analysis/clk_s2_analyze.py
++++ b/analysis/clk_s2_analyze.py
+@@ -133,7 +133,14 @@
+ 
+ 
+ def probe_use(original, second, net, tf, latch):
+-    """프로브 응답이 어느 보고기의 것이었고, 수락됐고, 감시기 평가에 쓰였는가. 응답자는 t2_mono_ns로 대조한다."""
++    """프로브 응답의 수락·평가 사용(직접 관측)과 그 응답을 누가 보냈는가(간접 추정)를 가른다.
++
++    직접: central_net이 받은 응답의 순번·t2 값, 감시기의 수락 여부, 감시기 상태의 probe_seq와 ok.
++    간접: '두 번째 보고기의 응답'이라는 판단은 t2 값이 그 보고기 **자기 로그**의 값과 같다는 대조다. 발행자 인증이 아니며,
++          Python 수신부는 메시지의 발행자 GID를 알 수 없다. 협조하는 시험 프로세스라는 가정에서만 뜻이 있다.
++    평가 사용은 그 순번이 **ok 상태**에 나타난 경우만 확인으로 센다. ok가 아닌 상태는 감시기가 그 프로브의 오차를 계산하기 전에
++    끝났을 수 있어 '불명'이다. 0건은 '쓰이지 않았다'가 아니다(감지 전 창이 짧고, 상태 표본을 놓칠 수 있다).
++    """
+     who = {x['t2_mono_ns']: name for name, log in (('original', original), ('second', second)) for x in log if x['stage'] == 'probe_reply'}
+     rx = [e for e in net if e.get('event') == 'trace_probe_rx']
+     if not rx or not any(v == 'second' for v in who.values()):
+@@ -144,10 +151,15 @@
+     acc = [e for e in mine if e.get('accepted')]
+     hit = [used[e['seq']] for e in acc if e['seq'] in used]
+     width = lambda u: None if u.get('bound_lo_ns') is None or u.get('bound_hi_ns') is None else round((u['bound_lo_ns'] + u['bound_hi_ns']) / 2e6, 3)
+-    return {'second_replies_before_latch': len(mine), 'second_accepted_before_latch': len(acc),
+-            'second_used_in_evaluation': len(hit), 'first_second_reply_ms': ms(tf, mine[0]['t_wall']) if mine else None,
+-            'bound_mid_ms_when_second_used': [width(u) for u in hit][:6], 'ok_when_second_used': [u.get('ok') for u in hit][:6],
+-            'unknown_responder': sum(e.get('t2_mono_ns') not in who for e in before)}
++    confirmed = [u for u in hit if u.get('ok') is True]
++    return {'basis': {'direct': 'reply seq/t2, monitor acceptance, status probe_seq and ok',
++                      'inferred': 'responder = second reporter by t2 match with its own log; not publisher authentication'},
++            'direct_replies_before_latch': len(before), 'direct_accepted_before_latch': sum(bool(e.get('accepted')) for e in before),
++            'inferred_second_replies_before_latch': len(mine), 'inferred_second_accepted_before_latch': len(acc),
++            'inferred_second_in_ok_status': len(confirmed), 'inferred_second_in_non_ok_status_unknown': len(hit) - len(confirmed),
++            'first_inferred_second_reply_ms': ms(tf, mine[0]['t_wall']) if mine else None,
++            'bound_mid_ms_when_inferred_second_in_ok_status': [width(u) for u in confirmed][:6],
++            'unmatched_responder': sum(e.get('t2_mono_ns') not in who for e in before)}
+ 
+ 
+ def analyze(run):
+@@ -285,7 +297,7 @@
+         cells.setdefault((r['announce_ms'], r['phase'], r['trace']), []).append(r)
+     print('판정 계수는 공식 점검값(result.json)이다. 감지·정지 값도 공식값이다.')
+     print('announce phase trace n valid | detect min/med/max | stop max | FAIL detect/stop/other | wait C min/med/max | '
+-          'first_pub_lost not_recv delayed | second_used | cpu central_kB/s depth_p95 bound_max')
++          'first_pub_lost not_recv delayed | second_used(추정) | cpu central_kB/s depth_p95 bound_max')
+     for key in sorted(cells, key=str):
+         g = cells[key]
+         col = lambda k: [r[k] for r in g if r.get(k) is not None]
+@@ -299,7 +311,7 @@
+             sum(r.get('official_stop') == 'FAIL' for r in g), sum(bool(r.get('other_fail')) for r in g), stat(col('C')),
+             '-' if not d else sum(x['first_matched_publish_delivered'] is False for x in d),
+             '-' if not d else sum(x['not_received'] for x in d), '-' if not d else sum(x['received_delayed'] for x in d),
+-            '-' if not pr else '%d/%d' % (sum(x['second_used_in_evaluation'] > 0 for x in pr), len(pr)),
++            '-' if not pr else '%d/%d' % (sum(x['inferred_second_in_ok_status'] > 0 for x in pr), len(pr)),
+             avg('cpu_mean'), avg('central_wire_kB_s'), avg('depth_age_p95'), avg('clock_bound_max_ms')))
+ 
+ 
+--- a/analysis/t0_analyzer_test.py
++++ b/analysis/t0_analyzer_test.py
+@@ -18,7 +18,7 @@
+ MONO = -900.0                                                     # 만든 기록의 단조 시각 = 벽시각 - 900
+ 
+ 
+-def make_run(name, ref=True, result=True, traces=True, used_latched=None, unknown=False):
++def make_run(name, ref=True, result=True, traces=True, used_latched=None, unknown=False, used_ok=True):
+     d = Path(tempfile.mkdtemp(prefix='an-', dir=TMP)) / name
+     d.mkdir()
+     (d / 'events.txt').write_text('%.3f clock_second\n' % (TF + 0.030))
+@@ -39,7 +39,7 @@
+                 ev('trace_health_rx', TF + 1.401, session='s2s2s2s2', seq=4, enter_mono=TF + 1.4 + MONO + 0.001, handler_ms=0.2, taken=True),
+                 ev('trace_probe_rx', TF + 1.20, seq=7, t2_mono_ns=222, accepted=True, reject=[]),
+                 ev('trace_probe_rx', TF + 1.21, seq=7, t2_mono_ns=111, accepted=False, reject=['PROBE_UNKNOWN_OR_REPLAYED']),
+-                ev('trace_probe_used', TF + 1.30, seq=7, ok=True, latched=used_latched, bound_lo_ns=4000000, bound_hi_ns=6000000),
++                ev('trace_probe_used', TF + 1.30, seq=7, ok=used_ok, latched=used_latched, bound_lo_ns=4000000, bound_hi_ns=6000000),
+                 ev('trace_monitor_latch', TF + 1.45, reason='EDGE_SESSION_CHANGED', via='health')]
+         if unknown:
+             net.append(ev('trace_probe_rx', TF + 1.22, seq=8, t2_mono_ns=333, accepted=True, reject=[]))
+@@ -92,10 +92,14 @@
+ 
+     def test_probe_used_and_not_used_and_unknown(self):
+         p = an.analyze(make_run('x-p250-early-r5'))['probe']
+-        self.assertEqual((p['second_replies_before_latch'], p['second_accepted_before_latch'], p['second_used_in_evaluation'],
+-                          p['bound_mid_ms_when_second_used'], p['unknown_responder']), (1, 1, 1, [5.0], 0))
++        self.assertEqual((p['inferred_second_replies_before_latch'], p['inferred_second_accepted_before_latch'],
++                          p['inferred_second_in_ok_status'], p['bound_mid_ms_when_inferred_second_in_ok_status'], p['unmatched_responder']),
++                         (1, 1, 1, [5.0], 0))
++        self.assertIn('not publisher authentication', p['basis']['inferred'])
+         q = an.analyze(make_run('x-p250-early-r6', used_latched='EDGE_SESSION_CHANGED', unknown=True))['probe']
+-        self.assertEqual((q['second_used_in_evaluation'], q['unknown_responder']), (0, 1))
++        self.assertEqual((q['inferred_second_in_ok_status'], q['unmatched_responder']), (0, 1))
++        n = an.analyze(make_run('x-p250-early-r8', used_ok=False))['probe']
++        self.assertEqual((n['inferred_second_in_ok_status'], n['inferred_second_in_non_ok_status_unknown']), (0, 1))
+ 
+     def test_no_trace_no_verdict(self):
+         r = an.analyze(make_run('x-p250-early-r7', traces=False))

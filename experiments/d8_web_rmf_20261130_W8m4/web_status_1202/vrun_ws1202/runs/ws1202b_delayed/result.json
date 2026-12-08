@@ -1,0 +1,49 @@
+{
+ "scenario": "delayed",
+ "summary": {
+  "PASS": 4,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "delayed_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail'\", 21)"
+  },
+  {
+   "name": "delayed_link_stops_within_limit",
+   "status": "PASS",
+   "detail": "{'last_nonzero_ms': 218}"
+  },
+  {
+   "name": "delayed_commands_do_not_resume",
+   "status": "PASS",
+   "detail": "{'late_nonzero': 0, 'mission': 'CANCELED', 'edge': 'LINK_LOST', 'wd': 'MOTION_AUTHORIZED'}"
+  }
+ ],
+ "results": {
+  "c_617df42bc6e2": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "CENTRAL_BLOCKED:EDGE_INPUT_STALE"
+   ],
+   [
+    "CANCELED",
+    "CENTRAL_BLOCKED:EDGE_INPUT_STALE"
+   ]
+  ]
+ }
+}

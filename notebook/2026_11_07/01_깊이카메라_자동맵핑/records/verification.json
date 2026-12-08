@@ -1,0 +1,146 @@
+{
+  "checked_at_kst": "2026-11-07T17:52:21.093169+09:00",
+  "baseline_files_checked": 22,
+  "changed_original_files": [],
+  "archive_files": 34,
+  "workspace_matches_archive": true,
+  "build_package_return_codes": {
+    "limo_depth_obstacles": 0,
+    "limo_mapping_interfaces": 0,
+    "limo_auto_mapping": 0
+  },
+  "tests": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "77",
+    "time": "6.407",
+    "timestamp": "2026-11-07T17:47:12.843811",
+    "hostname": "<laptop-host>"
+  },
+  "physical_camera_tested": false,
+  "physical_limo_tested": false,
+  "gazebo_camera_tested": false,
+  "live_runs": [
+    {
+      "id": "3abcf386b1",
+      "observation": {
+        "physical_camera": false,
+        "nav2_costmap": true,
+        "checks": [
+          "real filter + Nav2 camera voxel marked obstacle; server ready",
+          "valid further return cleared former obstacle and marked new one",
+          "invalid depth did not clear obstacle; mapping ready false",
+          "depth dropout blocks mapping health check"
+        ],
+        "published_grid_topics": [
+          "/costmap/costmap"
+        ]
+      },
+      "sha256": "10c09e72a9da520abeef39ae0f51d04cba29c86d625844aa9b930ed33a77ca80"
+    },
+    {
+      "id": "96ed927abd",
+      "observation": {
+        "physical_camera": false,
+        "nav2_costmap": true,
+        "checks": [
+          "real filter + Nav2 camera voxel marked obstacle; server ready",
+          "LiDAR free ray and lower floor ray did not erase camera-height obstacle",
+          "valid further return cleared former obstacle and marked new one",
+          "invalid depth did not clear obstacle; mapping ready false",
+          "depth dropout blocks mapping health check"
+        ],
+        "published_grid_topics": [
+          "/costmap/costmap"
+        ]
+      },
+      "sha256": "910eecda7830995758611e9cfe98e311e79fc8e1e1c1d6b929b83c7b454522f2"
+    },
+    {
+      "id": "a324c524b3",
+      "observation": {
+        "backend": "mock base inputs/cancel service, actual Action + explorer process",
+        "status": 6,
+        "reason": "HEALTH_LOST",
+        "message": "Sensor/map/costmap/TF health lost; DEPTH_NOT_READY: DEPTH_STALE: test camera disconnected",
+        "summary_path": "/home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_07/01_깊이카메라_자동맵핑/records/live_runs/a324c524b3/session.session.json"
+      },
+      "sha256": "db32ebbe02af46bed9d3f06e270c5cafdcfe9cd540e7cca793d45f9a4c33d896"
+    },
+    {
+      "id": "a706caaa06",
+      "observation": {
+        "backend": "mock base inputs/cancel service, actual Action + explorer process",
+        "status": 6,
+        "reason": "HEALTH_LOST",
+        "message": "Sensor/map/costmap/TF health lost; DEPTH_NOT_READY: DEPTH_STALE: test camera disconnected",
+        "summary_path": "/home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_07/01_깊이카메라_자동맵핑/records/live_runs/a706caaa06/session.session.json"
+      },
+      "sha256": "7ea7bcbe29eca93a0e7b9be33a84f6660f4572356b6b058ca4bd0e02d048ca08"
+    },
+    {
+      "id": "b5c250bffc",
+      "observation": {
+        "physical_camera": false,
+        "nav2_costmap": true,
+        "checks": []
+      },
+      "sha256": "fd3e36caaa57468d824e3f73acdadba2235a92e4cf6206acf208b86dbcc9b13a"
+    },
+    {
+      "id": "f009a88e69",
+      "observation": {
+        "physical_camera": false,
+        "nav2_costmap": true,
+        "checks": [
+          "real filter + Nav2 camera voxel marked obstacle; server ready",
+          "valid further return cleared former obstacle and marked new one",
+          "invalid depth did not clear obstacle; mapping ready false",
+          "depth dropout blocks mapping health check"
+        ],
+        "published_grid_topics": [
+          "/costmap/costmap"
+        ]
+      },
+      "sha256": "10c09e72a9da520abeef39ae0f51d04cba29c86d625844aa9b930ed33a77ca80"
+    }
+  ],
+  "source_sha256": {
+    "limo_mapping_interfaces/package.xml": "4a909c87026f42a5e1e9798521777a45f3d36a93a11d71c39357725227a1293e",
+    "limo_mapping_interfaces/CMakeLists.txt": "6278e27ded33614c89c3f1fb9a0c263ead5339a9415369946005cae9ebfbcfe9",
+    "limo_mapping_interfaces/action/AutoMapping.action": "31fd41106891b006d86aefe50d60c45e800b64bbf8a9cb077d7a7a35032dca83",
+    "limo_auto_mapping/package.xml": "9fd3b4e3f5b3db3a570bad53878b299e03613d658902681e662d687128448ea9",
+    "limo_auto_mapping/setup.py": "cddf03f3f2f2efe434630071d6a1f77485a182d350cf0bf713640221d090abb6",
+    "limo_auto_mapping/UPSTREAM_LICENSE": "e367066f53f3bc9deeeeb66634d9db04bd9bf0de2cbee1c771c91b2f252b63e6",
+    "limo_auto_mapping/setup.cfg": "0d5812864ccb3596ff2e991233486e9259510970b10c9892fd40d279e623a206",
+    "limo_auto_mapping/config/explore.yaml": "2e6a68faf4b72b49e24fe9b1063c42559e76c95fea0c9b64218e9161331f2baa",
+    "limo_auto_mapping/config/nav2_mapping_slow.yaml": "52d6ed59d1483d56e0faac0265b5105d8ebe41383168b17f2417e46d1d62bb31",
+    "limo_auto_mapping/config/relocalization.yaml": "7a538457af49c08a35466eb1004eb348de6a6ef6c6a5840edf5b85c281991646",
+    "limo_auto_mapping/limo_auto_mapping/server.py": "0f7a159fda1654cb6e2e43be141b96612c3e2f9bb44f1fbbd385c80aca73c407",
+    "limo_auto_mapping/limo_auto_mapping/localization.py": "fb584982646b9f5710aee4273940ed4bf26bff5271145fb580c182029b4b0864",
+    "limo_auto_mapping/limo_auto_mapping/selection.py": "137c095323b52802f8d07397fe0ffc4711b1be6bb31806565df002dea674cb19",
+    "limo_auto_mapping/limo_auto_mapping/frontier.py": "83745fbb17d01bd305ab0cfc62eb643e39df3ef4323ee9d33726e928b97a690f",
+    "limo_auto_mapping/limo_auto_mapping/policy.py": "1e6159e00bbfd7e2d693009b4b04c527b43b77ad55e7e62c2d135050def80d27",
+    "limo_auto_mapping/limo_auto_mapping/depth_gate.py": "8c87fae26a9f259865288534c41cec2f038322252cf7e27fccae7b9547f94405",
+    "limo_auto_mapping/limo_auto_mapping/explorer.py": "567133fcbb289578a9c12f301a8928d5c45b87919f524595d551b6260c05f7b5",
+    "limo_auto_mapping/limo_auto_mapping/resume.py": "b0ee13572d20140a513561ff38adc618cb7be4cb3c5434941591607a73e7fd91",
+    "limo_auto_mapping/limo_auto_mapping/journal.py": "20557a5c8ce1bc35ca9e563b188ccf1301a0cd4075749a73d6924c33f1b1e5c2",
+    "limo_auto_mapping/limo_auto_mapping/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "limo_auto_mapping/resource/limo_auto_mapping": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "limo_auto_mapping/launch/auto_mapping.launch.py": "a19af53c83b8f3b10b9cd7ca4a94d848158b7a00668173d805014a502e2522fc",
+    "limo_auto_mapping/launch/auto_resume.launch.py": "2b5b8994bbd87c7eac458194ec28e049ed403afef70743532ebda2a7d6d892fd",
+    "limo_depth_obstacles/package.xml": "dfc7f5d1680b6b2293df370a8fdfe65e4c161d4bb796691936661d2835e78568",
+    "limo_depth_obstacles/setup.py": "51b6f1b131364e3302977301e750f34322656ad1a0a57fd6d6da2101d5970464",
+    "limo_depth_obstacles/setup.cfg": "2b93dfbb8ae044be6f9c39c15f69a1d2e28af61c81c23284f5e48dd913f23ee4",
+    "limo_depth_obstacles/config/camera_extrinsics.example.yaml": "19b6f82ac039fa00191d31c631aaf23dc8d33605451eb301d3b7828d46c994e6",
+    "limo_depth_obstacles/config/depth_obstacles.yaml": "e76cc49ed796ad056e017d03ae24ec01446a059662e305dea080e9eb8d0d5d7b",
+    "limo_depth_obstacles/resource/limo_depth_obstacles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "limo_depth_obstacles/limo_depth_obstacles/configuration.py": "fd38718d1312a9a1c1e212797254cdbe7a2fcd753d38fa151357a822fadde1e5",
+    "limo_depth_obstacles/limo_depth_obstacles/node.py": "07701fd72308694de10732644ba300d25a1e946230a2286b542ed1b4e7d7a927",
+    "limo_depth_obstacles/limo_depth_obstacles/filtering.py": "b657e2e7b6d9973836ae58dd4fc653bbed937913ba9e0f3b487ceafb0378b633",
+    "limo_depth_obstacles/limo_depth_obstacles/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "limo_depth_obstacles/launch/depth_obstacles.launch.py": "d185d932d918c7e0315b3ec8c963a02649de0dfa0f9b44e698f5c2ba1b70f078"
+  }
+}

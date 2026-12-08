@@ -1,0 +1,85 @@
+{
+ "checks": [
+  {
+   "id": "Z1_gate_normal_with_real_nav2",
+   "verdict": "PASS",
+   "state": "NORMAL",
+   "not_ready": [],
+   "reasons": [],
+   "nav": {
+    "navigate_to_pose": {
+     "verdict": "IDLE_PROVEN_EL",
+     "lifecycle_node": "bt_navigator",
+     "lifecycle_state": "active",
+     "writer_gid": "010f7f01dd5251a0"
+    },
+    "navigate_through_poses": {
+     "verdict": "IDLE_PROVEN_EL",
+     "lifecycle_node": "bt_navigator",
+     "lifecycle_state": "active",
+     "writer_gid": "010f7f01dd5251a0"
+    },
+    "follow_path": {
+     "verdict": "IDLE_PROVEN_EL",
+     "lifecycle_node": "controller_server",
+     "lifecycle_state": "active",
+     "writer_gid": "010f7f01b4524009"
+    },
+    "spin": {
+     "verdict": "IDLE_PROVEN_EL",
+     "lifecycle_node": "behavior_server",
+     "lifecycle_state": "active",
+     "writer_gid": "010f7f01c25292b7"
+    },
+    "backup": {
+     "verdict": "IDLE_PROVEN_EL",
+     "lifecycle_node": "behavior_server",
+     "lifecycle_state": "active",
+     "writer_gid": "010f7f01c25292b7"
+    }
+   }
+  },
+  {
+   "id": "Z2_gate_is_only_cmd_vel_publisher",
+   "verdict": "PASS",
+   "publishers": [
+    "//stall_detector_node"
+   ]
+  },
+  {
+   "id": "direct_goal_accepted",
+   "verdict": "PASS",
+   "uuid": "13d6782d7e5a4396adadca5220d75cae"
+  },
+  {
+   "id": "fault_precondition_moving",
+   "verdict": "PASS",
+   "gt": [
+    10.34296734439889,
+    -6.98165538967621,
+    -0.030678419339819175,
+    0.3199311836433278,
+    -0.019803771378216456
+   ],
+   "path": 0.25299112868449775
+  },
+  {
+   "id": "gate_zero_after_fault",
+   "verdict": "PASS",
+   "latency_s": 0.382,
+   "nonzero_after": 0
+  },
+  {
+   "id": "gt_stop_after_fault",
+   "verdict": "PASS",
+   "latency_s": 0.52,
+   "distance_m": 0.122
+  }
+ ],
+ "counts": {
+  "PASS": 6,
+  "FAIL": 0,
+  "BLOCKED": 0,
+  "SKIP": 0
+ }
+}

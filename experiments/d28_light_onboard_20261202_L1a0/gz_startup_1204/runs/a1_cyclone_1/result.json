@@ -1,0 +1,33 @@
+{
+ "ready": false,
+ "ready_s": 90.0,
+ "nav2_active": true,
+ "state_at_ready": "LATCHED",
+ "reasons_at_ready": [
+  "depth:INVALID_DATA"
+ ],
+ "latched_before_ready": [
+  [
+   "depth:INVALID_DATA"
+  ]
+ ],
+ "latches_after_ready": [],
+ "state_end": "LATCHED",
+ "scan": {
+  "n": 50,
+  "max_gap_s": 0.115
+ },
+ "depth": {
+  "n": 21,
+  "max_gap_s": 0.66
+ },
+ "odom": {
+  "n": 150,
+  "max_gap_s": 0.042
+ },
+ "rtf": 1.0,
+ "clock_max_gap_s": 0.012,
+ "change_state_response_lost": [],
+ "middleware": "rmw_cyclonedds_cpp",
+ "fastdds_profile": ""
+}

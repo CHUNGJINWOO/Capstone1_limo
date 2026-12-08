@@ -1,0 +1,68 @@
+{
+ "run_folder": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/viscol_gz_20261201",
+ "hypothesis_seed": 20261202,
+ "max_examples": 300,
+ "results": {
+  "depth_filter_output_finite_and_bounded": {
+   "control_detected": true,
+   "real_ok": true,
+   "counterexample": null
+  },
+  "depth_filter_bad_parameter_never_clears_only": {
+   "control_detected": true,
+   "real_ok": false,
+   "counterexample": {
+    "args": "(2, nan)",
+    "why": "비유한 설정 2=nan: 지우기 2점, 표시 0점"
+   },
+   "note": "대조: 최소 높이를 NaN으로 고정한 결함판"
+  },
+  "depth_stamp_age_nonfinite_not_fresh": {
+   "control_detected": true,
+   "real_ok": true,
+   "counterexample": null
+  },
+  "driver_stationary_check_never_passes_on_bad_records": {
+   "control_strict_version_passes": true,
+   "real_ok": false,
+   "counterexample": {
+    "args": "('locked_missing', 0)",
+    "why": "결함 기록(locked_missing)에서 정지 점검 통과"
+   },
+   "per_defect": {
+    "locked_missing": "PASSED_STATIONARY",
+    "gt_missing": "PASSED_STATIONARY",
+    "both_missing": "PASSED_STATIONARY",
+    "locked_empty": "PASSED_STATIONARY",
+    "locked_nan": "PASSED_STATIONARY",
+    "gt_nan": "rejected",
+    "gt_garbage_then_motion": "PASSED_STATIONARY",
+    "locked_garbage_then_motion": "PASSED_STATIONARY",
+    "locked_stops_early": "PASSED_STATIONARY"
+   }
+  },
+  "stream_check_motion_after_end_nan": {
+   "control_strict_version_passes": true,
+   "real_ok": false,
+   "counterexample": {
+    "args": "('gt', 0)",
+    "why": "끝 뒤 gt의 NaN이 정상(움직임 없음)으로 판정: {'moved_m': 0.0, 'nonzero_locked_cmds': 0, 'flag': False}"
+   }
+  },
+  "contact_judge_nonfinite_never_pass": {
+   "control_detected": true,
+   "real_ok": true,
+   "counterexample": null
+  },
+  "map_eval_nonfinite_save_pose_not_within": {
+   "control_detected": true,
+   "real_ok": true,
+   "counterexample": null
+  },
+  "tilt_check_nonfinite_not_clear": {
+   "control_detected": true,
+   "real_ok": true,
+   "counterexample": null
+  }
+ }
+}

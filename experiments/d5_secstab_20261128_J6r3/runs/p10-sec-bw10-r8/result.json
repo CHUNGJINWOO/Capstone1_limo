@@ -1,0 +1,263 @@
+{
+ "scenario": "func",
+ "summary": {
+  "PASS": 14,
+  "FAIL": 20
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "no_motion_before_any_request",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "goal_without_arm_rejected",
+   "status": "PASS",
+   "detail": "[('REJECTED', 'DRIVE_NOT_AUTHORIZED:NOT_ARMED')]"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': 'DRIVE_NOT_AUTHORIZED:NOT_ARMED'}"
+  },
+  {
+   "name": "armed_standby_zero_only",
+   "status": "FAIL",
+   "detail": "({'boot_id': '7276840331036666632', 'session_id': 'edge-7276840331036666632', 'epoch': 1, 'fault_epoch': 3, 'binder': 'HOLD', 'binder_reason': 'EDGE_TIMEOUT_STOPPED:CMD_TIMEOUT', 'state': 'FAULT_LATCHED'}, 0)"
+  },
+  {
+   "name": "reject_stale_central_session",
+   "status": "PASS",
+   "detail": "('REJECTED', 'SESSION_MISMATCH')"
+  },
+  {
+   "name": "reject_stale_edge_epoch",
+   "status": "PASS",
+   "detail": "('REJECTED', 'SESSION_MISMATCH')"
+  },
+  {
+   "name": "reject_wrong_map",
+   "status": "FAIL",
+   "detail": "('REJECTED', 'CENTRAL_BLOCKED:DEPTH_MISSING_OR_STALE')"
+  },
+  {
+   "name": "reject_outside_map",
+   "status": "FAIL",
+   "detail": "('REJECTED', 'CENTRAL_BLOCKED:DEPTH_MISSING_OR_STALE')"
+  },
+  {
+   "name": "reject_behind_unknown",
+   "status": "FAIL",
+   "detail": "('REJECTED', 'CENTRAL_BLOCKED:DEPTH_MISSING_OR_STALE')"
+  },
+  {
+   "name": "reject_on_obstacle",
+   "status": "FAIL",
+   "detail": "('REJECTED', 'CENTRAL_BLOCKED:DEPTH_MISSING_OR_STALE')"
+  },
+  {
+   "name": "reject_frame_odom",
+   "status": "FAIL",
+   "detail": "('REJECTED', 'CENTRAL_BLOCKED:DEPTH_MISSING_OR_STALE')"
+  },
+  {
+   "name": "no_motion_after_rejections",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "valid_goal_succeeded",
+   "status": "FAIL",
+   "detail": "(('REJECTED', 'CENTRAL_BLOCKED:DEPTH_MISSING_OR_STALE'), (1.0, 1.0, 0.0))"
+  },
+  {
+   "name": "mock_robot_reached",
+   "status": "FAIL",
+   "detail": "(1.0, 1.0, 0.0)"
+  },
+  {
+   "name": "edge_command_within_limits",
+   "status": "FAIL",
+   "detail": "(0, None)"
+  },
+  {
+   "name": "no_motion_after_success_and_session_kept",
+   "status": "FAIL",
+   "detail": "(0, {'boot_id': '7276840331036666632', 'session_id': 'edge-7276840331036666632', 'epoch': 1, 'fault_epoch': 3, 'binder': 'HOLD', 'binder_reason': 'EDGE_TIMEOUT_STOPPED:CMD_TIMEOUT', 'state': 'FAULT_LATCHED'})"
+  },
+  {
+   "name": "duplicate_request_not_reexecuted",
+   "status": "FAIL",
+   "detail": "[('REJECTED', 'CENTRAL_BLOCKED:DEPTH_MISSING_OR_STALE'), ('REJECTED', 'CENTRAL_BLOCKED:DEPTH_MISSING_OR_STALE')]"
+  },
+  {
+   "name": "second_goal_moving",
+   "status": "FAIL",
+   "detail": "0"
+  },
+  {
+   "name": "cancel_confirmed_canceled",
+   "status": "FAIL",
+   "detail": "('REJECTED', 'DRIVE_NOT_AUTHORIZED:NOT_ARMED')"
+  },
+  {
+   "name": "cancel_stops_commands",
+   "status": "PASS",
+   "detail": "last_nonzero_after_cancel_ms=0"
+  },
+  {
+   "name": "states_distinguish_request_and_terminal",
+   "status": "FAIL",
+   "detail": "[('REJECTED', 'DRIVE_NOT_AUTHORIZED:NOT_ARMED')]"
+  },
+  {
+   "name": "lease_keepalive_loss_cancels",
+   "status": "FAIL",
+   "detail": "('REJECTED', 'DRIVE_NOT_AUTHORIZED:NOT_ARMED')"
+  },
+  {
+   "name": "disarm_goal_moving",
+   "status": "FAIL",
+   "detail": "[('REJECTED', 'DRIVE_NOT_AUTHORIZED:NOT_ARMED')]"
+  },
+  {
+   "name": "disarm_stops_and_cancels",
+   "status": "FAIL",
+   "detail": "(('REJECTED', 'DRIVE_NOT_AUTHORIZED:NOT_ARMED'), '0 ms')"
+  },
+  {
+   "name": "no_auto_resume_after_disarm",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "public_nav2_action_absent",
+   "status": "PASS",
+   "detail": "/navigate_to_pose"
+  },
+  {
+   "name": "arm",
+   "status": "FAIL",
+   "detail": "{'armed': False, 'block_reasons': ['EDGE_NOT_READY:HOLD:OPEN_REJECTED:LATCHED_RESET_REQUIRED', 'NOT_ARMED:OPERATOR_DISARM'], 'last_reject': 'ARM_FAILED:EDGE_NOT_READY:HOLD:OPEN_REJECTED:LATCHED_RESET_REQUIRED'}"
+  },
+  {
+   "name": "goal_before_foreign_active",
+   "status": "FAIL",
+   "detail": "[('REJECTED', 'DRIVE_NOT_AUTHORIZED:NOT_ARMED')]"
+  },
+  {
+   "name": "foreign_precondition_robot_moving",
+   "status": "FAIL",
+   "detail": "[('REJECTED', 'DRIVE_NOT_AUTHORIZED:NOT_ARMED')]"
+  },
+  {
+   "name": "foreign_goal_detected_disarm",
+   "status": "PASS",
+   "detail": "['EDGE_NOT_READY:HOLD:OPEN_REJECTED:LATCHED_RESET_REQUIRED', 'NOT_ARMED:FOREIGN_NAV_GOAL']"
+  },
+  {
+   "name": "foreign_goal_motion_stopped",
+   "status": "PASS",
+   "detail": "last_nonzero_after_foreign_ms=0"
+  },
+  {
+   "name": "depth_delivery_ready",
+   "status": "PASS",
+   "detail": "{'ready': True, 'reason': None, 'last_stamp_ns': 1795868853577296588, 'drive_authority': False}"
+  },
+  {
+   "name": "central_state_fresh_no_motion_flag_from_d3",
+   "status": "PASS",
+   "detail": "{'odom_out': 4566, 'tf_out': 4566, 'scan_out': 1303, 'xyz_out': 819}"
+  }
+ ],
+ "results": {
+  "c0e9259d60e3": [
+   [
+    "REJECTED",
+    "DRIVE_NOT_AUTHORIZED:NOT_ARMED"
+   ]
+  ],
+  "379fe0a27ae1": [
+   [
+    "REJECTED",
+    "SESSION_MISMATCH"
+   ]
+  ],
+  "83a59d268e33": [
+   [
+    "REJECTED",
+    "SESSION_MISMATCH"
+   ]
+  ],
+  "6906ad534818": [
+   [
+    "REJECTED",
+    "CENTRAL_BLOCKED:DEPTH_MISSING_OR_STALE"
+   ]
+  ],
+  "a5fe0b97fe2c": [
+   [
+    "REJECTED",
+    "CENTRAL_BLOCKED:DEPTH_MISSING_OR_STALE"
+   ]
+  ],
+  "bed6cec81ca4": [
+   [
+    "REJECTED",
+    "CENTRAL_BLOCKED:DEPTH_MISSING_OR_STALE"
+   ]
+  ],
+  "8cbeefefe108": [
+   [
+    "REJECTED",
+    "CENTRAL_BLOCKED:DEPTH_MISSING_OR_STALE"
+   ]
+  ],
+  "437e5227ab03": [
+   [
+    "REJECTED",
+    "CENTRAL_BLOCKED:DEPTH_MISSING_OR_STALE"
+   ]
+  ],
+  "goal-ok-1": [
+   [
+    "REJECTED",
+    "CENTRAL_BLOCKED:DEPTH_MISSING_OR_STALE"
+   ],
+   [
+    "REJECTED",
+    "CENTRAL_BLOCKED:DEPTH_MISSING_OR_STALE"
+   ]
+  ],
+  "27dbcd8baecb": [
+   [
+    "REJECTED",
+    "DRIVE_NOT_AUTHORIZED:NOT_ARMED"
+   ]
+  ],
+  "b9c9b4b3250d": [
+   [
+    "REJECTED",
+    "DRIVE_NOT_AUTHORIZED:NOT_ARMED"
+   ]
+  ],
+  "b3186066f99a": [
+   [
+    "REJECTED",
+    "DRIVE_NOT_AUTHORIZED:NOT_ARMED"
+   ]
+  ],
+  "d7bedb572110": [
+   [
+    "REJECTED",
+    "DRIVE_NOT_AUTHORIZED:NOT_ARMED"
+   ]
+  ]
+ }
+}

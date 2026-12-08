@@ -1,0 +1,10 @@
+truth            n correct partial  wrong dangerous | 출력 분포
+FLAT             4       4       0      0         0 | {'FLAT': 4}
+RAMP_UP         40      36       4      0         0 | {'RAMP_UP': 36, 'UNDETERMINED': 4}
+RAMP_DOWN       40      29      10      1         0 | {'RAMP_DOWN': 29, 'DOWN_UNRESOLVED': 6, 'FLAT_THEN_UNKNOWN': 4, 'STAIRS_DOWN': 1}
+STAIRS_UP      144      95      49      0         0 | {'STEP_UP': 46, 'STAIRS_UP': 95, 'UNDETERMINED': 3}
+STAIRS_DOWN    144      46      98      0         0 | {'STAIRS_DOWN': 46, 'DOWN_UNRESOLVED': 54, 'UNDETERMINED': 32, 'FLAT_THEN_UNKNOWN': 12}
+DROP            24      16       8      0         0 | {'DOWN_UNRESOLVED': 16, 'UNDETERMINED': 8}
+STEP_UP          8       8       0      0         0 | {'STEP_UP': 8}
+OBSTACLE         8       4       4      0         0 | {'UNDETERMINED': 4, 'STEP_UP': 4}
+dangerous cases: 0

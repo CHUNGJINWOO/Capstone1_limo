@@ -1,0 +1,113 @@
+{
+ "scenario": "nav",
+ "summary": {
+  "PASS": 10,
+  "FAIL": 2
+ },
+ "checks": [
+  {
+   "name": "saved_map_loaded",
+   "status": "PASS",
+   "detail": "{'map_id': 'd5gz-map', 'map_version': 're59dc7c6db5733fd', 'live': False, 'content_hash': 'd067bcc83c7c8cb9'}"
+  },
+  {
+   "name": "localization_unconfirmed_before_initial_pose",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'NO_MAP_TF', 'age_s': 1000000000.0, 'pose': None}"
+  },
+  {
+   "name": "goal_rejected_without_localization",
+   "status": "PASS",
+   "detail": "('REJECTED', 'LOCALIZATION_INVALID:NO_MAP_TF')"
+  },
+  {
+   "name": "initial_pose_gives_unconfirmed_state",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'UNCONFIRMED', 'age_s': 0.02, 'pose': [2.6826, -0.6458, -1.9535]}"
+  },
+  {
+   "name": "goal_rejected_while_unconfirmed",
+   "status": "PASS",
+   "detail": "('REJECTED', 'LOCALIZATION_INVALID:UNCONFIRMED')"
+  },
+  {
+   "name": "confirm_with_wrong_map_rejected",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'UNCONFIRMED', 'age_s': 0.030000000000000002, 'pose': [2.6826, -0.6458, -1.9535]}"
+  },
+  {
+   "name": "localization_confirmed",
+   "status": "PASS",
+   "detail": "{'ok': True, 'reason': 'OK', 'age_s': 0.02, 'pose': [2.6826, -0.6458, -1.9535]}"
+  },
+  {
+   "name": "no_motion_during_localization",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': 'LOCALIZATION_INVALID:UNCONFIRMED'}"
+  },
+  {
+   "name": "stale_map_version_rejected",
+   "status": "PASS",
+   "detail": "('REJECTED', 'MAP_VERSION_MISMATCH')"
+  },
+  {
+   "name": "saved_map_goal_succeeded",
+   "status": "FAIL",
+   "detail": "([((0.0, -0.0), ('NONE', \"[('VALIDATING', ''), ('ACTIVE', '')]\"), 0.0)], [2.6744, -0.6534, -1.9421], ['FAILSAFE_ICP_DEGRADED:None'])"
+  },
+  {
+   "name": "cancel_moving_goal_canceled_and_stopped",
+   "status": "FAIL",
+   "detail": "(('REJECTED', 'BUSY'), '0 ms', True, [2.6826, -0.6458, -1.9535])"
+  }
+ ],
+ "results": {
+  "31ba5c873591": [
+   [
+    "REJECTED",
+    "LOCALIZATION_INVALID:NO_MAP_TF"
+   ]
+  ],
+  "7c1d536b2a52": [
+   [
+    "REJECTED",
+    "LOCALIZATION_INVALID:UNCONFIRMED"
+   ]
+  ],
+  "97023bad39f3": [
+   [
+    "REJECTED",
+    "MAP_VERSION_MISMATCH"
+   ]
+  ],
+  "3793966882f9": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "OPERATOR_DISARM"
+   ],
+   [
+    "CANCELED",
+    "OPERATOR_DISARM"
+   ]
+  ],
+  "2708ec5806ad": [
+   [
+    "REJECTED",
+    "BUSY"
+   ]
+  ]
+ }
+}

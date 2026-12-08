@@ -1,0 +1,32 @@
+[
+ {
+  "binary": "r2",
+  "case": "write_backpressure",
+  "note_backpressure": "write_failed>0이어야 버퍼가 실제로 찬 것(0이면 이 경우는 판정 불가)",
+  "exit": 0,
+  "hung": false,
+  "elapsed_s": 0.215,
+  "log_stale": true,
+  "log_resumed": true,
+  "log_link_lost": false,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_write_failed": 3,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "orig",
+  "case": "write_backpressure",
+  "note_backpressure": "write_failed>0이어야 버퍼가 실제로 찬 것(0이면 이 경우는 판정 불가)",
+  "exit": -9,
+  "hung": true,
+  "elapsed_s": 6.002,
+  "log_stale": false,
+  "log_resumed": false,
+  "log_link_lost": false,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_write_failed": 0,
+  "log_sanitizer": false
+ }
+]

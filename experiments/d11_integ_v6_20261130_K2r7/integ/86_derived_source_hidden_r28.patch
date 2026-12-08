@@ -1,0 +1,82 @@
+--- a/candidate/fleet_control/server/fleet_server/visitor_map.py
++++ b/candidate/fleet_control/server/fleet_server/visitor_map.py
+@@ -6,6 +6,7 @@
+       verified (기본)  서버가 승인 근거까지 확인한 VERIFIED 지도만
+       published        위에 더해, 관리자가 층에 '게시'한 미검증 지도를 '미검증 참고 지도' 표시와 함께
+   - 폐기·거부·격리·파일 변조·확인 실패인 지도는 어느 정책에서도 보여 주지 않는다(모르면 숨김).
++    원본이 그런 상태인 통합(표시용) 지도도 보여 주지 않고 게시하지 않는다.
+   - 어느 지도를 보이나: 게시된 지도(published) → 없으면 그 층의 켜진 목적지가 가장 많이 묶인 검증 지도(같으면 최근 수정).
+     지도 버전이 다른 목적지는 그 그림에 표시하지 않는다(다른 지도의 좌표를 겹치면 위치가 틀린다).
+ """
+@@ -40,6 +41,9 @@
+                 return None
+             if not (0 < row['width'] <= MAX_SIDE and 0 < row['height'] <= MAX_SIDE and row['resolution'] > 0):
+                 return None
++            from .map_derivation import derivation_of
++            if derivation_of(reg, mvid) and not self._derivation_source(floor_id, mvid):
++                return None                             # 통합 지도는 원본의 그림이다: 원본을 못 보여 주면 통합본도 숨긴다
+             verified = row['verification_status'] == 'VERIFIED' and not self._guide_proof_problem(mvid)
+         except Exception as e:                          # noqa: BLE001 — 확인 실패는 '보여 주지 않음'
+             self._guide_warn('visitor_map', 'map check failed for %s: %s' % (mvid, type(e).__name__))
+@@ -159,7 +163,7 @@
+                            '지금 서버는 검증(VERIFIED) 지도만 방문자에게 보여 줍니다. 미검증 지도 게시는 --visitor-map-policy published 에서만 됩니다')
+         shown = self._showable_map(floor_id, mvid)
+         if not shown:
+-            raise ApiError(409, 'map_not_showable', '그 층의 지도가 아니거나 폐기·거부·격리·파일 확인 실패인 지도입니다')
++            raise ApiError(409, 'map_not_showable', '그 층의 지도가 아니거나 폐기·거부·격리·파일 확인 실패인 지도입니다(통합 지도는 원본 지도 포함)')
+         self.db.x('INSERT OR REPLACE INTO meta(k,v) VALUES(?,?)',
+                   (key, json.dumps({'map_version_id': mvid, 'content_sha256': shown[0]['content_sha256'], 'by': principal.name, 'at': time.time()})))
+         self.db.event('visitor_map', '%s published %s to visitors of %s (%s)' % (principal.name, mvid, floor_id,
+--- a/webtests/test_d18_derived_map.py
++++ b/webtests/test_d18_derived_map.py
+@@ -1,6 +1,8 @@
+ """[D18 S1] 통합(LiDAR+Depth) 저장 지도: 등록 대조, 업로드 API, 목적지의 원본 결속, 방문객 표식. 실제 서버·Registry·HTTP. ROS·실차 아님."""
+ import base64
++import os
+ import unittest
++import urllib.parse
+ 
+ import test_d18_visitor_map as vm
+ import test_phase5_guide as base
+@@ -135,6 +137,41 @@
+         view = self.see()[1]
+         self.assertEqual((view['markers'], view['unmapped']), ([], 1), view)
+ 
++    def published_merged(self):
++        merged = self.merge()['map_version_id']
++        self.dest('안내데스크', self.source, x=-0.5, y=0.5)
++        self.assertEqual(self.publish(merged)[0], 200)
++        self.assertEqual(self.see()[1]['map']['label'], '미검증 참고 지도')
++        self.assertEqual(self.see('/visitor/floors/fl1/map.png')[0], 200)
++        return merged
++
++    def assert_hidden(self, merged):
++        view = self.see()[1]
++        self.assertEqual((view['map'], view['markers']), (None, []), view)
++        self.assertEqual(self.see('/visitor/floors/fl1/map.png')[0], 404)
++        st, body = self.publish(merged)
++        self.assertEqual((st, body['error']['code']), (409, 'map_not_showable'), body)
++
++    def test_merged_map_is_hidden_when_the_original_is_revoked(self):
++        merged = self.published_merged()
++        self.revoke_source()
++        self.assert_hidden(merged)
++
++    def test_merged_map_is_hidden_while_the_original_is_quarantined(self):
++        merged = self.published_merged()
++        path = '/map-registry/maps/%s/quarantine' % urllib.parse.quote(self.source, safe='')
++        st, body = self.call(0, 'POST', path, 'admin', {'reason': 'unit test quarantine'})
++        self.assertEqual(st, 200, body)
++        self.assert_hidden(merged)
++
++    def test_merged_map_is_hidden_when_the_original_file_changed(self):
++        merged = self.published_merged()
++        row = self.reg.one('SELECT storage_key FROM map_versions WHERE map_version_id=?', (self.source,))
++        path = os.path.join(self.reg.bundles_dir, row['storage_key'], 'map.pgm')
++        os.chmod(path, 0o600)
++        with open(path, 'r+b') as f:
++            f.seek(-1, 2); f.write(b'\x7f')
++        self.assert_hidden(merged)
+ 
+ if __name__ == '__main__':
+     unittest.main()

@@ -1,0 +1,190 @@
+{
+ "run": "gz02-integ-cpu",
+ "processes": {
+  "office_limo.world -v 2": {
+   "procs": 1,
+   "cpu_core": 0.619,
+   "rss_max_mib": 627
+  },
+  "central_net.py": {
+   "procs": 1,
+   "cpu_core": 0.479,
+   "rss_max_mib": 69
+  },
+  "python3": {
+   "procs": 4,
+   "cpu_core": 0.387,
+   "rss_max_mib": 228
+  },
+  "stall_detector_node": {
+   "procs": 1,
+   "cpu_core": 0.297,
+   "rss_max_mib": 72
+  },
+  "sensor_normalizer_node": {
+   "procs": 1,
+   "cpu_core": 0.25,
+   "rss_max_mib": 65
+  },
+  "ground_truth_publisher_node": {
+   "procs": 1,
+   "cpu_core": 0.24,
+   "rss_max_mib": 63
+  },
+  "central_local.py": {
+   "procs": 1,
+   "cpu_core": 0.235,
+   "rss_max_mib": 59
+  },
+  "goal_gate_node.py": {
+   "procs": 1,
+   "cpu_core": 0.228,
+   "rss_max_mib": 65
+  },
+  "edge_observer_secwd.py": {
+   "procs": 1,
+   "cpu_core": 0.194,
+   "rss_max_mib": 61
+  },
+  "gz_truth_adapter.py": {
+   "procs": 1,
+   "cpu_core": 0.162,
+   "rss_max_mib": 61
+  },
+  "central_ingress.py": {
+   "procs": 1,
+   "cpu_core": 0.139,
+   "rss_max_mib": 58
+  },
+  "gz_bridge": {
+   "procs": 1,
+   "cpu_core": 0.139,
+   "rss_max_mib": 55
+  },
+  "watchdog_distributed.py": {
+   "procs": 1,
+   "cpu_core": 0.134,
+   "rss_max_mib": 63
+  },
+  "drive_timeout_relay.py": {
+   "procs": 1,
+   "cpu_core": 0.1,
+   "rss_max_mib": 62
+  },
+  "robot_state_publisher": {
+   "procs": 1,
+   "cpu_core": 0.084,
+   "rss_max_mib": 35
+  },
+  "edge_command_gate": {
+   "procs": 1,
+   "cpu_core": 0.08,
+   "rss_max_mib": 33
+  },
+  "edge_watchdog_relay.py": {
+   "procs": 1,
+   "cpu_core": 0.079,
+   "rss_max_mib": 62
+  },
+  "gz_scan_bridge": {
+   "procs": 1,
+   "cpu_core": 0.076,
+   "rss_max_mib": 53
+  },
+  "lifecycle_manager_navigation": {
+   "procs": 1,
+   "cpu_core": 0.068,
+   "rss_max_mib": 26
+  },
+  "driver_gz_secwd.py": {
+   "procs": 3,
+   "cpu_core": 0.063,
+   "rss_max_mib": 64
+  },
+  "bt_navigator": {
+   "procs": 1,
+   "cpu_core": 0.061,
+   "rss_max_mib": 42
+  },
+  "controller_server": {
+   "procs": 1,
+   "cpu_core": 0.06,
+   "rss_max_mib": 34
+  },
+  "amcl": {
+   "procs": 1,
+   "cpu_core": 0.054,
+   "rss_max_mib": 32
+  },
+  "planner_server": {
+   "procs": 1,
+   "cpu_core": 0.053,
+   "rss_max_mib": 36
+  },
+  "behavior_server": {
+   "procs": 1,
+   "cpu_core": 0.044,
+   "rss_max_mib": 31
+  },
+  "d3_lifecycle": {
+   "procs": 1,
+   "cpu_core": 0.044,
+   "rss_max_mib": 25
+  },
+  "watchdog_bridge.py": {
+   "procs": 1,
+   "cpu_core": 0.043,
+   "rss_max_mib": 53
+  },
+  "map_server": {
+   "procs": 1,
+   "cpu_core": 0.04,
+   "rss_max_mib": 32
+  },
+  "velocity_smoother": {
+   "procs": 1,
+   "cpu_core": 0.039,
+   "rss_max_mib": 24
+  },
+  "smoother_server": {
+   "procs": 1,
+   "cpu_core": 0.031,
+   "rss_max_mib": 28
+  },
+  "waypoint_follower": {
+   "procs": 1,
+   "cpu_core": 0.028,
+   "rss_max_mib": 26
+  },
+  "tf_audit": {
+   "procs": 1,
+   "cpu_core": 0.006,
+   "rss_max_mib": 22
+  },
+  "edge_gazebo_secwd.launch.py": {
+   "procs": 1,
+   "cpu_core": 0.003,
+   "rss_max_mib": 41
+  },
+  "fleet_bg.py": {
+   "procs": 1,
+   "cpu_core": 0.003,
+   "rss_max_mib": 18
+  },
+  "d5_central.launch.py": {
+   "procs": 1,
+   "cpu_core": 0.001,
+   "rss_max_mib": 43
+  },
+  "sleep": {
+   "procs": 1,
+   "cpu_core": 0.0,
+   "rss_max_mib": 1
+  },
+  "tee": {
+   "procs": 1,
+   "cpu_core": 0.0,
+   "rss_max_mib": 1
+  }
+ }
+}

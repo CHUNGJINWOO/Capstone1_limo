@@ -1,0 +1,132 @@
+{
+ "scenario": "G",
+ "results": [
+  [
+   "ready",
+   true,
+   "({'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.01}, 'VALID', None)"
+  ],
+  [
+   "G0_confirmed",
+   true,
+   "{'status': 'CONFIRMED', 'detail': 'AMCL pose + scan/map match + re-verification confirmed', 'ratio': 0.975, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'VALID', 'need': None, 'gate': ('VALID', ''), 'err': (0.03, 0.5)}"
+  ],
+  [
+   "G0_safety_normal",
+   true,
+   "{'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.02}"
+  ],
+  [
+   "G0_gate_process_found",
+   true,
+   "['python3', '-s', '-B', '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d31_final_integration_20261204_F1n0/e2e_loc/bundle/localization/ekf_gate/ekf_input_gate_node.py', '--ros-args', '-p', 'use_sim_time:=false', '-p', 'require_map_identity:=true']"
+  ],
+  [
+   "G1_gate_dead_latches_safety",
+   true,
+   "{'state': 'LATCHED', 'latched': True, 'reason': 'localization:STALE', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.02}"
+  ],
+  [
+   "G1_mission_refused",
+   true,
+   "(True, (409, ('robot_not_ready', 'mission refused: SAFETY_LATCHED')))"
+  ],
+  [
+   "G2_restarted_gate_stays_invalid",
+   true,
+   "{'status': 'WAIT_INITIAL_POSE', 'detail': 'localization input lost; set the initial pose again', 'ratio': 0.959, 'source': None, 'refused': None, 'note': 'localization input lost; set the initial pose again', 'search': (None, 0), 'inputs': 'INVALID', 'need': 'NEW_INITIAL_POSE', 'gate': ('INVALID', '"
+  ],
+  [
+   "G2_not_confirmed_after_restart",
+   true,
+   "{'status': 'UNCONFIRMED_AFTER_INPUT_LOSS', 'detail': '입력 단절 뒤 위치 미복구: NEW_INITIAL_POSE (AMCL 상태 CONFIRMED)', 'ratio': 0.996, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'INVALID', 'need': 'NEW_INITIAL_POSE', 'gate': ('INVALID', 'NEW_INITIAL_POSE'), 'err': (0.04, 1"
+  ],
+  [
+   "G2_reset_refused",
+   true,
+   "(False, 'FAULT_PRESENT:localization:INVALID')"
+  ],
+  [
+   "G3_direct_initialpose_does_not_unlock",
+   true,
+   "{'status': 'UNCONFIRMED_AFTER_INPUT_LOSS', 'detail': '입력 단절 뒤 위치 미복구: AMCL_CONFIRM (AMCL 상태 CONFIRMED)', 'ratio': 0.832, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'INVALID', 'need': 'AMCL_CONFIRM', 'gate': ('INVALID', 'AMCL_CONFIRM'), 'err': (0.03, 1.8)}"
+  ],
+  [
+   "G3_reset_refused",
+   true,
+   "(False, 'FAULT_PRESENT:localization:INVALID')"
+  ],
+  [
+   "G3_mission_refused",
+   true,
+   "(True, (409, ('robot_not_ready', 'mission refused: SAFETY_LATCHED')))"
+  ],
+  [
+   "G4_relocalizes_and_waits_for_person",
+   true,
+   "{'status': 'UNCONFIRMED_AFTER_INPUT_LOSS', 'detail': '입력 단절 뒤 위치 미복구: OPERATOR_CHECK (AMCL 상태 CONFIRMED)', 'ratio': 0.82, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'INVALID', 'need': 'OPERATOR_CHECK', 'gate': ('INVALID', 'OPERATOR_CHECK'), 'err': (0.03, 1.8)}"
+  ],
+  [
+   "G4_no_output_since_gate_death",
+   true,
+   "(0,)"
+  ],
+  [
+   "G4_check_with_previous_gate_boot_refused",
+   true,
+   "(409, ('recovery_session_changed', 'the shown position belongs to an earlier recovery session; look again'))"
+  ],
+  [
+   "G5_check_accepted",
+   true,
+   "(202, (None, None))"
+  ],
+  [
+   "G5_gate_valid",
+   true,
+   "{'status': 'CONFIRMED', 'detail': 'AMCL pose + scan/map match + re-verification confirmed', 'ratio': 0.828, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'VALID', 'need': None, 'gate': ('VALID', ''), 'err': (0.03, 1.8)}"
+  ],
+  [
+   "G5_still_latched_and_still",
+   true,
+   "{'state': 'LATCHED', 'latched': True, 'reason': 'localization:STALE', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.02}"
+  ],
+  [
+   "G5_operator_reset_accepted",
+   true,
+   "(True, 'RESET_TO_INIT')"
+  ],
+  [
+   "G5_reset_alone_does_not_move",
+   true,
+   "0"
+  ],
+  [
+   "G5_new_mission_accepted",
+   true,
+   "(201, (None, None), {'status': 'CONFIRMED', 'detail': 'AMCL pose + scan/map match + re-verification confirmed', 'ratio': 0.832, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'VALID', 'need': None, 'gate': ('VALID', ''), 'err': (0.03, 1.8)})"
+  ],
+  [
+   "G5_arrived_in_model",
+   true,
+   "('SUCCEEDED', 0.09)"
+  ],
+  [
+   "no_collision_in_model",
+   true,
+   ""
+  ],
+  [
+   "no_motor_topic_publisher",
+   true,
+   "0"
+  ]
+ ],
+ "info": {
+  "startup_scan": {
+   "n": 48,
+   "max_gap_s": 0.103,
+   "max_header_age_s": 0.001
+  }
+ }
+}

@@ -1,0 +1,57 @@
+--- a/candidate/gate/goal_gate_core.py
++++ b/candidate/gate/goal_gate_core.py
+@@ -373,6 +373,7 @@
+         self.cancel_started = 0.0
+         self.cancel_reason = ''
+         self.mapping = 'IDLE'              # IDLE / RUNNING / PAUSE_REQUESTED / PAUSED / STOP_REQUESTED / STOPPED
++        self.mapping_requested_at = 0.0    # 지금의 정지 요청 상태에 들어간 시각. 그 전에 쌓인 정지 시간은 확인 근거가 아니다
+ 
+     # ---- 보조 ----
+     def _record(self, rid: str, outcome: str, code: str = '') -> Tuple:
+@@ -467,6 +468,7 @@
+             self.pending_frontier = None
+         if self.mapping == 'RUNNING':
+             self.mapping = 'PAUSE_REQUESTED'
++            self.mapping_requested_at = now
+             actions.append(('explore', False))
+         self.last_invalidation = why
+         return actions + self._cancel_active(why, now) + [('event', {'type': 'disarmed', 'code': why})]
+@@ -480,8 +482,12 @@
+             problem = mapping_readiness_problem(self.s, self.p)
+             if problem:
+                 return [('event', {'type': 'mapping_rejected', 'op': op, 'code': 'MAPPING_NOT_READY:' + problem})]
+-            if op == 'resume' and self.mapping not in ('PAUSED', 'PAUSE_REQUESTED'):
++            # RESUME은 정지가 **확인된** PAUSED에서만. PAUSE_REQUESTED는 아직 정지 증거가 없으므로 재개하지 않는다.
++            if op == 'resume' and self.mapping != 'PAUSED':
+                 return [('event', {'type': 'mapping_rejected', 'op': op, 'code': 'NOT_PAUSED'})]
++            # 같은 이유로 START도 정지 요청이 확인되기 전에는 받지 않는다(RESUME 금지를 START로 우회하지 못하게).
++            if op == 'start' and self.mapping in ('PAUSE_REQUESTED', 'STOP_REQUESTED'):
++                return [('event', {'type': 'mapping_rejected', 'op': op, 'code': 'STOP_NOT_CONFIRMED'})]
+             if self.state == CANCEL_UNCONFIRMED:
+                 return [('event', {'type': 'mapping_rejected', 'op': op, 'code': 'CANCEL_UNCONFIRMED'})]
+             if self.goal is not None and self.goal.req.source != 'frontier':
+@@ -491,7 +497,12 @@
+         if op in ('pause', 'stop'):
+             if self.mapping in ('IDLE', 'STOPPED') and op == 'pause':
+                 return [('event', {'type': 'mapping_rejected', 'op': op, 'code': 'NOT_RUNNING'})]
+-            self.mapping = 'PAUSE_REQUESTED' if op == 'pause' else 'STOP_REQUESTED'
++            requested = 'PAUSE_REQUESTED' if op == 'pause' else 'STOP_REQUESTED'
++            # 종료 요청이 확인되기 전의 PAUSE는 받되(끄는 방향) 일시 정지로 낮추지 않는다. 낮추면 확인 뒤 RESUME이 열려 종료한 맵핑이 재개된다.
++            if not (op == 'pause' and self.mapping == 'STOP_REQUESTED'):
++                if self.mapping != requested:                # 같은 요청의 반복은 확인 시간을 다시 시작하지 않는다
++                    self.mapping_requested_at = now
++                self.mapping = requested
+             actions = [('explore', False), ('event', {'type': 'mapping', 'state': self.mapping})]
+             if self.pending_frontier is not None:
+                 actions.append(self._record(self.pending_frontier.request_id, 'INVALIDATED', 'MAPPING_' + op.upper()))
+@@ -694,7 +705,9 @@
+                 actions.append(('event', {'type': 'cancel_unconfirmed', 'request_id': g.req.request_id}))
+         motion = state.get('motion') or {}
+         still = motion.get('odom_age_s', 1e9) <= 1.0 and motion.get('stationary_s', 0.0) >= 1.0
+-        if still and self.goal is None and self.mapping in ('PAUSE_REQUESTED', 'STOP_REQUESTED'):
++        # 요청 뒤에도 1 s 이상 정지가 이어졌을 때만 확인한다(정지 상태에서 요청하자마자 확인되지 않게).
++        if (still and self.goal is None and self.mapping in ('PAUSE_REQUESTED', 'STOP_REQUESTED')
++                and now - self.mapping_requested_at >= 1.0):
+             self.mapping = 'PAUSED' if self.mapping == 'PAUSE_REQUESTED' else 'STOPPED'
+             actions.append(('event', {'type': 'mapping', 'state': self.mapping, 'evidence': 'stationary_odom'}))
+         return actions

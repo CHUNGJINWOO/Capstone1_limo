@@ -1,0 +1,12 @@
+--- a/static/mapping_panel.js
++++ b/static/mapping_panel.js
+@@ -231,7 +231,8 @@
+       ? `등록됨: ${reg.map_version_id} (UNVERIFIED)${reg.area_id ? ' · 영역 ' + reg.area_id : ''}`
+       : (sel.floorId ? `SAVE 등록 대상: ${sel.floorId}${sel.areaId ? ' / ' + sel.areaId : ''}` : 'SAVE 등록 대상 없음(로봇 세션 폴더에만 저장)');
+     const w = robot && robot.state && robot.state.mapping_worker;
+-    el('webMapWorker').textContent = w ? `Worker ${w.status}${w.mode ? ' · ' + w.mode : ''}${w.frontier_candidates != null ? ` · 후보 ${w.frontier_candidates}` : ''}${w.goal ? ` · 목표 ${w.goal.status}` : ''}${w.geofence ? ` · Geofence 제외 ${w.geofence_rejected}` : ''}${w.stop_reason ? ` · 목표 제공 중단: ${w.stop_reason} (완료 아님)` : ''}${w.tools_error ? ' · ' + w.tools_error : ''}` : 'Worker 상태 미수신';
++    el('webMapWorker').textContent = w ? `Worker ${w.status}${w.mode ? ' · ' + w.mode : ''}${w.frontier_candidates != null ? ` · 후보 ${w.frontier_candidates}` : ''}${w.goal ? ` · 목표 ${w.goal.status}` : ''}${w.geofence ? ` · Geofence 제외 ${w.geofence_rejected}` : ''}${w.stop_reason ? ` · 목표 제공 중단: ${w.stop_reason} (완료 아님)` : ''}${w.tools_error ? ' · ' + w.tools_error : ''}${w.hold ? ` · ⚠ 안전 보류(주행 정지·지도 유지): ${w.detail || w.hold}` : (w.status === 'UNKNOWN' || w.status === 'FAILED') && w.detail ? ` · ${w.detail}` : ''}` : 'Worker 상태 미수신';
++    el('webMapWorker').className = w && (w.hold || w.status === 'UNKNOWN' || w.status === 'FAILED') ? 'small bad' : 'small muted';
+     el('webMapError').textContent = lastErr;
+     const blocks = el('webMapBlocks');
+     if (blocks) {

@@ -1,0 +1,28 @@
+--- a/candidate/central/map_checkpoint_core.py
++++ b/candidate/central/map_checkpoint_core.py
+@@ -169,6 +169,16 @@
+     return np.frombuffer(body, dtype=np.uint8).reshape(h, w)
+ 
+ 
++def origin_matches(saved: float, observed: float) -> bool:
++    """YAML의 원점 값이 관측한 /map 원점을 map_saver가 저장한 것과 같은가.
++
++    nav2 map_saver는 YAML 원점을 **유효숫자 3자리**로 쓴다(yaml-cpp Precision(3)). 원점 절댓값이 10 m를 넘으면 최대 5 cm
++    어긋난다(11-30 s3 기록: -16.5315 → -16.5). '0.01 m 이내' 검사만으로는 이런 지도가 모두 거부돼 체크포인트가 확정되지 않았다.
++    허용 오차를 넓히지 않고, **저장기의 반올림 결과와 정확히 같은 값**이거나 기존처럼 0.01 m 이내인 경우만 인정한다.
++    저장된 지도를 map_server로 불러오면 YAML의 반올림 값이 쓰인다(지도 품질 판단에서 따로 고려해야 한다)."""
++    return abs(saved - observed) < 0.01 or abs(saved - float('%.3g' % observed)) < 1e-9
++
++
+ def verify_raster(directory: Path, candidates: List[Grid]) -> Grid:
+     """PGM·YAML이 candidates 중 한 버전과 정확히 같은지 확인하고 그 버전을 돌려준다."""
+     try:
+@@ -190,7 +200,7 @@
+     classes[p > occ] = 1
+     for g in reversed(candidates):                                             # 최신 버전부터
+         if classes.shape == (g.height, g.width) and abs(res - g.resolution) < 1e-6 \
+-                and abs(origin[0] - g.origin[0]) < 0.01 and abs(origin[1] - g.origin[1]) < 0.01 \
++                and origin_matches(origin[0], g.origin[0]) and origin_matches(origin[1], g.origin[1]) \
+                 and np.array_equal(classes, g.classes()):
+             return g
+     raise CheckpointError('RASTER_MISMATCH', 'saved map matches none of %d observed /map versions' % len(candidates))

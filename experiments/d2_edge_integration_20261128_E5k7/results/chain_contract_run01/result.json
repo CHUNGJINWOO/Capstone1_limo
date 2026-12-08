@@ -1,0 +1,342 @@
+{
+ "passed": 65,
+ "failed": 0,
+ "results": [
+  {
+   "name": "C1/C2: real watchdog authorizes edge_command_gate as the only nav writer",
+   "ok": true,
+   "detail": "wd=MOTION_AUTHORIZED"
+  },
+  {
+   "name": "C1/C2: session opened and armed",
+   "ok": true,
+   "detail": "state=2"
+  },
+  {
+   "name": "C2 unapproved nonzero commands never reach the driver",
+   "ok": true,
+   "detail": "driver nonzero rows=0; last decision=NOT_APPROVED"
+  },
+  {
+   "name": "C2 approval accepted by the real core",
+   "ok": true,
+   "detail": "APPROVED"
+  },
+  {
+   "name": "C1 valid approval+session: no false blocking (3 s steady drive)",
+   "ok": true,
+   "detail": "nonzero 150/150 rows, max gap 25 ms"
+  },
+  {
+   "name": "C3: real watchdog authorizes edge_command_gate as the only nav writer",
+   "ok": true,
+   "detail": "wd=MOTION_AUTHORIZED"
+  },
+  {
+   "name": "C3: session opened and armed",
+   "ok": true,
+   "detail": "state=2"
+  },
+  {
+   "name": "C3 driving before stall",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "C3 expired session never revived after a 12x 300 ms stall (command/timer callback order race)",
+   "ok": true,
+   "detail": "accepted-after-expiry=0, driver nonzero rows >250 ms after resume=0"
+  },
+  {
+   "name": "C4: real watchdog authorizes edge_command_gate as the only nav writer",
+   "ok": true,
+   "detail": "wd=MOTION_AUTHORIZED"
+  },
+  {
+   "name": "C4: session opened and armed",
+   "ok": true,
+   "detail": "state=2"
+  },
+  {
+   "name": "C4 driving before revoke",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "C4 revoke accepted",
+   "ok": true,
+   "detail": "REVOKED"
+  },
+  {
+   "name": "C4 after revoke no nonzero reaches driver (+0.5 s) while commands keep arriving",
+   "ok": true,
+   "detail": "last nonzero 22 ms after revoke; late rows=0; decisions after=['NOT_APPROVED']",
+   "stop_latency_ms": 22
+  },
+  {
+   "name": "C5/C6/C7: real watchdog authorizes edge_command_gate as the only nav writer",
+   "ok": true,
+   "detail": "wd=MOTION_AUTHORIZED"
+  },
+  {
+   "name": "C5/C6/C7: session opened and armed",
+   "ok": true,
+   "detail": "state=2"
+  },
+  {
+   "name": "C5 driving",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "C5 comms loss stops driver output",
+   "ok": true,
+   "detail": "last nonzero 211 ms after cut"
+  },
+  {
+   "name": "C5 edge reports stop with a new fault epoch and cleared approval",
+   "ok": true,
+   "detail": "fault_epoch 1→2, approved=False, cause=1"
+  },
+  {
+   "name": "C5 same session cannot resume after comms loss",
+   "ok": true,
+   "detail": "decisions=['NEW_SESSION_REQUIRED']"
+  },
+  {
+   "name": "C5 comms recovery: new session opens and arms automatically",
+   "ok": true,
+   "detail": "state=2"
+  },
+  {
+   "name": "C5 new session without approval: nonzero commands never reach the driver",
+   "ok": true,
+   "detail": "rows=0"
+  },
+  {
+   "name": "C6 rejected: stale fault_epoch (approval made before the stop)",
+   "ok": true,
+   "detail": "STALE_FAULT_EPOCH"
+  },
+  {
+   "name": "C6 rejected: old approval number reused",
+   "ok": true,
+   "detail": "APPROVAL_REPLAY"
+  },
+  {
+   "name": "C6 rejected: wrong boot_id",
+   "ok": true,
+   "detail": "BOOT_MISMATCH"
+  },
+  {
+   "name": "C6 still no motion after the rejected approvals",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "C7 delayed old token / replayed seq not accepted",
+   "ok": true,
+   "detail": "decisions=['ACCEPTED', 'NOT_APPROVED', 'STALE_SEQ']"
+  },
+  {
+   "name": "C5 re-approval with current epoch accepted",
+   "ok": true,
+   "detail": "APPROVED"
+  },
+  {
+   "name": "C5 motion resumes only after re-approval",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "C6 edge restarted with a new boot_id",
+   "ok": true,
+   "detail": "10885675936697280095→17288620798721118133"
+  },
+  {
+   "name": "C6 old session commands against restarted edge: no motion",
+   "ok": true,
+   "detail": "decisions=['NO_SESSION']"
+  },
+  {
+   "name": "C6 approval for the previous boot rejected",
+   "ok": true,
+   "detail": "BOOT_MISMATCH"
+  },
+  {
+   "name": "C9/C10: real watchdog authorizes edge_command_gate as the only nav writer",
+   "ok": true,
+   "detail": "wd=MOTION_AUTHORIZED"
+  },
+  {
+   "name": "C9/C10: session opened and armed",
+   "ok": true,
+   "detail": "state=2"
+  },
+  {
+   "name": "C10 approval from an unregistered issuer rejected (communication principal != approval authority)",
+   "ok": true,
+   "detail": "ISSUER_NOT_ALLOWED"
+  },
+  {
+   "name": "C10 registered issuer accepted",
+   "ok": true,
+   "detail": "APPROVED"
+  },
+  {
+   "name": "C9 driving",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "C9 transient loss within command validity: same session, same approval, no new epoch, motion continues without re-approval",
+   "ok": true,
+   "detail": "fault_epoch 1→1, generation 1→1, approved=True, nonzero 31/31"
+  },
+  {
+   "name": "C11: real watchdog authorizes edge_command_gate as the only nav writer",
+   "ok": true,
+   "detail": "wd=MOTION_AUTHORIZED"
+  },
+  {
+   "name": "C11: session opened and armed",
+   "ok": true,
+   "detail": "state=2"
+  },
+  {
+   "name": "C11 driving",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "C11 watchdog stop: edge stops and invalidates authority (new fault_epoch, approval gone)",
+   "ok": true,
+   "detail": "fault_epoch 1→2, approved=False, state=4, reason=LOCAL_INPUT_STALE"
+  },
+  {
+   "name": "C11 latched edge requires and accepts a local operator reset",
+   "ok": true,
+   "detail": "RESET"
+  },
+  {
+   "name": "C11 after watchdog recovery and a new session, nonzero commands still blocked without a new approval",
+   "ok": true,
+   "detail": "rows=0; edge approved=False"
+  },
+  {
+   "name": "C11 new approval resumes motion",
+   "ok": true,
+   "detail": "APPROVED"
+  },
+  {
+   "name": "C12: real watchdog authorizes edge_command_gate as the only nav writer",
+   "ok": true,
+   "detail": "wd=MOTION_AUTHORIZED"
+  },
+  {
+   "name": "C12: session opened and armed",
+   "ok": true,
+   "detail": "state=2"
+  },
+  {
+   "name": "C12 driving with a single gate",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "C12 a second edge_command_gate makes the duplicated authority fail closed (no motion, original gate latched)",
+   "ok": true,
+   "detail": "nonzero rows after +1.5 s=0, state=5, reason=FOREIGN_WRITER_ON_OUTPUT, last nonzero 15 ms"
+  },
+  {
+   "name": "C8a central stops: real watchdog authorizes edge_command_gate as the only nav writer",
+   "ok": true,
+   "detail": "wd=MOTION_AUTHORIZED"
+  },
+  {
+   "name": "C8a central stops: session opened and armed",
+   "ok": true,
+   "detail": "state=2"
+  },
+  {
+   "name": "C8a central stops: actively driving right before fault (>=5 nonzero rows in 0.5 s)",
+   "ok": true,
+   "detail": "25 rows"
+  },
+  {
+   "name": "C8a central stops: no nonzero command reaches the mock driver after fault (+0.6 s)",
+   "ok": true,
+   "detail": "last nonzero 202 ms after fault; late rows=0",
+   "stop_latency_ms": 202
+  },
+  {
+   "name": "C8b edge_command_gate SIGKILL: real watchdog authorizes edge_command_gate as the only nav writer",
+   "ok": true,
+   "detail": "wd=MOTION_AUTHORIZED"
+  },
+  {
+   "name": "C8b edge_command_gate SIGKILL: session opened and armed",
+   "ok": true,
+   "detail": "state=2"
+  },
+  {
+   "name": "C8b edge_command_gate SIGKILL: actively driving right before fault (>=5 nonzero rows in 0.5 s)",
+   "ok": true,
+   "detail": "25 rows"
+  },
+  {
+   "name": "C8b edge_command_gate SIGKILL: no nonzero command reaches the mock driver after fault (+0.6 s)",
+   "ok": true,
+   "detail": "last nonzero 242 ms after fault; late rows=0",
+   "stop_latency_ms": 242
+  },
+  {
+   "name": "C8c motion watchdog SIGKILL: real watchdog authorizes edge_command_gate as the only nav writer",
+   "ok": true,
+   "detail": "wd=MOTION_AUTHORIZED"
+  },
+  {
+   "name": "C8c motion watchdog SIGKILL: session opened and armed",
+   "ok": true,
+   "detail": "state=2"
+  },
+  {
+   "name": "C8c motion watchdog SIGKILL: actively driving right before fault (>=5 nonzero rows in 0.5 s)",
+   "ok": true,
+   "detail": "25 rows"
+  },
+  {
+   "name": "C8c motion watchdog SIGKILL: no nonzero command reaches the mock driver after fault (+0.6 s)",
+   "ok": true,
+   "detail": "last nonzero 253 ms after fault; late rows=0",
+   "stop_latency_ms": 253
+  },
+  {
+   "name": "C8d safety gate SIGKILL: real watchdog authorizes edge_command_gate as the only nav writer",
+   "ok": true,
+   "detail": "wd=MOTION_AUTHORIZED"
+  },
+  {
+   "name": "C8d safety gate SIGKILL: session opened and armed",
+   "ok": true,
+   "detail": "state=2"
+  },
+  {
+   "name": "C8d safety gate SIGKILL: actively driving right before fault (>=5 nonzero rows in 0.5 s)",
+   "ok": true,
+   "detail": "25 rows"
+  },
+  {
+   "name": "C8d safety gate SIGKILL: no nonzero command reaches the mock driver after fault (+0.6 s)",
+   "ok": true,
+   "detail": "last nonzero 10 ms after fault; late rows=0",
+   "stop_latency_ms": 10
+  }
+ ],
+ "watchdog_input_publisher_nodes": [
+  "fleet_robot_agent",
+  "edge_command_gate",
+  "manual_mapping_teleop"
+ ],
+ "note": "real edge_command_gate (own name) + real motion_watchdog + real stall_detector_node; mock driver only — software output blocking, not physical motor stop; vendor limo_base/STM32/E-stop untested"
+}

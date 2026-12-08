@@ -1,0 +1,85 @@
+{
+ "scenario": "i1_stallrot",
+ "summary": {
+  "PASS": 10,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "i1_view_online",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "rearm_via_web_api",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_b69da6288411', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed bedef8d26645'})"
+  },
+  {
+   "name": "rot-out_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail': None}, 'central_session_changed': Fals\")"
+  },
+  {
+   "name": "rot_first_mission_accepted",
+   "status": "PASS",
+   "detail": "m_f86f0997d787"
+  },
+  {
+   "name": "rot_normal_motion_completes_without_latch",
+   "status": "PASS",
+   "detail": "('SUCCEEDED', 'SUCCEEDED')"
+  },
+  {
+   "name": "rearm_via_web_api",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_48bcae155bcc', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed ef031d35d179'})"
+  },
+  {
+   "name": "rot_in_place_command_seen",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail': None}, 'central_session_changed': Fals\", 14)"
+  },
+  {
+   "name": "rot_control_test_valid",
+   "status": "PASS",
+   "detail": "8.0"
+  },
+  {
+   "name": "rot_control_not_latched_without_rotation_rule",
+   "status": "PASS",
+   "detail": "8.01"
+  }
+ ],
+ "results": {
+  "c_7af23b837936": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "c_213dd04ed79f": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ]
+  ]
+ }
+}

@@ -1,0 +1,28 @@
+# [12-04 d32] 외곽 따라 돌기 설정. 배포본 explore_light_return.yaml 에 perimeter_* 만 더하고 목표 판단을 1 Hz 로 올렸다
+# (목표는 도착·막힘·시한 초과 전까지 유지하므로 판단 주기가 빨라도 목표가 흔들리지 않는다).
+explore_node:
+  ros__parameters:
+    robot_base_frame: base_footprint
+    costmap_topic: /global_costmap/costmap
+    costmap_updates_topic: /global_costmap/costmap_updates
+    visualize: true
+    planner_frequency: 1.0
+    progress_timeout: 30.0
+    potential_scale: 3.0
+    orientation_scale: 0.0
+    gain_scale: 1.0
+    transform_tolerance: 0.6
+    min_frontier_size: 0.35
+    use_sim_time: false
+    return_to_init: false
+    perimeter_mode: true
+    band_min: 0.55          # 장애물(LiDAR 지도·비용지도 치명 칸)에서 띠까지 거리 m
+    band_max: 0.85
+    visit_radius: 0.70
+    lookahead_min: 0.9
+    lookahead_max: 1.8
+    reach_dist: 0.45
+    wall_side: -1           # 벽을 오른쪽에 두고 돈다
+    goal_progress_timeout: 20.0
+    max_goal_time: 60.0
+    exclude_radius: 0.6

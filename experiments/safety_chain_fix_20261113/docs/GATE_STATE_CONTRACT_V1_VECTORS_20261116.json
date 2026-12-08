@@ -1,0 +1,2332 @@
+{
+ "contract": "gate-status/1",
+ "params": {
+  "CLOCK_TOL_S": 0.001,
+  "FRESH_ECHO_S": 1.0,
+  "FRESH_MONO_S": 0.5,
+  "ADMIT_AGE_S": 0.5,
+  "CANCEL_AGE_S": 1.0,
+  "ATT_TTL_S": 5.0
+ },
+ "receiver_host_boot_id": "host-1ed5e04b",
+ "pubkeys": {
+  "om-1": "TbXfxl6yjDy9VqjcjDVP7Ll0210MQhrSNjdllkJt5J4="
+ },
+ "note": "synthetic vectors; time unit = receiver/same-host CLOCK_MONOTONIC seconds",
+ "vectors": [
+  {
+   "id": "V01",
+   "title": "normal first boot: fresh, single writer, Gate-observed idle",
+   "required_by": "case 1",
+   "require_attestation": false,
+   "persisted": null,
+   "events": [
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10000000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.1,
+     "type": "decide",
+     "expect_permit": true,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V02",
+   "title": "first boot without Gate idle proof (Nav2 never observed)",
+   "required_by": "case 1, lifecycle",
+   "require_attestation": false,
+   "persisted": null,
+   "events": [
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": false,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10000000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.1,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V03",
+   "title": "A -> B -> A alive: new boot reconciles, old boot answering again = duplicate Gate",
+   "required_by": "case 2, boot replay",
+   "require_attestation": false,
+   "persisted": null,
+   "events": [
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10000000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.1,
+     "type": "decide",
+     "expect_permit": true,
+     "expect_cancel": null
+    },
+    {
+     "t": 11.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": false,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 11000000000
+     },
+     "writers": [
+      "gid-B"
+     ]
+    },
+    {
+     "t": 11.1,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    },
+    {
+     "t": 12.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status_seq": 2,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 12000000000
+     },
+     "writers": [
+      "gid-B"
+     ]
+    },
+    {
+     "t": 12.1,
+     "type": "decide",
+     "expect_permit": true,
+     "expect_cancel": null
+    },
+    {
+     "t": 13.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 2,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 13000000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 13.1,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V04",
+   "title": "A -> B, then a RECORDED old A message is replayed (stale): rejected, B stays usable",
+   "required_by": "case 2, boot replay",
+   "require_attestation": false,
+   "persisted": null,
+   "events": [
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10000000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 11.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 11000000000
+     },
+     "writers": [
+      "gid-B"
+     ]
+    },
+    {
+     "t": 11.1,
+     "type": "decide",
+     "expect_permit": true,
+     "expect_cancel": null
+    },
+    {
+     "t": 12.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 2,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10200000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 12.05,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status_seq": 2,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 12050000000
+     },
+     "writers": [
+      "gid-B"
+     ]
+    },
+    {
+     "t": 12.1,
+     "type": "decide",
+     "expect_permit": true,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V05",
+   "title": "same boot, reversed: seq 6 fault then seq 5 NORMAL",
+   "required_by": "case 3, reversed sequence",
+   "require_attestation": false,
+   "persisted": null,
+   "events": [
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 4,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10000000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.2,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 6,
+      "state": "FAILSAFE_SENSOR_TIMEOUT",
+      "fault_latched": true,
+      "cmd_blocked": true,
+      "fault_epoch": 4,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10200000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.25,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 5,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10250000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.3,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V05b",
+   "title": "same boot, SAME epoch reversed: seq 6 fault (epoch 3, pending 1) then late seq 5 NORMAL (epoch 3)",
+   "required_by": "case 3, reversed sequence (r5/r6 publish-after-persist window)",
+   "require_attestation": false,
+   "persisted": null,
+   "events": [
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 4,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10000000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.2,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 6,
+      "state": "FAILSAFE_SENSOR_TIMEOUT",
+      "fault_latched": true,
+      "cmd_blocked": true,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 1,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10200000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.25,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 5,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10150000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.3,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V06",
+   "title": "duplicate sequence carrying NORMAL after a fault",
+   "required_by": "duplicate sequence",
+   "require_attestation": false,
+   "persisted": null,
+   "events": [
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 5,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10000000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.2,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 6,
+      "state": "FAILSAFE_SENSOR_TIMEOUT",
+      "fault_latched": true,
+      "cmd_blocked": true,
+      "fault_epoch": 4,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10200000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.25,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 6,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10250000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.3,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V07",
+   "title": "delayed NORMAL: newer seq but published 2 s ago, no fresh echo",
+   "required_by": "case 4, delayed NORMAL",
+   "require_attestation": false,
+   "persisted": null,
+   "events": [
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10000000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 12.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 2,
+      "state": "FAILSAFE_SENSOR_TIMEOUT",
+      "fault_latched": true,
+      "cmd_blocked": true,
+      "fault_epoch": 4,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 12000000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 12.3,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 3,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 4,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10300000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 12.35,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V08",
+   "title": "no freshness proof: no published_mono_ns, no echo",
+   "required_by": "missing timestamp",
+   "require_attestation": false,
+   "persisted": null,
+   "events": [
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": null
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.1,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V09",
+   "title": "publisher GID changes within the same boot",
+   "required_by": "case 5, publisher change",
+   "require_attestation": false,
+   "persisted": null,
+   "events": [
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10000000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.1,
+     "type": "decide",
+     "expect_permit": true,
+     "expect_cancel": null
+    },
+    {
+     "t": 10.2,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 2,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10200000000
+     },
+     "writers": [
+      "gid-X"
+     ]
+    },
+    {
+     "t": 10.3,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 3,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10300000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.35,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V10",
+   "title": "two writers on the status topic (duplicate Gate / impostor)",
+   "required_by": "case 13, credential copy",
+   "require_attestation": false,
+   "persisted": null,
+   "events": [
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10000000000
+     },
+     "writers": [
+      "gid-A",
+      "gid-X"
+     ]
+    },
+    {
+     "t": 10.1,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V11",
+   "title": "status messages stop: active goal cancelled, no admission",
+   "required_by": "case 6, status loss",
+   "require_attestation": false,
+   "persisted": null,
+   "events": [
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10000000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.1,
+     "type": "decide",
+     "expect_permit": true,
+     "expect_cancel": null
+    },
+    {
+     "t": 10.1,
+     "type": "goal",
+     "uuid": "g1",
+     "state": "ACTIVE"
+    },
+    {
+     "t": 11.3,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": true
+    }
+   ]
+  },
+  {
+   "id": "V12",
+   "title": "NORMAL with fault_epoch_pending > 0 (unpersisted epoch)",
+   "required_by": "case 7, epoch pending",
+   "require_attestation": false,
+   "persisted": null,
+   "events": [
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 1,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10000000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.1,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V13",
+   "title": "kill before persist: A published epoch 3 (pending 1), new boot B starts at 4",
+   "required_by": "case 8, crash before persist (new generation, idle proven)",
+   "require_attestation": false,
+   "persisted": null,
+   "events": [
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10000000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.2,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 2,
+      "state": "FAILSAFE_SENSOR_TIMEOUT",
+      "fault_latched": true,
+      "cmd_blocked": true,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 1,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10200000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 12.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 4,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 12000000000
+     },
+     "writers": [
+      "gid-B"
+     ]
+    },
+    {
+     "t": 12.1,
+     "type": "decide",
+     "expect_permit": true,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V14",
+   "title": "Gate restart with an owned goal: cancel, terminal, then admission",
+   "required_by": "case 9",
+   "require_attestation": false,
+   "persisted": null,
+   "events": [
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10000000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.05,
+     "type": "decide",
+     "expect_permit": true,
+     "expect_cancel": null
+    },
+    {
+     "t": 10.1,
+     "type": "goal",
+     "uuid": "g1",
+     "state": "ACTIVE"
+    },
+    {
+     "t": 11.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 11000000000
+     },
+     "writers": [
+      "gid-B"
+     ]
+    },
+    {
+     "t": 11.05,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": true
+    },
+    {
+     "t": 11.5,
+     "type": "goal",
+     "uuid": "g1",
+     "state": "TERMINAL"
+    },
+    {
+     "t": 11.6,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status_seq": 2,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 11600000000
+     },
+     "writers": [
+      "gid-B"
+     ]
+    },
+    {
+     "t": 11.65,
+     "type": "decide",
+     "expect_permit": true,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V15",
+   "title": "terminal lost: cancel ACK only, no terminal evidence",
+   "required_by": "case 12, terminal lost",
+   "require_attestation": false,
+   "persisted": null,
+   "events": [
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10000000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.1,
+     "type": "goal",
+     "uuid": "g1",
+     "state": "ACTIVE"
+    },
+    {
+     "t": 11.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 11000000000
+     },
+     "writers": [
+      "gid-B"
+     ]
+    },
+    {
+     "t": 11.2,
+     "type": "goal",
+     "uuid": "g1",
+     "state": "CANCEL_ACK"
+    },
+    {
+     "t": 13.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status_seq": 2,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 13000000000
+     },
+     "writers": [
+      "gid-B"
+     ]
+    },
+    {
+     "t": 13.05,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V16",
+   "title": "receiver restart with a non-terminal goal in its journal",
+   "required_by": "case 9, Agent restart",
+   "require_attestation": false,
+   "persisted": {
+    "accepted_boot": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "retired": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "owned": {
+     "g1": "ACTIVE"
+    }
+   },
+   "events": [
+    {
+     "t": 20.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status_seq": 5,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 20000000000
+     },
+     "writers": [
+      "gid-B"
+     ]
+    },
+    {
+     "t": 20.1,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V17",
+   "title": "receiver restart, journal clean, same accepted boot",
+   "required_by": "case 9, Server/Agent restart",
+   "require_attestation": false,
+   "persisted": {
+    "accepted_boot": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "retired": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "owned": {
+     "g1": "TERMINAL"
+    }
+   },
+   "events": [
+    {
+     "t": 20.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status_seq": 5,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 20000000000
+     },
+     "writers": [
+      "gid-B"
+     ]
+    },
+    {
+     "t": 20.1,
+     "type": "decide",
+     "expect_permit": true,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V18",
+   "title": "Nav2 ActionServer restart: Gate reports UNOBSERVED until re-proven",
+   "required_by": "case 10",
+   "require_attestation": false,
+   "persisted": null,
+   "events": [
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10000000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.05,
+     "type": "decide",
+     "expect_permit": true,
+     "expect_cancel": null
+    },
+    {
+     "t": 10.2,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 2,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": false,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10200000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.25,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    },
+    {
+     "t": 11.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 3,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 11000000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 11.05,
+     "type": "decide",
+     "expect_permit": true,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V19",
+   "title": "external goal active (Gate reports an active UUID)",
+   "required_by": "case 11",
+   "require_attestation": false,
+   "persisted": null,
+   "events": [
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": false,
+       "active_uuids": [
+        "ext1"
+       ]
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10000000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.1,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V20",
+   "title": "DB rollback: persisted accepted_boot rolled back to A while the live Gate is B",
+   "required_by": "case 13, rollback (B must re-earn acceptance)",
+   "require_attestation": false,
+   "persisted": {
+    "accepted_boot": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "retired": [],
+    "owned": {}
+   },
+   "events": [
+    {
+     "t": 20.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status_seq": 3,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": false,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 20000000000
+     },
+     "writers": [
+      "gid-B"
+     ]
+    },
+    {
+     "t": 20.1,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    },
+    {
+     "t": 20.5,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status_seq": 4,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 20500000000
+     },
+     "writers": [
+      "gid-B"
+     ]
+    },
+    {
+     "t": 20.6,
+     "type": "decide",
+     "expect_permit": true,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V21",
+   "title": "retired boot alive after rollback is blocked",
+   "required_by": "case 13",
+   "require_attestation": false,
+   "persisted": {
+    "accepted_boot": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "retired": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "owned": {}
+   },
+   "events": [
+    {
+     "t": 20.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 9,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 20000000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 20.1,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V22",
+   "title": "unknown contract_version: diagnostics only, no motion",
+   "required_by": "compatibility",
+   "require_attestation": false,
+   "persisted": null,
+   "events": [
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/9",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10000000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.1,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V23",
+   "title": "legacy r6 status (no v1 fields): no motion",
+   "required_by": "compatibility",
+   "require_attestation": false,
+   "persisted": null,
+   "events": [
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "state": "NORMAL",
+      "boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "fault_epoch": 3,
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch_pending": 0
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.1,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V24",
+   "title": "fresh via challenge echo only (different host / no shared clock)",
+   "required_by": "freshness without shared clock",
+   "require_attestation": false,
+   "persisted": null,
+   "events": [
+    {
+     "t": 9.8,
+     "type": "challenge",
+     "nonce": "n1"
+    },
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "other",
+      "published_mono_ns": null,
+      "challenge_echo": {
+       "nonce": "n1"
+      }
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.1,
+     "type": "decide",
+     "expect_permit": true,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V25",
+   "title": "stale challenge echo (nonce issued 3 s earlier)",
+   "required_by": "expired challenge",
+   "require_attestation": false,
+   "persisted": null,
+   "events": [
+    {
+     "t": 7.0,
+     "type": "challenge",
+     "nonce": "n0"
+    },
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "other",
+      "published_mono_ns": null,
+      "challenge_echo": {
+       "nonce": "n0"
+      }
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.1,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V26",
+   "title": "attestation required: valid OM signature on the current challenge completes reconciliation",
+   "required_by": "attestation AND",
+   "require_attestation": true,
+   "persisted": {
+    "accepted_boot": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "retired": [],
+    "owned": {}
+   },
+   "events": [
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10000000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 11.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 11000000000,
+      "att_challenge": "att-ch-1"
+     },
+     "writers": [
+      "gid-B"
+     ]
+    },
+    {
+     "t": 11.05,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    },
+    {
+     "t": 11.5,
+     "type": "attestation",
+     "att": {
+      "contract_version": "gate-att/1",
+      "key_id": "om-1",
+      "role": "OPERATION_MANAGER",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "gate_challenge": "att-ch-1",
+      "agent_boot_id": "agent-1",
+      "om_generation": 7,
+      "action": "ACCEPT_GATE_GENERATION",
+      "sig": "DMYCXMWIEstMl6jcE0dT6Ua91YaI59TE5DFTJ0vs4SAAuJBbO+GEciuetVev0H9dW1OpBVBqo/WkP8MBKzGMBQ=="
+     },
+     "challenge": "att-ch-1",
+     "challenge_t": 11.0
+    },
+    {
+     "t": 11.6,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status_seq": 2,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 11600000000
+     },
+     "writers": [
+      "gid-B"
+     ]
+    },
+    {
+     "t": 11.65,
+     "type": "decide",
+     "expect_permit": true,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V27",
+   "title": "invalid signature (unregistered key)",
+   "required_by": "invalid signature",
+   "require_attestation": true,
+   "persisted": {
+    "accepted_boot": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "retired": [],
+    "owned": {}
+   },
+   "events": [
+    {
+     "t": 11.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 11000000000
+     },
+     "writers": [
+      "gid-B"
+     ]
+    },
+    {
+     "t": 11.5,
+     "type": "attestation",
+     "att": {
+      "contract_version": "gate-att/1",
+      "key_id": "om-1",
+      "role": "OPERATION_MANAGER",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "gate_challenge": "att-ch-1",
+      "agent_boot_id": "agent-1",
+      "om_generation": 7,
+      "action": "ACCEPT_GATE_GENERATION",
+      "sig": "sIF2dQ5AMF1pSbmhg9Ygs3R5TCJkQQQH5Taq0hoYGH+ttgd/A7AG+jG189P8jVRbfI3+tXGQueUXmGW1NPpHAQ=="
+     },
+     "challenge": "att-ch-1",
+     "challenge_t": 11.0
+    },
+    {
+     "t": 11.6,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V28",
+   "title": "expired attestation challenge (> 5 s)",
+   "required_by": "expired challenge",
+   "require_attestation": true,
+   "persisted": {
+    "accepted_boot": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "retired": [],
+    "owned": {}
+   },
+   "events": [
+    {
+     "t": 11.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 11000000000
+     },
+     "writers": [
+      "gid-B"
+     ]
+    },
+    {
+     "t": 17.0,
+     "type": "attestation",
+     "att": {
+      "contract_version": "gate-att/1",
+      "key_id": "om-1",
+      "role": "OPERATION_MANAGER",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "gate_challenge": "att-ch-1",
+      "agent_boot_id": "agent-1",
+      "om_generation": 7,
+      "action": "ACCEPT_GATE_GENERATION",
+      "sig": "DMYCXMWIEstMl6jcE0dT6Ua91YaI59TE5DFTJ0vs4SAAuJBbO+GEciuetVev0H9dW1OpBVBqo/WkP8MBKzGMBQ=="
+     },
+     "challenge": "att-ch-1",
+     "challenge_t": 11.0
+    },
+    {
+     "t": 17.1,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status_seq": 2,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 17100000000
+     },
+     "writers": [
+      "gid-B"
+     ]
+    },
+    {
+     "t": 17.15,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V29",
+   "title": "reused attestation challenge (replayed record after B2 boot)",
+   "required_by": "reused challenge",
+   "require_attestation": true,
+   "persisted": {
+    "accepted_boot": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "retired": [],
+    "owned": {}
+   },
+   "events": [
+    {
+     "t": 11.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 11000000000
+     },
+     "writers": [
+      "gid-B"
+     ]
+    },
+    {
+     "t": 11.5,
+     "type": "attestation",
+     "att": {
+      "contract_version": "gate-att/1",
+      "key_id": "om-1",
+      "role": "OPERATION_MANAGER",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "gate_challenge": "att-ch-1",
+      "agent_boot_id": "agent-1",
+      "om_generation": 7,
+      "action": "ACCEPT_GATE_GENERATION",
+      "sig": "DMYCXMWIEstMl6jcE0dT6Ua91YaI59TE5DFTJ0vs4SAAuJBbO+GEciuetVev0H9dW1OpBVBqo/WkP8MBKzGMBQ=="
+     },
+     "challenge": "att-ch-1",
+     "challenge_t": 11.0
+    },
+    {
+     "t": 11.6,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status_seq": 2,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 11600000000
+     },
+     "writers": [
+      "gid-B"
+     ]
+    },
+    {
+     "t": 11.65,
+     "type": "decide",
+     "expect_permit": true,
+     "expect_cancel": null
+    },
+    {
+     "t": 12.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "cccccccccccccccccccccccccccccccc",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 12000000000
+     },
+     "writers": [
+      "gid-C"
+     ]
+    },
+    {
+     "t": 12.2,
+     "type": "attestation",
+     "att": {
+      "contract_version": "gate-att/1",
+      "key_id": "om-1",
+      "role": "OPERATION_MANAGER",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "gate_challenge": "att-ch-1",
+      "agent_boot_id": "agent-1",
+      "om_generation": 7,
+      "action": "ACCEPT_GATE_GENERATION",
+      "sig": "DMYCXMWIEstMl6jcE0dT6Ua91YaI59TE5DFTJ0vs4SAAuJBbO+GEciuetVev0H9dW1OpBVBqo/WkP8MBKzGMBQ=="
+     },
+     "challenge": "att-ch-1",
+     "challenge_t": 12.0
+    },
+    {
+     "t": 12.3,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "cccccccccccccccccccccccccccccccc",
+      "status_seq": 2,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 12300000000
+     },
+     "writers": [
+      "gid-C"
+     ]
+    },
+    {
+     "t": 12.35,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V30",
+   "title": "attestation boolean/signature alone cannot replace Gate idle proof",
+   "required_by": "attestation never replaces observation",
+   "require_attestation": true,
+   "persisted": {
+    "accepted_boot": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "retired": [],
+    "owned": {}
+   },
+   "events": [
+    {
+     "t": 11.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": false,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 11000000000
+     },
+     "writers": [
+      "gid-B"
+     ]
+    },
+    {
+     "t": 11.5,
+     "type": "attestation",
+     "att": {
+      "contract_version": "gate-att/1",
+      "key_id": "om-1",
+      "role": "OPERATION_MANAGER",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "gate_challenge": "att-ch-1",
+      "agent_boot_id": "agent-1",
+      "om_generation": 7,
+      "action": "ACCEPT_GATE_GENERATION",
+      "sig": "DMYCXMWIEstMl6jcE0dT6Ua91YaI59TE5DFTJ0vs4SAAuJBbO+GEciuetVev0H9dW1OpBVBqo/WkP8MBKzGMBQ=="
+     },
+     "challenge": "att-ch-1",
+     "challenge_t": 11.0
+    },
+    {
+     "t": 11.6,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status_seq": 2,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": false,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 11600000000
+     },
+     "writers": [
+      "gid-B"
+     ]
+    },
+    {
+     "t": 11.65,
+     "type": "decide",
+     "expect_permit": false,
+     "expect_cancel": null
+    }
+   ]
+  },
+  {
+   "id": "V31",
+   "title": "old mission resumes after Gate restart: stored admission (A, 3) presented under B",
+   "required_by": "resume of past mission",
+   "require_attestation": false,
+   "persisted": null,
+   "events": [
+    {
+     "t": 10.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 10000000000
+     },
+     "writers": [
+      "gid-A"
+     ]
+    },
+    {
+     "t": 10.05,
+     "type": "admit"
+    },
+    {
+     "t": 11.0,
+     "type": "status",
+     "msg": {
+      "contract_version": "gate-status/1",
+      "gate_boot_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status_seq": 1,
+      "state": "NORMAL",
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "fault_epoch": 3,
+      "fault_epoch_pending": 0,
+      "nav_evidence": {
+       "scope_version": 1,
+       "all_idle_proven": true,
+       "active_uuids": []
+      },
+      "host_boot_id": "host-1ed5e04b",
+      "published_mono_ns": 11000000000
+     },
+     "writers": [
+      "gid-B"
+     ]
+    },
+    {
+     "t": 11.1,
+     "type": "command",
+     "ctx": {
+      "gate_boot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "fault_epoch": 3
+     },
+     "expect_ok": false
+    }
+   ]
+  }
+ ]
+}

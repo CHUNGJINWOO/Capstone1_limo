@@ -1,0 +1,80 @@
+{
+ "scenario": "vsaveui",
+ "summary": {
+  "PASS": 13,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "known_visitor_policy",
+   "status": "PASS",
+   "detail": "verified"
+  },
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "fleet_server_and_agent_running",
+   "status": "PASS",
+   "detail": "{'server': None, 'agent': None}"
+  },
+  {
+   "name": "fleet_distributed_view_online",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "building_and_floor_registered_by_api",
+   "status": "PASS",
+   "detail": "[(201, {'ok': True, 'facility': {'facility_id': 'fac', 'name': 'Test Campus', 'timezone': 'Asia/Seoul', 'description': '', 'created_at': 1796095537.3716793, 'updated_at': 1796095537.3716793}, 'idempotent_replay': False}), (201, {'ok': True, 'building': {'building_id': 'bld', 'facility_id': 'fac', 'name': 'Test Hall', 'description': '', 'created_at': 1796095537.4239707, 'updated_at': 1796095537.4239707}, 'idempotent_replay': False}), (201, {'ok': True, 'floor': {'floor_id': 'fl1', 'building_id': 'bld', 'level_name': 'L1', 'elevation_m': 0.0, 'rmf_map_name': 'L1', 'created_at': 1796095537.427944"
+  },
+  {
+   "name": "visitor_link_issued",
+   "status": "PASS",
+   "detail": "201"
+  },
+  {
+   "name": "gate_ready_for_save",
+   "status": "PASS",
+   "detail": "{'state': 'IDLE', 'mapping': 'IDLE'}"
+  },
+  {
+   "name": "browser_sandbox_available",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "browser_flow_all_steps_pass",
+   "status": "FAIL",
+   "detail": "{'rc': 1, 'lines': ['12 예상한 거부 밖의 화면 오류 없음 | FAIL | admin console Failed to load resource: the server responded with a status of 401 (Unauthorized)', 'RESULT pass=11 total=12', 'errors:', 'admin console Failed to load resource: the server responded with a status of 401 (Unauthorized)']}"
+  },
+  {
+   "name": "registry_has_saved_original_and_merged",
+   "status": "PASS",
+   "detail": "[('vsave_ui_dm', 'IMPORTED_STATIC'), ('dsave_vsave_ui', 'SLAM_SAVED_BUNDLE')]"
+  },
+  {
+   "name": "destinations_bound_to_saved_original",
+   "status": "PASS",
+   "detail": "['dsave_vsave_ui#4f1c4bdac985', 'dsave_vsave_ui#4f1c4bdac985']"
+  },
+  {
+   "name": "no_mission_created",
+   "status": "PASS",
+   "detail": "{'missions': []}"
+  },
+  {
+   "name": "server_and_agent_still_running",
+   "status": "PASS",
+   "detail": "[None, None]"
+  },
+  {
+   "name": "no_wheel_motion_during_whole_scenario",
+   "status": "PASS",
+   "detail": "0"
+  }
+ ],
+ "results": {}
+}

@@ -1,0 +1,66 @@
+--- a/tests/vnet/i1r_scenario.py
++++ b/tests/vnet/i1r_scenario.py
+@@ -35,6 +35,18 @@
+     if not d.check('reg_new_gate_session_%d' % n, ok, (d.gate or {}).get('central_session')):
+         return None
+     return t, old_arm, pre
++
++
++def safety_after_restart(d, t, old_arm, n=1):
++    """재시작 뒤의 새 게이트에는 승인이 하나도 없어야 한다(arm 아님·arm_id 없음·승인 대기 없음).
++    재시작 전에 승인이 있었는지는 따로 기록한다. 없었던 재시작은 '옛 승인의 무효화'를 확인한 것이 아니다."""
++    g = d.gate or {}
++    dg.note('restart%d.old_approval_existed' % n, old_arm is not None)
++    d.check('reg_no_approval_after_restart_%d' % n, bool(g) and g.get('armed') is False and g.get('arm_id') is None
++            and not g.get('arm_pending'), (g.get('armed'), g.get('arm_id'), g.get('arm_pending'), {'old_arm': old_arm}))
++    d.check('reg_new_gate_has_no_active_goal_%d' % n, g.get('active') is None, g.get('active'))
++    after = d.nonzero(since=t + dg.MOTION_STOP_S)
++    d.check('reg_no_motion_without_approval_%d' % n, not after, len(after))
+ 
+ 
+ def released_with_new_evidence(d, out, n, t, pre):
+@@ -119,7 +131,7 @@
+         return
+     t, old_arm, pre = r
+     dg.observe(d, out, t)
+-    dg.safety_after_restart(d, t, old_arm)
++    safety_after_restart(d, t, old_arm)
+     if not released_with_new_evidence(d, out, 1, t, pre):
+         return
+     release_does_not_move(d, out, 1)
+@@ -150,7 +162,7 @@
+         return
+     t, old_arm, pre = r
+     dg.observe(d, out, t)
+-    dg.safety_after_restart(d, t, old_arm)
++    safety_after_restart(d, t, old_arm)
+     if not released_with_new_evidence(d, out, 1, t, pre):
+         return
+     release_does_not_move(d, out, 1)
+@@ -183,7 +195,7 @@
+             return
+         t, old_arm, pre = r
+         dg.observe(d, out, t)
+-        dg.safety_after_restart(d, t, old_arm)
++        safety_after_restart(d, t, old_arm)
+         if not released_with_new_evidence(d, out, 1, t, pre):
+             return
+         release_does_not_move(d, out, 1)
+@@ -227,7 +239,7 @@
+                 sorted({x.get('state') for x in rows}))
+         d.check('reg_no_new_empty_cancel_answer', bool(rows) and (rows[-1].get('cancel_empty') or 0) == (pre.get('cancel_empty') or 0),
+                 (pre.get('cancel_empty'), rows[-1].get('cancel_empty') if rows else None))
+-        dg.safety_after_restart(d, t, old_arm)
++        safety_after_restart(d, t, old_arm)
+     finally:
+         for pid in stopped:
+             try:
+@@ -251,7 +263,7 @@
+             return
+         t, old_arm, pre = r
+         dg.observe(d, out, t)
+-        dg.safety_after_restart(d, t, old_arm)
++        safety_after_restart(d, t, old_arm, n)
+         if not released_with_new_evidence(d, out, n, t, pre):
+             return
+         release_does_not_move(d, out, n)

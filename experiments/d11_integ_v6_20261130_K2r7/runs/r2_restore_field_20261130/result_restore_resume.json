@@ -1,0 +1,20 @@
+{
+ "scenario": "restore_resume",
+ "summary": {
+  "PASS": 0,
+  "FAIL": 2
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "FAIL",
+   "detail": "['EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'NOT_ARMED']"
+  },
+  {
+   "name": "driver_ready",
+   "status": "FAIL",
+   "detail": "not ready"
+  }
+ ],
+ "results": {}
+}

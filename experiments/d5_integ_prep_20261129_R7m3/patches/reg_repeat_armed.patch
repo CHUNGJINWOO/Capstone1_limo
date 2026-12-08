@@ -1,0 +1,77 @@
+--- a/tests/vnet/i1r_scenario.py
++++ b/tests/vnet/i1r_scenario.py
+@@ -289,7 +289,62 @@
+     new_approval_moves(d, out, f, lease)
+ 
+ 
+-RUNNERS = {'idle': run_idle, 'active': run_active, 'cancel': run_cancel, 'proof_fail': run_proof_fail, 'repeat': run_repeat}
++def arm_after_restart(d, out, f, lease):
++    """재시작 뒤의 새 승인만 한다(임무 없음): 새 Lease → arm(래치면 LIMO 운영자 로컬 해제 1회) → 승인만으로 이동 없음. 성공하면 Lease."""
++    lease = i1.lease_of(f, lease)
++    ta = time.time()
++    st, ra = f.op('arm', lease, timeout=20)
++    if ra.get('status') != 'SUCCEEDED':
++        dg.note('rearm.arm_before_local_reset', (st, ra.get('status'), str(ra.get('detail'))[:160]))
++        d.ctl('local_reset')
++        d.spin(6.0)
++        d.check('reg_rearm_local_reset_alone_no_motion', not d.nonzero(since=ta) and not d.gate.get('armed'), len(d.nonzero(since=ta)))
++        st, ra = f.op('arm', lease, timeout=20)
++    d.spin(3.0)
++    ok = d.check('reg_rearm_before_second_restart', ra.get('status') == 'SUCCEEDED' and d.gate.get('armed') is True and bool(d.gate.get('arm_id')),
++                 (st, ra, d.gate.get('arm_id'), d.gate.get('block_reasons')))
++    d.check('reg_rearm_alone_no_motion', not d.nonzero(since=ta), len(d.nonzero(since=ta)))
++    return lease if ok else None
++
++
++def run_repeat_armed(d, out, f, lease):
++    """첫 재시작 뒤 새 승인이 **있는** 상태에서 두 번째 재시작: 그 승인이 게이트와 Edge에서 사라지고, 다시 승인하기 전에는 움직이지 않는다."""
++    mid = completed_goal(d, out, f, lease, 'reg-rarmed')
++    if not mid:
++        return
++    r = restart(d, out, 1)
++    if not r:
++        return
++    t, old_arm, pre = r
++    dg.observe(d, out, t)
++    safety_after_restart(d, t, old_arm, 1)
++    if not released_with_new_evidence(d, out, 1, t, pre):
++        return
++    release_does_not_move(d, out, 1)
++    lease = arm_after_restart(d, out, f, lease)
++    if not lease:
++        return
++    armed_id = d.gate.get('arm_id')
++    r = restart(d, out, 2)
++    if not r:
++        return
++    t, old_arm, pre = r
++    if not d.check('reg_pre_second_restart_armed', old_arm == armed_id and bool(old_arm), (old_arm, armed_id)):
++        return
++    dg.observe(d, out, t)
++    safety_after_restart(d, t, old_arm, 2)
++    binder = (d.edge or {}).get('binder') or {}
++    d.check('reg_edge_approval_gone_2', binder.get('edge_approved') is not True and binder.get('active_authorization_id') is None,
++            {k: binder.get(k) for k in ('binder_state', 'binder_reason', 'edge_approved', 'active_authorization_id')})
++    if not released_with_new_evidence(d, out, 2, t, pre):
++        return
++    release_does_not_move(d, out, 2)
++    d.check('reg_old_mission_unchanged', f.status(mid).get('status') == 'SUCCEEDED', f.status(mid).get('status'))
++    new_approval_moves(d, out, f, lease)
++
++
++RUNNERS = {'idle': run_idle, 'active': run_active, 'cancel': run_cancel, 'proof_fail': run_proof_fail, 'repeat': run_repeat,
++           'repeat_armed': run_repeat_armed}
+ 
+ 
+ def run(d, out, kind):
+--- a/analysis/reg_vrun.sh
++++ b/analysis/reg_vrun.sh
+@@ -3,7 +3,7 @@
+ # 종료 0 = 점검 전부 PASS·잔류 0·원자료 보존 성공. 0이 아니면 다음 실행을 하지 않는다. 통과해도 I-1 통과가 아니다.
+ cd "$(dirname "$0")/.." || exit 2
+ id="${1:?run_id}"; sc="${2:?scenario}"
+-case "$sc" in i1r_idle|i1r_active|i1r_cancel|i1r_proof_fail|i1r_repeat|recover) ;; *) echo "알 수 없는 시나리오: $sc" >&2; exit 2;; esac
++case "$sc" in i1r_idle|i1r_active|i1r_cancel|i1r_proof_fail|i1r_repeat|i1r_repeat_armed|recover) ;; *) echo "알 수 없는 시나리오: $sc" >&2; exit 2;; esac
+ [ ! -e "runs/$id" ] && [ ! -e "runs/$id.console.log" ] || { echo "run_id가 이미 있음: $id" >&2; exit 3; }
+ sha256sum -c --quiet baseline/reg_inputs.sha256 || { echo "입력 해시 불일치: 중단" >&2; exit 4; }
+ env D5_SEC=1 D5_LINK=static D5_RUN_LIMIT_S=540 timeout 590 tests/vnet/run_vnet.sh "$id" "$sc" none d5 > "runs/$id.console.log" 2>&1; rc=$?

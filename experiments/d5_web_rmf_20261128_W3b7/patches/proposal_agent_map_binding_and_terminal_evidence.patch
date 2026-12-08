@@ -1,0 +1,102 @@
+--- a/candidate/fleet_control/agent/limo_robot_agent/limo_robot_agent/distributed_adapter.py
++++ b/candidate/fleet_control/agent/limo_robot_agent/limo_robot_agent/distributed_adapter.py
+@@ -82,13 +82,22 @@
+         if m is None:
+             return None
+         arr, stats, digest = grid_stats(m)
+-        if digest != self.map_hash:
+-            self.map_hash, self.map_version = digest, self.map_version + 1
++        # 지도 이름·버전은 게이트의 최신 보고에서 가져온다. 칸 내용이 같아도 이름이 바뀌면 다시 올려 서버의 지도 결속을 갱신한다.
++        g_age, g = self.sample('gate')
++        ident = (g or {}).get('map') if g_age is not None and g_age < 2.0 else None
++        ident = ident if isinstance(ident, dict) and ident.get('map_id') and ident.get('map_version') else None
++        key = (digest, None if ident is None else (ident['map_id'], ident['map_version']))
++        if key != self.map_hash:
++            self.map_hash, self.map_version = key, self.map_version + 1
+         if self.map_version == last_version:
+             return None
++        q = m.info.origin.orientation
++        yaw = math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
+         meta = {'version': self.map_version, 'width': m.info.width, 'height': m.info.height, 'resolution': m.info.resolution,
+-                'origin_x': m.info.origin.position.x, 'origin_y': m.info.origin.position.y, 'origin_yaw': 0.0,
++                'origin_x': m.info.origin.position.x, 'origin_y': m.info.origin.position.y, 'origin_yaw': yaw,
+                 'frame_id': m.header.frame_id, 'cell_encoding': 'png: free=255 occupied=0 unknown=128, row0=top(+y)', **stats}
++        if ident is not None:
++            meta.update(map_id=ident['map_id'], map_version=ident['map_version'])
+         return self.map_version, meta, grid_png(arr)
+ 
+     def snapshot(self):
+@@ -216,12 +225,43 @@
+         if a is None:
+             return
+         a['ack'](status, detail)
++        if status in ('SUCCEEDED', 'CANCELED', 'FAILED'):
++            self.record_gate_terminal(a['command_id'], status)
+         for ack in self.cancel_acks:
+             ack('SUCCEEDED' if status == 'CANCELED' else 'FAILED', 'goal terminal: ' + detail)
+         self.cancel_acks = []
+ 
++    # ---- 종료 증거 ----
++    def record_gate_terminal(self, command_id, status):
++        """게이트가 낸 종료 결과를 저널에 남긴다. 저널 상태(status)는 여기서 바꾸지 않는다."""
++        core = self.core
++        if core is None:
++            return
++        try:
++            core.record_command_meta(command_id, terminal_status=status, terminal_source='central_gate_result',
++                                     terminal_agent_boot_id=core.boot_id)
++        except Exception as e:      # 저널을 쓸 수 없으면 증거 없음으로 남긴다(fail-closed).
++            core.log(f'gate terminal evidence not recorded for {command_id}: {e}')
++
++    def collect_gate_evidence(self, gate_status):
++        """결과를 놓친 불확실 명령(재시작 등)의 종료 증거만 모은다. 해제는 운영자 복구 뒤 AgentCore가 한다."""
++        core = self.core
++        if core is None:
++            return
++        with core.lock:
++            open_ids = {cid for cid, rec in core.seen.items() if rec.get('status') == 'RECONCILIATION_REQUIRED'
++                        and rec.get('type') == 'navigate_to_pose' and not rec.get('terminal_source')}
++        for item in gate_status.get('recent_results') or []:
++            if isinstance(item, dict) and item.get('request_id') in open_ids:
++                status = TERMINAL_MAP.get(item.get('outcome'))
++                if status in ('SUCCEEDED', 'CANCELED', 'FAILED'):
++                    self.record_gate_terminal(item['request_id'], status)
++
+     def tick(self):
+         now = time.monotonic()
++        g_age, gate_now = self.sample('gate')
++        if gate_now is not None and g_age < 2.0:
++            self.collect_gate_evidence(gate_now)
+         with self.lock:
+             a = self.active
+             core = self.core
+--- a/candidate/fleet_control/agent/limo_robot_agent/limo_robot_agent/core.py
++++ b/candidate/fleet_control/agent/limo_robot_agent/limo_robot_agent/core.py
+@@ -320,9 +320,12 @@
+                 rec = self.seen.get(cid) or {}
+                 uid = rec.get('goal_uuid')
+                 st = observed.get(uid) if isinstance(uid, str) else None
++                source = 'nav2_status_array'
++                if st is None and rec.get('terminal_source') == 'central_gate_result':
++                    st, source = rec.get('terminal_status'), 'central_gate_result'     # 분산: 목표 소유자는 Central 게이트
+                 if st in ('SUCCEEDED', 'CANCELED', 'FAILED'):
+-                    rec.update(status=st, terminal_status=st, terminal_source='nav2_status_array', terminal_agent_boot_id=self.boot_id,
+-                               detail='operator recovery confirmed by the Nav2 status array observed by this agent')
++                    rec.update(status=st, terminal_status=st, terminal_source=source, terminal_agent_boot_id=self.boot_id,
++                               detail='operator recovery confirmed by terminal evidence held by this agent')
+                     changed.append((cid, st))
+             if changed:
+                 self._save()
+@@ -395,8 +398,10 @@
+                                  ('mission_id', 'goal_uuid', 'terminal_status', 'terminal_source',
+                                   'terminal_agent_boot_id', 'safety_context', 'status')})
+                             for cid, rec in list(self.seen.items())[-20:]
+-                            if rec.get('terminal_source') == 'nav2_action_result'
+-                            and rec.get('status') in ('SUCCEEDED', 'CANCELED', 'FAILED')]
++                            if (rec.get('terminal_source') == 'nav2_action_result'
++                                and rec.get('status') in ('SUCCEEDED', 'CANCELED', 'FAILED'))
++                            or (rec.get('terminal_source') == 'central_gate_result'
++                                and rec.get('terminal_status') in ('SUCCEEDED', 'CANCELED', 'FAILED'))]
+ 
+                 st['communication'] = {'connected': self.connected, 'last_success': self.last_success, 'failures': self.stats['failures'], 'reconnects': self.stats['reconnects'], 'retry_delay_s': self.retry_delay}
+                 st['communication']['previous_state_post_rtt_ms'] = self.state_post_rtt_ms

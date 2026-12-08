@@ -1,0 +1,155 @@
+{
+ "scenario": "SYM",
+ "results": [
+  [
+   "ready",
+   true,
+   "({'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.04}, 'VALID', None)"
+  ],
+  [
+   "S3_two_candidates_offered_not_auto_applied",
+   true,
+   "([{'id': 1, 'x': 1.517, 'y': 1.224, 'yaw': 0.305, 'ratio': 1.0, 'ray': 0.984}, {'id': 2, 'x': 4.503, 'y': 2.846, 'yaw': -2.836, 'ratio': 1.0, 'ray': 0.963}], {'status': 'WAIT_INITIAL_POSE', 'detail': 'map loaded; set the initial pose', 'ratio': None, 'source': None, 'refused': None, 'note': None, 's"
+  ],
+  [
+   "S3_mission_refused_before_choice",
+   true,
+   "(True, (409, ('localization_not_confirmed', 'localization on the loaded map is not CONFIRMED')))"
+  ],
+  [
+   "S3_nonexistent_candidate_refused",
+   true,
+   "(409, ('candidate_unknown', 'no such candidate in the current list'))"
+  ],
+  [
+   "S3_selection_accepted_as_request_only",
+   true,
+   "(202, ((None, None), '03b05f76-1'), {'status': 'WAIT_INITIAL_POSE', 'detail': 'map loaded; set the initial pose', 'ratio': None, 'source': None, 'refused': None, 'note': None, 'search': ('SELECT', 2), 'inputs': 'VALID', 'need': None, 'gate': ('VALID', ''), 'err': None})"
+  ],
+  [
+   "S6_duplicate_selection_refused",
+   true,
+   "(409, ('candidates_not_current', 'the candidate list changed or expired; look at the new one'))"
+  ],
+  [
+   "S3_selection_among_look_alikes_waits_for_eye_check",
+   true,
+   "{'status': 'CONVERGING', 'detail': 'sensors alone do not prove this position: compare the map marker with the real robot', 'ratio': 1.0, 'source': 'candidate', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'VALID', 'need': 'UNPROVEN_EYE_CHECK', 'gate': ('VALID', ''), 'err': (0.03, 0."
+  ],
+  [
+   "S3_not_confirmed_without_eye_check",
+   true,
+   "{'status': 'CONVERGING', 'detail': 'sensors alone do not prove this position: compare the map marker with the real robot', 'ratio': 0.889, 'source': 'candidate', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'VALID', 'need': 'UNPROVEN_EYE_CHECK', 'gate': ('VALID', ''), 'err': (0.04, "
+  ],
+  [
+   "S3_mission_refused_while_waiting_eye",
+   true,
+   "(True, (409, ('localization_not_confirmed', 'localization on the loaded map is not CONFIRMED')))"
+  ],
+  [
+   "S3_eye_check_wrong_stamp_refused",
+   true,
+   "(409, ('nothing_to_check', 'the shown position is not the one waiting for an eye check'))"
+  ],
+  [
+   "S3_eye_check_accepted",
+   true,
+   "(202, (None, None))"
+  ],
+  [
+   "S3_selected_confirmed_after_reverification_and_eye_check",
+   true,
+   "{'status': 'CONFIRMED', 'detail': 'AMCL pose + scan/map match + re-verification confirmed', 'ratio': 0.889, 'source': 'candidate', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'VALID', 'need': None, 'gate': ('VALID', ''), 'err': (0.04, 1.3)}"
+  ],
+  [
+   "S3_no_motion_without_mission",
+   true,
+   "0"
+  ],
+  [
+   "S4a_contradicting_pose_not_confirmed",
+   true,
+   "(202, {'status': 'CONVERGING', 'detail': 'converging: match 0.11, cov ok True', 'ratio': 0.107, 'source': 'manual', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'VALID', 'need': None, 'gate': ('VALID', ''), 'err': (1.6, 59.7)})"
+  ],
+  [
+   "S4b_wrong_twin_not_confirmed_without_eye_check",
+   true,
+   "{'status': 'CONVERGING', 'detail': 'sensors alone do not prove this position: compare the map marker with the real robot', 'ratio': 0.975, 'source': 'candidate', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'VALID', 'need': 'UNPROVEN_EYE_CHECK', 'gate': ('VALID', ''), 'err': (3.36, "
+  ],
+  [
+   "S4b_mission_refused",
+   true,
+   "(True, (409, ('localization_not_confirmed', 'localization on the loaded map is not CONFIRMED')))"
+  ],
+  [
+   "S4b_no_motion_without_mission",
+   true,
+   "0"
+  ],
+  [
+   "S4c_input_loss_invalidates",
+   true,
+   "{'status': 'WAIT_INITIAL_POSE', 'detail': 'localization input lost; set the initial pose again', 'ratio': 0.947, 'source': None, 'refused': None, 'note': 'localization input lost; set the initial pose again', 'search': (None, 0), 'inputs': 'INVALID', 'need': 'NEW_INITIAL_POSE', 'gate': ('INVALID', '"
+  ],
+  [
+   "S4c_inputs_back_but_still_invalid",
+   true,
+   "{'status': 'WAIT_INITIAL_POSE', 'detail': 'localization input lost; set the initial pose again', 'ratio': 0.947, 'source': None, 'refused': None, 'note': 'localization input lost; set the initial pose again', 'search': (None, 0), 'inputs': 'INVALID', 'need': 'NEW_INITIAL_POSE', 'gate': ('INVALID', '"
+  ],
+  [
+   "S4c_wrong_twin_after_recovery_stays_invalid_without_eye_check",
+   true,
+   "{'status': 'UNCONFIRMED_AFTER_INPUT_LOSS', 'detail': '입력 단절 뒤 위치 미복구: OPERATOR_CHECK (AMCL 상태 CONFIRMED)', 'ratio': 0.914, 'source': 'candidate', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'INVALID', 'need': 'OPERATOR_CHECK', 'gate': ('INVALID', 'OPERATOR_CHECK'), 'err': (3.36, 17"
+  ],
+  [
+   "S4c_reset_refused",
+   true,
+   "(False, 'FAULT_PRESENT:localization:INVALID')"
+  ],
+  [
+   "S4c_mission_refused",
+   true,
+   "(True, (409, ('robot_not_ready', 'mission refused: SAFETY_LATCHED')))"
+  ],
+  [
+   "S4c_no_motion",
+   true,
+   "0"
+  ],
+  [
+   "no_collision_in_model",
+   true,
+   ""
+  ],
+  [
+   "no_motor_topic_publisher",
+   true,
+   "0"
+  ]
+ ],
+ "info": {
+  "S4b_wrong_twin_with_wrong_eye_check": {
+   "confirmed": true,
+   "status": "CONFIRMED",
+   "detail": "AMCL pose + scan/map match + re-verification confirmed",
+   "ratio": 0.951,
+   "source": "candidate",
+   "refused": null,
+   "note": null,
+   "search": [
+    null,
+    0
+   ],
+   "inputs": "VALID",
+   "need": null,
+   "gate": [
+    "VALID",
+    ""
+   ],
+   "err": [
+    3.37,
+    179.1
+   ]
+  }
+ }
+}

@@ -1,0 +1,168 @@
+{
+ "variant": "fixed",
+ "scenario": "explore",
+ "rep": "2",
+ "supervisor": false,
+ "duration_s": 150.0,
+ "distance_gt_m": 2.18,
+ "min_lidar_range_m": 0.287,
+ "min_centre_dist_to_tinyrobot_m": 0.602,
+ "tinyrobot_contact_conservative": false,
+ "min_centre_dist_to_box_m": null,
+ "final_pose": [
+  10.894,
+  -6.459,
+  -0.902
+ ],
+ "last_translation_s": 28.986,
+ "stop_episodes": [
+  {
+   "start": 29.187,
+   "duration_s": 20.4,
+   "kind": "NORMAL_STOP",
+   "gate": "NORMAL",
+   "memory_block": null,
+   "open_at_end": false
+  },
+  {
+   "start": 53.986,
+   "duration_s": 31.8,
+   "kind": "NORMAL_STOP",
+   "gate": "NORMAL",
+   "memory_block": null,
+   "open_at_end": false
+  },
+  {
+   "start": 90.194,
+   "duration_s": 31.7,
+   "kind": "NORMAL_STOP",
+   "gate": "NORMAL",
+   "memory_block": null,
+   "open_at_end": false
+  },
+  {
+   "start": 126.196,
+   "duration_s": 11.2,
+   "kind": "NORMAL_STOP",
+   "gate": "NORMAL",
+   "memory_block": null,
+   "open_at_end": false
+  },
+  {
+   "start": 137.9,
+   "duration_s": 12.1,
+   "kind": "NORMAL_STOP",
+   "gate": "NORMAL",
+   "memory_block": null,
+   "open_at_end": true
+  }
+ ],
+ "normal_stops": 5,
+ "normal_stop_total_s": 107.2,
+ "gate_state_changes": [],
+ "gate_state_samples": {
+  "NORMAL": 300
+ },
+ "nav_goals": 14,
+ "goal_terminal": {
+  "SUCCEEDED": 0,
+  "CANCELED": 0,
+  "ABORTED": 13
+ },
+ "goals_started_after": [
+  [
+   2.274,
+   "4c197006"
+  ],
+  [
+   4.303,
+   "440f2598"
+  ],
+  [
+   6.301,
+   "95c9ad16"
+  ],
+  [
+   8.315,
+   "6798894b"
+  ],
+  [
+   10.313,
+   "1a147a13"
+  ],
+  [
+   12.294,
+   "9853f5a3"
+  ],
+  [
+   14.284,
+   "b2993394"
+  ],
+  [
+   26.314,
+   "c7595183"
+  ],
+  [
+   28.31,
+   "778cd201"
+  ],
+  [
+   60.375,
+   "b92317f8"
+  ],
+  [
+   66.289,
+   "45512d84"
+  ],
+  [
+   98.429,
+   "07d21085"
+  ],
+  [
+   130.367,
+   "ded832e1"
+  ],
+  [
+   138.285,
+   "901ac486"
+  ]
+ ],
+ "mem_block_events": [],
+ "mem_last": {
+  "t": 149.016,
+  "k": "mem",
+  "cells": 1058,
+  "depth_cells": 413,
+  "near": null,
+  "noise_dropped": null,
+  "pose_jumps": null,
+  "self_ignored": null
+ },
+ "supervisor_events": [],
+ "injections": [],
+ "cm_gap_while_moving_s": {
+  "n": 26,
+  "median": 0.084,
+  "p99": 0.108,
+  "max": 0.109,
+  "over_watchdog_0p25": 0
+ },
+ "nav_cmd_interval_s": {
+  "n": 2342,
+  "median": 0.05,
+  "p99": 0.1,
+  "max": 5.17
+ },
+ "cm_out_interval_s": {
+  "n": 246,
+  "median": 0.102,
+  "p99": 0.143,
+  "max": 0.163
+ },
+ "gate_out_interval_s": {
+  "n": 7250,
+  "median": 0.02,
+  "p99": 0.021,
+  "max": 0.023
+ }
+}

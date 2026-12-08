@@ -1,0 +1,54 @@
+{
+ "name": "R3b_memory_node_hung",
+ "variant": "fixed3",
+ "verdict": "PASS",
+ "detail": "robot at rest 0.503 s after the fault (limit 1.0), Gate command zero after 0.335 s, Gate states after fault ['FAILSAFE_SENSOR_TIMEOUT'], min gap +0.976 m",
+ "what": "obstacle_memory_node is frozen (SIGSTOP) at t=2 s: process exists, no output",
+ "min_gap_m": 0.976,
+ "collision": false,
+ "final_pose": [
+  0.351,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.7056,
+   "INITIALIZING",
+   [
+    "scan_slam:MISSING",
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -6.8051,
+   "NORMAL",
+   []
+  ],
+  [
+   0.1757,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   0.4147,
+   "NORMAL",
+   []
+  ],
+  [
+   2.3552,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "memory_status:NO_ARRIVAL"
+   ]
+  ]
+ ],
+ "injections": [
+  [
+   2.0036,
+   "STOP obstacle_memory"
+  ]
+ ],
+ "n_gate_out": 1036,
+ "n_cm_out": 260
+}

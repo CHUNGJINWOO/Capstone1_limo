@@ -1,0 +1,742 @@
+--- a/candidate/central/central_ingress.py
++++ b/candidate/central/central_ingress.py
+@@ -1,6 +1,7 @@
+ """토픽 경계에서 센서, 원본 Edge 추정치, TF를 검증해 Central 소비자에게 전달한다."""
+ import argparse
+ from array import array
++import math
+ from collections import Counter
+ from importlib.util import module_from_spec, spec_from_file_location
+ import json
+@@ -15,12 +16,14 @@
+ from rclpy.executors import ExternalShutdownException
+ from rclpy._rclpy_pybind11 import RCLError  # noqa: E402  [V3c]
+ from rclpy.qos import QoSProfile, DurabilityPolicy, qos_profile_sensor_data
++from geometry_msgs.msg import TransformStamped
+ from sensor_msgs.msg import Image, CameraInfo, LaserScan, PointCloud2, PointField
+ from std_msgs.msg import String
+ from tf2_msgs.msg import TFMessage
+ import yaml
+ 
+ from central_core import Fence, normalized, stamp_ns, xyz
++from ekf_adapter_core import OutputGuard
+ 
+ ROOT = Path(__file__).resolve().parent
+ STATIC_QOS = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+@@ -34,8 +37,12 @@
+ 
+ 
+ class Ingress(Node):
+-    def __init__(self, config, mode, scan_core):
++    def __init__(self, config, mode, scan_core, ekf=False):
+         super().__init__('d3_ingress')
++        # [EKF 후보] 켜면 Edge ICP odom은 /d5/icp_odom(EKF 입력)으로만 내고, /odom_nav2·TF는 EKF 출력을 검사해 낸다(TF 발행자는 계속 이 노드 하나).
++        self.ekf = OutputGuard() if ekf else None
++        self.ekf_last_out = None
++        self.ekf_degenerate = False
+         self.config = config
+         self.mode = mode
+         self.central_session = uuid.uuid4().hex
+@@ -67,6 +74,10 @@
+                 continue
+             self.create_subscription(self.types[key], topic, self.callback(key), self.qos(key))
+         self.create_subscription(String, '/d3/central/tf_fault', self.on_tf_fault, STATIC_QOS)
++        if self.ekf is not None:
++            self.icp_pub = self.create_publisher(Odometry, '/d5/icp_odom', QoSProfile(depth=20))
++            self.create_subscription(Odometry, '/d5/ekf/odom', self.on_ekf_odom, QoSProfile(depth=20))
++            self.create_subscription(String, '/d5/ekf/health', self.on_ekf_health, QoSProfile(depth=1))
+         self.create_timer(0.2, self.status, clock=rclpy.clock.Clock(clock_type=rclpy.clock.ClockType.STEADY_TIME))
+ 
+     @staticmethod
+@@ -137,6 +148,10 @@
+             self.first_input_rejections.setdefault('odom', 'ODOM_FRAME')
+             return
+         if self.gated('odom', msg.header):
++            if self.ekf is not None:
++                self.icp_pub.publish(msg)
++                self.stats['icp_to_ekf'] += 1
++                return
+             self.pub['odom'].publish(msg)
+             self.stats['odom_out'] += 1
+ 
+@@ -145,9 +160,44 @@
+             if (transform.header.frame_id, transform.child_frame_id) != ('odom', 'base_footprint'):
+                 self.stats['TF_EDGE_REJECTED'] += 1
+             elif self.gated('tf', transform.header):
++                if self.ekf is not None:
++                    self.stats['tf_edge_held_for_ekf'] += 1
++                    continue
+                 self.pub['tf'].publish(TFMessage(transforms=[transform]))
+                 self.stats['tf_out'] += 1
+ 
++    def on_ekf_health(self, msg):
++        try:
++            value = json.loads(msg.data)
++            self.ekf.health(value['ok'] is True, time.monotonic())
++            self.ekf_degenerate = bool(value.get('degenerate'))
++        except (ValueError, KeyError, TypeError, AttributeError):
++            self.stats['INVALID_EKF_HEALTH'] += 1
++
++    def on_ekf_odom(self, msg):
++        """[EKF 후보] Fence가 열려 있고 입력이 건강할 때만 EKF 출력을 /odom_nav2와 odom→base_footprint TF로 낸다."""
++        if (msg.header.frame_id, msg.child_frame_id) != ('odom', 'base_footprint'):
++            self.stats['EKF_FRAME'] += 1
++            return
++        if self.fence.identity is None or self.fence.block is not None or not self.gated('ekf', msg.header, 'odom'):
++            return
++        p, q = msg.pose.pose.position, msg.pose.pose.orientation
++        yaw = math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
++        reason = self.ekf.check(stamp_ns(msg.header), p.x, p.y, yaw, time.monotonic())
++        if reason:
++            self.stats[reason] += 1
++            if reason == 'EKF_JUMP':
++                self.fence.stop('EKF_JUMP')
++            return
++        transform = TransformStamped(header=msg.header, child_frame_id=msg.child_frame_id)
++        transform.transform.translation.x, transform.transform.translation.y, transform.transform.translation.z = p.x, p.y, p.z
++        transform.transform.rotation = q
++        self.pub['odom'].publish(msg)
++        self.pub['tf'].publish(TFMessage(transforms=[transform]))
++        self.ekf_last_out = self.get_clock().now().nanoseconds
++        self.stats['odom_out'] += 1
++        self.stats['tf_out'] += 1
++
+     def on_static(self, msg):
+         if self.fence.identity is None:
+             self.pending_static = msg
+@@ -219,6 +269,12 @@
+             ages.pop('depth')
+         unavailable = [f'{key.upper()}_MISSING_OR_STALE' for key, age in ages.items()
+                        if age is None or age < -20 or age > self.config['limits_ms'][key]]
++        ekf_status = None
++        if self.ekf is not None:                     # [EKF 후보] 출력이 끊기면 주행 입력이 최신이 아니라고 알린다
++            age = None if self.ekf_last_out is None else (now - self.ekf_last_out) / 1_000_000
++            ekf_status = {'output_age_ms': age, 'health_ok': self.ekf.health_ok, 'degenerate': self.ekf_degenerate}
++            if age is None or age > self.config['limits_ms']['odom']:
++                unavailable.append('EKF_OUTPUT_MISSING_OR_STALE')
+         if self.fence.identity is not None:
+             late = any(ages[k] is not None and ages[k] > self.config['limits_ms'][k] for k in ('scan', 'odom', 'tf'))
+             if late:
+@@ -238,6 +294,7 @@
+             'fence': {'continuity': self.fence.continuity, 'resyncing': self.fence.resync_since is not None,
+                       'hard_blocked': self.fence.hard_blocked(), 'interruptions': dict(self.fence.interruptions)},
+             'motion_allowed': False, 'drive_authority': False,
++            **({} if ekf_status is None else {'ekf': ekf_status}),
+         })))
+         # [V3 구조 정리] 차단은 주행 차단(sensor_input_fresh=false, block_reasons)으로만 전달하고 프로세스를 종료하지 않는다.
+         # 이전에는 여기서 stop_reason을 정해 종료값 3으로 끝냈고, launch 가드가 SLAM·Nav2를 포함한 Central 그래프 전체를 닫았다.
+@@ -258,10 +315,11 @@
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument('--mode', required=True)
+     parser.add_argument('--scan-core', required=True, type=Path)
++    parser.add_argument('--ekf', action='store_true', help='[EKF 후보] /odom_nav2·TF를 EKF 출력에서 낸다')
+     args, ros_args = parser.parse_known_args()
+     cfg = yaml.safe_load((ROOT / 'central_remaps.yaml').read_text())
+     rclpy.init(args=ros_args)
+-    node = Ingress(cfg, args.mode, normalizer(args.scan_core))
++    node = Ingress(cfg, args.mode, normalizer(args.scan_core), ekf=args.ekf)
+     code = 0
+     try:
+         # [D3-R-01 수정] rclpy.spin(node) 대신 짧은 spin_once 루프를 쓴다.
+--- a/candidate/central/central_replay.launch.py
++++ b/candidate/central/central_replay.launch.py
+@@ -90,6 +90,8 @@
+                'obstacle_scan': cfg['outputs']['scan_raw'], 'planner_only': planner,
+                'frontier_preview': frontier, 'fixed2_observer': memory, 'ldc1_decoder': bool(decoder),
+                'bag_feeder': bool(bag), 'depth_required': depth, 'motion_egress': False}
++    if get('ekf') == 'true':
++        summary.update(odom_to_base_footprint='Central EKF → d3_ingress', ekf_inputs=get('ekf_inputs'))
+     if get('plan_only') == 'true':
+         print(json.dumps(summary, ensure_ascii=False), flush=True)
+         return []
+@@ -116,14 +118,25 @@
+         with path.open('x') as handle:
+             yaml.safe_dump(values, handle)
+     clock = {'use_sim_time': sim}
++    # [EKF 후보] ekf:=false(기본)면 이전과 같다. true면 ingress가 EKF 출력으로 /odom_nav2·TF를 내고, 어댑터·ekf_node를 띄운다.
++    ekf, ekf_inputs = get('ekf'), get('ekf_inputs')
++    if ekf not in ('true', 'false') or ekf_inputs not in ('full', 'icp'):
++        raise ValueError('ekf는 true/false, ekf_inputs는 full/icp')
++    ekf = ekf == 'true'
+     ingress = ExecuteProcess(cmd=[sys.executable, '-s', '-B', str(HERE / 'central_ingress.py'),
+-                                  '--mode', mode, '--scan-core', str(normalizer), '--ros-args',
++                                  '--mode', mode, '--scan-core', str(normalizer), *(['--ekf'] if ekf else []), '--ros-args',
+                                   '-p', f'use_sim_time:={str(sim).lower()}',
+                                   '-p', f'enable_depth:={str(depth).lower()}'], output='screen')
+     audit = Path(get('tf_audit_executable')).resolve(strict=True)
+     if not audit.is_file() or not os.access(audit, os.X_OK):
+         raise ValueError('D3 tf_audit 실행 파일을 명시해야 합니다')
+     actions = [ingress, ExecuteProcess(cmd=[str(audit), '--ros-args', '-p', f'map_owner:={owner}'])]
++    if ekf:
++        actions.append(ExecuteProcess(cmd=[sys.executable, '-s', '-B', str(HERE / 'ekf_input_adapter.py'), '--inputs', ekf_inputs,
++                                           '--ros-args', '-p', f'use_sim_time:={str(sim).lower()}'], output='screen'))
++        actions.append(Node(package='robot_localization', executable='ekf_node', name='ekf_filter_node',
++                            parameters=[str(HERE / f'ekf_{ekf_inputs}.yaml'), clock],
++                            remappings=[('odometry/filtered', '/d5/ekf/odom')], output='screen'))
+ 
+     if depth:
+         # 별도 참가자가 실패하면 기존 OnProcessExit 가드가 Central 그래프를 닫는다.
+@@ -210,7 +223,7 @@
+ 
+ 
+ def generate_launch_description():
+-    defaults = {'guard_policy': 'graph', 'amcl_params': '', 'mode': 'offline_replay', 'plan_only': 'false', 'planner': 'false', 'frontier': 'false',
++    defaults = {'ekf': 'false', 'ekf_inputs': 'full', 'guard_policy': 'graph', 'amcl_params': '', 'mode': 'offline_replay', 'plan_only': 'false', 'planner': 'false', 'frontier': 'false',
+                 'fixed2': 'false', 'depth': 'false', 'map_yaml': '', 'run_dir': '', 'scan_core': '', 'capstone_config': '',
+                 'fixed2_source': '', 'fixed2_variant': 'orig', 'depth_filter_source': '', 'depth_filter_pythonpath': '', 'decoder_executable': '', 'tf_audit_executable': '', 'replay_bag': '', 'replay_stream': 'mapping'}
+     args = [DeclareLaunchArgument(name, default_value=value) for name, value in defaults.items()]
+--- a/candidate/launch/d5_central.launch.py
++++ b/candidate/launch/d5_central.launch.py
+@@ -201,7 +201,7 @@
+     d3_args = {'guard_policy': 'none', 'mode': mode, 'planner': 'external', 'frontier': 'false', 'scan_core': get('scan_core'),
+                'capstone_config': str(config), 'tf_audit_executable': get('tf_audit_executable'), 'run_dir': str(run_dir),
+                'depth': get('depth'), 'decoder_executable': get('decoder_executable'), 'map_yaml': get('map_yaml'),
+-               'amcl_params': get('amcl_params')}
++               'amcl_params': get('amcl_params'), 'ekf': get('ekf'), 'ekf_inputs': get('ekf_inputs')}
+     actions = [IncludeLaunchDescription(PythonLaunchDescriptionSource(str(CAND / 'central/central_replay.launch.py')),
+                                         launch_arguments=d3_args.items())]
+     if get('plan_only') == 'true':
+@@ -227,6 +227,8 @@
+     for k, v in gate_params.items():
+         if v != '':
+             gate_cmd += ['-p', f'{k}:={v}']
++    if get('ekf') == 'true':                     # [EKF 후보] 게이트의 정지 확인은 이전과 같이 원 LiDAR ICP를 본다(EKF 출력이 아님)
++        gate_cmd += ['-r', '/odom_nav2:=/d5/icp_odom']
+     gate = ExecuteProcess(cmd=gate_cmd, output='screen')
+     actions += [local, gate] + bridge
+     # [Depth] Central 점군(/camera/depth/points)에서 바닥을 뺀 장애물 점을 낸다(기존 limo_depth_obstacles 필터 재사용).
+@@ -317,7 +319,7 @@
+                 'frontier': 'stock', 'frontier_executable': '', 'frontier_sha256': '',
+                 'rpp_collision_check': '', 'p1_real_field': 'false',
+                 'checkpoint': 'false', 'checkpoint_period_s': '30', 'checkpoint_dir': '', 'clock_reprove_hold_s': '0',
+-                'stationary_odom_topic': '/odom_nav2',
++                'stationary_odom_topic': '/odom_nav2', 'ekf': 'false', 'ekf_inputs': 'full',
+                 'depth_obstacles': 'false', 'depth_obstacles_hz': '5.0', 'depth_obstacles_timeout_s': '0.38'}
+     return LaunchDescription([DeclareLaunchArgument(k, default_value=v) for k, v in defaults.items()]
+                              + [OpaqueFunction(function=setup)])
+--- a/candidate/launch/lifecycle_policy.py
++++ b/candidate/launch/lifecycle_policy.py
+@@ -21,8 +21,8 @@
+ DRIVE_EXECUTABLES = ('controller_server', 'planner_server', 'smoother_server', 'behavior_server', 'bt_navigator',
+                      'waypoint_follower', 'velocity_smoother', 'explore')
+ DRIVE_SCRIPTS = ('goal_gate_node.py', 'watchdog_bridge.py')
+-PREREQ_EXECUTABLES = ('async_slam_toolbox_node', 'sync_slam_toolbox_node', 'amcl', 'map_server', 'tf_audit')
+-PREREQ_SCRIPTS = ('central_ingress.py', 'central_local.py')
++PREREQ_EXECUTABLES = ('async_slam_toolbox_node', 'sync_slam_toolbox_node', 'amcl', 'map_server', 'tf_audit', 'ekf_node')
++PREREQ_SCRIPTS = ('central_ingress.py', 'central_local.py', 'ekf_input_adapter.py')
+ DRIVE_LIFECYCLE = 'lifecycle_manager_navigation'
+ PREREQ_LIFECYCLE = 'd3_lifecycle'
+ 
+--- /dev/null
++++ b/candidate/central/ekf_adapter_core.py
+@@ -0,0 +1,167 @@
++"""[EKF 후보 2026-12-01] robot_localization 입력 변환·거부·건강 판정(ROS를 쓰지 않는 순수 로직).
++
++[기능] 바퀴 odom·IMU·LiDAR ICP odom을 EKF에 넣기 전에 (1) 쓸 축만 남기고 공분산을 정하며 (2) 잘못된 표본을 버리고
++  (3) 필요한 입력이 모두 살아 있는지 판정한다. STALL 판단·주행 허가와는 무관하다.
++[입력 구성] 'full' = 바퀴 vx·vy + IMU z 각속도 + ICP vx·z 각속도(속도만).  'icp' = ICP vx·vy·z 각속도만(명시 선택).
++  같은 정보를 두 번 넣지 않는다: ICP 위치(pose)는 속도의 원본이라 쓰지 않고, 바퀴 yaw·wz와 IMU 방향각은 출처가 확인되지 않아 쓰지 않는다.
++[원리·단위] 속도 m/s, 각속도 rad/s, 분산은 그 제곱. 분산 값은 11-13·11-19 실차 bag의 정지 잡음·센서 간 차이에서 잡은 후보 값이다
++  (참값 없는 불일치라 센서 정확도가 아니다). 전방 정보 비율이 낮으면(평행 벽) 'full'에서는 ICP vx 분산을 크게 해 바퀴를 따른다.
++[한계] 바퀴가 헛도는 걸림에서는 위치가 일부 전진할 수 있다. 값은 실차 폐루프에서 확인하지 않았다.
++"""
++from __future__ import annotations
++
++import math
++
++import numpy as np
++
++MODES = {'full': ('wheel', 'imu', 'icp'), 'icp': ('icp',)}
++TIMEOUT_S = {'wheel': 0.3, 'imu': 0.3, 'icp': 0.5}     # 마지막으로 받아들인 표본의 수신 뒤 허용 시간
++MAX_AGE_S = 0.5                                        # 표본 시각이 이보다 오래되면 버림(Fence의 odom 한도와 같음)
++FUTURE_S = 0.1
++BOUNDS = {'wheel': (0.6, None), 'imu': (None, 4.0), 'icp': (0.6, 2.0)}   # (|vx| 상한, |wz| 상한): 이 구성의 명령 한계보다 넓은 물리 범위
++WHEEL_VAR = {'vx': 9.0e-4, 'vy': 1.0e-4}              # vy는 차동 구동의 구속(측정값 0)
++IMU_WZ_VAR = 4.0e-4                                    # 드라이버의 1e-6은 과신
++ICP_VAR = {'vx': 2.5e-3, 'vy': 2.5e-3, 'wz': 3.6e-3}
++DEGENERATE_VX_VAR = 1.0
++LOW_FORWARD_INFO = 0.01                                # d23 stall_motion의 값과 같음
++
++
++def forward_information(ranges, angle_min, angle_increment, range_min, range_max, half=4, max_step=0.30):
++    """스캔 한 장의 표면 법선에서 전방(x) 정보 비율 Σnx²/N. 직선 조각이 20개 미만이면 None.
++
++    d23_stall_motion_20261201_C3m1/candidate/safety/stall_motion.py의 같은 이름 함수를 옮긴 것(그 파일은 바꾸지 않는다).
++    """
++    r = np.asarray(ranges, dtype=float)
++    width = 2 * half + 1
++    if r.size < width + 2:
++        return None
++    ok = np.isfinite(r) & (r > range_min) & (r < range_max)
++    angles = angle_min + angle_increment * np.arange(r.size)
++    safe = np.where(ok, r, 0.0)
++    pts = np.stack([safe * np.cos(angles), safe * np.sin(angles)], 1)
++    view = np.lib.stride_tricks.sliding_window_view
++    start = slice(0, r.size - 2 * half)
++    all_ok = view(ok, width)[start].all(1)
++    steps = np.linalg.norm(np.diff(pts, axis=0), axis=1)
++    smooth = view(steps, width - 1)[start].max(1) <= max_step
++    windows = np.moveaxis(view(pts, width, axis=0), -1, 1)[all_ok & smooth]
++    if not len(windows):
++        return None
++    centered = windows - windows.mean(1, keepdims=True)
++    cov = np.einsum('nki,nkj->nij', centered, centered) / (width - 1)
++    values, vectors = np.linalg.eigh(cov)
++    straight = (values[:, 1] > 0) & (values[:, 0] <= 0.2 * values[:, 1])
++    if straight.sum() < 20:
++        return None
++    normals = vectors[straight, :, 0]
++    return float(np.mean(normals[:, 0] ** 2))
++
++
++class Adapter:
++    def __init__(self, mode: str):
++        if mode not in MODES:
++            raise ValueError("ekf 입력 구성은 'full' 또는 'icp': %r" % mode)
++        self.mode = mode
++        self.required = MODES[mode]
++        self.last_stamp = {}
++        self.last_rx = {}
++        self.counts = {}
++        self.info = {}                                  # 스캔 시각[ns] → 전방 정보 비율(None=계산 불가)
++        self.degenerate = False
++
++    def _count(self, key):
++        self.counts[key] = self.counts.get(key, 0) + 1
++
++    def scan(self, stamp_ns: int, value):
++        self.info[stamp_ns] = value
++        while len(self.info) > 50:
++            del self.info[next(iter(self.info))]
++
++    def _accept(self, source, stamp_ns, now_ns, rx_s, vx=None, wz=None, extra=()):
++        if source not in self.required:
++            self._count(source + ':NOT_IN_MODE')
++            return False
++        vx_max, wz_max = BOUNDS[source]
++        values = [v for v in (vx, wz, *extra) if v is not None]
++        if not all(math.isfinite(v) for v in values):
++            reason = 'NOT_FINITE'
++        elif (vx_max is not None and abs(vx) > vx_max) or (wz_max is not None and wz is not None and abs(wz) > wz_max):
++            reason = 'OUT_OF_RANGE'
++        elif (now_ns - stamp_ns) > MAX_AGE_S * 1e9:
++            reason = 'OLD'
++        elif (stamp_ns - now_ns) > FUTURE_S * 1e9:
++            reason = 'FUTURE'
++        elif stamp_ns <= self.last_stamp.get(source, 0):
++            reason = 'NON_MONOTONIC'
++        else:
++            self.last_stamp[source] = stamp_ns
++            self.last_rx[source] = rx_s
++            self._count(source + ':OK')
++            return True
++        self._count(source + ':' + reason)
++        return False
++
++    def wheel(self, stamp_ns, now_ns, rx_s, vx, vy):
++        """→ {'vx','vy','var_vx','var_vy'} 또는 None."""
++        if not self._accept('wheel', stamp_ns, now_ns, rx_s, vx=vx, extra=(vy,)):
++            return None
++        return {'vx': vx, 'vy': vy, 'var_vx': WHEEL_VAR['vx'], 'var_vy': WHEEL_VAR['vy']}
++
++    def imu(self, stamp_ns, now_ns, rx_s, wz):
++        if not self._accept('imu', stamp_ns, now_ns, rx_s, wz=wz):
++            return None
++        return {'wz': wz, 'var_wz': IMU_WZ_VAR}
++
++    def icp(self, stamp_ns, now_ns, rx_s, vx, vy, wz):
++        if not self._accept('icp', stamp_ns, now_ns, rx_s, vx=vx, wz=wz, extra=(vy,)):
++            return None
++        info = self.info.get(stamp_ns)
++        if stamp_ns not in self.info:
++            self._count('icp:NO_SCAN_FOR_STAMP')
++        self.degenerate = info is not None and info < LOW_FORWARD_INFO
++        var_vx = ICP_VAR['vx']
++        if self.degenerate:
++            self._count('icp:DEGENERATE')
++            if self.mode == 'full':                     # 'icp' 구성에는 대신할 vx가 없어 키우지 않고 표시만 한다
++                var_vx = DEGENERATE_VX_VAR
++        return {'vx': vx, 'vy': vy, 'wz': wz, 'var_vx': var_vx, 'var_vy': ICP_VAR['vy'], 'var_wz': ICP_VAR['wz']}
++
++    def health(self, rx_s: float):
++        """→ (ok, reasons). 필요한 입력이 하나라도 없거나 늦으면 ok=False(다른 구성으로 조용히 바꾸지 않는다)."""
++        reasons = [s.upper() + '_MISSING_OR_STALE' for s in self.required
++                   if s not in self.last_rx or rx_s - self.last_rx[s] > TIMEOUT_S[s]]
++        return not reasons, reasons
++
++
++class OutputGuard:
++    """ingress가 EKF 출력을 /odom_nav2·TF로 내보내기 전의 확인: 최신 건강 보고와 불연속."""
++    HEALTH_TIMEOUT_S = 0.3
++    JUMP_M = 0.3
++    JUMP_RAD = 0.5
++    JUMP_DT_S = 0.5
++
++    def __init__(self):
++        self.health_ok = False
++        self.health_rx = None
++        self.last = None                                # (stamp_ns, x, y, yaw)
++
++    def health(self, ok: bool, rx_s: float):
++        self.health_ok, self.health_rx = bool(ok), rx_s
++
++    def check(self, stamp_ns, x, y, yaw, rx_s):
++        """→ None(통과) 또는 사유. 'EKF_JUMP'만 호출자가 차단으로 다룬다."""
++        if self.health_rx is None or rx_s - self.health_rx > self.HEALTH_TIMEOUT_S:
++            return 'EKF_HEALTH_STALE'
++        if not self.health_ok:
++            return 'EKF_UNHEALTHY'
++        if not all(math.isfinite(v) for v in (x, y, yaw)):
++            return 'EKF_NOT_FINITE'
++        if self.last is not None:
++            ls, lx, ly, lyaw = self.last
++            if stamp_ns <= ls:
++                return 'EKF_NON_MONOTONIC'
++            dyaw = math.atan2(math.sin(yaw - lyaw), math.cos(yaw - lyaw))
++            if (stamp_ns - ls) <= self.JUMP_DT_S * 1e9 and (math.hypot(x - lx, y - ly) > self.JUMP_M or abs(dyaw) > self.JUMP_RAD):
++                return 'EKF_JUMP'
++        self.last = (stamp_ns, x, y, yaw)
++        return None
+--- /dev/null
++++ b/candidate/central/ekf_input_adapter.py
+@@ -0,0 +1,134 @@
++#!/usr/bin/env python3
++"""[EKF 후보 2026-12-01] robot_localization 입력 어댑터 노드(Central 내부 토픽만 사용). 판정은 ekf_adapter_core.py.
++
++[입력] /d5/edge/wheel_odom(바퀴, central_net --wheel-odom-topic /odom일 때만) · /d3/edge/imu · /d5/icp_odom(ingress가 검사한 Edge ICP)
++  · /scan(퇴화 지표). [출력] /d5/ekf/in/{wheel,imu,icp} (frame을 base_footprint로 통일; base_footprint→base_link→imu_link는
++  실차 정적 TF에서 회전·평면 이동 없음) · /d5/ekf/health(JSON, 10 Hz). 속도 명령·TF를 내지 않는다.
++"""
++import argparse
++import json
++import sys
++import time
++from pathlib import Path
++
++import rclpy
++from nav_msgs.msg import Odometry
++from rclpy.executors import ExternalShutdownException
++from rclpy.node import Node
++from rclpy.qos import QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
++from sensor_msgs.msg import Imu, LaserScan
++from std_msgs.msg import String
++
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++import ekf_adapter_core as core                                       # noqa: E402
++
++BASE = 'base_footprint'
++
++
++def ns(stamp):
++    return stamp.sec * 1_000_000_000 + stamp.nanosec
++
++
++class EkfInput(Node):
++    def __init__(self, mode):
++        super().__init__('ekf_input_adapter')
++        self.core = core.Adapter(mode)
++        rel = QoSProfile(depth=20, reliability=ReliabilityPolicy.RELIABLE)
++        self.out = {'wheel': self.create_publisher(Odometry, '/d5/ekf/in/wheel', rel),
++                    'imu': self.create_publisher(Imu, '/d5/ekf/in/imu', rel),
++                    'icp': self.create_publisher(Odometry, '/d5/ekf/in/icp', rel)}
++        self.health_pub = self.create_publisher(String, '/d5/ekf/health', QoSProfile(depth=1))
++        self.create_subscription(Odometry, '/d5/icp_odom', self.on_icp, rel)
++        self.create_subscription(LaserScan, '/scan', self.on_scan, qos_profile_sensor_data)
++        if 'wheel' in self.core.required:
++            self.create_subscription(Odometry, '/d5/edge/wheel_odom', self.on_wheel, rel)
++        if 'imu' in self.core.required:
++            self.create_subscription(Imu, '/d3/edge/imu', self.on_imu, qos_profile_sensor_data)
++        self.logged = None
++        self.create_timer(0.1, self.tick, clock=rclpy.clock.Clock(clock_type=rclpy.clock.ClockType.STEADY_TIME))
++
++    def now_ns(self):
++        return self.get_clock().now().nanoseconds
++
++    def on_scan(self, m):
++        self.core.scan(ns(m.header.stamp), core.forward_information(m.ranges, m.angle_min, m.angle_increment, m.range_min, m.range_max))
++
++    @staticmethod
++    def odom(stamp, v):
++        o = Odometry()
++        o.header.stamp, o.header.frame_id, o.child_frame_id = stamp, 'odom', BASE
++        o.twist.twist.linear.x, o.twist.twist.linear.y = float(v['vx']), float(v['vy'])
++        o.twist.twist.angular.z = float(v.get('wz', 0.0))
++        cov = [0.0] * 36
++        cov[0], cov[7], cov[35] = v['var_vx'], v['var_vy'], v.get('var_wz', 1.0)
++        for i in (14, 21, 28):
++            cov[i] = 1.0
++        o.twist.covariance = cov
++        o.pose.covariance = [1.0e3 if i % 7 == 0 else 0.0 for i in range(36)]    # 위치는 쓰지 않는다(설정에서도 끔)
++        o.pose.pose.orientation.w = 1.0
++        return o
++
++    def on_wheel(self, m):
++        if m.header.frame_id != 'odom' or m.child_frame_id not in ('base_link', BASE):
++            self.core._count('wheel:FRAME')
++            return
++        v = self.core.wheel(ns(m.header.stamp), self.now_ns(), time.monotonic(), m.twist.twist.linear.x, m.twist.twist.linear.y)
++        if v:
++            self.out['wheel'].publish(self.odom(m.header.stamp, v))
++
++    def on_imu(self, m):
++        if m.header.frame_id not in ('imu_link', BASE):
++            self.core._count('imu:FRAME')
++            return
++        v = self.core.imu(ns(m.header.stamp), self.now_ns(), time.monotonic(), m.angular_velocity.z)
++        if v:
++            o = Imu()
++            o.header.stamp, o.header.frame_id = m.header.stamp, BASE
++            o.angular_velocity.z = float(v['wz'])
++            o.angular_velocity_covariance = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, v['var_wz']]
++            o.orientation_covariance[0] = -1.0                            # 방향각·가속도는 제공하지 않음
++            o.linear_acceleration_covariance[0] = -1.0
++            o.orientation.w = 1.0
++            self.out['imu'].publish(o)
++
++    def on_icp(self, m):
++        if m.header.frame_id != 'odom' or m.child_frame_id != BASE:
++            self.core._count('icp:FRAME')
++            return
++        t = m.twist.twist
++        v = self.core.icp(ns(m.header.stamp), self.now_ns(), time.monotonic(), t.linear.x, t.linear.y, t.angular.z)
++        if v:
++            self.out['icp'].publish(self.odom(m.header.stamp, v))
++
++    def tick(self):
++        ok, reasons = self.core.health(time.monotonic())
++        self.health_pub.publish(String(data=json.dumps({'ok': ok, 'reasons': reasons, 'mode': self.core.mode,
++                                                        'degenerate': self.core.degenerate, 'counts': self.core.counts})))
++        if (ok, tuple(reasons)) != self.logged:
++            self.logged = (ok, tuple(reasons))
++            self.get_logger().info('ekf 입력 상태 ok=%s %s (구성 %s)' % (ok, reasons, self.core.mode))
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--inputs', required=True, choices=sorted(core.MODES))
++    args, ros_args = parser.parse_known_args()
++    rclpy.init(args=ros_args)
++    node = EkfInput(args.inputs)
++    try:
++        while rclpy.ok():
++            rclpy.spin_once(node, timeout_sec=0.1)
++    except (KeyboardInterrupt, ExternalShutdownException):
++        pass
++    except Exception:                                    # 종료 신호가 컨텍스트를 먼저 닫은 뒤의 오류만 정상
++        if rclpy.ok():
++            raise
++    finally:
++        import signal
++        signal.signal(signal.SIGINT, signal.SIG_IGN)
++        node.destroy_node()
++        rclpy.try_shutdown()
++
++
++if __name__ == '__main__':
++    main()
+--- /dev/null
++++ b/candidate/central/ekf_full.yaml
+@@ -0,0 +1,28 @@
++# [EKF 후보 2026-12-01] Central의 robot_localization EKF. publish_tf:false — odom→base_footprint TF의 발행자는 계속 d3_ingress 하나다
++# (ingress가 /d5/ekf/odom을 검사해 /odom_nav2·TF로 낸다). 입력은 ekf_input_adapter.py가 축·공분산을 정한 /d5/ekf/in/*.
++# use_sim_time은 launch가 준다. 값은 후보이며 실차 폐루프에서 확인하지 않았다.
++ekf_filter_node:
++  ros__parameters:
++    frequency: 30.0
++    sensor_timeout: 0.15
++    two_d_mode: true
++    publish_tf: false
++    transform_time_offset: 0.0
++    transform_timeout: 0.0
++    smooth_lagged_data: true      # LiDAR ICP는 스캔 시각 기준으로 약 0.11 s 늦게 온다
++    history_length: 1.0
++    odom_frame: odom
++    base_link_frame: base_footprint
++    world_frame: odom
++    use_control: false
++
++    odom0: /d5/ekf/in/wheel         # 바퀴: vx, vy(구속)
++    odom0_config: [false, false, false, false, false, false, true, true, false, false, false, false, false, false, false]
++    odom0_queue_size: 20
++    odom1: /d5/ekf/in/icp           # LiDAR ICP: 속도만(vx, z 각속도). 위치는 같은 정보라 넣지 않는다
++    odom1_config: [false, false, false, false, false, false, true, false, false, false, false, true, false, false, false]
++    odom1_queue_size: 20
++    odom1_twist_rejection_threshold: 5.0
++    imu0: /d5/ekf/in/imu            # IMU: z 각속도만
++    imu0_config: [false, false, false, false, false, false, false, false, false, false, false, true, false, false, false]
++    imu0_queue_size: 50
+--- /dev/null
++++ b/candidate/central/ekf_icp.yaml
+@@ -0,0 +1,21 @@
++# [EKF 후보 2026-12-01] Central의 robot_localization EKF. publish_tf:false — odom→base_footprint TF의 발행자는 계속 d3_ingress 하나다
++# (ingress가 /d5/ekf/odom을 검사해 /odom_nav2·TF로 낸다). 입력은 ekf_input_adapter.py가 축·공분산을 정한 /d5/ekf/in/*.
++# use_sim_time은 launch가 준다. 값은 후보이며 실차 폐루프에서 확인하지 않았다.
++ekf_filter_node:
++  ros__parameters:
++    frequency: 30.0
++    sensor_timeout: 0.15
++    two_d_mode: true
++    publish_tf: false
++    transform_time_offset: 0.0
++    transform_timeout: 0.0
++    smooth_lagged_data: true      # LiDAR ICP는 스캔 시각 기준으로 약 0.11 s 늦게 온다
++    history_length: 1.0
++    odom_frame: odom
++    base_link_frame: base_footprint
++    world_frame: odom
++    use_control: false
++
++    odom0: /d5/ekf/in/icp           # LiDAR ICP 속도만(vx, vy, z 각속도). 바퀴·IMU를 쓰지 않는 명시 구성
++    odom0_config: [false, false, false, false, false, false, true, true, false, false, false, true, false, false, false]
++    odom0_queue_size: 20
+--- /dev/null
++++ b/candidate/central/test_ekf_adapter.py
+@@ -0,0 +1,148 @@
++"""[EKF 후보] 어댑터·출력 확인의 단위 시험(ROS 없음). 실행: python3 -m pytest -q 이 파일"""
++import math
++import sys
++from pathlib import Path
++
++import numpy as np
++import pytest
++
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++import ekf_adapter_core as core                      # noqa: E402
++
++S = 1_000_000_000
++
++
++def feed(a, t, wheel=True, imu=True, icp=True):
++    if wheel:
++        a.wheel(int(t * S), int(t * S), t, 0.1, 0.0)
++    if imu:
++        a.imu(int(t * S), int(t * S), t, 0.0)
++    if icp:
++        a.icp(int(t * S), int(t * S), t, 0.1, 0.0, 0.0)
++
++
++def test_mode_must_be_explicit():
++    with pytest.raises(ValueError):
++        core.Adapter('auto')
++
++
++def test_full_requires_all_and_never_downgrades():
++    a = core.Adapter('full')
++    feed(a, 10.0, wheel=False, imu=False)
++    ok, why = a.health(10.05)
++    assert not ok and set(why) == {'WHEEL_MISSING_OR_STALE', 'IMU_MISSING_OR_STALE'}
++    assert a.required == ('wheel', 'imu', 'icp')
++
++
++@pytest.mark.parametrize('missing', ['wheel', 'imu', 'icp'])
++def test_each_source_stale_then_recovers(missing):
++    a = core.Adapter('full')
++    feed(a, 10.0)
++    assert a.health(10.05)[0]
++    for k in range(1, 11):
++        feed(a, 10.0 + 0.1 * k, **{missing: False})
++    ok, why = a.health(11.0)
++    assert not ok and why == [missing.upper() + '_MISSING_OR_STALE']
++    feed(a, 11.1)
++    assert a.health(11.15)[0]
++
++
++def test_icp_mode_ignores_wheel_imu():
++    a = core.Adapter('icp')
++    assert a.wheel(S, S, 1.0, 0.1, 0.0) is None and a.imu(S, S, 1.0, 0.0) is None
++    assert a.icp(S, S, 1.0, 0.1, 0.0, 0.0)
++    assert a.health(1.1)[0]
++
++
++@pytest.mark.parametrize('kw,reason', [
++    (dict(vx=float('nan')), 'NOT_FINITE'), (dict(vx=0.9), 'OUT_OF_RANGE'), (dict(wz=3.0), 'OUT_OF_RANGE'),
++    (dict(stamp=int(9.0 * S)), 'OLD'), (dict(stamp=int(10.5 * S)), 'FUTURE')])
++def test_bad_icp_rejected(kw, reason):
++    a = core.Adapter('full')
++    args = dict(stamp=10 * S, vx=0.1, wz=0.0)
++    args.update(kw)
++    assert a.icp(args['stamp'], 10 * S, 10.0, args['vx'], 0.0, args['wz']) is None
++    assert a.counts['icp:' + reason] == 1
++    assert 'ICP_MISSING_OR_STALE' in a.health(10.0)[1]
++
++
++def test_non_monotonic_rejected():
++    a = core.Adapter('full')
++    assert a.imu(10 * S, 10 * S, 10.0, 0.0)
++    assert a.imu(10 * S, 10 * S, 10.01, 0.0) is None
++    assert a.counts['imu:NON_MONOTONIC'] == 1
++
++
++def test_covariances_are_not_driver_values():
++    a = core.Adapter('full')
++    assert a.wheel(S, S, 1.0, 0.1, 0.0)['var_vx'] == core.WHEEL_VAR['vx'] > 0
++    assert a.imu(S, S, 1.0, 0.0)['var_wz'] == core.IMU_WZ_VAR > 1e-6
++
++
++def room(forward_wall=True):
++    """로봇 중심의 220° 스캔: 평행 벽(y=±1) 또는 여기에 앞쪽 벽(x=2)을 더한 것."""
++    ang = np.linspace(-1.92, 1.92, 244)
++    with np.errstate(divide='ignore'):
++        r = np.abs(1.0 / np.sin(ang))
++        if forward_wall:
++            front = np.where(np.cos(ang) > 0, 2.0 / np.cos(ang), np.inf)
++            r = np.minimum(r, front)
++    r[r > 8] = np.inf
++    return r, ang[0], ang[1] - ang[0]
++
++
++def test_parallel_walls_degenerate_inflates_only_vx_in_full():
++    r, a0, da = room(forward_wall=False)
++    info = core.forward_information(r, a0, da, 0.01, 64.0)
++    assert info is not None and info < core.LOW_FORWARD_INFO
++    full, icp = core.Adapter('full'), core.Adapter('icp')
++    for a in (full, icp):
++        a.scan(S, info)
++    v = full.icp(S, S, 1.0, 0.0, 0.0, 0.1)
++    assert v['var_vx'] == core.DEGENERATE_VX_VAR and v['var_wz'] == core.ICP_VAR['wz'] and full.degenerate
++    assert icp.icp(S, S, 1.0, 0.0, 0.0, 0.1)['var_vx'] == core.ICP_VAR['vx'] and icp.degenerate
++
++
++def test_front_wall_not_degenerate():
++    r, a0, da = room(forward_wall=True)
++    assert core.forward_information(r, a0, da, 0.01, 64.0) > core.LOW_FORWARD_INFO
++
++
++def test_information_matches_d23_function():
++    src = Path(__file__).resolve()
++    root = next(p for p in src.parents if p.name == 'experiments')
++    other = root / 'd23_stall_motion_20261201_C3m1/candidate/safety/stall_motion.py'
++    if not other.is_file():
++        pytest.skip('d23 원본 없음')
++    sys.dont_write_bytecode = True
++    import importlib.util
++    spec = importlib.util.spec_from_file_location('d23_sm', other)
++    m = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(m)
++    rng = np.random.default_rng(1)
++    for wall in (True, False):
++        r, a0, da = room(wall)
++        r = r + rng.normal(0, 0.005, r.size)
++        assert core.forward_information(r, a0, da, 0.01, 64.0) == m.forward_information(r, a0, da, 0.01, 64.0)
++
++
++def test_output_guard():
++    g = core.OutputGuard()
++    assert g.check(S, 0, 0, 0, 1.0) == 'EKF_HEALTH_STALE'
++    g.health(False, 1.0)
++    assert g.check(S, 0, 0, 0, 1.1) == 'EKF_UNHEALTHY'
++    g.health(True, 1.0)
++    assert g.check(S, 0, 0, 0, 1.1) is None
++    assert g.check(S, 0, 0, 0, 1.1) == 'EKF_NON_MONOTONIC'
++    assert g.check(S + S // 30, math.nan, 0, 0, 1.1) == 'EKF_NOT_FINITE'
++    assert g.check(S + S // 30, 0.5, 0, 0, 1.1) == 'EKF_JUMP'
++    assert g.check(S + S // 20, 0.01, 0, 1.0, 1.1) == 'EKF_JUMP'
++    assert g.check(S + S // 10, 0.02, 0, 0.01, 1.2) is None
++    assert g.check(S + S // 5, 0.02, 0, 0.0, 2.0) == 'EKF_HEALTH_STALE'
++
++
++def test_lifecycle_policy_closes_drive_for_ekf_processes():
++    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'launch'))
++    import lifecycle_policy as p
++    assert p.classify(['/x/robot_localization/ekf_node', '--ros-args']) == 'prereq'
++    assert p.classify(['python3', '-s', '-B', '/x/central/ekf_input_adapter.py']) == 'prereq'

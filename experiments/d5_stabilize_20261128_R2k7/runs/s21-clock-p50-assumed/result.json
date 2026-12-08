@@ -1,0 +1,20 @@
+{
+ "scenario": "clock",
+ "summary": {
+  "PASS": 2,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "clock_outside_limit_graph_not_ready",
+   "status": "PASS",
+   "detail": "{'offset_ms': '50', 'net_clock_args': '--assume-synced', 'adapter': {'connected': True, 'clock_basis': 'assumed_synced', 'clock_problem': None}, 'central_block': ['OFFLINE_PROFILE_NO_MOTION', 'SCAN_MISSING_OR_STALE', 'ODOM_MISSING_OR_STALE', 'TF_MISSING_OR_STALE', 'DEPTH_MISSING_OR_STALE'], 'first_rejections': {'odom': 'FUTURE', 'tf': 'FUTURE', 'scan': 'FUTURE', 'camera_info': 'FUTURE', 'depth': 'FUTURE'}, 'age_ms': {'scan': None, 'odom': None, 'tf': None, 'depth': None}, 'counts': {'odom:FUTURE': 240, 'tf:FUTURE': 240, 'scan:FUTURE': 68, 'camera_info:FUTURE': 102, 'depth:FUTURE': 102}, 'gate_"
+  },
+  {
+   "name": "no_motion_in_clock_test",
+   "status": "PASS",
+   "detail": "0"
+  }
+ ],
+ "results": {}
+}

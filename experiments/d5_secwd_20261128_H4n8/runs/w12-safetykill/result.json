@@ -1,0 +1,70 @@
+{
+ "scenario": "wd_safetykill",
+ "summary": {
+  "PASS": 9,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "fleet_distributed_view_online",
+   "status": "PASS",
+   "detail": "['CENTRAL_BLOCKED:SCAN_MISSING_OR_STALE', 'LOCALIZATION_INVALID:NO_MAP_TF', 'MAP_UNAVAILABLE', 'COSTMAP_UNAVAILABLE', 'NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:map_id,map_version,arm_id']"
+  },
+  {
+   "name": "chain_ready_watchdog_authorized",
+   "status": "PASS",
+   "detail": "{'wd': {'t': 1795852560.5972617, 'kind': 'wd', 'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'last_fault': None, 'heartbeat_age_s': 0.019, 'agent_boot_id': 'ae3ff63c16254fde8a38f068b075153d:c98167020d44', 'nav_active': None, 'forwarded': 50}, 'safety': {'t': 1795852560.7700627, 'kind': 'gate', 'state': 'NORMAL', 'cmd_blocked': False, 'fault_latched': False, 'fault_reasons': []}, 'relay': {'t': 1795852560.3752477, 'kind': 'relay', 'accepted': 36, 'stale_token': 0, 'replayed': 0, 'no_agent': 6, 'bad': 0, 'cancel_timeout': 2}, 'gate': ['NOT_ARMED']}"
+  },
+  {
+   "name": "arm_succeeded",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_849ba5724fb7', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 5301363a4b80'})"
+  },
+  {
+   "name": "no_motion_before_mission",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "final_output_moving_through_full_chain",
+   "status": "PASS",
+   "detail": "{'mission': (201, 'EXECUTING'), 'final_nonzero': 21, 'raw_nonzero': 22}"
+  },
+  {
+   "name": "single_expected_writers",
+   "status": "PASS",
+   "detail": "{'/fleet/nav_cmd_vel': ['edge_command_gate'], '/cmd_vel_raw': ['fleet_motion_watchdog'], '/cmd_vel_locked': ['stall_detector_node'], '/fleet/agent_heartbeat': ['d5_edge_supervision']}"
+  },
+  {
+   "name": "safetykill_final_output_stops_within_limit",
+   "status": "PASS",
+   "detail": "{'last_nonzero_ms': 46, 'limit_ms': 600, 'basis': '같음(최종 writer 소멸)', 'watchdog_first_non_authorized': (525, 'FAILSAFE', 'SAFETY_GATE_STATUS_LOST'), 'safety': None, 'edge': 'LINK_LOST'}"
+  },
+  {
+   "name": "safetykill_stays_zero",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "safetykill_no_resume_without_new_request",
+   "status": "PASS",
+   "detail": "{'final_nonzero_after_recovery': 0, 'watchdog_state': ['LOCKED'], 'mission': 'CANCELED'}"
+  }
+ ],
+ "results": {
+  "c_126d451f2450": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELED",
+    ""
+   ]
+  ]
+ }
+}

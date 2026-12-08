@@ -1,0 +1,13 @@
+# Gazebo(SIMULATION) 프로파일용 파라미터 예시 — CP-G01(claude-02 제안) 수용. 노드 코드는 바꾸지 않고 필수 입력 토픽만 sim 이름으로 둔다.
+# 사용: ros2 run limo_dist_edge edge_command_gate --ros-args --params-file <이 파일>
+# 주의: 시뮬레이션에서도 비영 속도는 /edge/approve_drive 승인이 있어야 수락된다(안전 계약). 값은 실차 기본값과 같다.
+edge_command_gate:
+  ros__parameters:
+    required_input_topics: ["/scan", "/odom"]
+    required_input_types: ["sensor_msgs/msg/LaserScan", "nav_msgs/msg/Odometry"]
+    required_input_timeout_ms: 380
+    output_topic: "/fleet/nav_cmd_vel"
+    # 승인 출처 allowlist(비어 있으면 아무도 승인할 수 없음 — fail-closed). 값은 Mission Admission 역할의 식별자(예시 값, 운영 값은 별도 결정).
+    approval_issuers: [77]
+    # 하위 Motion Watchdog이 MOTION_AUTHORIZED가 아니거나 상태 발행이 끊기면 Edge가 정지하고 승인을 소멸시킨다(선택, 비우면 감시 안 함).
+    watchdog_status_topic: "/fleet/motion_watchdog/status"

@@ -1,0 +1,19 @@
+--- a/launch
++++ b/launch
+@@ -685,6 +685,8 @@
+             # fails closed on a second publisher or on motion from the other channel. The Agent must run with watchdog_mode_selector:=true.
+             'mode_gate': True,
+             'speed_limit_state_path': '~/.config/limo_fleet/watchdog_speed_limits.json',
++            # B안(2026-11-27 후보, 실차 적용 미승인): 래치 전 STALL_PENDING 을 '출력 0 보류'로 처리한다. 기본 'false' = 배포 동작.
++            'pending_hold': LaunchConfiguration('watchdog_pending_hold', default='false'),
+         }]
+     )
+ 
+@@ -713,6 +715,7 @@
+         DeclareLaunchArgument('c103_mapping_profile', default_value='false', choices=['true', 'false']),
+         DeclareLaunchArgument('use_obstacle_memory', default_value='false', choices=['true', 'false']),
+         DeclareLaunchArgument('depth_plan_only', default_value='false', choices=['true', 'false']),
++        DeclareLaunchArgument('watchdog_pending_hold', default_value='false', choices=['true', 'false']),
+         declare_sensor_timeout,
+         declare_allow_motor,
+         DeclareLaunchArgument('start_motion_watchdog', default_value='true', choices=['true', 'false'],

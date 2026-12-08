@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<policy version="0.2.0"><enclaves>
+<enclave path="/"><profiles><profile ns="/" node="*"><topics publish="ALLOW" subscribe="ALLOW"><topic>/**</topic></topics><services request="ALLOW" reply="ALLOW"><service>/**</service></services><actions execute="ALLOW" call="ALLOW"><action>/**</action></actions></profile></profiles></enclave>
+<enclave path="/bt"><profiles><profile ns="/" node="*"><topics publish="ALLOW" subscribe="ALLOW"><topic>/**</topic></topics><services request="ALLOW" reply="ALLOW"><service>/**</service></services><actions execute="ALLOW" call="ALLOW"><action>/**</action></actions></profile></profiles></enclave>
+<enclave path="/controller"><profiles><profile ns="/" node="*"><topics publish="ALLOW" subscribe="ALLOW"><topic>/**</topic></topics><services request="ALLOW" reply="ALLOW"><service>/**</service></services><actions execute="ALLOW" call="ALLOW"><action>/**</action></actions></profile></profiles></enclave>
+<enclave path="/unauthorized"><profiles><profile ns="/" node="unauthorized_probe"><topics publish="ALLOW" subscribe="ALLOW"><topic>/parameter_events</topic></topics></profile></profiles></enclave>
+</enclaves></policy>

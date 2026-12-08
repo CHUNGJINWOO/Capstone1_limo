@@ -432,6 +432,7 @@ def _check_scope_and_conflicts(
     changed_files: Sequence[str],
     sibling_dirty: Dict[str, List[str]],
     config: Dict[str, Any],
+    include_unrelated_dirty: bool = False,
 ) -> Dict[str, Any]:
     scope_key, scope_entry = resolve_scope_key(config, scope_input)
     planned_norm = sorted({_norm_rel(p) for p in planned_files if p.strip()})
@@ -465,7 +466,13 @@ def _check_scope_and_conflicts(
 
     # Evaluate planned files + current dirty files
     file_classifications: List[Dict[str, Any]] = []
-    inspected_paths = sorted(set(planned_norm) | set(changed_norm))
+    # M0-D3 fix: when --files is given, unrelated pre-existing dirty files are summarised (count +
+    # JSON list `pre_existing_dirty_outside_planned`) instead of one WARN each. --all-dirty restores M0 behaviour.
+    cross_paths = sorted(set(planned_norm) | set(changed_norm))  # cross-worktree overlap stays exhaustive
+    if planned_norm and not include_unrelated_dirty:
+        inspected_paths = sorted(set(planned_norm))
+    else:
+        inspected_paths = cross_paths
     for rel in inspected_paths:
         source = (
             "planned+dirty"
@@ -534,7 +541,7 @@ def _check_scope_and_conflicts(
     cross_wt_conflicts: List[Dict[str, str]] = []
     for sib_wt, sib_files in sibling_dirty.items():
         sib_set = set(sib_files)
-        for rel in inspected_paths:
+        for rel in cross_paths:
             if rel in sib_set:
                 is_planned = rel in planned_set or not planned_set
                 lvl = STATUS_BLOCKED if is_planned else STATUS_WARN
@@ -782,6 +789,7 @@ def _check_dangerous_operations(
     requested_ports: Sequence[int],
     cross_wt_conflicts: Sequence[Dict[str, str]],
     config: Dict[str, Any],
+    repo_root: Optional[Path] = None,
 ) -> Dict[str, Any]:
     catalog = config.get("dangerous_actions") or {}
     approved_set = {a.strip() for a in approved_actions if a.strip()}
@@ -811,6 +819,10 @@ def _check_dangerous_operations(
             _add("safety_contract_change", f"touches safety contract path '{rel}'")
         for pref in exp_prefixes:
             if rel == pref or rel.startswith(pref + "/"):
+                # M0-D1 fix: AGENTS.md section 18 asks for NEW run_id folders under experiments/. Only an
+                # existing path can be an experiment original; a planned path that does not exist yet is a new record.
+                if repo_root is not None and not (repo_root / rel).exists():
+                    continue
                 _add("delete_experiment_originals", f"touches protected experiment/data path '{rel}'")
 
     blocking_cross = [c for c in cross_wt_conflicts if c.get("level", STATUS_BLOCKED) == STATUS_BLOCKED]
@@ -944,6 +956,7 @@ def run_preflight(
     config_path: Path = DEFAULT_CONFIG_PATH,
     inspect_siblings: bool = True,
     skip_ros: bool = False,
+    include_unrelated_dirty: bool = False,
     env: Optional[Dict[str, str]] = None,
     process_inspector: Callable[[], Tuple[bool, List[Dict[str, Any]], Optional[str]]] = default_process_inspector,
     port_inspector: Callable[[], Tuple[bool, List[int], Optional[str]]] = default_port_inspector,
@@ -972,6 +985,7 @@ def run_preflight(
             changed_files=changed,
             sibling_dirty=sibling_dirty,
             config=config,
+            include_unrelated_dirty=include_unrelated_dirty,
         )
         if skip_ros:
             ros_sec = {
@@ -997,6 +1011,7 @@ def run_preflight(
             requested_ports=requested_ports,
             cross_wt_conflicts=scope_sec.get("cross_worktree_conflicts", []),
             config=config,
+            repo_root=Path(git_sec["toplevel"]) if git_sec.get("toplevel") else None,
         )
 
     overall = _aggregate_overall_status(
@@ -1148,6 +1163,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--config", default=str(DEFAULT_CONFIG_PATH), help="Path to scopes.json")
     p.add_argument("--no-siblings", action="store_true", help="Do not inspect sibling worktrees")
+    p.add_argument("--all-dirty", action="store_true",
+                   help="With --files, still emit one finding per unrelated pre-existing dirty file (M0 behaviour)")
     p.add_argument("--skip-ros", action="store_true", help="Skip ROS 2 environment inspection")
     p.add_argument("--json", dest="as_json", action="store_true", help="Print JSON output to stdout")
     p.add_argument("--json-out", default=None, help="Also write JSON report to this file path")
@@ -1186,6 +1203,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             approved_actions=_parse_csv_or_multi(args.approved_actions),
             config_path=config_path,
             inspect_siblings=not args.no_siblings,
+            include_unrelated_dirty=args.all_dirty,
             skip_ros=args.skip_ros,
         )
     except (OSError, json.JSONDecodeError, ValueError) as exc:

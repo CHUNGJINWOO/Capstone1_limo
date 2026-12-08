@@ -1,0 +1,150 @@
+{
+ "case": "gate_restart",
+ "checks": [
+  {
+   "id": "P1_contract_fields",
+   "verdict": "PASS",
+   "keys": [
+    "attestation",
+    "boot_id",
+    "challenge_echo",
+    "cmd_blocked",
+    "cmd_vx_in",
+    "cmd_vx_out",
+    "contract_version",
+    "depth_code",
+    "depth_mode",
+    "depth_stale",
+    "depth_state",
+    "enable_auto_reverse",
+    "epoch_persisted",
+    "epoch_state",
+    "est_odom_stale",
+    "failsafe_events",
+    "fault_epoch",
+    "fault_epoch_pending",
+    "fault_goals_blocking",
+    "fault_id",
+    "fault_latched",
+    "fault_reasons",
+    "gate_boot_id",
+    "generation",
+    "host_boot_id",
+    "icp_contract",
+    "icp_degraded_events",
+    "icp_error_m",
+    "icp_inlier_ratio",
+    "icp_inliers",
+    "icp_residual_p90_m",
+    "icp_valid_beams",
+    "in_fault_episode",
+    "last_fault_reasons",
+    "lidar_speed",
+    "memory_state",
+    "min_front_scan_m",
+    "nav_evidence",
+    "nav_first_sample_after_pub_s",
+    "nav_status_detail",
+    "nav_status_evidence",
+    "nav_status_unexpected_publishers",
+    "not_ready",
+    "operator_unlatch_count",
+    "published_mono_ns",
+    "reconciliation_required",
+    "require_operator_unlatch",
+    "safety_state",
+    "shadow",
+    "sim_time",
+    "stall_events",
+    "state",
+    "state_code",
+    "status_seq",
+    "trust",
+    "wheel_odom_stale",
+    "wheel_vx"
+   ]
+  },
+  {
+   "id": "P2_status_seq_strictly_increasing",
+   "verdict": "PASS",
+   "n": 20,
+   "head": [
+    65,
+    66,
+    67,
+    68,
+    69
+   ]
+  },
+  {
+   "id": "P3_trust_label_unauthenticated",
+   "verdict": "PASS"
+  },
+  {
+   "id": "P4_nav_idle_proven_by_gate_observation",
+   "verdict": "PASS",
+   "nav_verdict": "IDLE_PROVEN_EL",
+   "lifecycle": "active"
+  },
+  {
+   "id": "P5_safety_state_normal_and_legacy_state",
+   "verdict": "PASS",
+   "safety_state": "NORMAL",
+   "state": "NORMAL"
+  },
+  {
+   "id": "P6_challenge_echo_unauthenticated",
+   "verdict": "PASS",
+   "note": "driver-published challenge; the current Agent sends none"
+  },
+  {
+   "id": "S1_agent_permits_motion_before_mission",
+   "verdict": "PASS",
+   "reasons": []
+  },
+  {
+   "id": "G1_agent_blocks_on_gate_silence",
+   "verdict": "PASS",
+   "reasons": [
+    "GATE_RX_STALE_OR_MISSING",
+    "GATE_SOURCE_STALE",
+    "GATE_NOT_NORMAL:STALE"
+   ],
+   "motor": "SIM_GATED"
+  },
+  {
+   "id": "G2_new_gate_boot_new_seq_epoch_not_regressed",
+   "verdict": "PASS",
+   "old_boot": "ab65c2fb3c6649f3a43c0d519e5fc83c",
+   "new_boot": "0b6d2f6ff01448caacb62b506df02e36",
+   "seq": 1,
+   "epoch_old": 1,
+   "epoch_new": 2
+  },
+  {
+   "id": "G3_after_gate_restart",
+   "verdict": "OBSERVED",
+   "gate_normal": true,
+   "not_ready": [],
+   "nav_verdict": "IDLE_PROVEN_ES",
+   "agent_permitted": false,
+   "agent_reasons": [
+    "MOTOR_PATH_UNSAFE",
+    "GATE_BOOT_RECONCILIATION_REQUIRED"
+   ],
+   "boot_changed": true
+  },
+  {
+   "id": "G4_mission_after_gate_restart",
+   "verdict": "OBSERVED",
+   "http": 409,
+   "accepted": 0,
+   "mission": "{\"error\": {\"code\": \"safety_not_ready\", \"message\": \"fresh verified safety context and idle Nav2 required\"}}"
+  }
+ ],
+ "counts": {
+  "PASS": 9,
+  "FAIL": 0,
+  "SKIP": 0
+ }
+}

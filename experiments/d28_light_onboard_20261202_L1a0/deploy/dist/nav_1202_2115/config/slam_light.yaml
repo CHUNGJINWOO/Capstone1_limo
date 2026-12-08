@@ -1,0 +1,78 @@
+# Modified by this project from slam_toolbox 2.6.10 (config/mapper_params_*.yaml), LGPL-2.1.
+# Changes and dates, from repository history and experiment records (no earlier date is on record):
+#   2026-10-26  project SLAM parameters first committed (capstone_ws/src/limo_capstone/config/slam_params.yaml, commit 7df8a853)
+#   2026-11-09  integrated parameters committed: sim time, base_footprint (integrated_slam_params.yaml, commit fb5d3b61)
+#   2026-12-02  light onboard configuration
+#   2026-12-02  scan_topic /scan to /scan_slam after a real-robot run
+#   2026-12-08  this notice added for publication (values unchanged)
+# Licence text: docs/licenses/LGPL-2.1.txt. Source list: docs/EXTERNAL_REFERENCES.md section 8.2.
+slam_toolbox:
+  ros__parameters:
+
+    # Plugin params
+    solver_plugin: solver_plugins::CeresSolver
+    ceres_linear_solver: SPARSE_NORMAL_CHOLESKY
+    ceres_preconditioner: SCHUR_JACOBI
+    ceres_trust_strategy: LEVENBERG_MARQUARDT
+    ceres_dogleg_type: TRADITIONAL_DOGLEG
+    ceres_loss_function: None
+
+    # ROS Parameters
+    use_sim_time: true
+    odom_frame: odom
+    map_frame: map
+    base_frame: base_footprint
+    scan_topic: /scan_slam   # 244빔 고정(limo_scan_normalizer). 12-02 실차: 원본 /scan은 빔 수가 달라 거부됨
+    use_map_saver: true
+    mode: mapping
+
+    debug_logging: false
+    throttle_scans: 1
+    transform_publish_period: 0.02  # 50 Hz map->odom broadcast
+    map_update_interval: 1.0
+    resolution: 0.05
+    min_laser_range: 0.12
+    max_laser_range: 10.0
+    minimum_time_interval: 0.5
+    transform_timeout: 0.8
+    tf_buffer_duration: 30.0
+    stack_size_to_use: 40000000
+    enable_interactive_mode: true
+
+    # General Scan Matching Parameters
+    use_scan_matching: true
+    use_scan_barycenter: true
+    minimum_travel_distance: 0.2
+    minimum_travel_heading: 0.2
+    scan_buffer_size: 20
+    scan_buffer_maximum_scan_distance: 10.0
+    link_match_minimum_response_fine: 0.1
+    link_scan_maximum_distance: 1.5
+    loop_search_maximum_distance: 3.0
+    do_loop_closing: true
+    loop_match_minimum_chain_size: 10
+    loop_match_maximum_variance_coarse: 3.0
+    loop_match_minimum_response_coarse: 0.35
+    loop_match_minimum_response_fine: 0.45
+
+    # Correlation Search Parameters
+    correlation_search_space_dimension: 0.5
+    correlation_search_space_resolution: 0.01
+    correlation_search_space_smear_deviation: 0.1
+
+    # Loop Closure Search Parameters
+    loop_search_space_dimension: 8.0
+    loop_search_space_resolution: 0.05
+    loop_search_space_smear_deviation: 0.03
+
+    # Scan Matcher Penalties
+    distance_variance_penalty: 0.5
+    angle_variance_penalty: 1.0
+    fine_search_angle_offset: 0.00349
+    coarse_search_angle_offset: 0.349
+    coarse_angle_resolution: 0.0349
+    minimum_angle_penalty: 0.9
+    minimum_distance_penalty: 0.5
+    use_response_expansion: true
+    min_pass_through: 2
+    occupancy_threshold: 0.1

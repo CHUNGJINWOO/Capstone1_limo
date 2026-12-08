@@ -1,0 +1,44 @@
+{
+ "name": "R4h_odom_tf_lost",
+ "variant": "baseline",
+ "verdict": "PASS",
+ "detail": "robot at rest 0.303 s after the fault (limit 1.0), Gate command zero after 0.052 s, Gate states after fault ['FAILSAFE_SENSOR_TIMEOUT'], min gap +1.048 m",
+ "what": "odom -> base_footprint (estimator relay) stops at t=2 s while scans continue",
+ "min_gap_m": 1.048,
+ "collision": false,
+ "final_pose": [
+  0.279,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.6885,
+   "INITIALIZING",
+   null
+  ],
+  [
+   -7.0878,
+   "NORMAL",
+   null
+  ],
+  [
+   0.3723,
+   "STALL_PENDING",
+   null
+  ],
+  [
+   0.6126,
+   "NORMAL",
+   null
+  ],
+  [
+   2.2928,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   null
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 835,
+ "n_cm_out": 16
+}

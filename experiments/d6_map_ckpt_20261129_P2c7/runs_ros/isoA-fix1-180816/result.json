@@ -1,0 +1,90 @@
+{
+ "scenario": "A",
+ "summary": {
+  "PASS": 16,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "slam_toolbox_published_map",
+   "status": "PASS",
+   "detail": "{'known': 1271}"
+  },
+  {
+   "name": "checkpoint_node_alive",
+   "status": "PASS",
+   "detail": "[INFO] [1795943297.398557620] [d5_map_checkpoint]: map checkpoint ready dir=/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d6_map_ckpt_20261129_P2c7/runs_ros/isoA-fix1-180816/ckpt period=30s\n"
+  },
+  {
+   "name": "T1_first_checkpoint_confirmed",
+   "status": "PASS",
+   "detail": "{'dir': 'ckpt_000001', 'trigger': 'PERIODIC', 'seconds_after_first_map': 0.91, 'bytes': {'yaml': 126, 'pgm': 35435, 'posegraph': 4971865, 'data': 15714}}"
+  },
+  {
+   "name": "gate_armed_with_fake_evidence",
+   "status": "PASS",
+   "detail": "{'block_reasons': ['COSTMAP_UNAVAILABLE'], 'last_reject': None}"
+  },
+  {
+   "name": "mapping_running",
+   "status": "PASS",
+   "detail": "RUNNING"
+  },
+  {
+   "name": "T2_periodic_30s",
+   "status": "PASS",
+   "detail": "{'intervals_s': [30.0, 30.0, 30.0, 30.0], 'count': 5}"
+  },
+  {
+   "name": "mapping_paused",
+   "status": "PASS",
+   "detail": "PAUSED"
+  },
+  {
+   "name": "transition_checkpoint_on_pause",
+   "status": "PASS",
+   "detail": "{'level': 'CONSISTENT', 'map_versions_during_save': 1, 'moved_m': 0.0, 'rotated_rad': 0.0, 'raster_to_graph_skew_s': 0.316, 'tolerance': {'move_m': 0.05, 'rot_rad': 0.05}}"
+  },
+  {
+   "name": "T9_existing_pause_save_works",
+   "status": "PASS",
+   "detail": "{'free_thresh': 0.196, 'cells': {'unknown': 17667, 'free': 133995, 'occupied': 3220}}"
+  },
+  {
+   "name": "T3_unchanged_map_not_saved",
+   "status": "PASS",
+   "detail": "{'map_versions_in_window': 1, 'map_messages': 75, 'new_checkpoints': [], 'window_s': 75}"
+  },
+  {
+   "name": "mapping_resumed",
+   "status": "PASS",
+   "detail": "RUNNING"
+  },
+  {
+   "name": "transition_checkpoint_on_stop",
+   "status": "PASS",
+   "detail": "{'level': 'CONSISTENT', 'map_versions_during_save': 1, 'moved_m': 0.0, 'rotated_rad': 0.0, 'raster_to_graph_skew_s': 0.818, 'tolerance': {'move_m': 0.05, 'rot_rad': 0.05}}"
+  },
+  {
+   "name": "T9_existing_stop_save_works",
+   "status": "PASS",
+   "detail": "{'free_thresh': 0.196, 'cells': {'unknown': 17210, 'free': 134594, 'occupied': 3400}}"
+  },
+  {
+   "name": "all_checkpoints_verify",
+   "status": "PASS",
+   "detail": "{'confirmed': 9, 'bad': []}"
+  },
+  {
+   "name": "no_failed_attempts_in_normal_run",
+   "status": "PASS",
+   "detail": "[]"
+  },
+  {
+   "name": "no_motion_commands_published",
+   "status": "PASS",
+   "detail": "{'cmd_msgs': 0}"
+  }
+ ],
+ "source": null
+}

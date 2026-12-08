@@ -1,0 +1,103 @@
+{
+ "robot_id": "ROBOT_USER",
+ "server_url": "http://TAILSCALE_IP:18190",
+ "token_file": "/home/ROBOT_USER/.config/limo_field_20261113/agent-ROBOT_USER.token",
+ "report_period_s": 1.0,
+ "log_dir": "/tmp/mc3f_sup_logs",
+ "services": [
+  {
+   "name": "stack",
+   "cmd": "set +u; source /opt/ros/humble/setup.bash; source /home/ROBOT_USER/Capstone1_limo/robot_ws/install/setup.bash; source /home/ROBOT_USER/Capstone1_limo/mc_trial_ws/install/setup.bash; source /home/ROBOT_USER/astra_candidate_Q8v3_20261126/install/local_setup.bash; source /home/ROBOT_USER/limo_base_r3_C7d2_20261126/install/local_setup.bash; set -u; export FASTRTPS_DEFAULT_PROFILES_FILE=/home/ROBOT_USER/astra_xyz_instrumented_C7d2_20261126/config/fastdds_shm_large.xml; export ROS_DOMAIN_ID=77 ROS_LOCALHOST_ONLY=1 RMW_IMPLEMENTATION=rmw_fastrtps_cpp; exec ros2 launch limo_capstone limo_integrated_auto_mapping_real.launch.py allow_motor_drive:=false start_slam:=false start_explore:=false use_depth_camera:=true start_motion_watchdog:=true use_usb_resolver:=true depth_camera_profile:=light_15 depth_filter_mode:=latest depth_data_timeout_sec:=1.25 c103_mapping_profile:=true use_obstacle_memory:=true scan_normalizer:=true",
+   "ready": {
+    "after_s": 12,
+    "topics": [
+     "/scan",
+     "/stall_detector/status_json"
+    ]
+   },
+   "restart": {
+    "max": 1,
+    "window_s": 300,
+    "backoff_s": 5
+   },
+   "actions": [
+    "start",
+    "stop",
+    "restart",
+    "retry"
+   ]
+  },
+  {
+   "name": "watchdog",
+   "after": [
+    "stack"
+   ],
+   "restart_with": [
+    "stack"
+   ],
+   "cmd": "exec python3 -c \"import signal, time; signal.signal(signal.SIGTERM, lambda *_: exit(0)); [time.sleep(1) for _ in iter(int, 1)]\"",
+   "ready": {
+    "after_s": 2,
+    "topics": [
+     "/fleet/motion_watchdog/status"
+    ]
+   },
+   "actions": [
+    "start",
+    "stop",
+    "restart",
+    "retry"
+   ]
+  },
+  {
+   "name": "agent",
+   "after": [
+    "watchdog"
+   ],
+   "restart_with": [
+    "stack"
+   ],
+   "cmd": "set +u; source /opt/ros/humble/setup.bash; source /home/ROBOT_USER/Capstone1_limo/robot_ws/install/setup.bash; source /home/ROBOT_USER/Capstone1_limo/mc_trial_ws/install/setup.bash; set -u; export ROS_DOMAIN_ID=77 ROS_LOCALHOST_ONLY=1 RMW_IMPLEMENTATION=rmw_fastrtps_cpp; python3 -c \"import rclpy,time; rclpy.init(); n=rclpy.create_node('fleet_agent_warmup'); t=time.time(); [rclpy.spin_once(n,timeout_sec=0.5) for _ in range(60) if time.time()-t<30]\" >/dev/null 2>&1 & sleep 3; exec ros2 run limo_robot_agent robot_agent --ros-args -p server_url:=http://TAILSCALE_IP:18190 -p token_file:=/home/ROBOT_USER/.config/limo_field_20261113/agent-ROBOT_USER.token -p robot_id:=ROBOT_USER -p mode:=real -p simulated:=false -p allow_missions:=false -p real_nav_dry_run:=false -p state_dir:=/tmp/mc3f_live -p require_motion_watchdog:=true -p watchdog_mode_selector:=true -p camera_preview:=false -p map_save_enabled:=true -p web_mapping_enabled:=true -p real_web_mapping_enabled:=true -p real_web_mapping_allow_motor:=false -p web_mapping_slam_params:=/home/ROBOT_USER/Capstone1_limo/mc_trial_ws/install/limo_capstone/share/limo_capstone/config/integrated_slam_params.yaml -p use_obstacle_memory:=true -p mapping_scan_topic:=/scan_slam",
+   "ready": {
+    "after_s": 5
+   },
+   "actions": [
+    "start",
+    "stop",
+    "restart",
+    "retry"
+   ]
+  }
+ ],
+ "ros_probe": {
+  "domain_id": 77,
+  "localhost_only": true,
+  "topics": {
+   "/scan": {
+    "type": "sensor_msgs/msg/LaserScan",
+    "max_age_s": 1.0
+   },
+   "/odom": {
+    "type": "nav_msgs/msg/Odometry",
+    "max_age_s": 1.0
+   },
+   "/stall_detector/status_json": {
+    "type": "std_msgs/msg/String",
+    "max_age_s": 1.0,
+    "json_keys": [
+     "state"
+    ],
+    "sensor_qos": false
+   },
+   "/fleet/motion_watchdog/status": {
+    "type": "std_msgs/msg/String",
+    "max_age_s": 1.5,
+    "json_keys": [
+     "state"
+    ],
+    "sensor_qos": false
+   }
+  }
+ },
+ "_candidate_notice": "통합 후보 설정(미배포·미검증). 원본 mc3f_supervisor_locked.json과 다른 점은 services[stack].cmd의 overlay source 2줄과 FASTRTPS_DEFAULT_PROFILES_FILE export 1줄뿐. allow_motor_drive:=false, start_slam/start_explore:=false(Web MappingWorker 소유), depth_data_timeout_sec:=1.25, estimator 기본 f4(EKF 결합 없음), use_obstacle_memory(Fixed2) 유지. 남은 연결: (1) Depth-only 프로파일은 launch가 패키지 share의 depth_camera_real_profiles.yaml을 고정 경로로 읽으므로 이 설정만으로는 적용되지 않음 → limo_capstone config를 대체하는 별도 overlay(새 배포, 별도 승인) 필요, (2) 지금 상태로 올리면 light_15는 RGB/UVC를 켬(시험하지 말 것), (3) XML 경로는 계측 설치 폴더 안 — 운영용 위치로 복사 여부 결정 필요, (4) agent 서비스는 변경 없음(점군 구독자가 아니어서 XML 미적용)."
+}

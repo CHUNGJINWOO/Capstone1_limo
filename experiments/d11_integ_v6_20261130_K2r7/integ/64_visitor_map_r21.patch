@@ -1,0 +1,953 @@
+--- a/candidate/fleet_control/server/fleet_server/guide.py
++++ b/candidate/fleet_control/server/fleet_server/guide.py
+@@ -24,6 +24,7 @@
+ import hashlib, hmac, json, math, os, re, secrets, time, uuid
+ 
+ from . import map_approval
++from .visitor_map import VisitorMapMixin
+ from .distributed_gate import IDENTITY
+ 
+ SESSION_RE = re.compile(r'[A-Za-z0-9_-]{16,64}')
+@@ -74,7 +75,7 @@
+     def __init__(self, link_id, session): self.link_id, self.session = link_id, session
+ 
+ 
+-class GuideMixin:
++class GuideMixin(VisitorMapMixin):
+     def _distributed_guide(self):
+         return bool(getattr(self.cfg, 'distributed_d4', False))
+ 
+--- a/candidate/fleet_control/server/fleet_server/http_api.py
++++ b/candidate/fleet_control/server/fleet_server/http_api.py
+@@ -155,6 +155,11 @@
+                 if e.status == 401: auth.fail[ip].append(time.time())
+                 raise
+             if method == 'GET' and sub == '/visitor/catalog': return self._send(200, fleet.visitor_catalog())
++            floor = re.fullmatch(r'/visitor/floors/([^/]{1,200})/map(\.png)?', sub)      # [D18] 층 지도(표시 전용)
++            if floor and method == 'GET':
++                fid = unquote(floor.group(1))
++                if floor.group(2): return self._send(200, fleet.visitor_floor_png(fid), 'image/png')
++                return self._send(200, fleet.visitor_floor_map(fid))
+             if method == 'GET' and sub == '/visitor/destinations':
+                 return self._send(200, {'destinations': fleet.destinations(qs.get('floor_id'), qs.get('area_id'), (qs.get('q') or '')[:40] or None)})
+             if method == 'POST' and sub == '/visitor/requests': return self._send(201, fleet.create_guide_request(v, self._body()))
+@@ -512,6 +517,7 @@
+                 m = re.fullmatch(r'/robots/([A-Za-z0-9_.-]{1,64})/readiness', sub)
+                 if m: return self._send(200, fleet.readiness(m.group(1)))
+                 if sub == '/guide/destinations': return self._send(200, {'destinations': fleet.destinations(internal=True)})
++                if sub == '/guide/visitor-map': return self._send(200, fleet.visitor_map_admin(qs.get('floor_id')))
+                 if sub == '/guide/requests': return self._send(200, {'requests': fleet.guide_requests(min(int(qs.get('limit', 50)), 200))})
+                 m = re.fullmatch(r'/guide/service/([A-Za-z0-9_.-]{1,64})', sub)
+                 if m: return self._send(200, fleet.guide_service_view(m.group(1)))
+@@ -620,6 +626,7 @@
+                         raise ApiError(409, 'manual_disabled', 'manual control disabled in distributed candidate')
+                     return self._send(200, fleet.manual_bench(m.group(1), p.name, self._body()))
+                 if sub == '/guide/destinations': return self._send(201, fleet.upsert_destination(p, self._body()))
++                if sub == '/guide/visitor-map': return self._send(200, fleet.set_visitor_map(p, self._body()))
+                 if sub == '/guide/service': return self._send(200, fleet.set_guide_service(p, self._body()))
+                 m = re.fullmatch(r'/robots/([A-Za-z0-9_.-]{1,64})/navigation', sub)
+                 if m:
+--- a/candidate/fleet_control/server/fleet_server/__main__.py
++++ b/candidate/fleet_control/server/fleet_server/__main__.py
+@@ -22,6 +22,7 @@
+     central_goal_gate: bool = False   # D5: Central 목표 게이트 연결. 기본 끔(D4 차단 유지)
+     distributed_visitor_guide: bool = False   # 분산 방문객 안내(방문객 요청이 이동 임무가 됨). 기본 끔
+     required_topics: tuple = ()        # empty -> readiness.REQUIRED_TOPICS
++    visitor_map_policy: str = 'verified'   # [D18] 방문자 지도: verified(기본) | published(관리자 게시 미검증 지도 포함)
+ 
+ 
+ def main():
+@@ -38,6 +39,8 @@
+     s.add_argument('--visitor-port', type=int, help='방문자 전용 루프백 포트. 미지정 시 방문자 리스너를 시작하지 않음')
+     s.add_argument('--visitor-origin', help='QR에 넣을 HTTPS 방문자 origin. 서버 bind와 공개 여부는 바꾸지 않음')
+     s.add_argument('--central-goal-gate', action='store_true', help='D5: 분산 목표 게이트에 임무·운영 요청을 연결(격리 시험으로 확인한 구성에서만)')
++    s.add_argument('--visitor-map-policy', choices=('verified', 'published'), default='verified',
++                   help='방문자에게 보일 층 지도. verified=승인 근거가 있는 VERIFIED만, published=관리자가 게시한 미검증 지도도 표시와 함께')
+     s.add_argument('--distributed-visitor-guide', action='store_true',
+                    help='분산 구성에서 방문객 목적지 요청을 임무로 만든다(--central-goal-gate 필요, 관리자가 arm 상태에서 서비스를 연 경우만)')
+     a = ap.parse_args()
+@@ -58,7 +61,7 @@
+         addrs.append(ip[0])
+     for x in addrs: check_bind_address(x)                                   # validate BEFORE touching the database (a refused start must not log 'server started')
+     db = DB(os.path.join(a.data_dir, 'fleet.db')); fleet = Fleet(db, Cfg(offline_after_s=a.offline_after, require_operating_mode=a.require_operating_mode, require_supervisor_ready=a.require_supervisor_ready,
+-                             required_services=tuple(x for x in a.required_services.split(',') if x), required_topics=tuple(x for x in a.required_topics.split(',') if x), central_goal_gate=a.central_goal_gate, distributed_visitor_guide=a.distributed_visitor_guide)); auth = Auth(a.data_dir)
++                             required_services=tuple(x for x in a.required_services.split(',') if x), required_topics=tuple(x for x in a.required_topics.split(',') if x), central_goal_gate=a.central_goal_gate, distributed_visitor_guide=a.distributed_visitor_guide, visitor_map_policy=a.visitor_map_policy)); auth = Auth(a.data_dir)
+     for o in a.video_origin:
+         if not re.fullmatch(r'https?://[A-Za-z0-9.\-]+(:[0-9]{1,5})?', o): sys.exit(f'--video-origin must look like http://host:port, got {o!r}')
+     from .map_registry import MapRegistry
+--- a/candidate/fleet_control/server/fleet_server/static/app.js
++++ b/candidate/fleet_control/server/fleet_server/static/app.js
+@@ -238,7 +238,10 @@
+         }
+       },
+       onPreviewInspect: (w) => {
+-        $('mapCursor').textContent = `미리보기 조회 좌표: x ${w.x.toFixed(2)}, y ${w.y.toFixed(2)} m (목표 지정 차단됨)`;
++        const shown = registryState.preview;
++        // [D18] 저장 지도 미리보기에서 누른 위치는 안내 목적지 등록에만 쓴다(이동 목표가 아니다).
++        registryState.previewPick = shown && shown.meta && !shown.error ? { map_version_id: shown.mapVersionId, x: w.x, y: w.y } : null;
++        $('mapCursor').textContent = `미리보기 조회 좌표: x ${w.x.toFixed(2)}, y ${w.y.toFixed(2)} m (목표 지정 차단됨 · 안내 목적지 위치로 사용 가능)`;
+         if (me && (me.role === 'admin')) {
+           $('merr').textContent = '레지스트리 미리보기 모드에서는 NavigateToPose 목표 클릭이 차단됩니다.';
+         }
+@@ -814,7 +817,7 @@
+           <div class="rob-pill-head">
+             <strong>${H.esc(r.robot_id)}</strong>
+             <span class="badge ${r.online ? 'on' : 'off'}">${r.online ? 'ONLINE' : 'OFFLINE'}</span>
+-            ${r.agent && r.agent.simulated ? '<span class="badge sim">SIMULATED</span>' : '<span class="badge">' + H.esc((r.agent && r.agent.mode) || 'UNKNOWN') + '</span>'}
++            <span class="badge ${H.modeLabel(r).cls}">${H.esc(H.modeLabel(r).text)}</span>
+             ${r.reconciliation_required ? '<span class="badge bad">RECONCILE</span>' : ''}
+           </div>
+           <div class="rob-pill-meta">
+@@ -1012,7 +1015,7 @@
+             const ms = (r.state || {}).mission || {};
+             return `<tr data-pick-robot="${H.esc(r.robot_id)}">
+               <td><strong>${H.esc(r.robot_id)}</strong></td>
+-              <td>${r.agent && r.agent.simulated ? '<span class="badge sim">SIM</span> ' : ''}${H.esc(origin.label)}</td>
++              <td>${H.modeLabel(r).short ? `<span class="badge ${H.modeLabel(r).cls}">${H.esc(H.modeLabel(r).short)}</span> ` : ''}${H.esc(origin.label)}</td>
+               <td><span class="badge ${r.online ? 'on' : 'off'}">${r.online ? 'ONLINE' : 'OFFLINE'}</span></td>
+               <td class="${sg.tone}">${H.esc(sg.label)}</td>
+               <td><span class="${mp.tone}">${H.esc(mp.status)}</span> / <span class="${am.tone}">${am.value === null ? 'UNKNOWN' : String(am.value)}</span></td>
+@@ -1157,6 +1160,8 @@
+     }
+     const rec = !disconnected && sel?.online ? sel.state?.recording : null;
+     const recStatus = rec?.status || 'UNKNOWN';
++    // [D18] 분산 구성의 맵핑 START·PAUSE·RESUME·SAVE·STOP은 '분산 운영' 카드에 있다. 단일 구성용 카드는 숨겨 혼동을 없앤다.
++    document.querySelectorAll('[data-legacy-single]').forEach((el) => el.classList.toggle('hidden', Boolean(sel?.distributed)));
+     $('recordingStatus').textContent = `${selectedRobotId || '로봇 미선택'} · ${recStatus}${rec?.session_id ? ` · 세션 ${rec.session_id}` : ''} · ${rec?.detail || ''}${rec?.returncode != null ? ` · 종료 코드 ${rec.returncode}` : ''}`;
+     $('recordingPath').textContent = rec?.run_dir ? `저장 경로: ${rec.run_dir}${rec.bag_bytes != null ? ` · ${rec.bag_bytes} bytes` : ''}` : '저장 경로 미확인';
+     const recRole = me && (me.role === 'admin');
+@@ -1526,6 +1531,11 @@
+     request: api,
+     isConnected: () => !serverDisconnected(),
+     isPreviewing: () => Boolean(registryState.preview),
++    // 지금 보고 있는 미리보기와 같은 지도에서 누른 위치만 넘긴다.
++    getPreviewPick: () => registryState.preview && registryState.previewPick && registryState.previewPick.map_version_id === registryState.preview.mapVersionId
++      ? registryState.previewPick : null,
++    getPreview: () => { const p = registryState.preview; return p && p.meta && !p.error ? { map_version_id: p.mapVersionId, floor_id: p.rawMeta?.floor_id, verification_status: p.verification_status } : null; },
++    getSelectedFloor: () => registryState.selectedFloorId,
+     getGoalMap: () => goalMapRef,
+     getMe: () => me,
+     getRobot: () => data?.robots?.find(r => r.robot_id === (selectedRobotId || $('mrobot').value)) || null,
+@@ -1803,7 +1813,7 @@
+   });
+   function renderConsole(r, missions, disconnected) {
+     const s = r?.state || {}, sg = s.safety_gate || {}, active = s.execution?.active;
+-    $('overviewSource').textContent = r?.agent?.simulated === true ? 'SIMULATED' : r ? (r.agent?.mode || 'UNKNOWN') : 'UNKNOWN';
++    $('overviewSource').textContent = r ? H.modeLabel(r).text : 'UNKNOWN';
+     const pose = s.pose || {};
+     const poseValid = r?.online === true && r.state_age_s != null && r.state_age_s <= 2 && pose.status === 'OK' && pose.frame_id === 'map' && s.localization_status === 'CONFIRMED' && s.map_verified === true && s.map_version_id && s.localization_map_version_id === s.map_version_id;
+     $('spatialSummary').textContent = `${r?.robot_id || '로봇 미선택'} · 실제 건물/층 UNKNOWN · ${registryState.preview ? '로봇 라이브 보고(미리보기 지도에 표시 안 함)' : '라이브 보고'} · 위치 ${poseValid ? `x ${H.fmt(pose.x)}, y ${H.fmt(pose.y)} m (${pose.frame_id})` : '미확정'} · Localization ${s.localization_status || 'UNKNOWN'} · 계획 경로 UNAVAILABLE · 궤적 현재 세션`;
+@@ -1998,7 +2008,7 @@
+     const list = robots.map(r => {
+       const fresh=r.online && Number.isFinite(r.state_age_s) && r.state_age_s<=2;
+       const activeCount=missions.filter(m=>m.robot_id===r.robot_id&&!m.terminal).length;
+-      return `<button type="button" class="workspace-robot ${r.robot_id===selectedRobotId?'selected':''}" data-workspace-robot="${H.esc(r.robot_id)}"><strong>${H.esc(r.robot_id)}</strong><small>${r.agent?.simulated ? 'SIMULATED' : H.esc(r.agent?.mode || 'UNKNOWN')}</small><span><b class="${fresh?'ok':'warn'}">${fresh?'● ONLINE':r.online?'◷ STALE':'○ OFFLINE'}</b><small>활성 임무 ${activeCount}</small></span></button>`;
++      return `<button type="button" class="workspace-robot ${r.robot_id===selectedRobotId?'selected':''}" data-workspace-robot="${H.esc(r.robot_id)}"><strong>${H.esc(r.robot_id)}</strong><small>${H.esc(H.modeLabel(r).text)}</small><span><b class="${fresh?'ok':'warn'}">${fresh?'● ONLINE':r.online?'◷ STALE':'○ OFFLINE'}</b><small>활성 임무 ${activeCount}</small></span></button>`;
+     }).join('') || '<p class="muted small">등록된 로봇 없음</p>';
+     $('workspaceRobots').innerHTML=list; $('operationRobots').innerHTML=list;
+     const selectedMissions=missions.filter(m=>m.robot_id===selectedRobotId);
+--- a/candidate/fleet_control/server/fleet_server/static/guide_panel.js
++++ b/candidate/fleet_control/server/fleet_server/static/guide_panel.js
+@@ -12,14 +12,18 @@
+   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+   /** 목적지를 묶을 지도 버전. 분산 구성은 Central에 적용·위치 확정까지 확인된(READY) 저장 지도이고 화면 지도 그림도 그 지도일 때만.
+       그 밖에는 클릭 좌표가 다른 지도의 것일 수 있어 추가하지 않는다. 서버는 좌표를 그 지도 파일로 다시 검사한다. */
+-  function destinationMap(robot, previewing, goalMap) {
++  function destinationMap(robot, previewing, goalMap, pick) {
++    // [D18] 등록 지도 미리보기에서 누른 위치: 로봇 없이 목적지를 만든다. 서버가 그 지도 파일로 위치를 다시 검사한다.
++    if (previewing && pick && pick.map_version_id && Number.isFinite(pick.x) && Number.isFinite(pick.y)) {
++      return { map_version_id: pick.map_version_id, x: pick.x, y: pick.y };
++    }
+     const d = robot && robot.distributed;
+     if (!d) {
+       const nav = robot && robot.navigation;
+       const mv = nav && (nav.map_version_id || nav.request?.map_version_id);
+       return mv ? { map_version_id: mv } : { why: '먼저 NAVIGATION에서 지도를 로딩하세요(목적지는 로딩된 지도 버전에 묶입니다).' };
+     }
+-    if (previewing) return { why: '등록 지도 미리보기를 닫고 로봇의 현재 지도에서 좌표를 지정하세요.' };
++    if (previewing) return { why: '등록 지도 미리보기에서 목적지 위치를 클릭하거나, 미리보기를 닫고 로봇의 현재 지도에서 좌표를 지정하세요.' };
+     const c = d.central_map;
+     if (!robot.online || !c || c.state !== 'READY' || !c.selected?.map_version_id) {
+       return { why: '저장 지도를 선택·적용·위치 확정해 확인된 상태(READY)에서만 목적지를 추가할 수 있습니다.' };
+@@ -31,6 +35,13 @@
+     return { map_version_id: c.selected.map_version_id };
+   }
+ 
++  /** [D18] 방문객에게 지금 무엇이 보이는지 한 줄로. */
++  function visitorMapText(v) {
++    const policy = v.policy === 'published' ? '게시 허용(미검증은 참고 표시)' : '검증 지도만';
++    if (!v.shown_map_version_id) return `정책: ${policy} · 방문객에게 보이는 지도 없음 (이 층 목적지 ${v.destinations}곳)`;
++    return `정책: ${policy} · 보이는 지도 ${String(v.shown_map_version_id).split('#')[0]} (${v.shown_verified ? '검증' : '미검증 참고 지도'}) · 지도 표식 ${v.markers}곳${v.unmapped ? ` · 지도에 없는 목적지 ${v.unmapped}곳` : ''}`;
++  }
++
+   /** [D12] 안내를 연 본인의 화면이 보이는 동안만 그 Lease를 연장한다(남의 Lease·새 취득 없음). 화면을 숨기거나 닫거나 로그아웃하면
+       연장하지 않으므로 Lease가 만료되고, 기존 규칙대로 안내가 닫히고 진행 임무가 취소된다. */
+   function renewTtl({ service, lease, me, visible }) {
+@@ -47,6 +58,9 @@
+       <h3 class="small">목적지</h3><table class="small"><thead><tr><th>이름</th><th>지도</th><th>안내</th></tr></thead><tbody data-gp="dests"></tbody></table>
+       <div class="toolbar-row small"><label>이름 <input data-gp="name" class="in-s" maxlength="80"/></label><label>설명 <input data-gp="desc" maxlength="200"/></label>
+         <label>구역 ID <input data-gp="area" class="in-s"/></label><button type="button" data-gp="add">지도 클릭 좌표로 목적지 추가</button></div>
++      <p class="small muted">로봇 없이 추가: Maps 탭에서 등록 지도를 미리보기 → 지도에서 위치 클릭(Maps 또는 이 화면) → 이름 입력 → 추가.</p>
++      <h3 class="small">방문객 화면의 층 지도</h3><p class="small" data-gp="vmap">확인 중</p>
++      <div class="toolbar-row small"><button type="button" data-gp="publish">미리보기 지도를 방문객에게 게시</button><button type="button" data-gp="unpublish">게시 해제</button></div>
+       <div data-gp="admin" class="hidden"><h3 class="small">방문객 링크(QR)</h3>
+         <div class="toolbar-row small"><label>이름 <input data-gp="label" class="in-s" value="안내데스크"/></label><label>유효(시간) <input data-gp="ttl" type="number" min="1" max="720" value="168" class="in-s"/></label>
+           <button type="button" data-gp="issue">링크 발급</button></div>
+@@ -76,6 +90,18 @@
+         q('dests').innerHTML = destinations.map(d => `<tr data-dest="${esc(d.destination_id)}"><td>${esc(d.name)}</td><td title="${esc(d.map_version_id)}">${esc(String(d.map_version_id).split('#')[0])}</td>
+           <td>${d.available ? '가능' : esc(d.reason_text || d.reason)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">등록된 목적지 없음</td></tr>';
+       } catch (_) {}
++      const preview = opts.getPreview ? opts.getPreview() : null;
++      const floor = preview?.floor_id || (opts.getSelectedFloor ? opts.getSelectedFloor() : null);
++      const admin = Boolean(me && me.role === 'admin');
++      let shownFloor = null;
++      if (floor) try {
++        const v = await call(`/guide/visitor-map?floor_id=${encodeURIComponent(floor)}`);
++        shownFloor = floor; q('vmap').dataset.floor = floor;
++        q('vmap').textContent = visitorMapText(v);
++      } catch (_) { q('vmap').textContent = '방문객 지도 상태를 확인할 수 없습니다'; }
++      else q('vmap').textContent = '층을 선택하거나 등록 지도를 미리보기하세요';
++      q('publish').disabled = !admin || !preview || !preview.floor_id;
++      q('unpublish').disabled = !admin || !shownFloor;
+       if (me && me.role === 'admin') try {
+         const { links } = await call('/visitor-links');
+         q('links').innerHTML = links.map(l => `<li>${esc(l.label)} · ${l.active ? '유효' : '만료/폐기'} · ${new Date(l.expires_at * 1000).toLocaleString()} ${l.active ? `<button type="button" data-revoke="${esc(l.link_id)}">폐기</button>` : ''}</li>`).join('');
+@@ -87,12 +113,24 @@
+         if (t === q('open') || t === q('close')) { if (!robot) return; await call('/guide/service', { robot_id: robot.robot_id, enabled: t === q('open') }); say('반영됨'); }
+         else if (t === q('add')) {
+           const goal = opts.getGoal();
+-          const target = destinationMap(robot, opts.isPreviewing ? opts.isPreviewing() : false, opts.getGoalMap ? opts.getGoalMap() : null);
++          const pick = opts.getPreviewPick ? opts.getPreviewPick() : null;
++          const target = destinationMap(robot, opts.isPreviewing ? opts.isPreviewing() : false, opts.getGoalMap ? opts.getGoalMap() : null, pick);
+           if (!target.map_version_id) { say(target.why); return; }
+           const mv = target.map_version_id;
+-          const d = await call('/guide/destinations', { name: q('name').value, description: q('desc').value, area_id: q('area').value || undefined,
+-            map_version_id: mv, x: goal.x, y: goal.y, yaw: goal.yaw || 0 });
++          const at = Number.isFinite(target.x) ? { x: target.x, y: target.y, yaw: 0 } : { x: goal.x, y: goal.y, yaw: goal.yaw || 0 };
++          const d = await call('/guide/destinations', Object.assign({ name: q('name').value, description: q('desc').value, area_id: q('area').value || undefined,
++            map_version_id: mv }, at));
+           say(`목적지 추가: ${d.name} (${d.available ? '안내 가능' : d.reason_text || d.reason})`);
++        } else if (t === q('publish')) {
++          const preview = opts.getPreview ? opts.getPreview() : null;
++          if (!preview || !preview.floor_id) { say('게시할 지도를 먼저 미리보기하세요'); return; }
++          if (preview.verification_status !== 'VERIFIED'
++              && !(host.ownerDocument.defaultView || window).confirm('검증되지 않은 지도입니다. 방문객에게 "미검증 참고 지도"로 보입니다. 게시할까요?')) return;
++          const v = await call('/guide/visitor-map', { floor_id: preview.floor_id, map_version_id: preview.map_version_id });
++          say(visitorMapText(v));
++        } else if (t === q('unpublish')) {
++          const v = await call('/guide/visitor-map', { floor_id: q('vmap').dataset.floor, map_version_id: null });
++          say(visitorMapText(v));
+         } else if (t === q('issue')) {
+           const l = await call('/visitor-links', { label: q('label').value, ttl_s: Math.round(Number(q('ttl').value || 168) * 3600) });
+           const url = (opts.getMe()?.visitor_origin ?? location.origin) + l.path;
+@@ -106,5 +144,5 @@
+     const timer = setInterval(load, 3000); load();
+     return { refresh: load, destroy() { clearInterval(timer); } };
+   }
+-  return { mount, destinationMap, renewTtl };
++  return { mount, destinationMap, renewTtl, visitorMapText };
+ });
+--- a/candidate/fleet_control/server/fleet_server/static/index.html
++++ b/candidate/fleet_control/server/fleet_server/static/index.html
+@@ -321,7 +321,7 @@
+ <div class="small" id="regHistBody"></div>
+ </fieldset>
+ </div>
+-</details><section class="card"><h2>SLAM 맵핑 · SIM ONLY</h2><p id="slamStatus" role="status">UNKNOWN</p><p id="slamPath" class="small muted">지도 미저장</p><p id="slamRecording" class="small muted">녹화 상태 미수신</p><button id="slamStart" disabled type="button">SLAM 시작</button> <button id="slamSave" disabled type="button">지도 저장</button> <button id="slamStop" disabled type="button">STOP · 지도 저장 후 종료</button><p id="slamError" class="bad small" role="alert"></p><p class="small muted">격리 시뮬레이션 전용 · 선택한 층에 UNVERIFIED 등록</p></section><section class="card" id="webMapCard"><h2>웹 자동 맵핑 (SLAM + Frontier) · SIM/격리 · 모터 잠금</h2><p id="webMapStatus" role="status">상태 미수신</p><p class="small muted" id="webMapWorker">Worker 상태 미수신</p><p class="small" id="webMapEvidence"></p><p class="small muted" id="webMapSave">SAVE 등록 대상 없음</p><div class="toolbar-row small"><label>모드 <select id="webMapMode"><option value="NEW_MAP">NEW MAP</option><option value="CONTINUE_MAP">CONTINUE MAP (선택한 저장 지도 이어 그리기)</option></select></label><label>최대 목표 <input id="webMapMaxGoals" type="number" min="1" max="200" value="40" class="in-s"/></label><label>최대 시간(s) <input id="webMapMaxDur" type="number" min="30" max="3600" value="900" class="in-m"/></label><label>최저 배터리(V) <input id="webMapMinV" type="number" step="0.1" min="9" max="13" placeholder="미사용" class="in-s"/></label></div><div class="toolbar-row small"><label>허용 영역 Geofence (map 좌표 JSON, 선택) <input id="webMapFence" type="text" placeholder="[[x1,y1],[x2,y2],[x3,y3]]" class="in-fence"/></label></div><button id="webMapSTART" disabled type="button">START</button> <button id="webMapPAUSE" disabled type="button">PAUSE</button> <button id="webMapRESUME" disabled type="button">RESUME</button> <button id="webMapSAVE" disabled type="button">SAVE (PAUSED에서)</button> <button class="danger" id="webMapSTOP" disabled type="button">STOP</button> <button id="webMapRECONCILE" disabled type="button" title="UNKNOWN 세션을 Worker 증거로 STOPPED 처리">상태 조정 (RECONCILE)</button><p class="small" id="webMapError" role="alert"></p><div class="phase" id="webMapPhase" role="status" aria-label="명령 진행 상태"></div><ul class="block-list small" id="webMapBlocks" aria-label="버튼이 비활성인 이유"></ul><p class="small muted">HTTP 접수와 실제 ROS 완료는 다릅니다. UNKNOWN은 자동 해제·자동 재개하지 않습니다. 맵핑 중에는 지도 클릭 이동 임무가 차단됩니다. 실차 Agent에서는 서버가 거부합니다.</p></section><section class="card" id="mapSaveCard"><h2>현재 SLAM 지도 저장 · 등록 (저장 전용 · 이동 없음)</h2><p class="small muted">로봇의 현재 SLAM 지도와 Pose Graph를 저장해 위에서 선택한 건물·층·영역에 <b>UNVERIFIED</b>로 등록합니다. 맵핑을 시작하거나 로봇을 움직이지 않고, 등록된 지도는 로봇에 적용되지 않습니다. 이미지와 Pose Graph는 따로 저장되므로 같은 시점이라고 단정하지 않고 증거를 함께 기록합니다.</p><div class="small" id="mapSaveTarget"></div><div class="toolbar-row small"><label>지도 이름 <input autocomplete="off" id="mapSaveLabel" maxlength="64" placeholder="예: h107_20261120" type="text"/></label><label>YAML 임계값 <select id="mapSavePolicy"><option value="reject">안전하지 않으면 거부</option><option value="derive">안전하지 않으면 보정본 등록 (원본 보존)</option></select></label></div><div class="toolbar-row small"><label class="grow">메모(선택) <input autocomplete="off" id="mapSaveNote" maxlength="500" placeholder="예: 정지 상태에서 저장" type="text"/></label></div><button disabled id="mapSaveBtn" type="button">현재 지도 저장 후 등록</button><div class="phase" id="mapSavePhase" role="status" aria-label="저장 진행 상태"></div><ul class="block-list small" id="mapSaveBlocks" aria-label="저장할 수 없는 이유"></ul><div id="mapSaveResult"></div></section></div><div class="tab-panel hidden safety-layout" data-panel="safety"><section class="card safety-summary"><div><small>SAFETY / CURRENT</small><h2>현재 안전 및 차단 상태</h2><div id="safetyHeadline">UNKNOWN · 로봇 상태 미수신</div></div><button class="small" data-open="history" type="button">원문 진단 ↗</button></section><div class="card" id="selectedRobotCard">
++</details><section class="card" data-legacy-single><h2>SLAM 맵핑 · SIM ONLY</h2><p id="slamStatus" role="status">UNKNOWN</p><p id="slamPath" class="small muted">지도 미저장</p><p id="slamRecording" class="small muted">녹화 상태 미수신</p><button id="slamStart" disabled type="button">SLAM 시작</button> <button id="slamSave" disabled type="button">지도 저장</button> <button id="slamStop" disabled type="button">STOP · 지도 저장 후 종료</button><p id="slamError" class="bad small" role="alert"></p><p class="small muted">격리 시뮬레이션 전용 · 선택한 층에 UNVERIFIED 등록</p></section><section class="card" id="webMapCard" data-legacy-single><h2>웹 자동 맵핑 (SLAM + Frontier) · SIM/격리 · 모터 잠금</h2><p id="webMapStatus" role="status">상태 미수신</p><p class="small muted" id="webMapWorker">Worker 상태 미수신</p><p class="small" id="webMapEvidence"></p><p class="small muted" id="webMapSave">SAVE 등록 대상 없음</p><div class="toolbar-row small"><label>모드 <select id="webMapMode"><option value="NEW_MAP">NEW MAP</option><option value="CONTINUE_MAP">CONTINUE MAP (선택한 저장 지도 이어 그리기)</option></select></label><label>최대 목표 <input id="webMapMaxGoals" type="number" min="1" max="200" value="40" class="in-s"/></label><label>최대 시간(s) <input id="webMapMaxDur" type="number" min="30" max="3600" value="900" class="in-m"/></label><label>최저 배터리(V) <input id="webMapMinV" type="number" step="0.1" min="9" max="13" placeholder="미사용" class="in-s"/></label></div><div class="toolbar-row small"><label>허용 영역 Geofence (map 좌표 JSON, 선택) <input id="webMapFence" type="text" placeholder="[[x1,y1],[x2,y2],[x3,y3]]" class="in-fence"/></label></div><button id="webMapSTART" disabled type="button">START</button> <button id="webMapPAUSE" disabled type="button">PAUSE</button> <button id="webMapRESUME" disabled type="button">RESUME</button> <button id="webMapSAVE" disabled type="button">SAVE (PAUSED에서)</button> <button class="danger" id="webMapSTOP" disabled type="button">STOP</button> <button id="webMapRECONCILE" disabled type="button" title="UNKNOWN 세션을 Worker 증거로 STOPPED 처리">상태 조정 (RECONCILE)</button><p class="small" id="webMapError" role="alert"></p><div class="phase" id="webMapPhase" role="status" aria-label="명령 진행 상태"></div><ul class="block-list small" id="webMapBlocks" aria-label="버튼이 비활성인 이유"></ul><p class="small muted">HTTP 접수와 실제 ROS 완료는 다릅니다. UNKNOWN은 자동 해제·자동 재개하지 않습니다. 맵핑 중에는 지도 클릭 이동 임무가 차단됩니다. 실차 Agent에서는 서버가 거부합니다.</p></section><section class="card" id="mapSaveCard" data-legacy-single><h2>현재 SLAM 지도 저장 · 등록 (저장 전용 · 이동 없음)</h2><p class="small muted">로봇의 현재 SLAM 지도와 Pose Graph를 저장해 위에서 선택한 건물·층·영역에 <b>UNVERIFIED</b>로 등록합니다. 맵핑을 시작하거나 로봇을 움직이지 않고, 등록된 지도는 로봇에 적용되지 않습니다. 이미지와 Pose Graph는 따로 저장되므로 같은 시점이라고 단정하지 않고 증거를 함께 기록합니다.</p><div class="small" id="mapSaveTarget"></div><div class="toolbar-row small"><label>지도 이름 <input autocomplete="off" id="mapSaveLabel" maxlength="64" placeholder="예: h107_20261120" type="text"/></label><label>YAML 임계값 <select id="mapSavePolicy"><option value="reject">안전하지 않으면 거부</option><option value="derive">안전하지 않으면 보정본 등록 (원본 보존)</option></select></label></div><div class="toolbar-row small"><label class="grow">메모(선택) <input autocomplete="off" id="mapSaveNote" maxlength="500" placeholder="예: 정지 상태에서 저장" type="text"/></label></div><button disabled id="mapSaveBtn" type="button">현재 지도 저장 후 등록</button><div class="phase" id="mapSavePhase" role="status" aria-label="저장 진행 상태"></div><ul class="block-list small" id="mapSaveBlocks" aria-label="저장할 수 없는 이유"></ul><div id="mapSaveResult"></div></section></div><div class="tab-panel hidden safety-layout" data-panel="safety"><section class="card safety-summary"><div><small>SAFETY / CURRENT</small><h2>현재 안전 및 차단 상태</h2><div id="safetyHeadline">UNKNOWN · 로봇 상태 미수신</div></div><button class="small" data-open="history" type="button">원문 진단 ↗</button></section><div class="card" id="selectedRobotCard">
+ <div class="sec-head">
+ <h2>선택 로봇 상세 상태 <span class="badge" id="selRobotTitle">선택 없음</span></h2>
+ <span class="muted small" id="selRobotAge"></span>
+--- a/candidate/fleet_control/server/fleet_server/static/state_helpers.js
++++ b/candidate/fleet_control/server/fleet_server/static/state_helpers.js
+@@ -251,6 +251,18 @@
+     });
+   }
+ 
++  /** [D18] 실차·시뮬레이션 표시. 분산 구성은 Agent가 보고하는 mode가 아니라 Central 게이트의 안전 프로파일을 쓴다
++   *  (분산 Agent는 실차에서도 simulated=true를 보낸다). 표시일 뿐이며 주행 판정에 쓰지 않는다. */
++  function modeLabel(robot) {
++    const d = robot && robot.distributed, a = (robot && robot.agent) || {};
++    if (d) {
++      const profile = robot.online && d.safety_profile && d.safety_profile.profile;
++      if (!profile) return { text: '구분 미확인', short: '미확인', cls: '' };
++      return /^real/.test(profile) ? { text: `실차 · ${profile}`, short: '실차', cls: 'on' } : { text: `SIMULATED · ${profile}`, short: 'SIM', cls: 'sim' };
++    }
++    return a.simulated ? { text: 'SIMULATED', short: 'SIM', cls: 'sim' } : { text: a.mode || 'UNKNOWN', short: '', cls: '' };
++  }
++
+   /** 분산 구성의 실시간 지도에 Agent 상태 보고의 위치(state.pose)를 참고용으로 그릴 수 있는지. meta는 화면에 그린 지도 그림의 것.
+    *  표시 여부만 정한다. 위치 정확도나 주행 허가의 근거가 아니다. 단일 구성·위치값 없음은 null(기존 표시 규칙 유지). */
+   const REPORTED_POSE_MAX_AGE_S = 2.0;
+@@ -354,6 +366,7 @@
+     classifyMissionSource,
+     classifyFleetOrigin,
+     filterMissions,
++    modeLabel,
+     reportedPose,
+     mayCancel,
+     mayStop,
+--- a/candidate/fleet_control/server/fleet_server/static/style.css
++++ b/candidate/fleet_control/server/fleet_server/static/style.css
+@@ -266,3 +266,7 @@
+ #distributedOpsCard{min-width:0;overflow-wrap:anywhere}#distributedOpsCard li,#distributedOpsCard p{overflow-wrap:anywhere;word-break:break-word}
+ /* #operationMission은 바깥 div와 안쪽 dl이 모두 .mission-kv라 grid가 겹쳐 값 칸의 폭이 0이 된다(글자마다 줄바꿈). 바깥은 block으로 둔다. */
+ #operationMission.mission-kv{display:block}
++
++/* [D18] 안내 카드의 목적지 표: 이름이 글자마다 줄 바꿈되지 않게, 긴 지도 이름은 안에서 나눈다. */
++#guideAdminCard table td:first-child { white-space: nowrap; }
++#guideAdminCard table td:nth-child(2) { overflow-wrap: anywhere; }
+--- a/candidate/fleet_control/server/fleet_server/static/visitor.css
++++ b/candidate/fleet_control/server/fleet_server/static/visitor.css
+@@ -36,3 +36,22 @@
+ .v-error { color: var(--bad); }
+ .v-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+ .v-foot { color: var(--muted); font-size: .8rem; text-align: center; padding: 0 16px 24px; }
++
++/* [D18] 층 지도: 그림 위에 목적지 표식(누르면 목록 항목 강조). 확대하면 틀 안에서 끌어 이동한다. */
++.v-map-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
++.v-map-head h2 { margin: 0; }
++.v-zoom { display: flex; gap: 6px; }
++.v-zoom button { min-width: 44px; padding: 4px 0; font-size: 1.2rem; }
++.v-map-label { margin: 8px 0 0; padding: 6px 10px; border-radius: 8px; border: 2px dashed var(--warn); color: var(--warn); font-weight: 700; }
++.v-map-frame { margin-top: 10px; max-height: 60vh; overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: #cdcdcd; touch-action: pan-x pan-y; }
++.v-map-canvas { position: relative; width: 100%; }
++.v-map-canvas img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
++.v-pin { position: absolute; transform: translate(-50%, -50%); width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 50%;
++  background: var(--accent); border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
++.v-pin::before { content: ""; position: absolute; inset: -9px; }          /* 누르는 영역 46px */
++.v-pin span { display: none; position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap;
++  background: #fff; color: #1b2430; border: 1px solid #1b2430; border-radius: 6px; padding: 2px 8px; font-size: .85rem; font-weight: 700; }
++.v-pin.sel { background: var(--bad); z-index: 2; width: 34px; height: 34px; }
++.v-pin.sel span, .v-pin:focus-visible span { display: block; }
++.v-item.sel { background: var(--bg); outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 8px; }
++.v-item { cursor: pointer; }
+--- a/candidate/fleet_control/server/fleet_server/static/visitor.html
++++ b/candidate/fleet_control/server/fleet_server/static/visitor.html
+@@ -5,6 +5,7 @@
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+ <meta name="theme-color" content="#1f3a5f"/>
+ <title>로봇 길안내</title>
++<link rel="icon" href="data:,"/>
+ <link href="visitor.css" rel="stylesheet"/>
+ </head>
+ <body>
+@@ -14,6 +15,15 @@
+     <h2 id="vLinkTitle">안내 링크가 필요합니다</h2>
+     <p>안내 데스크의 QR 코드를 다시 스캔해 주세요.</p><p id="vLinkWhy" class="v-muted"></p>
+   </section>
++  <section id="vMap" class="v-card hidden" aria-labelledby="vMapTitle">
++    <div class="v-map-head"><h2 id="vMapTitle">층 지도</h2>
++      <div class="v-zoom" role="group" aria-label="지도 확대·축소"><button type="button" id="vZoomOut" aria-label="지도 축소">−</button><button type="button" id="vZoomIn" aria-label="지도 확대">＋</button></div></div>
++    <p id="vMapLabel" class="v-map-label hidden" role="note"></p>
++    <div id="vMapFrame" class="v-map-frame hidden" tabindex="0" aria-label="층 지도. 끌어서 이동">
++      <div id="vMapCanvas" class="v-map-canvas"><img id="vMapImg" alt="선택한 층의 지도"/><div id="vMarkers"></div></div>
++    </div>
++    <p id="vMapNote" class="v-muted"></p>
++  </section>
+   <section id="vPick" class="v-card hidden" aria-labelledby="vPickTitle">
+     <h2 id="vPickTitle">어디로 안내할까요?</h2>
+     <label class="v-field">건물 · 층<select id="vFloor"></select></label>
+--- a/candidate/fleet_control/server/fleet_server/static/visitor.js
++++ b/candidate/fleet_control/server/fleet_server/static/visitor.js
+@@ -19,6 +19,7 @@
+   if (!session || !/^[A-Za-z0-9_-]{16,64}$/.test(session)) {
+     const a = new Uint8Array(18); crypto.getRandomValues(a); session = Array.from(a, b => (b % 36).toString(36)).join(''); store(K_SESSION, session);
+   }
++  const K_FLOOR = `visitor_floor:${ns}`;
+   const state = { catalog: null, floor: '', area: '', q: '', request: store(K_REQUEST), timer: null };
+ 
+   async function api(path, opt = {}) {
+@@ -28,7 +29,7 @@
+     if (!r.ok) { const e = new Error(j.error?.message || `HTTP ${r.status}`); e.status = r.status; e.code = j.error?.code; throw e; }
+     return j;
+   }
+-  const show = id => ['vLink', 'vPick', 'vReq'].forEach(x => $(x).classList.toggle('hidden', x !== id));
++  const show = id => { ['vLink', 'vPick', 'vReq'].forEach(x => $(x).classList.toggle('hidden', x !== id)); if (id === 'vLink') $('vMap').classList.add('hidden'); };
+   // 내용이 같으면 다시 그리지 않는다(주기 갱신이 열려 있는 선택 상자나 누르는 중인 버튼을 바꾸지 않게).
+   const painted = new WeakMap();
+   const paint = (el, html) => { if (painted.get(el) !== html) { el.innerHTML = html; painted.set(el, html); } };
+@@ -57,6 +58,67 @@
+     paint($('vAreas'), [`<button type="button" data-area="" aria-pressed="${state.area === ''}">전체</button>`]
+       .concat(areas.map(a => `<button type="button" data-area="${esc(a.area_id)}" aria-pressed="${state.area === a.area_id}">${esc(a.name)}</button>`)).join(''));
+   }
++  // ---- 층 지도(표시 전용). 지도가 없거나 불러오지 못해도 목록과 요청은 그대로 동작한다. ----
++  // mapSeq: 늦게 온 이전 층의 응답을 버린다. 그림은 지도 판(revision)이 바뀔 때만 다시 받는다.
++  const mapView = { floor: '', revision: '', url: null, markers: [], selected: '', listed: null, zoom: 1 };
++  let mapSeq = 0;
++  function hideMapImage(note) {
++    $('vMapFrame').classList.add('hidden'); $('vMapLabel').classList.add('hidden'); $('vMapNote').textContent = note || '';
++    if (mapView.url) { URL.revokeObjectURL(mapView.url); mapView.url = null; }
++    mapView.revision = ''; mapView.markers = []; paint($('vMarkers'), '');
++  }
++  function renderMarkers(size) {
++    if (size) mapView.size = size;
++    const s = mapView.size; if (!s) return;
++    paint($('vMarkers'), mapView.markers.filter(k => mapView.listed === null || mapView.listed.has(k.destination_id) || k.destination_id === mapView.selected)
++      .map(k => `<button type="button" class="v-pin${k.destination_id === mapView.selected ? ' sel' : ''}" data-pin="${esc(k.destination_id)}"
++        style="left:${(100 * k.px / s.width).toFixed(3)}%;top:${(100 * k.py / s.height).toFixed(3)}%" aria-label="지도 위 목적지 ${esc(k.name)}"
++        aria-pressed="${k.destination_id === mapView.selected}"><span>${esc(k.name)}</span></button>`).join(''));
++  }
++  async function loadMap(floor) {
++    const mine = ++mapSeq;
++    if (!floor) { $('vMap').classList.add('hidden'); return; }
++    let m;
++    try { m = await api(`/floors/${encodeURIComponent(floor)}/map`); }
++    catch (e) {
++      if (mine !== mapSeq) return;
++      if (e.status === 401) throw e;
++      // 같은 층의 그림이 이미 있으면 남기고(고정된 그림), 다른 층이면 지운다.
++      if (mapView.floor !== floor) { hideMapImage('지도를 불러오지 못했습니다. 아래 목록에서 선택하세요.'); $('vMap').classList.remove('hidden'); }
++      return;
++    }
++    if (mine !== mapSeq) return;
++    mapView.floor = floor; $('vMap').classList.remove('hidden');
++    if (!m.map) { hideMapImage(m.notice); return; }
++    if (m.map.revision !== mapView.revision) {
++      const r = await fetch(`/api/v1/visitor/floors/${encodeURIComponent(floor)}/map.png`, { headers: { 'Authorization': 'Visitor ' + token, 'X-Visitor-Session': session } });
++      if (mine !== mapSeq) return;
++      if (!r.ok) { hideMapImage('지도 그림을 불러오지 못했습니다. 아래 목록에서 선택하세요.'); return; }
++      const blob = await r.blob();
++      if (mine !== mapSeq) return;
++      if (mapView.url) URL.revokeObjectURL(mapView.url);
++      mapView.url = URL.createObjectURL(blob); mapView.revision = m.map.revision; $('vMapImg').src = mapView.url;
++    }
++    $('vMapFrame').classList.remove('hidden');
++    $('vMapLabel').textContent = m.map.label || ''; $('vMapLabel').classList.toggle('hidden', !m.map.label);
++    $('vMapNote').textContent = [m.notice, m.unmapped ? `지도에 표시하지 못한 목적지 ${m.unmapped}곳은 목록에서 선택하세요.` : ''].filter(Boolean).join(' ');
++    mapView.markers = m.markers; renderMarkers(m.map);
++  }
++  // 확대한 상태에서도 고른 목적지가 보이게 틀 안에서 가운데로 옮긴다(방문객이 조작했을 때만. 주기 갱신은 화면을 움직이지 않는다).
++  function centerSelected() {
++    const frame = $('vMapFrame'), pin = $('vMarkers').querySelector('.v-pin.sel');
++    if (pin) frame.scrollTo({ left: pin.offsetLeft - frame.clientWidth / 2, top: pin.offsetTop - frame.clientHeight / 2 });
++  }
++  function selectDestination(id, fromMap) {
++    mapView.selected = id || ''; renderMarkers();
++    document.querySelectorAll('#vList li[data-dest]').forEach(li => li.classList.toggle('sel', li.dataset.dest === id));
++    if (fromMap) document.querySelector(`#vList li[data-dest="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
++  }
++  function setZoom(next) {
++    mapView.zoom = Math.max(1, Math.min(4, next)); $('vMapCanvas').style.width = `${mapView.zoom * 100}%`;
++    requestAnimationFrame(centerSelected);
++    $('vZoomOut').disabled = mapView.zoom <= 1; $('vZoomIn').disabled = mapView.zoom >= 4;
++  }
+   // listSeq: 목록 요청 순번. listLost: 단절을 감지해 화면을 잠근 상태. lostAt: 감지한 때의 순번(그보다 앞선 응답은 쓰지 않는다).
+   let listSeq = 0, listLost = false, lostAt = 0;
+   async function loadList() {
+@@ -69,9 +131,12 @@
+         <b>${esc(d.name)}</b><button type="button" data-go="${esc(d.destination_id)}" ${d.available ? '' : 'disabled'} aria-label="${esc(d.name)}(으)로 안내 요청">안내 요청</button>
+         <span class="v-desc">${esc(d.description || '')}</span>${d.available ? '' : `<span class="v-why">이용 불가: ${esc(d.reason_text || d.reason)}</span>`}</li>`).join('')
+       || '<li class="v-muted">조건에 맞는 목적지가 없습니다.</li>');
++    mapView.listed = new Set(destinations.map(d => d.destination_id));      // 지도 표식은 목록의 구역·검색 조건을 따른다
++    selectDestination(mapView.selected, false);
+   }
+   const ORDER = ['RECEIVED', 'ACCEPTED', 'IN_PROGRESS', 'COMPLETED'];
+   function renderRequest(r) {
++    mapView.listed = new Set(); mapView.selected = r.destination_id; renderMarkers();      // 요청한 목적지만 표시
+     show('vReq'); $('vReqDest').textContent = `목적지: ${r.destination_name || ''}`;
+     $('vReqStatus').textContent = r.status_text + (r.status === 'QUEUED' && r.queue_position ? ` (대기 ${r.queue_position}번째)` : '');
+     $('vReqStatus').dataset.status = r.status;
+@@ -114,7 +179,7 @@
+   async function refreshList() {
+     clearTimeout(listTimer);
+     if (state.request || $('vPick').classList.contains('hidden')) return;
+-    try { await loadCatalog(); await loadList(); err(''); }
++    try { await loadCatalog(); await loadList(); err(''); await loadMap(state.floor); }
+     catch (e) { if (e.status === 401) return linkProblem(e.message); listStale(); err('목적지를 불러오지 못했습니다.'); }
+     listTimer = setTimeout(refreshList, LIST_REFRESH_MS);
+   }
+@@ -124,12 +189,18 @@
+   }
+   // 방문객이 조작한 목록 조회가 실패해도 주기 갱신과 같은 기준으로 잠근다.
+   const listFailed = e => { if (e.status === 401) return linkProblem(e.message); listStale(); err('목적지를 불러오지 못했습니다.'); };
+-  $('vFloor').addEventListener('change', e => { state.floor = e.target.value; state.area = ''; renderAreas(); loadList().catch(listFailed); });
++  $('vFloor').addEventListener('change', e => { state.floor = e.target.value; state.area = ''; mapView.selected = ''; renderAreas(); loadList().catch(listFailed); loadMap(state.floor).catch(listFailed); });
++  $('vMarkers').addEventListener('click', e => { const b = e.target.closest('button[data-pin]'); if (b && !state.request) selectDestination(b.dataset.pin, true); });
++  $('vZoomIn').addEventListener('click', () => setZoom(mapView.zoom + 0.5));
++  $('vZoomOut').addEventListener('click', () => setZoom(mapView.zoom - 0.5));
++  setZoom(1);
+   $('vAreas').addEventListener('click', e => { const b = e.target.closest('button[data-area]'); if (!b) return; state.area = b.dataset.area; renderAreas(); loadList().catch(listFailed); });
+   let qTimer = null;
+   $('vSearch').addEventListener('input', e => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = e.target.value.trim().slice(0, 40); loadList().catch(listFailed); }, 250); });
+   $('vList').addEventListener('click', async e => {
+-    const b = e.target.closest('button[data-go]'); if (!b || b.disabled) return;
++    const b = e.target.closest('button[data-go]');
++    if (!b) { const li = e.target.closest('li[data-dest]'); if (li) { selectDestination(li.dataset.dest, false); centerSelected(); } return; }   // 항목을 누르면 지도에서 강조
++    if (b.disabled) return;
+     // 요청 전에 방문객이 건물·층을 확인한다. 로봇은 층을 이동하지 않는다.
+     const floor = (state.catalog?.floors || []).find(x => x.floor_id === state.floor);
+     const where = floor ? `${floor.facility} · ${floor.building} · ${floor.level_name}` : '선택한 장소';
+@@ -140,7 +211,7 @@
+     try {
+       const r = await api('/requests', { method: 'POST', body: { destination_id: b.dataset.go } });
+       painted.delete($('vList'));     // 누를 때 잠근 버튼이 남은 목록은 다음에 서버 값으로 다시 그린다(내용이 같아도)
+-      state.request = r.request_id; store(K_REQUEST, r.request_id); renderRequest(r); err(''); if (!r.terminal) poll();
++      state.request = r.request_id; store(K_REQUEST, r.request_id); store(K_FLOOR, state.floor); renderRequest(r); err(''); if (!r.terminal) poll();
+     } catch (ex) {
+       if (ex.status === 401) return linkProblem(ex.message);
+       // 응답을 받지 못하면 접수 여부를 알 수 없다. 자동으로 다시 보내지 않는다(서버는 브라우저당 진행 요청 1건만 받는다).
+@@ -159,5 +230,5 @@
+   });
+   $('vAgain').addEventListener('click', () => { store(K_REQUEST, null); state.request = null; pick(); });
+   if (!token) linkProblem('');
+-  else if (state.request) poll(); else pick();
++  else if (state.request) { loadMap(store(K_FLOOR) || '').catch(() => {}); poll(); } else pick();
+ })();
+--- /dev/null
++++ b/candidate/fleet_control/server/fleet_server/visitor_map.py
+@@ -0,0 +1,162 @@
++"""[D18] 방문자 안내 페이지에 보여 줄 층 지도와 목적지 표식. 표시만 한다 — 이동 조건(VERIFIED·승인·위치·Lease)은 바꾸지 않는다.
++
++학습 주석
++  - 방문자에게는 지도 그림, 그림 크기, 목적지의 **그림 위 화소 위치**만 보낸다. 지도 좌표·해상도·원점·지도 ID·로봇 정보는 보내지 않는다.
++  - 표시 정책(서버 시작 옵션 `--visitor-map-policy`):
++      verified (기본)  서버가 승인 근거까지 확인한 VERIFIED 지도만
++      published        위에 더해, 관리자가 층에 '게시'한 미검증 지도를 '미검증 참고 지도' 표시와 함께
++  - 폐기·거부·격리·파일 변조·확인 실패인 지도는 어느 정책에서도 보여 주지 않는다(모르면 숨김).
++  - 어느 지도를 보이나: 게시된 지도(published) → 없으면 그 층의 켜진 목적지가 가장 많이 묶인 검증 지도(같으면 최근 수정).
++    지도 버전이 다른 목적지는 그 그림에 표시하지 않는다(다른 지도의 좌표를 겹치면 위치가 틀린다).
++"""
++import hashlib
++import json
++import math
++import re
++import time
++
++POLICIES = ('verified', 'published')
++FLOOR_RE = re.compile(r'[A-Za-z0-9_.:-]{1,64}')
++UNVERIFIED_LABEL = '미검증 참고 지도'
++MAX_SIDE = 8192          # 이보다 큰 지도는 방문자 화면에 내보내지 않는다(휴대전화 메모리)
++
++
++class VisitorMapMixin:
++    def visitor_map_policy(self):
++        policy = getattr(self.cfg, 'visitor_map_policy', 'verified')
++        return policy if policy in POLICIES else 'verified'
++
++    def _showable_map(self, floor_id, mvid):
++        """(지도 행, 검증 여부) 또는 None. 지금 보여 줘도 되는 지도만."""
++        reg = self.map_registry
++        if reg is None or not isinstance(mvid, str):
++            return None
++        try:
++            row = reg.one('SELECT map_version_id, floor_id, verification_status, content_sha256, pgm_sha256, width, height, resolution, '
++                          'origin_x, origin_y, origin_yaw FROM map_versions WHERE map_version_id=?', (mvid,))
++            if not row or row['floor_id'] != floor_id or row['verification_status'] not in ('VERIFIED', 'UNVERIFIED'):
++                return None
++            if self._map_quarantined(mvid) is not False or not self._map_integrity_ok(mvid):
++                return None
++            if not (0 < row['width'] <= MAX_SIDE and 0 < row['height'] <= MAX_SIDE and row['resolution'] > 0):
++                return None
++            verified = row['verification_status'] == 'VERIFIED' and not self._guide_proof_problem(mvid)
++        except Exception as e:                          # noqa: BLE001 — 확인 실패는 '보여 주지 않음'
++            self._guide_warn('visitor_map', 'map check failed for %s: %s' % (mvid, type(e).__name__))
++            return None
++        return dict(row), verified
++
++    def _published_map(self, floor_id):
++        row = self.db.one('SELECT v FROM meta WHERE k=?', ('visitor_map:' + floor_id,))
++        try:
++            record = json.loads(row['v']) if row else None
++        except ValueError:
++            return None
++        return record if isinstance(record, dict) else None
++
++    def _floor_map(self, floor_id):
++        """(지도 행, 검증 여부, 그 층의 켜진 목적지) — 보여 줄 지도가 없으면 (None, False, 목적지)."""
++        self._ensure_guide_schema()
++        dests = self.db.q('SELECT * FROM guide_destinations WHERE enabled=1 AND floor_id=? ORDER BY name', (floor_id,))
++        if self.visitor_map_policy() == 'published':
++            record = self._published_map(floor_id)
++            if record:
++                shown = self._showable_map(floor_id, record.get('map_version_id'))
++                # 게시한 뒤 같은 ID의 내용이 달라졌으면 게시는 효력이 없다.
++                if shown and shown[0]['content_sha256'] == record.get('content_sha256'):
++                    return shown[0], shown[1], dests
++        counts = {}
++        for d in dests:
++            count, newest = counts.get(d['map_version_id'], (0, 0.0))
++            counts[d['map_version_id']] = (count + 1, max(newest, d['updated_at'] or 0.0))
++        for mvid, _ in sorted(counts.items(), key=lambda kv: (kv[1][0], kv[1][1], kv[0]), reverse=True):
++            shown = self._showable_map(floor_id, mvid)
++            if shown and shown[1]:
++                return shown[0], True, dests
++        return None, False, dests
++
++    @staticmethod
++    def _pixel(row, x, y):
++        """map 좌표 [m] → 그림 화소(왼쪽 위 원점). 원점의 회전(yaw)을 반영한다. 그림 밖이면 None."""
++        dx, dy = x - row['origin_x'], y - row['origin_y']
++        c, s = math.cos(row['origin_yaw']), math.sin(row['origin_yaw'])
++        u, v = (c * dx + s * dy) / row['resolution'], (-s * dx + c * dy) / row['resolution']
++        px, py = u, row['height'] - v
++        tol = 1e-6                                      # 가장자리 칸의 부동소수 오차로 표식이 사라지지 않게
++        if not (-tol <= px <= row['width'] + tol and -tol <= py <= row['height'] + tol):
++            return None
++        return round(min(max(px, 0.0), row['width']), 1), round(min(max(py, 0.0), row['height']), 1)
++
++    def visitor_floor_map(self, floor_id):
++        from .service import ApiError
++        if not isinstance(floor_id, str) or not FLOOR_RE.fullmatch(floor_id):
++            raise ApiError(404, 'unknown_floor', 'no such floor')
++        row, verified, dests = self._floor_map(floor_id)
++        if row is None:
++            return {'floor_id': floor_id, 'map': None, 'markers': [], 'unmapped': len(dests),
++                    'notice': '이 층은 표시할 수 있는 지도가 없습니다. 아래 목록에서 목적지를 선택하세요.'}
++        markers = []
++        for d in dests:
++            if d['map_version_id'] != row['map_version_id'] or d['map_content_sha256'] != row['content_sha256']:
++                continue
++            at = self._pixel(row, d['x'], d['y'])
++            if at:
++                markers.append({'destination_id': d['destination_id'], 'name': d['name'], 'area_id': d['area_id'], 'px': at[0], 'py': at[1]})
++        revision = hashlib.sha256((row['map_version_id'] + '|' + row['pgm_sha256']).encode()).hexdigest()[:16]
++        return {'floor_id': floor_id, 'markers': markers, 'unmapped': len(dests) - len(markers),
++                'map': {'revision': revision, 'width': row['width'], 'height': row['height'], 'verified': verified,
++                        'label': None if verified else UNVERIFIED_LABEL},
++                'notice': None if verified else '검증되지 않은 참고 지도입니다. 실제 통로와 다를 수 있습니다.'}
++
++    def visitor_floor_png(self, floor_id):
++        from .service import ApiError
++        if not isinstance(floor_id, str) or not FLOOR_RE.fullmatch(floor_id):
++            raise ApiError(404, 'unknown_floor', 'no such floor')
++        row, _, _ = self._floor_map(floor_id)
++        if row is None:
++            raise ApiError(404, 'no_visitor_map', 'no map to show for this floor')
++        try:
++            return self.map_registry.render_preview_png(row['map_version_id'])
++        except Exception as e:                          # noqa: BLE001
++            self._guide_warn('visitor_map', 'render failed: %s' % type(e).__name__)
++            raise ApiError(404, 'no_visitor_map', 'no map to show for this floor')
++
++    # ------------------------------------------------------------ 관리자: 게시
++    def set_visitor_map(self, principal, body):
++        from .service import ApiError
++        self._ensure_guide_schema()
++        if principal.role != 'admin':
++            raise ApiError(403, 'forbidden', 'only an admin may publish a visitor map')
++        if not isinstance(body, dict) or set(body) != {'floor_id', 'map_version_id'}:
++            raise ApiError(400, 'bad_visitor_map', 'floor_id and map_version_id (or null) required')
++        floor_id, mvid = body['floor_id'], body['map_version_id']
++        if not isinstance(floor_id, str) or not FLOOR_RE.fullmatch(floor_id):
++            raise ApiError(400, 'bad_visitor_map', 'invalid floor_id')
++        key = 'visitor_map:' + floor_id
++        if mvid is None:
++            self.db.x('DELETE FROM meta WHERE k=?', (key,))
++            self.db.event('visitor_map', '%s withdrew the published visitor map of %s' % (principal.name, floor_id))
++            return self.visitor_map_admin(floor_id)
++        if self.visitor_map_policy() != 'published':
++            raise ApiError(409, 'visitor_map_policy_verified',
++                           '지금 서버는 검증(VERIFIED) 지도만 방문자에게 보여 줍니다. 미검증 지도 게시는 --visitor-map-policy published 에서만 됩니다')
++        shown = self._showable_map(floor_id, mvid)
++        if not shown:
++            raise ApiError(409, 'map_not_showable', '그 층의 지도가 아니거나 폐기·거부·격리·파일 확인 실패인 지도입니다')
++        self.db.x('INSERT OR REPLACE INTO meta(k,v) VALUES(?,?)',
++                  (key, json.dumps({'map_version_id': mvid, 'content_sha256': shown[0]['content_sha256'], 'by': principal.name, 'at': time.time()})))
++        self.db.event('visitor_map', '%s published %s to visitors of %s (%s)' % (principal.name, mvid, floor_id,
++                                                                                'VERIFIED' if shown[1] else UNVERIFIED_LABEL))
++        return self.visitor_map_admin(floor_id)
++
++    def visitor_map_admin(self, floor_id):
++        """관리 화면용: 정책, 게시 기록, 지금 방문자에게 보이는 지도(ID 포함)."""
++        from .service import ApiError
++        if not isinstance(floor_id, str) or not FLOOR_RE.fullmatch(floor_id):
++            raise ApiError(400, 'bad_visitor_map', 'invalid floor_id')
++        row, verified, dests = self._floor_map(floor_id)
++        record = self._published_map(floor_id)
++        view = self.visitor_floor_map(floor_id)
++        return {'floor_id': floor_id, 'policy': self.visitor_map_policy(), 'published': record and record.get('map_version_id'),
++                'shown_map_version_id': row and row['map_version_id'], 'shown_verified': bool(row) and verified,
++                'markers': len(view['markers']), 'unmapped': view['unmapped'], 'destinations': len(dests)}
+--- a/integ/run_core_tests.sh
++++ b/integ/run_core_tests.sh
+@@ -30,10 +30,10 @@
+ run safety_sp1 py "python3 -s -B tests/test_sp1.py"
+ for t in "$ROOT"/integ/tests/test_*.py; do [ -e "$t" ] && run "$(basename "$t" .py)" py "python3 -s -B '$t' '$ROOT'"; done
+ for m in test_d5_web_contract test_d5_followup test_d5_v2_cancel test_d5_v2_guide test_d5_v2_map test_d5_v2_mapping_chain test_d5_proposal_merged \
+-         test_d8_s1_map_boundary test_d8_boundaries test_d8_s1_repro test_d8_s3_repro test_d8_s1b_agent_live test_d8_heartbeat test_d8_s1_mission_types test_d8_visitor_cancel test_d5_v3_evidence test_d5_v3_profile test_d8_map_approval test_d8_connected_flow test_d8_rmf_flow test_d12_real_path test_d12_operator; do
++         test_d8_s1_map_boundary test_d8_boundaries test_d8_s1_repro test_d8_s3_repro test_d8_s1b_agent_live test_d8_heartbeat test_d8_s1_mission_types test_d8_visitor_cancel test_d5_v3_evidence test_d5_v3_profile test_d8_map_approval test_d8_connected_flow test_d8_rmf_flow test_d12_real_path test_d12_operator test_d18_visitor_map; do
+   run "web_$m" py "D5_TREE='$ROOT/candidate' webtests/run.sh candidate/fleet_control $m"
+ done
+-for j in test_d5_ops_panel test_d5_v3_ui test_d5_v3_ui_status test_d8_ui test_d10_reported_pose test_d10_edge_card test_d12_real_path; do run "js_$j" js "node webtests/$j.cjs candidate/fleet_control/server/fleet_server/static"; done
++for j in test_d5_ops_panel test_d5_v3_ui test_d5_v3_ui_status test_d8_ui test_d10_reported_pose test_d10_edge_card test_d12_real_path test_d18_ui; do run "js_$j" js "node webtests/$j.cjs candidate/fleet_control/server/fleet_server/static"; done
+ (cd "$ROOT" && sha256sum -c --quiet "$OUT/inputs.sha256") || { echo "입력이 시험 중 바뀜" | tee -a "$OUT/summary.txt"; BAD=1; }
+ echo "elapsed=$((SECONDS-START))s RESULT=$([ $BAD = 0 ] && echo PASS || echo FAIL) (단위시험만. 런타임·smoke·실차 아님)" | tee -a "$OUT/summary.txt"
+ exit $BAD
+--- /dev/null
++++ b/webtests/test_d18_ui.cjs
+@@ -0,0 +1,43 @@
++'use strict';
++/* [D18] 관제 화면의 순수 로직: 미리보기 목적지 선택, 실행 구분 표시, 방문객 지도 상태 문구. 사용: node test_d18_ui.cjs <static 폴더> */
++const assert = require('node:assert/strict');
++const path = require('node:path');
++const dir = path.resolve(process.argv[2]);
++const G = require(path.join(dir, 'guide_panel.js'));
++const H = require(path.join(dir, 'state_helpers.js'));
++const tests = [];
++const test = (name, fn) => tests.push([name, fn]);
++const pick = { map_version_id: 'mv#1', x: 1.5, y: -2 };
++
++test('미리보기에서 누른 위치는 로봇 없이도 목적지가 된다', () => {
++  assert.deepEqual(G.destinationMap(undefined, true, null, pick), pick);
++  assert.deepEqual(G.destinationMap({ distributed: { central_map: {} }, online: false }, true, null, pick), pick);
++});
++test('미리보기가 아니거나 위치가 없으면 기존 조건 그대로', () => {
++  assert.ok(G.destinationMap({ distributed: {}, online: true }, true, null, null).why.includes('미리보기'));
++  assert.ok(G.destinationMap({ distributed: {}, online: true }, false, null, pick).why.includes('READY'));
++  assert.ok(!('x' in G.destinationMap({ navigation: { map_version_id: 'n' } }, false, null, pick)));
++  assert.equal(G.destinationMap(undefined, true, null, { map_version_id: 'mv', x: NaN, y: 0 }).x, undefined);
++});
++test('분산 구성의 실행 구분은 Agent 값이 아니라 게이트 프로파일', () => {
++  const agent = { mode: 'simulation', simulated: true };
++  const real = { online: true, agent, distributed: { safety_profile: { profile: 'real_no_drive' } } };
++  assert.equal(H.modeLabel(real).text, '실차 · real_no_drive');
++  assert.equal(H.modeLabel(real).short, '실차');
++  const sim = { online: true, agent, distributed: { safety_profile: { profile: 'gazebo' } } };
++  assert.equal(H.modeLabel(sim).cls, 'sim');
++  assert.equal(H.modeLabel({ online: true, agent, distributed: { safety_profile: null } }).text, '구분 미확인');
++  assert.equal(H.modeLabel({ online: false, agent, distributed: { safety_profile: { profile: 'real_drive' } } }).text, '구분 미확인');
++  assert.equal(H.modeLabel({ agent }).text, 'SIMULATED');
++  assert.equal(H.modeLabel({ agent: { mode: 'real', simulated: false } }).text, 'real');
++});
++test('방문객 지도 상태 문구: 미검증 표시와 표식 수', () => {
++  const text = G.visitorMapText({ policy: 'published', shown_map_version_id: 'a#b', shown_verified: false, markers: 2, unmapped: 1, destinations: 3 });
++  assert.ok(text.includes('미검증 참고 지도') && text.includes('표식 2곳') && text.includes('지도에 없는 목적지 1곳') && !text.includes('#b'));
++  assert.ok(G.visitorMapText({ policy: 'verified', shown_map_version_id: null, destinations: 3 }).includes('보이는 지도 없음'));
++});
++
++let failed = 0;
++for (const [name, fn] of tests) { try { fn(); console.log('ok', name); } catch (e) { failed++; console.log('FAIL', name, e.message); } }
++console.log(`Ran ${tests.length}, failed ${failed}`);
++process.exit(failed ? 1 : 0);
+--- /dev/null
++++ b/webtests/test_d18_visitor_map.py
+@@ -0,0 +1,228 @@
++"""[D18] 방문자 층 지도·목적지 표식. 실제 서버·Registry·HTTP(빈 loopback 포트). ROS·브라우저·실차 아님."""
++import json
++import math
++import shutil
++import tempfile
++import threading
++import time
++import unittest
++import urllib.error
++import urllib.parse
++import urllib.request
++
++import d8_approval_fixture
++import test_phase5_guide as base
++from fleet_server.__main__ import Cfg
++from fleet_server.auth import Auth, init_tokens
++from fleet_server.db import DB
++from fleet_server.http_api import Servers
++from fleet_server.map_registry import MapRegistry
++from fleet_server.service import Fleet
++
++FORBIDDEN_KEYS = {'x', 'y', 'yaw', 'map_version_id', 'resolution', 'origin_x', 'origin_y', 'origin_yaw', 'pgm_sha256', 'content_sha256', 'robot_id'}
++
++
++def keys_in(value):
++    if isinstance(value, dict):
++        for k, v in value.items():
++            yield k
++            yield from keys_in(v)
++    elif isinstance(value, list):
++        for v in value:
++            yield from keys_in(v)
++
++
++class VisitorMap(unittest.TestCase):
++    policy = 'verified'
++
++    def setUp(self):
++        self.tmp = tempfile.mkdtemp()
++        self.addCleanup(shutil.rmtree, self.tmp, True)
++        init_tokens(self.tmp, self.tmp + '/s', ['R'])
++        self.reg = MapRegistry(self.tmp + '/map_registry.db', self.tmp + '/map_store')
++        self.addCleanup(self.reg.close)
++        self.reg.create_facility('fac', 'Campus', actor='t'); self.reg.create_building('bld', 'fac', 'H', actor='t')
++        self.reg.create_floor('fl1', 'bld', '1F', actor='t'); self.reg.create_floor('fl2', 'bld', '2F', actor='t')
++        self.verified = self.register('fl1', 'checked', 80, verified=True)
++        self.raw = self.register('fl1', 'draft', 81)
++        self.f = Fleet(DB(self.tmp + '/fleet.db'), Cfg(visitor_map_policy=self.policy))
++        self.f.map_registry = self.reg
++        self.srv = Servers(self.f, Auth(self.tmp), ['127.0.0.1'], 0, map_registry=self.reg, visitor_port=self.free_port(),
++                           separate_surfaces=True)
++        self.urls = ['http://127.0.0.1:%d' % s.server_address[1] for s in self.srv.srvs]
++        t = threading.Thread(target=self.srv.serve_forever, daemon=True); t.start()
++        self.addCleanup(t.join, 5); self.addCleanup(self.srv.stop_evt.set)
++        self.token = {n: open('%s/s/%s.token' % (self.tmp, n)).read().strip() for n in ('admin', 'operator', 'viewer')}
++        link = self.call(0, 'POST', '/visitor-links', 'admin', {'label': 'q', 'ttl_s': 600})[1]
++        self.visitor = 'Visitor ' + link['token']
++
++    @staticmethod
++    def free_port():
++        import socket
++        with socket.socket() as s:
++            s.bind(('127.0.0.1', 0))
++            return s.getsockname()[1]
++
++    def register(self, floor, label, width, verified=False, yaml=base.YAML):
++        mv = self.reg.register_map_bundle(floor_id=floor, label=label, yaml_bytes=yaml, pgm_bytes=base.pgm(w=width), actor='t',
++                                          actor_role='operator')['map_version']['map_version_id']
++        if verified:
++            self.reg.verify_map_version(mv, status='VERIFIED', evidence={'method': 'unit'}, actor='t', actor_role='admin', reason='unit')
++            d8_approval_fixture.prove(self.reg, mv)
++        return mv
++
++    def call(self, listener, method, path, who, body=None, session=None):
++        auth = who if who.startswith('Visitor ') else 'Bearer ' + self.token.get(who, who)
++        headers = {'Authorization': auth, 'Content-Type': 'application/json'}
++        if session:
++            headers['X-Visitor-Session'] = session
++        req = urllib.request.Request(self.urls[listener] + '/api/v1' + path, method=method,
++                                     data=None if body is None else json.dumps(body).encode(), headers=headers)
++        try:
++            with urllib.request.urlopen(req, timeout=10) as r:
++                data = r.read()
++                return r.status, (json.loads(data) if r.headers.get('Content-Type', '').startswith('application/json') else data)
++        except urllib.error.HTTPError as e:
++            return e.code, json.loads(e.read() or b'{}')
++
++    def see(self, path='/visitor/floors/fl1/map'):
++        return self.call(1, 'GET', path, self.visitor, session='s' * 20)
++
++    def dest(self, name, mv, x=0.0, y=0.0):
++        st, d = self.call(0, 'POST', '/guide/destinations', 'admin', {'name': name, 'map_version_id': mv, 'x': x, 'y': y})
++        self.assertEqual(st, 201, d)
++        return d
++
++    def publish(self, mvid, floor='fl1', who='admin'):
++        return self.call(0, 'POST', '/guide/visitor-map', who, {'floor_id': floor, 'map_version_id': mvid})
++
++
++class VerifiedOnly(VisitorMap):
++    def test_destination_is_drawn_at_its_pixel_and_nothing_internal_is_sent(self):
++        d = self.dest('안내데스크', self.verified, x=-0.5, y=0.5)
++        st, view = self.see()
++        self.assertEqual(st, 200, view)
++        # 원점 (-2,-2), 0.05 m/px, 80x80: px = (-0.5+2)/0.05 = 30, py = 80 - (0.5+2)/0.05 = 30
++        self.assertEqual(view['markers'], [{'destination_id': d['destination_id'], 'name': '안내데스크', 'area_id': None, 'px': 30.0, 'py': 30.0}])
++        self.assertEqual((view['map']['width'], view['map']['height'], view['map']['verified'], view['map']['label']), (80, 80, True, None))
++        self.assertEqual(set(keys_in(view)) & FORBIDDEN_KEYS, set())
++        st, png = self.see('/visitor/floors/fl1/map.png')
++        self.assertEqual((st, png[:8]), (200, b'\x89PNG\r\n\x1a\n'))
++
++    def test_unverified_map_is_not_shown_and_cannot_be_published(self):
++        self.dest('회의실', self.raw)
++        st, view = self.see()
++        self.assertEqual((st, view['map'], view['markers'], view['unmapped']), (200, None, [], 1), view)
++        self.assertEqual(self.see('/visitor/floors/fl1/map.png')[0], 404)
++        st, body = self.publish(self.raw)
++        self.assertEqual((st, body['error']['code']), (409, 'visitor_map_policy_verified'))
++        self.assertIsNone(self.see()[1]['map'])
++
++    def test_verified_status_without_proof_is_not_shown(self):
++        mv = self.register('fl2', 'flagonly', 82)
++        self.reg.verify_map_version(mv, status='VERIFIED', evidence={'method': 'unit'}, actor='t', actor_role='admin', reason='unit')
++        self.dest('방', mv)
++        self.assertIsNone(self.see('/visitor/floors/fl2/map')[1]['map'])
++
++    def test_revoked_quarantined_and_tampered_maps_disappear(self):
++        for how in ('revoke', 'quarantine', 'tamper'):
++            with self.subTest(how):
++                self.setUp()
++                self.dest('안내데스크', self.verified)
++                self.assertIsNotNone(self.see()[1]['map'])
++                if how == 'revoke':
++                    self.reg.revoke_map_verification(self.verified, reason='unit', actor='t', actor_role='admin')
++                elif how == 'quarantine':
++                    st, _ = self.call(0, 'POST', '/map-registry/maps/%s/quarantine' % urllib.parse.quote(self.verified, safe=''), 'admin',
++                                      {'reason': 'unit test quarantine'})
++                    self.assertEqual(st, 200, _)
++                else:
++                    import os
++                    row = self.reg.one('SELECT storage_key FROM map_versions WHERE map_version_id=?', (self.verified,))
++                    path = os.path.join(self.reg.bundles_dir, row['storage_key'], 'map.pgm')
++                    os.chmod(path, 0o600)
++                    with open(path, 'r+b') as f:
++                        f.seek(-1, 2); f.write(b'\x7f')          # 마지막 칸(원래 0)을 바꾼다
++                self.assertIsNone(self.see()[1]['map'])
++                self.assertEqual(self.see('/visitor/floors/fl1/map.png')[0], 404)
++
++    def test_visitor_and_operator_surfaces_stay_separate(self):
++        self.dest('안내데스크', self.verified)
++        self.assertEqual(self.call(0, 'GET', '/visitor/floors/fl1/map', self.visitor, session='s' * 20)[0], 404)     # 관리 면
++        self.assertEqual(self.call(1, 'GET', '/visitor/floors/fl1/map', 'admin', session='s' * 20)[0], 401)          # Bearer 거부
++        self.assertEqual(self.call(1, 'GET', '/guide/visitor-map?floor_id=fl1', self.visitor, session='s' * 20)[0], 404)
++        self.assertEqual(self.call(1, 'POST', '/guide/visitor-map', self.visitor, {'floor_id': 'fl1', 'map_version_id': None}, 's' * 20)[0], 404)
++        for who in ('operator', 'viewer'):
++            self.assertEqual(self.publish(None, who=who)[0], 403, who)
++        self.assertEqual(self.see('/visitor/floors/..%2F..%2Fetc/map')[0], 404)
++        self.assertEqual(self.see('/visitor/floors/none/map')[1]['map'], None)
++
++    def test_markers_only_for_the_shown_map_version_and_busiest_wins(self):
++        second = self.register('fl1', 'checked2', 83, verified=True)
++        self.dest('a', self.verified)
++        self.dest('b', second)
++        self.dest('c', second, x=0.5)
++        view = self.see()[1]
++        self.assertEqual(sorted(m['name'] for m in view['markers']), ['b', 'c'])
++        self.assertEqual(view['unmapped'], 1)
++        admin = self.call(0, 'GET', '/guide/visitor-map?floor_id=fl1', 'viewer')[1]
++        self.assertEqual((admin['shown_map_version_id'], admin['markers'], admin['unmapped']), (second, 2, 1))
++
++    def test_rotated_origin_places_pixels_correctly(self):
++        yaml = base.YAML.replace(b'[-2.0, -2.0, 0.0]', b'[-2.0, -2.0, 1.5707963267948966]')
++        row = {'origin_x': -2.0, 'origin_y': -2.0, 'origin_yaw': math.pi / 2, 'resolution': 0.05, 'width': 80, 'height': 80}
++        # 원점에서 지도 +u 방향은 map +y, +v 방향은 map -x
++        self.assertEqual(self.f._pixel(row, -2.0, -2.0 + 1.0), (20.0, 80.0))
++        self.assertEqual(self.f._pixel(row, -2.0 - 1.0, -2.0), (0.0, 60.0))
++        self.assertIsNone(self.f._pixel(row, 0.0, 0.0))
++        self.assertTrue(yaml)
++
++    def test_display_does_not_change_movement_conditions(self):
++        d = self.dest('안내데스크', self.verified)
++        before = self.call(1, 'GET', '/visitor/destinations?floor_id=fl1', self.visitor, session='s' * 20)[1]['destinations'][0]
++        self.see(); self.see('/visitor/floors/fl1/map.png')
++        after = self.call(1, 'GET', '/visitor/destinations?floor_id=fl1', self.visitor, session='s' * 20)[1]['destinations'][0]
++        self.assertEqual((before['available'], before['reason']), (after['available'], after['reason']))
++        self.assertFalse(after['available'])                       # 서비스·로봇이 없으면 지도와 무관하게 이용 불가
++
++
++class Published(VisitorMap):
++    policy = 'published'
++
++    def test_published_unverified_map_is_labelled_and_movement_stays_closed(self):
++        self.dest('회의실', self.raw, x=-0.5, y=0.5)
++        self.assertIsNone(self.see()[1]['map'])                    # 게시 전에는 보이지 않는다
++        st, admin = self.publish(self.raw)
++        self.assertEqual((st, admin['shown_verified'], admin['markers']), (200, False, 1), admin)
++        view = self.see()[1]
++        self.assertEqual((view['map']['verified'], view['map']['label'], len(view['markers'])), (False, '미검증 참고 지도', 1))
++        self.assertIn('검증되지 않은', view['notice'])
++        item = self.call(1, 'GET', '/visitor/destinations?floor_id=fl1', self.visitor, session='s' * 20)[1]['destinations'][0]
++        self.assertEqual((item['available'], item['reason']), (False, 'MAP_NOT_VERIFIED'))
++        request = self.call(1, 'POST', '/visitor/requests', self.visitor, {'destination_id': item['destination_id']}, 's' * 20)[1]
++        self.assertEqual(request['status'], 'UNAVAILABLE', request)
++        self.assertEqual(self.f.db.q('SELECT * FROM missions'), [])
++        self.assertIsNone(self.publish(None)[1]['shown_map_version_id'])
++        self.assertIsNone(self.see()[1]['map'])
++
++    def test_publish_rejects_other_floor_and_revoked_and_falls_back_to_verified(self):
++        self.dest('a', self.verified)
++        st, body = self.publish(self.raw, floor='fl2')
++        self.assertEqual((st, body['error']['code']), (409, 'map_not_showable'))
++        self.publish(self.raw)
++        self.assertEqual(self.see()[1]['map']['label'], '미검증 참고 지도')
++        self.reg.revoke_map_verification(self.verified, reason='unit', actor='t', actor_role='admin')
++        st, body = self.publish(self.verified)
++        self.assertEqual((st, body['error']['code']), (409, 'map_not_showable'))
++        self.setUp()
++        self.dest('a', self.verified)
++        view = self.see()[1]
++        self.assertTrue(view['map']['verified'])                   # 게시가 없으면 검증 지도
++        self.publish(self.verified)
++        self.assertTrue(self.see()[1]['map']['verified'])
++
++
++del VisitorMap
++
++if __name__ == '__main__':
++    unittest.main()

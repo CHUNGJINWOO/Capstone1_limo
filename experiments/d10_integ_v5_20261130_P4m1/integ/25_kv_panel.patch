@@ -1,0 +1,8 @@
+--- a/candidate/fleet_control/server/fleet_server/static/style.css
++++ b/candidate/fleet_control/server/fleet_server/static/style.css
+@@ -264,3 +264,5 @@
+ }
+ /* 분산 운영 카드: 띄어쓰기 없는 긴 차단 코드도 카드 안에서 줄을 바꾼다(코드를 자르거나 숨기지 않는다). */
+ #distributedOpsCard{min-width:0;overflow-wrap:anywhere}#distributedOpsCard li,#distributedOpsCard p{overflow-wrap:anywhere;word-break:break-word}
++/* #operationMission은 바깥 div와 안쪽 dl이 모두 .mission-kv라 grid가 겹쳐 값 칸의 폭이 0이 된다(글자마다 줄바꿈). 바깥은 block으로 둔다. */
++#operationMission.mission-kv{display:block}

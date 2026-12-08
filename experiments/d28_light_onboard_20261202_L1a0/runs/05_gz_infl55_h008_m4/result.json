@@ -1,0 +1,144 @@
+{
+ "nav2": "nav2_infl55.yaml",
+ "goals": [
+  {
+   "goal": 4,
+   "world": [
+    2.05,
+    1.05
+   ],
+   "reset_before": [
+    "RESET_TO_INIT"
+   ],
+   "outcome": "SUCCEEDED",
+   "seconds": 8.3,
+   "low_collision_steps": 0,
+   "collision_steps": 0,
+   "low_gap_circle_rect": [
+    0.369,
+    0.388
+   ],
+   "wall_gap_circle_rect": [
+    9.0,
+    9.0
+   ],
+   "final_gap_circle_rect": [
+    0.375,
+    0.388
+   ],
+   "final_wall_gap_circle_rect": [
+    9.0,
+    9.0
+   ],
+   "moved_m": 0.99,
+   "end_error_m": 0.122
+  },
+  {
+   "goal": 3,
+   "world": [
+    2.05,
+    2.2
+   ],
+   "outcome": "TIMEOUT",
+   "seconds": 50.0,
+   "low_collision_steps": 170,
+   "collision_steps": 0,
+   "low_gap_circle_rect": [
+    -0.052,
+    -0.003
+   ],
+   "wall_gap_circle_rect": [
+    0.23,
+    0.267
+   ],
+   "final_gap_circle_rect": [
+    0.417,
+    0.464
+   ],
+   "final_wall_gap_circle_rect": [
+    9.0,
+    9.0
+   ],
+   "moved_m": 4.69,
+   "end_error_m": 0.358
+  },
+  {
+   "goal": 6,
+   "world": [
+    1.75,
+    3.3
+   ],
+   "outcome": "TIMEOUT",
+   "seconds": 50.0,
+   "low_collision_steps": 371,
+   "collision_steps": 0,
+   "low_gap_circle_rect": [
+    -0.045,
+    -0.016
+   ],
+   "wall_gap_circle_rect": [
+    0.396,
+    0.392
+   ],
+   "final_gap_circle_rect": [
+    0.007,
+    -0.016
+   ],
+   "final_wall_gap_circle_rect": [
+    9.0,
+    9.0
+   ],
+   "moved_m": 3.61,
+   "end_error_m": 0.238
+  },
+  {
+   "goal": 1,
+   "world": [
+    2.6,
+    1.9
+   ],
+   "outcome": "TIMEOUT",
+   "seconds": 50.0,
+   "low_collision_steps": 2554,
+   "collision_steps": 0,
+   "low_gap_circle_rect": [
+    0.007,
+    -0.016
+   ],
+   "wall_gap_circle_rect": [
+    9.0,
+    9.0
+   ],
+   "final_gap_circle_rect": [
+    0.007,
+    -0.016
+   ],
+   "final_wall_gap_circle_rect": [
+    9.0,
+    9.0
+   ],
+   "moved_m": 0.0,
+   "end_error_m": 1.674
+  }
+ ],
+ "spawn_truth": [
+  "1.000",
+  "1.000",
+  "0.300"
+ ],
+ "bringup_check": {
+  "rc": 0,
+  "out": "{\"ok\": true, \"elapsed_s\": 2.1, \"is_active\": true, \"nodes\": {\"controller_server\": \"active\", \"planner_server\": \"active\", \"behavior_server\": \"active\", \"bt_navigator\": \"active\", \"velocity_smoother\": \"active\", \"collision_monitor\": \"active\"}, \"action_server\": true}"
+ },
+ "monitor_stops": 48,
+ "progress_failures": 6,
+ "summary": {
+  "sent": 4,
+  "succeeded": 1,
+  "low_collision_goals": 3,
+  "wall_collision_goals": 0,
+  "min_low_gap_circle": -0.052,
+  "min_low_gap_rect": -0.016,
+  "moved_m": 9.29
+ }
+}

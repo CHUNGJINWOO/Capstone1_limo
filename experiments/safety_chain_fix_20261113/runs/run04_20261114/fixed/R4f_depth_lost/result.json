@@ -1,0 +1,48 @@
+{
+ "name": "R4f_depth_lost",
+ "variant": "fixed",
+ "verdict": "PASS",
+ "detail": "robot at rest 0.604 s after the fault (limit 1.4), Gate command zero after 0.384 s, Gate states after fault ['FAILSAFE_SENSOR_TIMEOUT'], min gap +0.997 m",
+ "what": "Depth stream stops at t=2 s (depth_mode required; filter data_timeout 0.75 s + stop budget)",
+ "min_gap_m": 0.997,
+ "collision": false,
+ "final_pose": [
+  0.33,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.6775,
+   "INITIALIZING",
+   [
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -6.7934,
+   "NORMAL",
+   []
+  ],
+  [
+   0.3842,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   0.6236,
+   "NORMAL",
+   []
+  ],
+  [
+   2.4071,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "depth_points:STAMP_OLD"
+   ]
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 834,
+ "n_cm_out": 44
+}

@@ -1,0 +1,49 @@
+{
+ "name": "R6c_monitor_rate_odom_tf_lag_0.22",
+ "variant": "baseline",
+ "verdict": "MEASURED/UNVERIFIED",
+ "detail": "MEASUREMENT ONLY: controller input interval median 0.049 s; monitor output interval median 0.296 s, p99 0.306 s, max 0.307 s (Gate watchdog 0.25 s); Gate zero commands 58/400; speed ratio 0.9",
+ "what": "Free driving while odom->base_footprint is published at 10 Hz and stamped 0.22 s in the past (as the F4 relay does): measures the Collision Monitor output interval",
+ "min_gap_m": 9.9,
+ "collision": false,
+ "final_pose": [
+  1.364,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.7004,
+   "INITIALIZING",
+   null
+  ],
+  [
+   -7.1396,
+   "NORMAL",
+   null
+  ],
+  [
+   0.5003,
+   "STALL_PENDING",
+   null
+  ],
+  [
+   0.5798,
+   "NORMAL",
+   null
+  ],
+  [
+   0.6204,
+   "STALL_PENDING",
+   null
+  ],
+  [
+   0.82,
+   "NORMAL",
+   null
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 886,
+ "n_cm_out": 33
+}

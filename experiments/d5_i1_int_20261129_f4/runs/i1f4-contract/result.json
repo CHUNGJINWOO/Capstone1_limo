@@ -1,0 +1,254 @@
+{
+ "scenario": "i1_contract",
+ "summary": {
+  "PASS": 41,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "i1_view_online",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "i1_gate_status_has_sp1_and_web_fields",
+   "status": "PASS",
+   "detail": "['active', 'arm_id', 'arm_pending', 'armed', 'block_reasons', 'central_session', 'drive_authority', 'edge', 'last_invalidation', 'last_reject', 'last_save', 'localization', 'map', 'mapping', 'motion', 'owned_nav_goals', 'recent_results', 'safety_profile', 'state', 't_mono']"
+  },
+  {
+   "name": "i1_normal_wait_all_evidence_ok",
+   "status": "PASS",
+   "detail": "{'samples': 59, 'bad': [], 'bad_count': 0}"
+  },
+  {
+   "name": "i1_normal_wait_not_ready_empty",
+   "status": "PASS",
+   "detail": "{'edge_samples': 600, 'other_values': []}"
+  },
+  {
+   "name": "i1_no_motion_while_waiting",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "i1_web_matches_gate:normal_not_armed",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "name": "i1_arm_without_lease_rejected",
+   "status": "PASS",
+   "detail": "(409, {'error': {'code': 'lease_required', 'message': '관리자 본인의 현재 Lease가 필요합니다'}})"
+  },
+  {
+   "name": "i1_arm_succeeds_with_lease",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_e02f1ce69e97', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 1db211208137'})"
+  },
+  {
+   "name": "i1_web_matches_gate:armed",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "name": "i1_arm_alone_no_motion",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "i1_icp_not_ready_reaches_gate",
+   "status": "PASS",
+   "detail": "{'clock': 'OK', 'safety': 'EDGE_SAFETY_NOT_READY:icp', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}"
+  },
+  {
+   "name": "i1_icp_not_ready_shown_on_web",
+   "status": "PASS",
+   "detail": "NEW_GOAL_EVIDENCE:safety:EDGE_SAFETY_NOT_READY:icp"
+  },
+  {
+   "name": "i1_web_matches_gate:icp_not_ready",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "name": "i1_new_mission_refused_while_not_ready",
+   "status": "PASS",
+   "detail": "(409, {'error': {'code': 'safety_evidence_not_ready', 'message': 'NEW_GOAL_EVIDENCE:safety:EDGE_SAFETY_NOT_READY:icp — 새 목표에 필요한 안전 증거가 확인되기 전에는 임무를 받지 않습니다'}})"
+  },
+  {
+   "name": "i1_not_ready_clears_after_recovery",
+   "status": "PASS",
+   "detail": "{'evidence': {'clock': 'OK', 'safety': 'OK', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}, 'web': None}"
+  },
+  {
+   "name": "i1_no_motion_during_icp_case",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "i1-ok_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail': None}, 'central_session_changed': Fals\")"
+  },
+  {
+   "name": "i1_web_matches_gate:driving",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "name": "i1_gate_refuses_mapping_during_goal",
+   "status": "PASS",
+   "detail": "['NAVIGATION_GOAL_ACTIVE']"
+  },
+  {
+   "name": "i1_mission_succeeded",
+   "status": "PASS",
+   "detail": "('SUCCEEDED', 'SUCCEEDED')"
+  },
+  {
+   "name": "i1_recent_results_carry_terminal",
+   "status": "PASS",
+   "detail": "[{'request_id': 'c_7145dc5118f9', 'outcome': 'SUCCEEDED', 'code': ''}]"
+  },
+  {
+   "name": "i1_mapping_start",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_cee9ce5d67a1', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'mapping RUNNING'})"
+  },
+  {
+   "name": "i1_web_matches_gate:mapping_running",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "name": "i1_web_refuses_mission_while_mapping",
+   "status": "PASS",
+   "detail": "(409, {'error': {'code': 'mapping_active', 'message': 'MAPPING_ACTIVE:RUNNING — 맵핑이 STOPPED/IDLE로 확인되기 전에는 이동 임무를 받지 않습니다'}})"
+  },
+  {
+   "name": "i1_gate_refuses_goal_while_mapping",
+   "status": "PASS",
+   "detail": "('REJECTED', 'MAPPING_ACTIVE:RUNNING')"
+  },
+  {
+   "name": "i1_mapping_paused",
+   "status": "PASS",
+   "detail": "PAUSED"
+  },
+  {
+   "name": "i1_web_matches_gate:mapping_paused",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "name": "i1_web_refuses_mission_while_paused",
+   "status": "PASS",
+   "detail": "(409, {'error': {'code': 'mapping_active', 'message': 'MAPPING_PAUSED_SESSION_OPEN — 맵핑이 STOPPED/IDLE로 확인되기 전에는 이동 임무를 받지 않습니다'}})"
+  },
+  {
+   "name": "i1_mapping_stopped",
+   "status": "PASS",
+   "detail": "STOPPED"
+  },
+  {
+   "name": "i1_ready_for_cancel_case",
+   "status": "PASS",
+   "detail": "{'armed': True, 'blocks': [], 'invalidation': None, 'last_reject': 'MAPPING_ACTIVE:RUNNING', 'evidence': {'clock': 'OK', 'safety': 'OK', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "i1-cancel_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail': None}, 'central_session_changed': Fals\")"
+  },
+  {
+   "name": "i1_cancel_accepted_not_final",
+   "status": "PASS",
+   "detail": "(202, 'CANCELING', 202)"
+  },
+  {
+   "name": "i1_cancel_confirmed_by_gate_result",
+   "status": "PASS",
+   "detail": "('CANCELED', 'CANCELED:USER_CANCEL')"
+  },
+  {
+   "name": "i1_cancel_stops_motion",
+   "status": "PASS",
+   "detail": "310 ms"
+  },
+  {
+   "name": "i1_recent_results_carry_cancel",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "name": "i1_web_matches_gate:disarmed",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "name": "i1_slam_injection_available",
+   "status": "PASS",
+   "detail": "slam_toolbox 프로세스를 찾지 못하면 이 항목은 미검증"
+  },
+  {
+   "name": "rearm_via_web_api",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_b55300060a31', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 68c496c26170'})"
+  },
+  {
+   "name": "i1_mapping_not_started_when_localization_stale",
+   "status": "PASS",
+   "detail": "['MAPPING_NOT_READY:LOCALIZATION_INVALID:TF_STALE']"
+  },
+  {
+   "name": "i1_mapping_not_auto_started_after_recovery",
+   "status": "PASS",
+   "detail": "STOPPED"
+  }
+ ],
+ "results": {
+  "c_7145dc5118f9": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "c9fd8d8be93b": [
+   [
+    "REJECTED",
+    "MAPPING_ACTIVE:RUNNING"
+   ]
+  ],
+  "c_755b58d484e2": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL"
+   ]
+  ]
+ }
+}

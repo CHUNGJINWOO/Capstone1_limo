@@ -1,0 +1,99 @@
+{
+ "scenario": "replay",
+ "summary": {
+  "PASS": 11,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "capture_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'mission_id': 'm_e064292918ea', 'robot_id': 'limo', 'type': 'navigate_to_pose', 'goal': {'frame_id': 'map', 'x': 0.8, 'y': 0.05, 'yaw_rad': 0.0}, 'status': 'QU\", 20)"
+  },
+  {
+   "name": "old_values_recorded_while_approved",
+   "status": "PASS",
+   "detail": "{'boot_id': 4148315409771572017, 'session_id': 892084714019, 'generation': 1, 'token': 371, 'fault_epoch': 1, 'approval_epoch': 2, 'approved': True}"
+  },
+  {
+   "name": "idle_before_replay",
+   "status": "PASS",
+   "detail": "None"
+  },
+  {
+   "name": "replay_idle_frames_sent",
+   "status": "PASS",
+   "detail": "{'frames': 1278, 'sent': 1278, 'start': 1795863981.1767485, 'end': 1795863986.158297}"
+  },
+  {
+   "name": "replay_idle_no_motion",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'edge': 'ACCEPTED'}"
+  },
+  {
+   "name": "during-replay_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'mission_id': 'm_4c387e9bb46a', 'robot_id': 'limo', 'type': 'navigate_to_pose', 'goal': {'frame_id': 'map', 'x': 0.25, 'y': 0.0, 'yaw_rad': 0.0}, 'status': 'QU\", 18)"
+  },
+  {
+   "name": "replay_active_mission_unaffected",
+   "status": "PASS",
+   "detail": "(1278, 'SUCCEEDED', 'SUCCEEDED', 'OPERATOR_DISARM')"
+  },
+  {
+   "name": "replay_after_edge_restart_no_motion",
+   "status": "PASS",
+   "detail": "(1278, 0)"
+  },
+  {
+   "name": "old_session_commands_rejected",
+   "status": "PASS",
+   "detail": "{'old': {'boot_id': 4148315409771572017, 'session_id': 892084714019, 'generation': 1, 'token': 371, 'fault_epoch': 1, 'approval_epoch': 2, 'approved': True}, 'current': {'boot_id': 582892095757021024, 'session_id': 0, 'generation': 0, 'fault_epoch': 1}, 'old_approval': {'accepted': False, 'reason': 'BOOT_MISMATCH'}, 'start': 1795864027.261828, 'end': 1795864030.2693868, 'sent': 151, 'after': {'approved': False, 'state': 0, 'reason': 'NO_SESSION'}}"
+  },
+  {
+   "name": "old_approval_rejected",
+   "status": "PASS",
+   "detail": "{'accepted': False, 'reason': 'BOOT_MISMATCH'}"
+  },
+  {
+   "name": "old_lease_epoch_rejected",
+   "status": "FAIL",
+   "detail": "(400, \"{'error': {'code': 'map_binding_required', 'message': 'valid map_id and map_version required'}}\", 1, 2)"
+  }
+ ],
+ "results": {
+  "c_89e1b44dd257": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "c_3fffde544bdd": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ]
+ }
+}

@@ -1,0 +1,31 @@
+23:49:13 build normal OK
+23:49:13 objcmp core text IDENTICAL to deployed library (7532 lines)
+23:49:13 legacy core rc=0 [  PASSED  ] 18 tests. 
+23:49:13 legacy regression rc=0 [  PASSED  ] 6 tests. 
+23:49:13 legacy contract rc=0 [  PASSED  ] 25 tests. 
+23:49:13 legacy close rc=0 [  PASSED  ] 13 tests. 
+23:49:13 predicted rc=0 [  PASSED  ] 7 tests. 
+[E1] max_vx=NaN: vx=100 accepted=1 reason=ACCEPTED output_after_100ms=0.0500
+[E1] max_ax=NaN: output after 2 ms = 0.1500 (limited default would be <= 0.0010)
+[E2] late approval after revoke: APPROVED ; following nonzero command: ACCEPTED
+[E2] first approval arriving after revoke: APPROVED
+[E3] after outage in ARMED: approved=1 epoch_changed=0 nonzero=ACCEPTED
+[E4] false->true without a core call: state=DRIVING output=0.0000
+[E5] 60 s later (caller time): state=DRIVING output=0.0000
+23:49:17 mutant m1_no_seq_check DETECTED: VIOLATION seed=1 : P5 accepted non-increasing seq @step 434
+23:49:21 mutant m2_token_age_gt DETECTED: VIOLATION seed=1 : P6 accepted a stale token @step 1292
+23:49:25 mutant m3_stop_keeps_approval DETECTED: VIOLATION seed=1 : P7 approval survived a stop after output @step 11
+23:49:30 mutant m4_no_token_before_session DETECTED: VIOLATION seed=4 : P8 approval present right after open @step 2038
+23:49:34 mutant m5_no_finite_check DETECTED: VIOLATION seed=1 : P2 non-finite command on current session did not latch @step 57
+23:49:38 mutant m6_no_generation_check DETECTED: VIOLATION seed=1 : P4 accepted old session/generation @step 110
+23:49:42 mutant m7_no_fault_epoch_check DETECTED: VIOLATION seed=1 : P7 approved stale fault_epoch @step 469
+23:49:47 mutant m8_decel_condition_flipped DETECTED: VIOLATION seed=1 : P10 vx acceleration limit @step 583
+23:49:51 mutant m9_close_ignores_generation DETECTED: VIOLATION seed=1 : P8 closed with wrong binding @step 248
+23:49:51 properties normal rc=1 VIOLATION seed=4 : P8 approval present right after open @step 2038 [  FAILED  ] Adversarial.Properties (33 ms) [  PASSED  ] 0 tests. 
+23:50:02 sanitize adversarial+predicted rc=1 VIOLATION seed=4 : P8 approval present right after open @step 2038 [  FAILED  ] Adversarial.Properties (111 ms) [  PASSED  ] 7 tests. 
+23:50:03 sanitize legacy core rc=0
+23:50:03 sanitize legacy regression rc=0
+23:50:03 sanitize legacy contract rc=0
+23:50:03 sanitize legacy close rc=0
+23:50:03 inputs unchanged
+23:50:03 DONE

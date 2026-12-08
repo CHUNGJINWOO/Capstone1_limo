@@ -1,0 +1,30 @@
+{
+ "scenario": "linkobs",
+ "summary": {
+  "PASS": 3,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "observation_has_status_rows",
+   "status": "PASS",
+   "detail": "{'rows': 2003, 'duration_s': 200.0}"
+  },
+  {
+   "name": "clock_status_present",
+   "status": "PASS",
+   "detail": "{'clock_rows': 2003}"
+  },
+  {
+   "name": "probe_replies_observed",
+   "status": "PASS",
+   "detail": "{'rows_with_bound': 1936}"
+  },
+  {
+   "name": "plan_fully_executed",
+   "status": "FAIL",
+   "detail": "{'left': [(200.0, 'netem_c delay 28.5ms'), (200.0, 'netem_e delay 39.3ms'), (200.5, 'netem_c delay 25.6ms'), (200.5, 'netem_e delay 6.7ms'), (201.0, 'netem_c delay 61.0ms'), (201.0, 'netem_e delay 192.1ms'), (201.5, 'netem_c delay 18.0ms'), (201.5, 'netem_e delay 4.9ms'), (202.0, 'netem_c delay 39.4ms'), (202.0, 'netem_e delay 28.7ms'), (202.5, 'netem_c delay 5.7ms'), (202.5, 'netem_e delay 9.2ms')], 'done': 788}"
+  }
+ ],
+ "results": {}
+}

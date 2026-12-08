@@ -1,0 +1,61 @@
+{
+ "scenario": "F",
+ "results": [
+  [
+   "ready",
+   true,
+   "({'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.03}, 'VALID')"
+  ],
+  [
+   "F_pre_confirmed",
+   true,
+   "{'status': 'CONFIRMED', 'detail': 'AMCL pose + scan/map match confirmed', 'ratio': 0.857, 'source': None, 'refused': None, 'note': None, 'search': (None, 0), 'inputs': None, 'need': None, 'gate': ('VALID', ''), 'err': (0.02, 1.9)}"
+  ],
+  [
+   "F_input_loss_invalidates",
+   true,
+   "{'status': 'WAIT_INITIAL_POSE', 'detail': 'localization input lost; set the initial pose again', 'ratio': 0.857, 'source': None, 'refused': None, 'note': None, 'search': (None, 0), 'inputs': None, 'need': 'NEW_INITIAL_POSE', 'gate': ('INVALID', 'NEW_INITIAL_POSE'), 'err': (0.02, 1.9)}"
+  ],
+  [
+   "F_still_invalid",
+   true,
+   "{'status': 'WAIT_INITIAL_POSE', 'detail': 'localization input lost; set the initial pose again', 'ratio': 0.857, 'source': None, 'refused': None, 'note': None, 'search': (None, 0), 'inputs': None, 'need': 'NEW_INITIAL_POSE', 'gate': ('INVALID', 'NEW_INITIAL_POSE'), 'err': (0.02, 1.9)}"
+  ],
+  [
+   "F_false_pose_passes_amcl_confirm_but_gate_waits_for_eye",
+   true,
+   "{'status': 'UNCONFIRMED_AFTER_INPUT_LOSS', 'detail': '입력 단절 뒤 위치 미복구: OPERATOR_CHECK (AMCL 상태 CONFIRMED)', 'ratio': 1.0, 'source': None, 'refused': None, 'note': None, 'search': (None, 0), 'inputs': None, 'need': 'OPERATOR_CHECK', 'gate': ('INVALID', 'OPERATOR_CHECK'), 'err': (3.38, 179.4)}"
+  ],
+  [
+   "F_stays_invalid_without_eye_check",
+   true,
+   "{'status': 'UNCONFIRMED_AFTER_INPUT_LOSS', 'detail': '입력 단절 뒤 위치 미복구: OPERATOR_CHECK (AMCL 상태 CONFIRMED)', 'ratio': 1.0, 'source': None, 'refused': None, 'note': None, 'search': (None, 0), 'inputs': None, 'need': 'OPERATOR_CHECK', 'gate': ('INVALID', 'OPERATOR_CHECK'), 'err': (3.38, 179.4)}"
+  ],
+  [
+   "F_reset_refused",
+   true,
+   "(False, 'FAULT_PRESENT:localization:INVALID')"
+  ],
+  [
+   "F_mission_refused",
+   true,
+   "(True, (409, ('robot_not_ready', 'mission refused: SAFETY_LATCHED')))"
+  ],
+  [
+   "F_no_motion",
+   true,
+   "0"
+  ],
+  [
+   "no_collision_in_model",
+   true,
+   ""
+  ],
+  [
+   "no_motor_topic_publisher",
+   true,
+   "0"
+  ]
+ ],
+ "info": {}
+}

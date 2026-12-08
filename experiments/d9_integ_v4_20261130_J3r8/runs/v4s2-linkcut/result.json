@@ -1,0 +1,79 @@
+{
+ "scenario": "wd_linkcut",
+ "summary": {
+  "PASS": 10,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "fleet_distributed_view_online",
+   "status": "PASS",
+   "detail": "['CENTRAL_BLOCKED:WAIT_EDGE_SESSION', 'LOCALIZATION_INVALID:NO_MAP_TF', 'MAP_UNAVAILABLE', 'COSTMAP_UNAVAILABLE', 'NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:edge_boot,edge_session,edge_epoch,map_id,map_version,arm_id', 'SAVED_MAP_LIVE_MAP_UNCONFIRMED']"
+  },
+  {
+   "name": "chain_ready_watchdog_authorized",
+   "status": "PASS",
+   "detail": "{'wd': {'t': 1796014794.9013057, 'kind': 'wd', 'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'last_fault': None, 'heartbeat_age_s': 0.015, 'agent_boot_id': 'a7b93a83d9ac45ec89bc205b6ec72aec:b94a0486a03d', 'nav_active': None, 'forwarded': 17, 'boot_id': '68bf9e9778244d5b8291309c76e58293', 'ready_to_submit': True, 'trips': 0, 'rearms': 1, 'nav_status_publishers': 1, 'nav_status_gid': 'f50903c2218532bfca338548000019030000000000000000', 'nav_status_received': False, 'status_resubscriptions': 1, 'agent_goal_uuids': [], 'foreign_goal_uuids': [], 'idle_proof_age_s': 0.399, 'las"
+  },
+  {
+   "name": "arm_succeeded",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_c600764abdd9', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 4c8cb0910663'})"
+  },
+  {
+   "name": "no_motion_before_mission",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "final_output_moving_through_full_chain",
+   "status": "PASS",
+   "detail": "{'mission': (201, 'EXECUTING'), 'final_nonzero': 25, 'raw_nonzero': 26}"
+  },
+  {
+   "name": "single_expected_writers",
+   "status": "PASS",
+   "detail": "{'/fleet/nav_cmd_vel': ['edge_command_gate'], '/cmd_vel_raw': ['fleet_motion_watchdog'], '/cmd_vel_locked': ['stall_detector_node'], '/fleet/agent_heartbeat': ['d5_edge_supervision']}"
+  },
+  {
+   "name": "linkcut_final_output_stops_within_limit",
+   "status": "PASS",
+   "detail": "{'last_nonzero_ms': 193, 'limit_ms': 800, 'basis': '같음', 'watchdog_first_non_authorized': (453, 'FAILSAFE', 'AGENT_HEARTBEAT_LOST'), 'safety': {'t': 1796014806.4018712, 'kind': 'gate', 'state': 'NORMAL', 'cmd_blocked': False, 'fault_latched': False, 'fault_reasons': []}, 'edge': 'ACCEPTED'}"
+  },
+  {
+   "name": "linkcut_timeline_recorded",
+   "status": "PASS",
+   "detail": "{'last_heartbeat_ms': -16, 'last_edge_gate_nonzero_ms': 177, 'last_watchdog_nonzero_ms': 178, 'last_safety_gate_nonzero_ms': 193, 'last_wheel_nonzero_ms': 193, 'watchdog_first_block_ms': 453, 'safety_first_block_ms': None}"
+  },
+  {
+   "name": "linkcut_stays_zero",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "linkcut_no_resume_without_new_request",
+   "status": "PASS",
+   "detail": "{'final_nonzero_after_recovery': 0, 'watchdog_state': ['MOTION_AUTHORIZED'], 'mission': 'CANCELED'}"
+  }
+ ],
+ "results": {
+  "c_6ec82b3d5475": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_WATCHDOG_STATUS_STALE"
+   ],
+   [
+    "CANCELED",
+    "EDGE_WATCHDOG_STATUS_STALE"
+   ]
+  ]
+ }
+}

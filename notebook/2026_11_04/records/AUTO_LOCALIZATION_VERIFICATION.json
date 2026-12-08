@@ -1,0 +1,63 @@
+{
+  "date": "2026-11-04",
+  "build": "ROS 2 Humble interfaces and Python package built; final installed resume/localization/server and config bytes match source",
+  "regression": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "1",
+    "tests": "47",
+    "time": "32.788",
+    "timestamp": "2026-11-04T17:21:28.667616",
+    "hostname": "<laptop-host>"
+  },
+  "regression_summary": "46 passed, 1 skipped (real AMCL test run separately)",
+  "real_amcl_synthetic": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "1",
+    "time": "39.532",
+    "timestamp": "2026-11-04T17:22:20.768065",
+    "hostname": "<laptop-host>"
+  },
+  "real_amcl_summary": "1 passed: real AMCL/map_server/lifecycle processes, synthetic fixed scan and odometry, graph/SLAM stage deliberately not started",
+  "synthetic_ground_truth": [
+    4.2,
+    3.1,
+    0.4
+  ],
+  "mock_transport_cases": [
+    "successful handoff after delayed child shutdown",
+    "high covariance blocks mapping",
+    "bad SLAM handoff blocks exploration",
+    "independent estimates disagree",
+    "robot odometry moves during localization",
+    "existing stack conflict"
+  ],
+  "additional_checks": [
+    "source Python compilation",
+    "flake8 undefined/unused import checks",
+    "auto_resume --show-args",
+    "update archive eight hashes match"
+  ],
+  "earlier_failures": [
+    "save_pose_rate=0 breaks actual AMCL configuration; fixed to documented -1",
+    "stationary global search with original 2000 particles did not converge in the synthetic test",
+    "20000 particles without local scan refinement did not pass endpoint/ray consistency",
+    "an early handoff trial failed; TF refresh after blocking child shutdown was added and covered by delayed-shutdown test"
+  ],
+  "not_verified": [
+    "actual C103 global localization",
+    "real serialized graph handoff with real SLAM and real AMCL together",
+    "Gazebo driving",
+    "physical LIMO localization and driving",
+    "repeat success rate",
+    "glass detection/avoidance"
+  ],
+  "original_robot_files_modified": false,
+  "updated_trial_package": "limo_auto_mapping",
+  "update_files": 8,
+  "mapping_action_schema_changed": false
+}

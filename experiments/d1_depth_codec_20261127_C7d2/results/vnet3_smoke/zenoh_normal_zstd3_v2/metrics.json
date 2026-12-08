@@ -1,0 +1,135 @@
+{
+ "depth_mode": "zstd3",
+ "link_events": {},
+ "topics": {
+  "/scan": {
+   "sent": 120,
+   "delivered": 120,
+   "loss_pct": 0.0,
+   "duplicates": 0,
+   "reordered": 0,
+   "content_or_integrity_fail": 0,
+   "budget_ms": 300,
+   "age_ms": {
+    "p50": 1.98,
+    "p95": 2.79,
+    "p99": 3.17,
+    "max": 3.33
+   },
+   "stale_over_budget": 0,
+   "jitter_ms": {
+    "p95": 1.11,
+    "p99": 1.49
+   },
+   "max_gap_ms": 101.5
+  },
+  "/imu": {
+   "sent": 1200,
+   "delivered": 1200,
+   "loss_pct": 0.0,
+   "duplicates": 0,
+   "reordered": 0,
+   "content_or_integrity_fail": 0,
+   "budget_ms": 100,
+   "age_ms": {
+    "p50": 1.59,
+    "p95": 1.96,
+    "p99": 2.51,
+    "max": 3.25
+   },
+   "stale_over_budget": 0,
+   "jitter_ms": {
+    "p95": 0.64,
+    "p99": 1.15
+   },
+   "max_gap_ms": 11.9
+  },
+  "/odom": {
+   "sent": 600,
+   "delivered": 600,
+   "loss_pct": 0.0,
+   "duplicates": 0,
+   "reordered": 0,
+   "content_or_integrity_fail": 0,
+   "budget_ms": 200,
+   "age_ms": {
+    "p50": 1.87,
+    "p95": 2.4,
+    "p99": 3.16,
+    "max": 3.48
+   },
+   "stale_over_budget": 0,
+   "jitter_ms": {
+    "p95": 0.96,
+    "p99": 1.57
+   },
+   "max_gap_ms": 21.7
+  },
+  "/ctrl": {
+   "sent": 441,
+   "delivered": 341,
+   "loss_pct": 22.68,
+   "duplicates": 0,
+   "reordered": 0,
+   "content_or_integrity_fail": 0,
+   "budget_ms": 200,
+   "age_ms": {
+    "p50": 1.6,
+    "p95": 1.99,
+    "p99": 2.08,
+    "max": 2.36
+   },
+   "stale_over_budget": 0,
+   "jitter_ms": {
+    "p95": 0.58,
+    "p99": 0.7
+   },
+   "max_gap_ms": 50.7
+  },
+  "/depth": {
+   "sent": 180,
+   "delivered": 180,
+   "loss_pct": 0.0,
+   "duplicates": 0,
+   "reordered": 0,
+   "content_or_integrity_fail": 0,
+   "budget_ms": 380,
+   "age_ms": {
+    "p50": 4.59,
+    "p95": 5.92,
+    "p99": 6.49,
+    "max": 7.22
+   },
+   "stale_over_budget": 0,
+   "jitter_ms": {
+    "p95": 1.72,
+    "p99": 2.32
+   },
+   "max_gap_ms": 69.0
+  }
+ },
+ "bandwidth": {
+  "window_s": 19.87,
+  "edge_to_central_kbit_s": 4973.1,
+  "central_to_edge_kbit_s": 47.8,
+  "total_kbit_s": 5021.0
+ },
+ "resources": {
+  "edge": {
+   "cpu_mean": 33.5,
+   "cpu_max": 81.0,
+   "rss_max_mb": 255.7
+  },
+  "central": {
+   "cpu_mean": 45.9,
+   "cpu_max": 52.6,
+   "rss_max_mb": 149.0
+  },
+  "zenohd": {
+   "cpu_mean": 2.8,
+   "cpu_max": 6.0,
+   "rss_max_mb": 30.7
+  }
+ },
+ "central_depth_decode_ms_p50": -1795765152460.0
+}

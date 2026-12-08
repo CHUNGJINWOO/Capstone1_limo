@@ -1,0 +1,130 @@
+{
+ "scenario": "restore_resume",
+ "summary": {
+  "PASS": 14,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "resume_robot_not_moved_since_save",
+   "status": "PASS",
+   "detail": "([1.9927, 0.3109, -0.0274, 0.0, 0.0], [1.9927, 0.3109, -0.0274, 0.0, 0.0])"
+  },
+  {
+   "name": "field_restore_pass",
+   "status": "PASS",
+   "detail": "{'line': 'RESTORE_PASS pose_diff=0.01 hit_drop=0.0 through_rise=0.0 map_same=0.9989340913128442 → 화면에서 지도·로봇 위치를 눈으로 확인한 뒤 웹 Arm → 맵핑 START (P1은 현장 승인)', 'pose_error_to_gt': {'xy_m': 0.012, 'yaw_deg': 0.62}}"
+  },
+  {
+   "name": "resume_no_motion_before_arm",
+   "status": "PASS",
+   "detail": "(0, 0.0)"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': None}"
+  },
+  {
+   "name": "resume_mapping_start_running",
+   "status": "PASS",
+   "detail": "('RUNNING', [{'t_mono': 63562.434, 'type': 'authority', 'authorize': False, 'authorization_id': None, 'request_id': None, 'gate_seq': 1, 'gate_t_mono': 63562.434446, 'gate_t_wall': 1796024475.721452, 'gate_boot': 'd969f13c0fe9', 'binding': {'central_session': None, 'edge_boot': None, 'edge_session': None, 'edge_epoch': None, 'fault_epoch': 1, 'arm_id': None, 'armed': False}}, {'t_mono': 63595.104, 'type': 'armed', 'arm_id': 'ed22f9867259', 'code': 'OK', 'request_id': '16e6e8529d42', 'gate_seq': 2, 'gate_t_mono': 63595.103661, 'gate_t_wall': 1796024508.390667, 'gate_boot': 'd969f13c0fe9', 'bind"
+  },
+  {
+   "name": "resume_frontier_goal_succeeded",
+   "status": "FAIL",
+   "detail": "{'REJECTED:PATH_THROUGH_UNKNOWN': 2, 'REJECTED:FRONTIER_NO_SAFE_APPROACH': 1, 'CANCELED:EDGE_SAFETY_BLOCKED:STALL_LATCHED': 1}"
+  },
+  {
+   "name": "resume_map_grew_while_exploring",
+   "status": "PASS",
+   "detail": "{'known_start': 17139, 'known_end': 18329, 'gt_distance_m': 1.57, 'latches': ['STALL_LATCHED:None', 'STALL_PENDING:None'], 'mapping': 'PAUSED'}"
+  },
+  {
+   "name": "resume_paused_and_still",
+   "status": "PASS",
+   "detail": "('PAUSED', 0, 0.0)"
+  },
+  {
+   "name": "field_save_expanded_ok",
+   "status": "PASS",
+   "detail": "SAVE_OK dir=/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d11_integ_v6_20261130_K2r7/runs/r3_restore_field_20261130/save2 pose x=1.977 y=-1.021 yaw=-87.1deg hit=0.91"
+  },
+  {
+   "name": "resume_expanded_map_keeps_saved_cells",
+   "status": "PASS",
+   "detail": "{'known_saved': 16887, 'known_expanded': 18329, 'agreement': {'compared': 16887, 'same_fraction': 0.9939598507727838, 'occupied_same_fraction': 0.9679144385026738, 'ref_known': 16887, 'restored_known': 18329}}"
+  },
+  {
+   "name": "resume_final_pose_recorded",
+   "status": "PASS",
+   "detail": "{'pose_error_to_gt': {'xy_m': 0.052, 'yaw_deg': -4.37}}"
+  },
+  {
+   "name": "resume_checkpoint_confirmed",
+   "status": "PASS",
+   "detail": "{'confirmed_dirs': ['d68224d271a64b28b6c45e7fd159030e/ckpt_000001', 'd68224d271a64b28b6c45e7fd159030e/ckpt_000002', 'd68224d271a64b28b6c45e7fd159030e/ckpt_000003', 'd68224d271a64b28b6c45e7fd159030e/ckpt_000004'], 'consecutive_failures': 0, 'last_confirmed_dir': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d11_integ_v6_20261130_K2r7/runs/r3_restore_field_20261130/ckpt2/d68224d271a64b28b6c45e7fd159030e/ckpt_000004'}"
+  },
+  {
+   "name": "resume_stop_stopped",
+   "status": "PASS",
+   "detail": "STOPPED"
+  },
+  {
+   "name": "resume_no_motion_after_stop",
+   "status": "PASS",
+   "detail": "(0, 0.0)"
+  }
+ ],
+ "results": {
+  "frontier-cd25a924d6c59baf": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "REJECTED",
+    "PATH_THROUGH_UNKNOWN"
+   ]
+  ],
+  "frontier-3f1d21c97940faa1": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-dc352b465f2ccf51": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "REJECTED",
+    "PATH_THROUGH_UNKNOWN"
+   ]
+  ],
+  "frontier-b5a115824a77dc5b": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ],
+   [
+    "CANCELED",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ]
+  ]
+ }
+}

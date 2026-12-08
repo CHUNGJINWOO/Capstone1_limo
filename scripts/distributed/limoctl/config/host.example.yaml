@@ -1,0 +1,14 @@
+# 호스트 로컬 설정 예시 — schema limo.host/1. 실제 파일은 저장소 밖(~/.config/limoctl/host.yaml 또는 --host-config).
+# 여기의 값은 contract_hash에 들어가지 않고 host_hash에만 들어간다(Edge·Central의 경로·장치가 달라도 계약 검증이 실패하지 않게).
+# 비밀(토큰 등)은 값이 아니라 **파일 경로**만 둔다(secrets.*_file). 내용은 읽지도 기록하지도 않는다(존재·권한만 확인).
+schema: limo.host/1
+role: single_host                 # single_host | edge | central
+paths:
+  capstone_install: /path/to/Capstone1_limo_distributed_20261126/capstone_ws/install/dist   # ROS 패키지 설치 경로(setup.bash가 있는 곳)
+  sim_install: /path/to/Capstone1_limo/capstone_ws/install       # Gazebo용 limo_description 등이 설치된 경로(없으면 simulation 불가)
+  dist_sim_root: /path/to/Capstone1_limo/fleet_control/dist_sim  # claude-02 분산 sim 도구(읽기 전용 위임)
+  replay_bag: /path/to/rosbag_copy                               # 해시를 대조한 사본(원본 아님)
+  replay_onboard_map: /path/to/onboard_map
+  run_root: ~/.local/state/limoctl/runs
+devices: {}                      # 실차: {lidar: /dev/ydlidar, base: /dev/ttylimo}
+secrets: {}                      # 예: {agent_token_file: ~/.config/limo_fleet/agent.token}

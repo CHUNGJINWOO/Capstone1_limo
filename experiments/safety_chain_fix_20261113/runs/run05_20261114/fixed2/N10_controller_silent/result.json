@@ -1,0 +1,42 @@
+{
+ "name": "N10_controller_silent",
+ "variant": "fixed2",
+ "verdict": "PASS",
+ "detail": "robot at rest 0.404 s after the controller went silent",
+ "what": "Nav2 stops publishing at t=3 s: measured stop",
+ "min_gap_m": 9.9,
+ "collision": false,
+ "final_pose": [
+  0.48,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.3021,
+   "INITIALIZING",
+   [
+    "scan_slam:MISSING",
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -5.8234,
+   "NORMAL",
+   []
+  ],
+  [
+   0.1955,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   0.4161,
+   "NORMAL",
+   []
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 766,
+ "n_cm_out": 60
+}

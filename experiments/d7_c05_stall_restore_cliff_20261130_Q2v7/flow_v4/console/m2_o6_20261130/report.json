@@ -1,0 +1,69 @@
+{
+ "run": "m2_o6_20261130",
+ "stages": {
+  "1_맵핑_시작": {
+   "status": "PASS",
+   "failed": [],
+   "missing_required": []
+  },
+  "2_탐색_이동": {
+   "status": "FAIL",
+   "failed": [
+    "frontier_goals_through_gate",
+    "map_grew_while_exploring",
+    "moves_again_after_resume"
+   ],
+   "missing_required": []
+  },
+  "3_정지_확인": {
+   "status": "PASS",
+   "failed": [],
+   "missing_required": []
+  },
+  "4_저장": {
+   "status": "PASS",
+   "failed": [],
+   "missing_required": []
+  }
+ },
+ "safety": {
+  "stop_windows": [
+   {
+    "state": "PAUSED",
+    "seconds": 6.6,
+    "cmd_samples": 328,
+    "nonzero_cmd": 0,
+    "gt_samples": 327,
+    "gt_max_move_m": 0.0,
+    "status": "STILL"
+   },
+   {
+    "state": "STOPPED",
+    "seconds": 7.6,
+    "cmd_samples": 378,
+    "nonzero_cmd": 0,
+    "gt_samples": 377,
+    "gt_max_move_m": 0.0,
+    "status": "STILL"
+   }
+  ],
+  "stall_latched_samples": 0,
+  "gate_state_samples": {
+   "INITIALIZING": 16,
+   "NORMAL": 2098,
+   "STALL_PENDING": 3
+  },
+  "core_safety_issue": false
+ },
+ "problems": [],
+ "save": {
+  "final_map_cells": {
+   "occupied": 192,
+   "free": 5519,
+   "total": 47705
+  },
+  "saved_map_json": true,
+  "checkpoint": "NOT_RUN"
+ },
+ "overall": "FAIL"
+}

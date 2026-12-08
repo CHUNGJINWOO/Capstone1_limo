@@ -1,0 +1,7 @@
+PASS rate_about_20hz 18.0
+PASS rx_matches_command {'rx_n': 202, 'rx_age_ms': 12, 'rx_vx_mm': 110, 'rx_wz_mrad': 0, 'tx_n': 203, 'tx_vx_mm': 110, 'tx_wz_mrad': 0, 'verdict': 2, 'expected': 1, 'drive_n': 99, 'hold_n': 103, 'mcu_ready_age_ms': 0, 'fault': ''}
+PASS tx_matches_uart_frame ((110, 0), {'rx_n': 202, 'rx_age_ms': 12, 'rx_vx_mm': 110, 'rx_wz_mrad': 0, 'tx_n': 203, 'tx_vx_mm': 110, 'tx_wz_mrad': 0, 'verdict': 2, 'expected': 1, 'drive_n': 99, 'hold_n': 103, 'mcu_ready_age_ms': 0, 'fault': ''})
+PASS no_extra_cmd_vel_subscriber 1
+PASS authority_loss_shows_zero_rx_and_tx {'rx_n': 278, 'rx_age_ms': 12, 'rx_vx_mm': 0, 'rx_wz_mrad': 0, 'tx_n': 279, 'tx_vx_mm': 0, 'tx_wz_mrad': 0, 'verdict': 1, 'expected': 1, 'drive_n': 101, 'hold_n': 177, 'mcu_ready_age_ms': 0, 'fault': ''}
+PASS mcu_silence_visible {'rx_n': 407, 'rx_age_ms': 12, 'rx_vx_mm': 0, 'rx_wz_mrad': 0, 'tx_n': 409, 'tx_vx_mm': 0, 'tx_wz_mrad': 0, 'verdict': 0, 'expected': 1, 'drive_n': 176, 'hold_n': 231, 'mcu_ready_age_ms': 2465, 'fault': ''}
+SUMMARY 6/6

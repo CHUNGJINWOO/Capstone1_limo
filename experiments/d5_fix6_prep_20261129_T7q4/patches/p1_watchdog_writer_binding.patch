@@ -1,0 +1,838 @@
+--- a/candidate/gate/watchdog_bridge.py
++++ b/candidate/gate/watchdog_bridge.py
+@@ -7,29 +7,38 @@
+ 분산 배치에서는 셋 다 노트북에 있다. 이 노드는 그 **실제 값**을 모아 한 메시지로 만들 뿐, 값을 지어내지 않는다.
+ 받지 못한 항목은 비워 보내고, LIMO 쪽 중계는 빈 항목을 건강하다고 해석하지 않는다.
+ 
+-  구독: /d5/fleet/heartbeat(Fleet 어댑터), /d5/nav2/navigate_to_pose/_action/status, /d5/gate/status, /d5/wd/cancel_request
++  구독: /d5/fleet/heartbeat(Fleet 어댑터), /d5/gate/status, /d5/wd/cancel_request
++  Nav2 상태: 직접 구독하지 않고, 실제 수신 writer GID를 함께 주는 수신부(nav_status_source.py)의 기록만 쓴다
+   발행: /d5/wd/supervision 20 Hz → central_local → IPC → central_net → 링크
+   호출: /d5/nav2/navigate_to_pose/_action/cancel_goal (전체 취소만. 목표를 만들거나 보내는 기능은 없다)
+ 시간은 모두 노트북 단조 시계로 잰 '나이'[s]로 보낸다(LIMO와의 벽시계 동기에 의존하지 않는다).
+-서버 결속: Nav2 상태는 '지금의 상태 발행자(GID, 정확히 1개)'를 새로 구독해 받은 것만 싣는다. 발행자가 바뀌거나 없거나 둘 이상이거나
+-식별되지 않으면 받은 상태와 취소 응답을 버린다. 취소 요청은 신원과 관계없이 늘 Nav2에 전달하고(정지 경로), 응답에 결속된 서버를
+-적는 것은 호출과 응답 사이에 서버가 같을 때뿐이다. GID는 그래프 관측 증거이며 인증이 아니다.
++서버 결속: 현재 서버는 그래프의 상태 발행자(정확히 1개)이고, 상태는 **그 GID의 writer가 실제로 보낸 것으로 수신부가 확인한 기록**만
++싣는다. 수신부가 없거나 멈추면 상태 증거가 없다(writer_channel_ok=False). 서버가 바뀌면 세대를 올리고 옛 서버의 상태를 버리며, 취소
++client를 새로 만들어 옛 세대의 늦은 응답은 버린다. 취소 요청은 신원과 관계없이 늘 Nav2에 전달한다(정지 경로).
++**취소 응답의 응답자는 확인할 수 없다**: Humble의 서비스 응답 메타데이터(rmw_request_id_t.writer_guid)는 요청자를 가리키며 응답한
++서버의 신원을 주지 않는다. 그래서 응답에는 responder=None이 실리고, 중계는 이를 재허가 증거로 쓰지 않는다. GID는 인증이 아니다.
+ """
+ import json
++import os
++import sys
+ import time
+ import uuid
++from pathlib import Path
+ 
+ import rclpy
+-from action_msgs.msg import GoalStatusArray
+ from action_msgs.srv import CancelGoal
+ from rclpy.executors import ExternalShutdownException
+ from rclpy.node import Node
+ from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+ from std_msgs.msg import String
+ 
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++import nav_status_source                                     # noqa: E402
++
+ TL = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+ STATUS = '/d5/nav2/navigate_to_pose/_action/status'
+-ACTIVE = (1, 2, 3)                 # ACCEPTED, EXECUTING, CANCELING — 끝나지 않은 목표
++CANCEL = '/d5/nav2/navigate_to_pose/_action/cancel_goal'
++WRITERS_KEPT = 8                   # 상태를 기억할 writer 수(서버 교체 직전·직후의 순서 뒤바뀜 대비)
+ REPLY_KEEP_S = 1.0                 # 취소 응답은 손실에 대비해 이 시간 동안 반복해서 싣는다
+ 
+ 
+@@ -46,13 +55,19 @@
+         self.speed = None          # (수신 단조 시각, Agent의 /fleet/speed_limit dict)
+         self.create_subscription(String, '/d5/fleet/heartbeat', self.on_agent, 1)
+         self.create_subscription(String, '/d5/gate/status', self.on_gate, TL)
+-        self.server = None         # 상태를 받고 있는 Central Nav2 상태 발행자 GID. None = 식별되지 않음
+-        self.server_since = None   # 그 발행자를 새 구독으로 보기 시작한 단조 시각
+-        self.status_sub = self.create_subscription(GoalStatusArray, STATUS, self.on_status, TL)
++        self.server = None         # 지금의 Central Nav2 상태 발행자 GID. None = 식별되지 않음
++        self.server_since = None   # 그 서버를 보기 시작한 단조 시각
++        self.generation = 0        # 서버 신원이 바뀔 때마다 증가. 옛 세대의 취소 응답은 버린다
++        self.late_replies = 0
++        self.writers = {}          # 실제 writer GID → 그 writer의 마지막 활성 목표 목록
++        self.source = nav_status_source.WriterStatusSource(nav_status_source.WriterStatusSource.command_from_env(os.environ))
++        if self.source.fault:
++            self.get_logger().error('Nav2 상태의 writer를 확인할 수 없음: %s' % self.source.fault)
+         self.create_subscription(String, '/d5/wd/cancel_request', self.on_cancel_request, 4)
+         self.create_subscription(String, '/fleet/speed_limit', self.on_speed, 4)
+         self.pub = self.create_publisher(String, '/d5/wd/supervision', 1)
+-        self.cancel = self.create_client(CancelGoal, '/d5/nav2/navigate_to_pose/_action/cancel_goal')
++        self.cancel = self.create_client(CancelGoal, CANCEL)         # 정지 경로: 서버가 바뀌어도 유지
++        self.proof_cancel = self.create_client(CancelGoal, CANCEL)   # 현재 서버 세대의 응답만 받는다(바뀌면 새로 만든다)
+         steady = rclpy.clock.Clock(clock_type=rclpy.clock.ClockType.STEADY_TIME)
+         self.create_timer(0.05, self.tick, clock=steady)
+ 
+@@ -79,8 +94,21 @@
+         if d is not None:
+             self.speed = (time.monotonic(), d)
+ 
+-    def on_status(self, m):
+-        self.nav = [[bytes(g.goal_info.goal_id.uuid).hex(), int(g.status)] for g in m.status_list if g.status in ACTIVE][:8]
++    def update_status(self, now):
++        """수신부의 기록을 writer별로 모으고, 지금 서버의 writer가 보낸 것만 현재 상태로 쓴다. 채널이 건강하지 않으면 상태 없음."""
++        for record in self.source.drain():
++            self.writers.pop(record['writer'], None)
++            self.writers[record['writer']] = record['active']
++            while len(self.writers) > WRITERS_KEPT:
++                self.writers.pop(next(iter(self.writers)))
++        usable = self.server is not None and self.source.healthy(now)
++        active = self.writers.get(self.server) if usable else None
++        self.nav = None if active is None else active[:8]
++        return usable
++
++    def responder_identity(self, future):
++        """취소 응답을 보낸 서버의 신원. Humble의 rclpy·rmw 응답에는 없다 → 항상 None(검증되지 않음)."""
++        return None
+ 
+     def current_server(self):
+         """상태 발행자가 정확히 1개이고 GID가 읽히면 그 값(16진), 아니면 None."""
+@@ -96,35 +124,50 @@
+         if gid == self.server:
+             return
+         self.server, self.server_since = gid, (None if gid is None else now)
++        self.generation += 1
+         self.nav, self.reply = None, None
+-        self.destroy_subscription(self.status_sub)
+-        self.status_sub = self.create_subscription(GoalStatusArray, STATUS, self.on_status, TL)
++        if gid is not None:                # 다른 writer가 서버가 됐으면 옛 writer의 상태는 버린다(신원 상실만으로는 버리지 않음)
++            self.writers = {k: v for k, v in self.writers.items() if k == gid}
++        old, self.proof_cancel = self.proof_cancel, self.create_client(CancelGoal, CANCEL)
++        self.destroy_client(old)
+ 
+     def on_cancel_request(self, m):
+         d = self._json(m)
+         rid = d and d.get('id')
+-        if not isinstance(rid, str) or rid in self.seen_req or not self.cancel.service_is_ready():
++        if not isinstance(rid, str) or rid in self.seen_req:
++            return
++        current = self.proof_cancel.service_is_ready()      # 새 client가 아직 준비 전이어도 정지 요청은 옛 경로로 보낸다
++        client = self.proof_cancel if current else self.cancel
++        if not client.service_is_ready():
+             return                                    # 서비스가 없으면 응답하지 않는다 → LIMO는 증명 실패로 본다
+         self.seen_req = {rid} if len(self.seen_req) > 200 else self.seen_req | {rid}
+         server = self.current_server()
+-        server = server if server == self.server else None
+-        fut = self.cancel.call_async(CancelGoal.Request())          # 0 UUID·0 stamp = 모든 목표 취소(서버 신원과 무관하게 보낸다)
++        server = server if current and server == self.server else None
++        generation = self.generation
++        fut = client.call_async(CancelGoal.Request())          # 0 UUID·0 stamp = 모든 목표 취소(서버 신원과 무관하게 보낸다)
+ 
+         def done(f):
++            if generation != self.generation:          # 서버가 바뀐 뒤 도착한 응답은 싣지 않는다
++                self.late_replies += 1
++                return
+             r = f.result()
+             if r is not None:
+                 bound = server if server is not None and server == self.server and server == self.current_server() else None
+-                self.reply = (time.monotonic(), {'id': rid, 'server': bound, 'return_code': int(r.return_code),
++                self.reply = (time.monotonic(), {'id': rid, 'server': bound,
++                                                 'responder': None if bound is None else self.responder_identity(f),
++                                                 'return_code': int(r.return_code),
+                                                  'goals_canceling': [bytes(g.goal_id.uuid).hex() for g in r.goals_canceling][:8]})
+         fut.add_done_callback(done)
+ 
+     def tick(self):
+         now = time.monotonic()
+         self.observe_server(now)
++        verified = self.update_status(now)
+         self.seq += 1
+         d = {'bridge_boot': self.boot, 'seq': self.seq, 'agent': None, 'goal_uuids': [], 'cancel_reply': None,
+              'nav': {'publishers': self.count_publishers(STATUS), 'ready': self.cancel.service_is_ready(),
+                      'received': self.nav is not None, 'active': self.nav or [], 'server': self.server,
++                     'writer_channel_ok': verified, 'source_fault': self.source.fault, 'late_replies': self.late_replies,
+                      'observed_s': None if self.server_since is None else round(now - self.server_since, 3)}}
+         if self.agent is not None:
+             d['agent'] = {**{k: self.agent[1].get(k) for k in ('boot_id', 'healthy', 'tasks_age_s', 'reason')},
+@@ -148,6 +191,7 @@
+     except (KeyboardInterrupt, ExternalShutdownException):
+         pass
+     finally:
++        node.source.close()
+         node.destroy_node()
+         rclpy.try_shutdown()
+ 
+--- a/candidate/edge_link/edge_watchdog_relay.py
++++ b/candidate/edge_link/edge_watchdog_relay.py
+@@ -7,7 +7,11 @@
+   /navigate_to_pose/_action/cancel_goal (서비스)  '전체 취소'만 Central로 전달하고 실제 응답을 돌려준다. 응답이 없으면 실패 코드
+   /edge/supervision_token 20 Hz                   왕복 신선도 확인용 번호
+ 
+-서버 결속: 상태 증거는 (브리지 부팅, Central 상태 발행자 GID)에 묶는다. 결속이 바뀌면 상태 발행자를 **없애** Watchdog가 옛 관측을
++서버 결속: 상태 증거는 (브리지 부팅, Central 상태 발행자 GID)에 묶는다. 브리지의 실제 수신 writer 확인 채널이 건강할 때만
++(writer_channel_ok) 결속한다. 이 값은 서버 자체를 검증했다는 뜻이 아니다(상태를 받기 전의 서버 신원은 그래프 관측이다). 실린 상태는
++그 GID의 writer가 실제로 보낸 것뿐이다. 또한 취소 응답은 **응답자 신원이 결속 서버와 같다고 확인된 것**만 재허가 증거로 전달한다. Humble 구성의
++브리지는 응답자를 확인할 수 없어 responder=None을 보내므로, 현재 모든 취소 응답은 거부로 전달된다(정지 요청은 그대로 나간다).
++결속이 바뀌면 상태 발행자를 **없애** Watchdog가 옛 관측을
+ 버리게 한다. 늦은 증거는 같은 브리지 부팅이면 순번(seq)으로, 지나간 부팅이면 부팅 목록으로 거부한다. 새 서버를 SERVER_SETTLE_S 이상
+ 지켜본 뒤에야 발행자를 다시 만든다.
+ 이 0.5 s는 '관측을 다시 열어도 되는 조건'일 뿐 유휴 증명이 아니다. 유휴 판정은 Watchdog의 기존 절차(발행자 안정 시간 + 그 뒤의 빈
+@@ -54,7 +58,7 @@
+         self.active_sent = None
+         self.pending = {}                     # 취소 요청 id → (Future, 마감, 요청 때의 결속)
+         self.stats = {'accepted': 0, 'stale_token': 0, 'replayed': 0, 'no_agent': 0, 'bad': 0, 'cancel_timeout': 0,
+-                      'late_boot': 0, 'reply_unbound': 0}
++                      'late_boot': 0, 'reply_unbound': 0, 'reply_unverified': 0}
+         self.token_pub = self.create_publisher(UInt64, '/edge/supervision_token', BE)
+         self.hb_pub = self.create_publisher(String, '/fleet/agent_heartbeat', 10)
+         # 속도 제한 동기(기존 Watchdog의 speed_clamp 입력). 발행자는 이 노드 하나(Watchdog 매개변수로 허용 이름 지정).
+@@ -99,7 +103,8 @@
+         if sent is None or now - sent > MAX_ROUND_TRIP_S:
+             self.stats['stale_token'] += 1
+             return
+-        server = nav.get('server') if isinstance(nav.get('server'), str) and nav.get('server') else None
++        verified = nav.get('writer_channel_ok') is True      # 없거나 거짓이면 서버에 결속하지 않는다(그래프 GID만으로는 부족)
++        server = nav.get('server') if verified and isinstance(nav.get('server'), str) and nav.get('server') else None
+         key = None if server is None else (boot, server)
+         with self.bind_lock:
+             if boot in self.retired_boots:
+@@ -117,9 +122,12 @@
+             entry = self.pending.pop(rid, None) if isinstance(rid, str) else None    # tick의 시간초과 처리와 겹쳐도 한쪽만 가져간다
+             if entry is not None:
+                 fut, _, asked = entry
+-                proof = key is not None and asked == key == self.binding and reply.get('server') == server
+-                if not proof:
++                bound = key is not None and asked == key == self.binding and reply.get('server') == server
++                proof = bound and reply.get('responder') == server
++                if not bound:
+                     self.stats['reply_unbound'] += 1
++                elif not proof:
++                    self.stats['reply_unverified'] += 1
+                 if not fut.done():
+                     fut.set_result(reply if proof else None)      # None → ERROR_REJECTED: 유휴 증명으로 쓰이지 않는다
+             if mature and nav.get('received') and active != self.active_sent:
+@@ -129,7 +137,7 @@
+                 or not isinstance(agent.get('tasks_age_s'), (int, float)):
+             self.stats['no_agent'] += 1
+             return                                   # Agent 증거가 없으면 하트비트를 만들지 않는다
+-        healthy = agent.get('healthy') is True and nav.get('publishers') == 1 and nav.get('ready') is True
++        healthy = agent.get('healthy') is True and nav.get('publishers') == 1 and nav.get('ready') is True and verified
+         self.hb_pub.publish(String(data=json.dumps({
+             # 어느 한쪽(Agent·브리지)이 재시작해도 Watchdog가 새 부팅으로 보고 재무장 절차를 다시 밟게 한다.
+             'boot_id': '%s:%s' % (agent.get('boot_id'), boot), 'healthy': healthy,
+--- /dev/null
++++ b/candidate/gate/nav_status_source.py
+@@ -0,0 +1,104 @@
++"""Nav2 상태의 **실제 수신 writer** 증거를 받는다. C++ 수신부(nav_status_ingest)를 자식으로 띄우고, 그 표준 출력(이 프로세스만 읽는
++파이프)의 기록만 믿는다.
++
++왜: rclpy(Humble 3.3.22)는 수신 메시지의 publisher GID를 콜백에 주지 않는다(`_take_subscription`이 메시지만 넘기고, 확장 모듈의 메시지
++정보에는 시각뿐). 그래프의 발행자 GID는 '지금 보이는 발행자'일 뿐, 받은 메시지를 보낸 writer의 증거가 아니다. rclcpp의
++MessageInfo.publisher_gid는 Humble에 있다(clock_ingest가 같은 방식으로 쓴다).
++실패 처리: 미설정·시작 실패·종료·침묵·형식 오류 → 증거 없음(fail-closed). 자동 재시작·그래프 GID 대체는 없다.
++한 줄 형식(JSON): {"v":1,"kind":"alive"} 또는
++  {"v":1,"kind":"status","writer":"<48 hex>","active":[["<32 hex>",1|2|3],...]}
++"""
++import collections
++import json
++import re
++import subprocess
++import threading
++import time
++
++ENV = 'D5_NAV_STATUS_INGEST'       # 수신부 실행 파일 경로. 없으면 증거 없음
++ALIVE_MAX_S = 0.5                  # [s] 수신부의 마지막 기록이 이보다 오래되면 채널을 믿지 않는다(수신부는 0.1 s마다 alive)
++MAX_LINE = 8192
++MAX_ACTIVE = 64
++HEX48 = re.compile(r'[0-9a-f]{48}')
++HEX32 = re.compile(r'[0-9a-f]{32}')
++
++
++def parse_line(raw):
++    """기록 한 줄. 형식이 조금이라도 다르면 None."""
++    if len(raw) > MAX_LINE or not raw.endswith(b'\n'):
++        return None
++    try:
++        d = json.loads(raw)
++    except ValueError:
++        return None
++    if not isinstance(d, dict) or type(d.get('v')) is not int or d['v'] != 1:
++        return None
++    if d.get('kind') == 'alive':
++        return {'kind': 'alive'}
++    writer, active = d.get('writer'), d.get('active')
++    if d.get('kind') != 'status' or not isinstance(writer, str) or not HEX48.fullmatch(writer) or set(writer) == {'0'}:
++        return None
++    if not isinstance(active, list) or len(active) > MAX_ACTIVE:
++        return None
++    for item in active:
++        if not (isinstance(item, list) and len(item) == 2 and isinstance(item[0], str) and HEX32.fullmatch(item[0])
++                and type(item[1]) is int and item[1] in (1, 2, 3)):
++            return None
++    return {'kind': 'status', 'writer': writer, 'active': [list(item) for item in active]}
++
++
++class WriterStatusSource:
++    def __init__(self, command, clock=time.monotonic):
++        self.clock, self.lock = clock, threading.Lock()
++        self.records = collections.deque(maxlen=256)
++        self.alive_t, self.fault, self.child = None, None, None
++        if not command:
++            self.fault = 'NAV_STATUS_INGEST_NOT_CONFIGURED'
++            return
++        try:
++            self.child = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE)
++        except OSError:
++            self.fault = 'NAV_STATUS_INGEST_NOT_STARTED'
++            return
++        threading.Thread(target=self.read, args=(self.child.stdout,), daemon=True).start()
++
++    @staticmethod
++    def command_from_env(environ):
++        path = environ.get(ENV)
++        return [path] if path else None
++
++    def read(self, stream):
++        for raw in iter(lambda: stream.readline(MAX_LINE + 1), b''):
++            record = parse_line(raw)
++            if record is None:
++                self.fail('NAV_STATUS_INGEST_BAD_LINE')
++                return
++            with self.lock:
++                self.alive_t = self.clock()
++                if record['kind'] == 'status':
++                    if len(self.records) == self.records.maxlen:
++                        self.fault = self.fault or 'NAV_STATUS_INGEST_BACKLOG'     # 기록을 잃었으면 최신 상태를 안다고 하지 않는다
++                    self.records.append(record)
++        self.fail('NAV_STATUS_INGEST_ENDED')
++
++    def fail(self, why):
++        with self.lock:
++            self.fault = self.fault or why
++
++    def drain(self):
++        with self.lock:
++            out = list(self.records)
++            self.records.clear()
++        return out
++
++    def healthy(self, now):
++        with self.lock:
++            return self.fault is None and self.alive_t is not None and 0 <= now - self.alive_t <= ALIVE_MAX_S
++
++    def close(self):
++        if self.child is not None and self.child.poll() is None:
++            self.child.terminate()
++            try:
++                self.child.wait(timeout=1.0)
++            except subprocess.TimeoutExpired:
++                self.child.kill()
+--- /dev/null
++++ b/candidate/gate/nav_status_ingest/CMakeLists.txt
+@@ -0,0 +1,15 @@
++cmake_minimum_required(VERSION 3.8)
++project(nav_status_ingest LANGUAGES CXX)
++
++find_package(ament_cmake REQUIRED)
++find_package(rclcpp REQUIRED)
++find_package(rmw REQUIRED)
++find_package(action_msgs REQUIRED)
++
++add_executable(nav_status_ingest_node src/nav_status_ingest_node.cpp)
++target_compile_features(nav_status_ingest_node PRIVATE cxx_std_17)
++target_compile_options(nav_status_ingest_node PRIVATE -Wall -Wextra -Wpedantic)
++ament_target_dependencies(nav_status_ingest_node rclcpp rmw action_msgs)
++install(TARGETS nav_status_ingest_node DESTINATION lib/${PROJECT_NAME})
++
++ament_package()
+--- /dev/null
++++ b/candidate/gate/nav_status_ingest/package.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0"?>
++<package format="3">
++  <name>nav_status_ingest</name>
++  <version>0.1.0</version>
++  <description>Nav2 status의 실제 수신 writer GID를 전달하는 D5 수신부 후보(빌드 전)</description>
++  <maintainer email="noreply@example.com">Capstone1</maintainer>
++  <license>TODO: 배포 전 권리 확인</license>
++  <buildtool_depend>ament_cmake</buildtool_depend>
++  <depend>rclcpp</depend>
++  <depend>rmw</depend>
++  <depend>action_msgs</depend>
++  <export><build_type>ament_cmake</build_type></export>
++</package>
+--- /dev/null
++++ b/candidate/gate/nav_status_ingest/src/nav_status_ingest_node.cpp
+@@ -0,0 +1,125 @@
++// Nav2 NavigateToPose status의 실제 수신 writer GID를 함께 내보내는 수신부. **빌드·실행 확인 전의 후보다.**
++//
++// 왜 C++인가: Humble의 rclpy는 수신 메시지의 publisher GID를 콜백에 주지 않는다. rclcpp::MessageInfo의
++// rmw_message_info_t.publisher_gid는 그 메시지를 보낸 writer를 가리킨다(rmw_fastrtps_cpp).
++// 출력(표준 출력, 부모만 읽는 파이프): 한 줄에 JSON 하나. 100 ms마다 {"v":1,"kind":"alive"}, 상태 메시지마다
++// {"v":1,"kind":"status","writer":"<48 hex>","active":[["<32 hex>",status],...]} (끝나지 않은 목표 1·2·3만).
++// GID가 유효하지 않거나, 구현이 rmw_fastrtps_cpp가 아니거나, 출력에 실패하면 종료한다(부모는 증거 없음으로 본다).
++// GID는 DDS의 writer 식별자이며 서명이 아니다. 발행 권한의 제한은 SROS2 접근 제어의 몫이다.
++#include <algorithm>
++#include <chrono>
++#include <cstdint>
++#include <cstring>
++#include <iostream>
++#include <memory>
++#include <string>
++
++#include "action_msgs/msg/goal_status_array.hpp"
++#include "rclcpp/rclcpp.hpp"
++#include "rmw/rmw.h"
++
++namespace
++{
++constexpr std::size_t kMaxActive = 64;
++
++std::string hex(const std::uint8_t * data, std::size_t size)
++{
++  static const char * digits = "0123456789abcdef";
++  std::string out;
++  out.reserve(size * 2);
++  for (std::size_t i = 0; i < size; ++i) {
++    out.push_back(digits[data[i] >> 4]);
++    out.push_back(digits[data[i] & 0x0f]);
++  }
++  return out;
++}
++
++// 24 B 배치(앞 16 B GUID, 뒤 8 B 0)는 확인된 Fast DDS 구현에 한정한다(clock_ingest와 같은 조건).
++bool valid_gid(const char * implementation, const std::uint8_t * data, std::size_t size)
++{
++  return implementation && std::strcmp(implementation, "rmw_fastrtps_cpp") == 0 && data && size == 24 &&
++         std::any_of(data, data + 16, [](std::uint8_t b) {return b != 0;}) &&
++         std::all_of(data + 16, data + 24, [](std::uint8_t b) {return b == 0;});
++}
++
++class NavStatusIngest : public rclcpp::Node
++{
++public:
++  NavStatusIngest()
++  : Node("d5_nav_status_ingest",
++      rclcpp::NodeOptions().start_parameter_services(false).start_parameter_event_publisher(false).enable_rosout(false))
++  {
++    // depth 10: 서버 교체 직전·직후의 두 writer 보관 표본이 서로를 덮어쓰지 않게 한다.
++    const auto qos = rclcpp::QoS(10).reliable().transient_local();
++    subscription_ = create_subscription<action_msgs::msg::GoalStatusArray>(
++      "/d5/nav2/navigate_to_pose/_action/status", qos,
++      [this](action_msgs::msg::GoalStatusArray::ConstSharedPtr msg, const rclcpp::MessageInfo & info) {on_status(*msg, info);});
++    timer_ = create_wall_timer(std::chrono::milliseconds(100), [this]() {write("{\"v\":1,\"kind\":\"alive\"}");});
++  }
++
++  bool failed() const {return failed_;}
++
++private:
++  void on_status(const action_msgs::msg::GoalStatusArray & msg, const rclcpp::MessageInfo & info)
++  {
++    const auto & gid = info.get_rmw_message_info().publisher_gid;
++    if (!valid_gid(gid.implementation_identifier, gid.data, sizeof(gid.data))) {
++      fail("INVALID_WRITER_GID");
++      return;
++    }
++    std::string line = "{\"v\":1,\"kind\":\"status\",\"writer\":\"" + hex(gid.data, sizeof(gid.data)) + "\",\"active\":[";
++    std::size_t count = 0;
++    for (const auto & status : msg.status_list) {
++      if (status.status < 1 || status.status > 3) {
++        continue;
++      }
++      if (++count > kMaxActive) {
++        fail("TOO_MANY_ACTIVE_GOALS");      // 잘라서 보내면 남은 목표가 없는 것처럼 보인다
++        return;
++      }
++      const auto & uuid = status.goal_info.goal_id.uuid;
++      line += std::string(count > 1 ? "," : "") + "[\"" + hex(uuid.data(), uuid.size()) + "\"," +
++        std::to_string(static_cast<int>(status.status)) + "]";
++    }
++    write(line + "]}");
++  }
++
++  void write(const std::string & line)
++  {
++    if (failed_) {
++      return;
++    }
++    std::cout << line << std::endl;
++    if (!std::cout) {
++      fail("OUTPUT_CLOSED");
++    }
++  }
++
++  void fail(const char * why)
++  {
++    failed_ = true;
++    std::cerr << "nav_status_ingest: " << why << std::endl;
++    rclcpp::shutdown();
++  }
++
++  bool failed_ = false;
++  rclcpp::Subscription<action_msgs::msg::GoalStatusArray>::SharedPtr subscription_;
++  rclcpp::TimerBase::SharedPtr timer_;
++};
++}  // namespace
++
++int main(int argc, char ** argv)
++{
++  rclcpp::init(argc, argv);
++  const char * implementation = rmw_get_implementation_identifier();
++  if (!implementation || std::strcmp(implementation, "rmw_fastrtps_cpp") != 0) {
++    std::cerr << "nav_status_ingest: UNSUPPORTED_RMW" << std::endl;
++    rclcpp::shutdown();
++    return 78;
++  }
++  auto node = std::make_shared<NavStatusIngest>();
++  rclcpp::spin(node);
++  const bool failed = node->failed();
++  rclcpp::shutdown();
++  return failed ? 70 : 0;
++}
+--- a/tests/test_wd_binding.py
++++ b/tests/test_wd_binding.py
+@@ -1,6 +1,8 @@
+ """브리지·중계의 서버 결속 단위 시험. ROS 노드·DDS를 만들지 않는다(모의 그래프). ROS 환경(source)만 필요하다.
+ 실행: python3 -s -B tests/test_wd_binding.py   (제품 수정이 적용된 사본에서)
+-보는 것: 서버 교체 때 상태·취소 증거 무효화, 지나간 증거 거부, 0.5 s 안정화와 유휴 증명의 구분, 정지 경로(전체 취소 전달) 유지."""
++보는 것: 서버 교체 때 상태·취소 증거 무효화, 지나간 증거 거부, 0.5 s 안정화와 유휴 증명의 구분, 정지 경로(전체 취소 전달) 유지.
++결함 주입: 다른 writer의 늦은 상태, 수신부 부재·종료·침묵·형식 오류, 서버 교체 뒤의 늦은 취소 응답, 검증되지 않은 응답자."""
++import io
+ import json
+ import sys
+ import threading
+@@ -15,6 +17,7 @@
+                 str(DIST / 'limo_robot_agent/lib/python3.10/site-packages')]
+ 
+ import edge_watchdog_relay as relay_mod          # noqa: E402
++import nav_status_source as source_mod           # noqa: E402
+ import watchdog_bridge as bridge_mod             # noqa: E402
+ from limo_robot_agent import motion_watchdog     # noqa: E402
+ 
+@@ -52,7 +55,8 @@
+ def make_relay():
+     r = relay_mod.Relay.__new__(relay_mod.Relay)
+     r.token, r.token_sent, r.last, r.active_sent, r.pending = 0, {}, None, None, {}
+-    r.stats = {k: 0 for k in ('accepted', 'stale_token', 'replayed', 'no_agent', 'bad', 'cancel_timeout', 'late_boot', 'reply_unbound')}
++    r.stats = {k: 0 for k in ('accepted', 'stale_token', 'replayed', 'no_agent', 'bad', 'cancel_timeout', 'late_boot', 'reply_unbound',
++                              'reply_unverified')}
+     r.token_pub, r.hb_pub, r.speed_pub, r.cancel_pub, r.diag_pub = Pub(), Pub(), Pub(), Pub(), Pub()
+     r.last_speed_seq, r.binding, r.retired_boots, r.status_pub, r.bind_lock = None, None, [], None, threading.RLock()
+     r.created = []
+@@ -69,13 +73,15 @@
+     def __init__(self, r):
+         self.r, self.seq = r, {}
+ 
+-    def __call__(self, boot='B1', server=S1, observed=1.0, received=False, active=(), reply=None, seq=None):
++    def __call__(self, boot='B1', server=S1, observed=1.0, received=False, active=(), reply=None, seq=None, verified=True):
+         self.seq[boot] = self.seq.get(boot, 0) + 1 if seq is None else seq
+         self.r.token += 1
+         self.r.token_sent[self.r.token] = time.monotonic()
+         nav = {'publishers': 1, 'ready': True, 'received': received, 'active': [list(a) for a in active], 'observed_s': observed}
+         if server != 'absent':
+             nav['server'] = server
++        if verified != 'absent':
++            nav['writer_channel_ok'] = verified
+         d = {'bridge_boot': boot, 'seq': self.seq[boot], 'echo_token': self.r.token, 'nav': nav, 'goal_uuids': [],
+              'agent': {'boot_id': 'A', 'healthy': True, 'tasks_age_s': 0.01, 'age_s': 0.01}, 'cancel_reply': reply}
+         self.r.on_supervision(SimpleNamespace(data=json.dumps(d)))
+@@ -88,8 +94,10 @@
+     return rid, fut
+ 
+ 
+-def ok_reply(rid, server):
+-    return {'id': rid, 'server': server, 'return_code': 0, 'goals_canceling': []}
++def ok_reply(rid, server, responder='same'):
++    """responder='same'은 응답자를 확인할 수 있는 구성을 가정한 값이다(현재 Humble 브리지는 항상 None)."""
++    return {'id': rid, 'server': server, 'responder': server if responder == 'same' else responder,
++            'return_code': 0, 'goals_canceling': []}
+ 
+ 
+ class RelayBinding(unittest.TestCase):
+@@ -114,6 +122,20 @@
+         self.feed(received=False)
+         self.assertIsNotNone(self.r.status_pub)
+         self.assertEqual(self.r.status_pub.sent, [])              # '상태 없음'은 빈 상태 발행이 아니다
++
++    def test_unverified_writer_channel_never_binds_and_heartbeat_is_unhealthy(self):
++        for verified in (False, 'absent', 'true', 1):
++            self.feed(received=True, active=[(GOAL, 2)], verified=verified)
++        self.assertIsNone(self.r.status_pub)
++        self.assertEqual(self.r.created, [])
++        self.assertTrue(all(json.loads(m.data)['healthy'] is False for m in self.r.hb_pub.sent))
++
++    def test_losing_verification_closes_the_status_publisher(self):
++        self.feed(received=True, active=[(GOAL, 2)])
++        old = self.r.status_pub
++        self.feed(received=True, active=[(GOAL, 2)], verified=False)
++        self.assertTrue(old.destroyed)
++        self.assertIsNone(self.r.status_pub)
+ 
+     def test_real_empty_status_is_forwarded(self):
+         self.feed(received=True, active=())
+@@ -176,6 +198,22 @@
+         self.assertIsNone(fut.value)
+         self.assertEqual(self.r.stats['reply_unbound'], 1)
+ 
++    def test_reply_without_verified_responder_is_not_proof(self):
++        for responder in (None, S2, '', True):
++            self.feed()
++            rid, fut = ask(self.r)
++            self.feed(reply=ok_reply(rid, S1, responder))
++            self.assertTrue(fut.done(), responder)
++            self.assertIsNone(fut.value, responder)
++        self.assertEqual(self.r.stats['reply_unverified'], 4)
++        self.assertEqual(self.r.stats['reply_unbound'], 0)
++
++    def test_reply_over_an_unverified_status_channel_is_not_proof(self):
++        self.feed()
++        rid, fut = ask(self.r)
++        self.feed(verified=False, reply=ok_reply(rid, S1))
++        self.assertIsNone(fut.value)
++
+     def test_request_made_before_binding_is_not_proof(self):
+         rid, fut = ask(self.r)
+         self.feed(reply=ok_reply(rid, S1))
+@@ -202,30 +240,47 @@
+ 
+ 
+ class Client:
+-    def __init__(self):
+-        self.calls = []
++    def __init__(self, ready=True):
++        self.calls, self.ready, self.destroyed = [], ready, False
+ 
+     def service_is_ready(self):
+-        return True
++        return self.ready
+ 
+     def call_async(self, req):
++        assert not self.destroyed, 'destroyed client used'
+         self.calls.append(Fut(SimpleNamespace(return_code=0, goals_canceling=[])))
+         return self.calls[-1]
+ 
+ 
+-def make_bridge(gids):
++class Source:
++    def __init__(self, ok=True):
++        self.pending, self.ok, self.fault = [], ok, None
++
++    def status(self, writer, active=()):
++        self.pending.append({'kind': 'status', 'writer': writer, 'active': [list(a) for a in active]})
++
++    def drain(self):
++        out, self.pending = self.pending, []
++        return out
++
++    def healthy(self, now):
++        return self.ok
++
++
++def make_bridge(gids, source=None, proof_ready=True):
+     b = bridge_mod.Bridge.__new__(bridge_mod.Bridge)
+     b.boot, b.seq, b.agent, b.gate, b.nav, b.reply, b.seen_req, b.speed = 'B', 0, None, None, None, None, set(), None
+-    b.server, b.server_since, b.status_sub, b.pub, b.cancel = None, None, object(), Pub(), Client()
+-    b.gids, b.subs, b.removed = list(gids), [], []
++    b.server, b.server_since, b.pub, b.cancel, b.proof_cancel = None, None, Pub(), Client(), Client(proof_ready)
++    b.generation, b.late_replies, b.writers, b.source = 0, 0, {}, source or Source()
++    b.gids, b.made = list(gids), []
+     b.get_publishers_info_by_topic = lambda t: [Info(g) for g in b.gids]
+     b.count_publishers = lambda t: len(b.gids)
+ 
+-    def create_subscription(*_):
+-        b.subs.append(object())
+-        return b.subs[-1]
+-    b.create_subscription = create_subscription
+-    b.destroy_subscription = b.removed.append
++    def create_client(*_):
++        b.made.append(Client(proof_ready))
++        return b.made[-1]
++    b.create_client = create_client
++    b.destroy_client = lambda c: setattr(c, 'destroyed', True)
+     return b
+ 
+ 
+@@ -235,7 +290,8 @@
+ 
+ def cancel(b, rid):
+     b.on_cancel_request(SimpleNamespace(data=json.dumps({'id': rid})))
+-    return b.cancel.calls[-1]
++    used = [c for c in (b.proof_cancel, b.cancel) if c.calls]
++    return used[0].calls[-1]
+ 
+ 
+ def finish(f):
+@@ -251,11 +307,55 @@
+         nav = sent(b)['nav']
+         self.assertEqual(nav['server'], S1)
+         self.assertGreaterEqual(nav['observed_s'], 0.0)
+-        self.assertEqual(len(b.subs), 1)
+-
+-    def test_change_drops_status_and_reply_and_resubscribes(self):
+-        b = make_bridge([S1])
+-        b.tick()
++        self.assertEqual(len(b.made), 1)                        # 서버를 처음 알았을 때 한 번만 새 증명 client
++
++    def test_only_the_bound_writers_status_is_current(self):
++        b = make_bridge([S1])
++        b.source.status(S2, [(GOAL, 2)])                        # 그래프에 없는 writer의 상태
++        b.tick()
++        self.assertFalse(sent(b)['nav']['received'])
++        b.source.status(S1, [(GOAL, 2)])
++        b.tick()
++        self.assertEqual(sent(b)['nav']['active'], [[GOAL, 2]])
++        b.source.status(S2, [])                                 # 다른 writer의 '목표 없음'이 현재 상태를 덮지 못한다
++        b.tick()
++        self.assertEqual(sent(b)['nav']['active'], [[GOAL, 2]])
++
++    def test_late_status_from_replaced_server_is_discarded(self):
++        b = make_bridge([S1])
++        b.source.status(S1, [(GOAL, 2)])
++        b.tick()
++        b.gids = [S2]
++        b.tick()
++        b.source.status(S1, [(GOAL, 2)])                        # 옛 서버의 늦은 상태
++        b.tick()
++        nav = sent(b)['nav']
++        self.assertEqual((nav['server'], nav['received'], nav['active']), (S2, False, []))
++        b.source.status(S2, [])
++        b.tick()
++        self.assertEqual((sent(b)['nav']['received'], sent(b)['nav']['active']), (True, []))
++
++    def test_new_writers_status_seen_before_the_graph_change_is_used_after_it(self):
++        b = make_bridge([S1])
++        b.tick()
++        b.source.status(S2, [(GOAL, 1)])
++        b.tick()
++        self.assertFalse(sent(b)['nav']['received'])
++        b.gids = [S2]
++        b.tick()
++        self.assertEqual(sent(b)['nav']['active'], [[GOAL, 1]])
++
++    def test_unhealthy_writer_channel_gives_no_status_evidence(self):
++        b = make_bridge([S1], Source(ok=False))
++        b.source.status(S1, [])
++        b.tick()
++        nav = sent(b)['nav']
++        self.assertEqual((nav['writer_channel_ok'], nav['received']), (False, False))
++
++    def test_change_drops_status_and_reply_and_replaces_proof_client(self):
++        b = make_bridge([S1])
++        b.tick()
++        old = b.proof_cancel
+         b.nav, b.reply = [[GOAL, 2]], (time.monotonic(), {'id': 'x', 'server': S1})
+         b.gids = [S2]
+         b.tick()
+@@ -263,7 +363,47 @@
+         self.assertFalse(d['nav']['received'])
+         self.assertIsNone(d['cancel_reply'])
+         self.assertEqual(d['nav']['server'], S2)
+-        self.assertEqual(len(b.subs), 2)
++        self.assertIsNot(b.proof_cancel, old)
++        self.assertTrue(old.destroyed)
++        self.assertFalse(b.cancel.destroyed)                    # 정지 경로는 유지
++
++    def test_late_cancel_reply_after_server_change_is_dropped(self):
++        b = make_bridge([S1])
++        b.tick()
++        f = cancel(b, 'a')
++        b.gids = [S2]
++        b.tick()
++        finish(f)
++        b.tick()
++        self.assertIsNone(b.reply)
++        self.assertEqual(sent(b)['nav']['late_replies'], 1)
++        self.assertIsNone(sent(b)['cancel_reply'])
++
++    def test_stop_request_is_sent_even_when_the_new_proof_client_is_not_ready(self):
++        b = make_bridge([S1], proof_ready=False)
++        b.tick()
++        f = cancel(b, 'a')
++        self.assertEqual((len(b.cancel.calls), len(b.proof_cancel.calls)), (1, 0))
++        finish(f)
++        self.assertIsNone(b.reply[1]['server'])                 # 옛 경로의 응답은 증명이 아니다
++
++    def test_default_bridge_cannot_identify_the_responder(self):
++        b = make_bridge([S1])
++        b.tick()
++        finish(cancel(b, 'a'))
++        self.assertEqual((b.reply[1]['server'], b.reply[1]['responder']), (S1, None))
++
++    def test_end_to_end_default_reply_is_rejected_by_the_relay(self):
++        b = make_bridge([S1])
++        b.tick()
++        r = make_relay()
++        feed = Feed(r)
++        feed()
++        rid, fut = ask(r)
++        finish(cancel(b, rid))
++        feed(reply=b.reply[1])
++        self.assertIsNone(fut.value)
++        self.assertEqual(r.stats['reply_unverified'], 1)
+ 
+     def test_unidentified_server_is_unknown(self):
+         for gids in ([], [S1, S2], ['00' * 24]):
+@@ -301,9 +441,66 @@
+         b = make_bridge([S1, S2])                            # 서버 2개: 신원은 모르지만 정지 방향 요청은 보낸다
+         b.tick()
+         f = cancel(b, 'a')
+-        self.assertEqual(len(b.cancel.calls), 1)
++        self.assertEqual(len(b.proof_cancel.calls) + len(b.cancel.calls), 1)
+         finish(f)
+         self.assertIsNone(b.reply[1]['server'])
++
++
++# ---------------------------------------------------------------- 실제 writer 수신 채널
++def line(**over):
++    d = {'v': 1, 'kind': 'status', 'writer': S1, 'active': [[GOAL, 2]], **over}
++    return (json.dumps(d) + '\n').encode()
++
++
++class WriterChannel(unittest.TestCase):
++    def source(self):
++        s = source_mod.WriterStatusSource(None, clock=lambda: self.now)
++        s.fault, self.now = None, 10.0
++        return s
++
++    def test_valid_lines(self):
++        self.assertEqual(source_mod.parse_line(line())['writer'], S1)
++        self.assertEqual(source_mod.parse_line(b'{"v":1,"kind":"alive"}\n'), {'kind': 'alive'})
++
++    def test_every_malformed_line_is_rejected(self):
++        bad = [line(writer='aa'), line(writer='00' * 24), line(writer='AA' * 24), line(v=2), line(v=True), line(kind='x'),
++               line(active=[[GOAL, 4]]), line(active=[[GOAL, True]]), line(active=[['xx', 2]]), line(active='none'),
++               line(active=[[GOAL, 2]] * 65), line()[:-1], b'not json\n', b'[]\n', b'x' * (source_mod.MAX_LINE + 1) + b'\n']
++        for raw in bad:
++            self.assertIsNone(source_mod.parse_line(raw), raw[:60])
++
++    def test_not_configured_or_not_started_is_unhealthy(self):
++        self.assertEqual(source_mod.WriterStatusSource(None).fault, 'NAV_STATUS_INGEST_NOT_CONFIGURED')
++        missing = source_mod.WriterStatusSource([str(EXP / 'no-such-binary')])
++        self.assertEqual(missing.fault, 'NAV_STATUS_INGEST_NOT_STARTED')
++        self.assertFalse(missing.healthy(time.monotonic()))
++        self.assertIsNone(source_mod.WriterStatusSource.command_from_env({}))
++
++    def test_end_of_stream_and_bad_line_latch_the_channel_shut(self):
++        for stream, fault in ((b'{"v":1,"kind":"alive"}\n', 'NAV_STATUS_INGEST_ENDED'),
++                              (line() + b'garbage\n' + line(), 'NAV_STATUS_INGEST_BAD_LINE')):
++            s = self.source()
++            s.read(io.BytesIO(stream))
++            self.assertEqual(s.fault, fault)
++            self.assertFalse(s.healthy(self.now))
++
++    def test_silence_makes_the_channel_unhealthy(self):
++        s = self.source()
++        self.assertFalse(s.healthy(self.now))
++        s.alive_t = self.now
++        self.assertTrue(s.healthy(self.now + source_mod.ALIVE_MAX_S))
++        self.assertFalse(s.healthy(self.now + source_mod.ALIVE_MAX_S + 0.01))
++        self.assertFalse(s.healthy(self.now - 0.01))
++
++    def test_real_child_process_records_arrive_and_its_exit_closes_the_channel(self):
++        code = 'import sys; sys.stdout.write(sys.argv[1]); sys.stdout.flush()'
++        s = source_mod.WriterStatusSource([sys.executable, '-I', '-B', '-c', code, line().decode()])
++        end = time.monotonic() + 10
++        while s.fault is None and time.monotonic() < end:
++            time.sleep(0.02)
++        self.assertEqual(s.fault, 'NAV_STATUS_INGEST_ENDED')
++        self.assertEqual([r['writer'] for r in s.drain()], [S1])
++        s.close()
+ 
+ 
+ # ---------------------------------------------------------------- 기존 Watchdog 유휴 증명(수정 없음)이 안정화만으로 풀리지 않음

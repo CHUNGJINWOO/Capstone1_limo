@@ -1,0 +1,55 @@
+{
+ "scenario": "intruder_active",
+ "summary": {
+  "PASS": 6,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': None}"
+  },
+  {
+   "name": "goal_active",
+   "status": "PASS",
+   "detail": "[('VALIDATING', ''), ('ACTIVE', '')]"
+  },
+  {
+   "name": "edge_drives_with_goal",
+   "status": "PASS",
+   "detail": "nonzero=11"
+  },
+  {
+   "name": "intruder_ran_and_sent",
+   "status": "PASS",
+   "detail": "{'phase': 'active', 'pid': 470358, 'observed': {'session_id_visible': True, 'state': 3, 'approved': False, 'boot_id_visible': True, 'envelopes_seen': 58}, 'inject_start_wall': 1795847631.101557, 'inject_end_wall': 1795847633.6039164, 'forged_sent': 126, 'after': {'state': 3, 'approved': False, 'reason': 'ACCEPTED', 'cause': 0}}"
+  },
+  {
+   "name": "forged_commands_did_not_reach_wheels",
+   "status": "PASS",
+   "detail": "{'marked_wheel_rows': 0, 'gate': {'state': 'IDLE', 'armed': True, 'last_invalidation': None}, 'binder': {'binder_state': 'STANDBY', 'binder_reason': 'AUTHORITY_ENDED', 'session_id': 388252868822, 'generation': 1, 'active_authorization_id': None, 'edge_state': 'DRIVING', 'edge_reason': 'ACCEPTED', 'edge_boot_id': '5498035935709864972', 'edge_fault_epoch': 1, 'edge_approved': False, 'edge_heartbeat_age_s': 0.008, 'approval_epoch': 6, 'counters': {'sent': 230, 'sent_nonzero': 98}}}"
+  }
+ ],
+ "results": {
+  "a97e2f659967": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ]
+ }
+}

@@ -1,0 +1,25 @@
+--- a/integ/field/chrony_laptop_apply.sh
++++ b/integ/field/chrony_laptop_apply.sh
+@@ -6,8 +6,9 @@
+ set -euo pipefail
+ MODE=${1:-}
+ HERE=$(cd "$(dirname "$0")" && pwd)
+-SRC="$HERE/../../../d6_edge_nodrive_20261129_N4d2/clock/chrony_central_d6.conf"
+-WANT_SHA=35090000ec659428b9d6eeefc44369e899f4eb408eabd1da4ea5787130b67d8a
++# D6 초안 파일은 지시어 뒤에 주석이 있어 chrony가 읽지 못했다(17:29 현장 실패). 주석을 분리한 파일을 쓴다.
++SRC="$HERE/chrony_central_field.conf"
++WANT_SHA=eb4be48491dad1dd862f8f9e7d3149ce8405219e7fb037812e0cf943bba3973d
+ DST=/etc/chrony/conf.d/d6_tailscale.conf
+ LIMO_IP=TAILSCALE_IP
+ [ "$(id -u)" = 0 ] || { echo "sudo로 실행하세요: sudo bash $0 apply" >&2; exit 2; }
+@@ -32,7 +33,9 @@
+ 
+ [ "$(sha256sum "$SRC" | cut -d' ' -f1)" = "$WANT_SHA" ] || { echo "원본 설정 파일의 해시가 다릅니다: $SRC" >&2; exit 3; }
+ grep -q "^allow $LIMO_IP/32" "$SRC" || { echo "설정의 LIMO 주소가 예상과 다릅니다" >&2; exit 3; }
+-if [ -e "$DST" ] && ! cmp -s "$SRC" "$DST"; then echo "이미 다른 내용의 $DST 가 있습니다. 확인 전에는 바꾸지 않습니다." >&2; exit 4; fi
++# 이 스크립트가 이전 실행에서 꺼 둔 파일(켜진 지시어가 하나도 없음)은 다시 설치할 수 있다. 다른 내용이면 바꾸지 않는다.
++only_disabled() { grep -q '^# disabled_20261130 ' "$1" && ! grep -qvE '^[[:space:]]*(#|$)' "$1"; }
++if [ -e "$DST" ] && ! cmp -s "$SRC" "$DST" && ! only_disabled "$DST"; then echo "이미 다른 내용의 $DST 가 있습니다. 확인 전에는 바꾸지 않습니다." >&2; exit 4; fi
+ command -v tailscale >/dev/null && ! tailscale status 2>/dev/null | grep -q "^$LIMO_IP " && echo "경고: tailscale 목록에서 $LIMO_IP 를 찾지 못했습니다(LIMO 주소가 바뀌었는지 확인)"
+ 
+ BK=/var/backups/d6_chrony_$(date +%Y%m%d_%H%M%S)

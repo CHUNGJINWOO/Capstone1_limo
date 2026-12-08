@@ -1,0 +1,245 @@
+{
+ "passed": 38,
+ "total": 42,
+ "times": {
+  "A_mcu": 0.038,
+  "A_mcu_marks": {
+   "web_unknown_s": 0.78,
+   "latched_s": 0.78,
+   "explorer_gone_s": 1.41
+  },
+  "B_inhibited": 0.151,
+  "B_inhibited_marks": {
+   "web_unknown_s": 0.93,
+   "latched_s": 0.93,
+   "explorer_gone_s": 1.44
+  },
+  "C_loc_invalid": 0.022,
+  "C_loc_invalid_marks": {
+   "web_unknown_s": 0.78,
+   "latched_s": 0.78,
+   "explorer_gone_s": 1.29
+  },
+  "E_gate_silent": 1.458,
+  "E_gate_silent_marks": {
+   "web_unknown_s": 1.84,
+   "latched_s": 1.84,
+   "explorer_gone_s": 2.91
+  },
+  "G_base_dead_web_unknown_s": 3.41,
+  "H_agent_dead": 0.927,
+  "H_agent_dead_web_not_mapping_s": 5.04
+ },
+ "checks": [
+  [
+   "ready",
+   true,
+   "{'web_mapping': 'IDLE', 'web_worker': 'IDLE', 'detail': None, 'latched': False, 'reasons': None, 'base_state': None, 'authority': False, 'explorer_pids': 0}"
+  ],
+  [
+   "A_start",
+   true,
+   "((202, None, 'MAPPING', 'onboard SLAM map and explorer observed'), {'output': 'ARMED', 'problem': None, 'allow_motion': True, 'base_guarded': True, 'cmd_vel_subscribers': 1, 'authority': True}, {'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': True, 'origin_fre"
+  ],
+  [
+   "A_mcu_final_output_zero",
+   true,
+   "{'stop_s': 0.038, 'quiet': True}"
+  ],
+  [
+   "A_mcu_explorer_gone",
+   true,
+   "{'web_unknown_s': 0.78, 'latched_s': 0.78, 'explorer_gone_s': 1.41}"
+  ],
+  [
+   "A_mcu_web_unknown",
+   true,
+   "{'web_unknown_s': 0.78, 'latched_s': 0.78, 'explorer_gone_s': 1.41}"
+  ],
+  [
+   "A_mcu_reason_visible_on_web",
+   false,
+   "{'web_mapping': 'UNKNOWN', 'web_worker': 'UNKNOWN', 'detail': 'Worker, lease, or command evidence expired. Reconciliation required.', 'latched': True, 'reasons': None, 'base_state': None, 'authority': False, 'explorer_pids': 0}"
+  ],
+  [
+   "A_mcu_persisting_no_auto_resume",
+   true,
+   "(0, {'web_mapping': 'UNKNOWN', 'web_worker': 'UNKNOWN', 'detail': 'Worker, lease, or command evidence expired. Reconciliation required.', 'latched': True, 'reasons': None, 'base_state': None, 'authority': False, 'explorer_pids': 0})"
+  ],
+  [
+   "A_reset_refused_while_fault",
+   true,
+   "std_srvs.srv.Trigger_Response(success=False, message='FAULT_PRESENT:base:MCU_NOT_READY')"
+  ],
+  [
+   "A_after_mcu_ok_no_auto_resume",
+   true,
+   "(0, {'web_mapping': 'UNKNOWN', 'web_worker': 'UNKNOWN', 'detail': 'Worker, lease, or command evidence expired. Reconciliation required.', 'latched': True, 'reasons': None, 'base_state': None, 'authority': False, 'explorer_pids': 0})"
+  ],
+  [
+   "A_reconcile",
+   true,
+   "(202, None, 'STOPPED', 'explorer stopped, no active goal')"
+  ],
+  [
+   "A_start_refused_while_latched",
+   true,
+   "(409, 'mapping START refused: SAFETY_LATCHED', {'output': 'ARMED', 'problem': None, 'allow_motion': True, 'base_guarded': True, 'cmd_vel_subscribers': 1, 'authority': False})"
+  ],
+  [
+   "A_ready_again",
+   true,
+   "({'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'ARMED', 'age_s': 0.06}, 'IDLE', 'STOPPED', {'output': 'ARMED', 'problem': None, 'allow_motion': True, 'base_guarded': True, 'cmd_vel_subscribers': 1, 'authority': "
+  ],
+  [
+   "B_start",
+   true,
+   "((202, None, 'MAPPING', 'onboard SLAM map and explorer observed'), {'output': 'ARMED', 'problem': None, 'allow_motion': True, 'base_guarded': True, 'cmd_vel_subscribers': 1, 'authority': True}, {'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': True, 'origin_fre"
+  ],
+  [
+   "B_inhibited_final_output_zero",
+   true,
+   "{'stop_s': 0.151, 'quiet': True}"
+  ],
+  [
+   "B_inhibited_explorer_gone",
+   true,
+   "{'web_unknown_s': 0.93, 'latched_s': 0.93, 'explorer_gone_s': 1.44}"
+  ],
+  [
+   "B_inhibited_web_unknown",
+   true,
+   "{'web_unknown_s': 0.93, 'latched_s': 0.93, 'explorer_gone_s': 1.44}"
+  ],
+  [
+   "B_inhibited_reason_visible_on_web",
+   false,
+   "{'web_mapping': 'UNKNOWN', 'web_worker': 'UNKNOWN', 'detail': 'Worker, lease, or command evidence expired. Reconciliation required.', 'latched': True, 'reasons': None, 'base_state': None, 'authority': False, 'explorer_pids': 0}"
+  ],
+  [
+   "B_reconcile",
+   true,
+   "(202, None, 'STOPPED', 'explorer stopped, no active goal')"
+  ],
+  [
+   "B_ready_again",
+   true,
+   "({'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'ARMED', 'age_s': 0.05}, 'IDLE', 'STOPPED', {'output': 'ARMED', 'problem': None, 'allow_motion': True, 'base_guarded': True, 'cmd_vel_subscribers': 1, 'authority': "
+  ],
+  [
+   "C_start",
+   true,
+   "((202, None, 'MAPPING', 'onboard SLAM map and explorer observed'), {'output': 'ARMED', 'problem': None, 'allow_motion': True, 'base_guarded': True, 'cmd_vel_subscribers': 1, 'authority': True}, {'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': True, 'origin_fre"
+  ],
+  [
+   "C_loc_invalid_final_output_zero",
+   true,
+   "{'stop_s': 0.022, 'quiet': True}"
+  ],
+  [
+   "C_loc_invalid_explorer_gone",
+   true,
+   "{'web_unknown_s': 0.78, 'latched_s': 0.78, 'explorer_gone_s': 1.29}"
+  ],
+  [
+   "C_loc_invalid_web_unknown",
+   true,
+   "{'web_unknown_s': 0.78, 'latched_s': 0.78, 'explorer_gone_s': 1.29}"
+  ],
+  [
+   "C_loc_invalid_reason_visible_on_web",
+   false,
+   "{'web_mapping': 'UNKNOWN', 'web_worker': 'UNKNOWN', 'detail': 'Worker, lease, or command evidence expired. Reconciliation required.', 'latched': True, 'reasons': None, 'base_state': None, 'authority': False, 'explorer_pids': 0}"
+  ],
+  [
+   "C_loc_invalid_persisting_no_auto_resume",
+   true,
+   "(0, {'web_mapping': 'UNKNOWN', 'web_worker': 'UNKNOWN', 'detail': 'Worker, lease, or command evidence expired. Reconciliation required.', 'latched': True, 'reasons': None, 'base_state': None, 'authority': False, 'explorer_pids': 0})"
+  ],
+  [
+   "C_after_loc_valid_no_auto_resume",
+   true,
+   "(0, {'web_mapping': 'UNKNOWN', 'web_worker': 'UNKNOWN', 'detail': 'Worker, lease, or command evidence expired. Reconciliation required.', 'latched': True, 'reasons': None, 'base_state': None, 'authority': False, 'explorer_pids': 0})"
+  ],
+  [
+   "C_reconcile",
+   true,
+   "(202, None, 'STOPPED', 'explorer stopped, no active goal')"
+  ],
+  [
+   "C_ready_again",
+   true,
+   "({'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'ARMED', 'age_s': 0.06}, 'IDLE', 'STOPPED', {'output': 'ARMED', 'problem': None, 'allow_motion': True, 'base_guarded': True, 'cmd_vel_subscribers': 1, 'authority': "
+  ],
+  [
+   "E_start",
+   true,
+   "((202, None, 'MAPPING', 'onboard SLAM map and explorer observed'), {'output': 'ARMED', 'problem': None, 'allow_motion': True, 'base_guarded': True, 'cmd_vel_subscribers': 1, 'authority': True}, {'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': True, 'origin_fre"
+  ],
+  [
+   "E_gate_silent_final_output_zero",
+   true,
+   "{'stop_s': 1.458, 'quiet': True}"
+  ],
+  [
+   "E_gate_silent_explorer_gone",
+   true,
+   "{'web_unknown_s': 1.84, 'latched_s': 1.84, 'explorer_gone_s': 2.91}"
+  ],
+  [
+   "E_gate_silent_web_unknown",
+   true,
+   "{'web_unknown_s': 1.84, 'latched_s': 1.84, 'explorer_gone_s': 2.91}"
+  ],
+  [
+   "E_gate_silent_reason_visible_on_web",
+   false,
+   "{'web_mapping': 'UNKNOWN', 'web_worker': 'UNKNOWN', 'detail': 'Worker, lease, or command evidence expired. Reconciliation required.', 'latched': True, 'reasons': None, 'base_state': None, 'authority': False, 'explorer_pids': 0}"
+  ],
+  [
+   "E_reconcile",
+   true,
+   "(202, None, 'STOPPED', 'explorer stopped, no active goal')"
+  ],
+  [
+   "E_ready_again",
+   true,
+   "({'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'ARMED', 'age_s': 0.08}, 'IDLE', 'STOPPED', {'output': 'ARMED', 'problem': None, 'allow_motion': True, 'base_guarded': True, 'cmd_vel_subscribers': 1, 'authority': "
+  ],
+  [
+   "G_start",
+   true,
+   "((202, None, 'MAPPING', 'onboard SLAM map and explorer observed'), {'output': 'ARMED', 'problem': None, 'allow_motion': True, 'base_guarded': True, 'cmd_vel_subscribers': 1, 'authority': False}, {'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': False, 'origin_f"
+  ],
+  [
+   "G_base_dead_web_unknown",
+   true,
+   "{'web_mapping': 'UNKNOWN', 'web_worker': 'UNKNOWN', 'detail': 'Worker, lease, or command evidence expired. Reconciliation required.', 'latched': True, 'reasons': None, 'base_state': None, 'authority': False, 'explorer_pids': 0}"
+  ],
+  [
+   "G_reconcile",
+   true,
+   "(202, None, 'STOPPED', 'explorer stopped, no active goal')"
+  ],
+  [
+   "G_ready_again",
+   true,
+   "({'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'ARMED', 'age_s': 0.09}, 'IDLE', 'STOPPED', {'output': 'ARMED', 'problem': None, 'allow_motion': True, 'base_guarded': True, 'cmd_vel_subscribers': 1, 'authority': "
+  ],
+  [
+   "H_start",
+   true,
+   "((202, None, 'MAPPING', 'onboard SLAM map and explorer observed'), {'output': 'ARMED', 'problem': None, 'allow_motion': True, 'base_guarded': True, 'cmd_vel_subscribers': 1, 'authority': True}, {'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': True, 'origin_fre"
+  ],
+  [
+   "H_agent_dead_output_zero",
+   true,
+   "{'stop_s': 0.927, 'quiet': True}"
+  ],
+  [
+   "H_agent_dead_web_not_mapping",
+   true,
+   "('UNKNOWN', 'Worker, lease, or command evidence expired. Reconciliation required.', True, 'MAPPING')"
+  ]
+ ]
+}

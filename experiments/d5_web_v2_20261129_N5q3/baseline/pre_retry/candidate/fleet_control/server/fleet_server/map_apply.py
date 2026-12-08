@@ -1,0 +1,226 @@
+"""저장 지도 선택과 'Central에 실제로 적용됐는가' 판정(분산 구성). 서버는 지도를 로드하지 않는다.
+
+흐름(학습용)
+1. 관리자가 Registry의 지도 버전을 선택한다 → 상태 SELECTED_NOT_APPLIED. 선택은 요청 기록일 뿐 적용이 아니다.
+2. Central 운영자가 응답의 launch 인자(map_yaml·map_id·map_version)로 저장 지도 모드를 다시 시작한다(서버·웹은 ROS를 재시작하지 않는다).
+3. Central이 보고한 지도 이름·버전이 같고, Agent가 올린 격자(그 이름에 묶인 그림)의 크기·해상도·원점·좌표계·칸 내용이
+   Registry 파일과 같아야 '지도 적용 확인'이다. 게이트의 위치추정 확정까지 확인되면 READY.
+READY가 아니면 이동 임무와 arm을 받지 않는다. 선택 해제는 관리자의 명시적 요청으로만 한다.
+"""
+import hashlib
+import json
+import struct
+import time
+import zlib
+
+from .distributed import runtime_view
+from .map_identity import differences, from_pgm, identity_digest
+from .map_registry import parse_pgm_p5, parse_ros_map_yaml
+
+MAX_CELLS = 4_000_000          # 순수 파이썬 PNG 복원의 CPU 상한(2000x2000)
+FREE_THRESH_MAX = 50 / 255     # d5_central.launch.py와 같은 기준: 이보다 크면 미탐색(회색 205)이 자유 공간으로 읽힌다
+
+
+def decode_gray_png(data, max_cells=MAX_CELLS):
+    """8비트 회색조·비인터레이스 PNG → (width, height, bytes). Agent의 grid_png가 만드는 형식만 받는다."""
+    if data[:8] != b'\x89PNG\r\n\x1a\n':
+        raise ValueError('not a PNG')
+    at, header, body = 8, None, []
+    while at + 8 <= len(data):
+        length, kind = struct.unpack('>I4s', data[at:at + 8])
+        payload = data[at + 8:at + 8 + length]
+        if len(payload) != length:
+            raise ValueError('truncated PNG')
+        if kind == b'IHDR':
+            header = struct.unpack('>IIBBBBB', payload)
+        elif kind == b'IDAT':
+            body.append(payload)
+        elif kind == b'IEND':
+            break
+        at += 12 + length
+    if header is None:
+        raise ValueError('PNG header missing')
+    width, height, depth, color, _, _, interlace = header
+    if (depth, color, interlace) != (8, 0, 0) or not 0 < width * height <= max_cells:
+        raise ValueError('unsupported PNG layout or size')
+    need = (width + 1) * height
+    inflater = zlib.decompressobj()
+    raw = inflater.decompress(b''.join(body), need + 1)
+    if len(raw) != need:
+        raise ValueError('PNG pixel data size mismatch')
+    out = bytearray(width * height)
+    previous = bytes(width)
+    for row in range(height):
+        start = row * (width + 1)
+        mode, line = raw[start], bytearray(raw[start + 1:start + 1 + width])
+        if mode == 1:                                   # Sub
+            for i in range(1, width):
+                line[i] = (line[i] + line[i - 1]) & 255
+        elif mode == 2:                                 # Up
+            for i in range(width):
+                line[i] = (line[i] + previous[i]) & 255
+        elif mode == 3:                                 # Average
+            for i in range(width):
+                line[i] = (line[i] + (((line[i - 1] if i else 0) + previous[i]) >> 1)) & 255
+        elif mode == 4:                                 # Paeth
+            for i in range(width):
+                a, b, c = (line[i - 1] if i else 0), previous[i], (previous[i - 1] if i else 0)
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else (b if pb <= pc else c))) & 255
+        elif mode != 0:
+            raise ValueError('bad PNG filter')
+        out[row * width:(row + 1) * width] = line
+        previous = bytes(line)
+    return width, height, bytes(out)
+
+
+def uploaded_identity(png, meta):
+    """Agent가 올린 지도 그림과 meta → map_identity 형식. 그림의 칸 값은 grid_png 규칙(0/128/255)이어야 한다."""
+    width, height, pixels = decode_gray_png(png)
+    if (width, height) != (meta.get('width'), meta.get('height')):
+        raise ValueError('picture size differs from meta')
+    if pixels.translate(None, bytes((0, 128, 255))):
+        raise ValueError('unexpected cell value in map picture')
+    # 그림은 이미 첫 행이 위쪽인 canonical 표현이다. from_pgm의 정규화(>=250 자유, 0 점유, 그 외 미탐색)는 이 값들을 보존한다.
+    return from_pgm(pixels, width, height, meta.get('resolution'),
+                    (meta.get('origin_x'), meta.get('origin_y'), meta.get('origin_yaw')), meta.get('frame_id'))
+
+
+class MapApplyMixin:
+    @staticmethod
+    def _central_map_key(robot_id):
+        return 'central_map:' + robot_id
+
+    def central_map_selection(self, robot_id):
+        row = self.db.one('SELECT v FROM meta WHERE k=?', (self._central_map_key(robot_id),))
+        if not row:
+            return None
+        try:
+            rec = json.loads(row['v'])
+            if isinstance(rec.get('map_version_id'), str) and isinstance(rec.get('expected'), dict):
+                return rec
+        except (ValueError, AttributeError):
+            pass
+        return {'map_version_id': None, 'expected': None, 'invalid': True}    # 기록이 깨졌으면 적용 확인 불가(차단 유지)
+
+    def _central_grid_identity(self, robot_id):
+        """(identity, bound(map_id, map_version)) 또는 (None, 사유). 그림이 바뀌지 않으면 다시 계산하지 않는다."""
+        row = self.db.one('SELECT map_png, map_meta_json FROM robots WHERE robot_id=?', (robot_id,))
+        if not row or not row['map_png']:
+            return None, 'NO_CENTRAL_GRID'
+        try:
+            meta = json.loads(row['map_meta_json'] or '{}')
+            key = (hashlib.sha256(row['map_png']).hexdigest(), row['map_meta_json'])
+            cache = self.__dict__.setdefault('_central_grid_cache', {})
+            if cache.get(robot_id, (None,))[0] != key:
+                cache[robot_id] = (key, uploaded_identity(row['map_png'], meta))
+            return cache[robot_id][1], (meta.get('bound_map_id'), meta.get('bound_map_version'))
+        except (ValueError, TypeError, KeyError, zlib.error, struct.error):
+            return None, 'CENTRAL_GRID_UNREADABLE'
+
+    def central_map_view(self, robot_id):
+        """선택·적용·위치추정 상태. 매번 지금의 보고에서 계산하며 '적용됨'을 저장하지 않는다."""
+        rec = self.central_map_selection(robot_id)
+        r = self.robots.get(robot_id)
+        view = runtime_view(r) if r else {}
+        # 격자 비교는 파이썬 복원 비용이 있어 저장 지도를 선택한 경우에만 한다(실시간 맵핑의 지도 갱신마다 계산하지 않는다).
+        identity, bound = self._central_grid_identity(robot_id) if r and rec else (None, 'NO_CENTRAL_GRID')
+        current = bool(identity) and bound == (view.get('map_id'), view.get('map_version')) and None not in bound
+        out = {'state': 'NONE', 'selected': None, 'differences': [],
+               'central': {'map_id': view.get('map_id'), 'map_version': view.get('map_version'),
+                           'localization': view.get('localization'),
+                           'content_sha256': identity['content_sha256'] if current else None,
+                           'identity_sha256': identity_digest(identity) if current else None}}
+        if rec is None:
+            return out
+        out['selected'] = {k: rec.get(k) for k in ('map_version_id', 'central_map_id', 'central_map_version', 'selected_by',
+                                                   'selected_at', 'verification_status')}
+
+        def state(name):
+            out['state'] = name
+            return out
+        if rec.get('invalid'):
+            return state('SELECTION_RECORD_INVALID')
+        mvid = rec['map_version_id']
+        if self.map_registry is None or self._map_row(mvid) is None or not self._map_integrity_ok(mvid):
+            return state('REGISTRY_MAP_INTEGRITY_FAILED')
+        if self._map_quarantined(mvid) is not False:
+            return state('REGISTRY_MAP_QUARANTINED')
+        if (view.get('map_id'), view.get('map_version')) != (rec['central_map_id'], rec['central_map_version']):
+            return state('SELECTED_NOT_APPLIED')
+        if not current:
+            return state('APPLIED_GRID_NOT_RECEIVED')
+        diff = differences(rec['expected'], identity)
+        if diff:
+            out['differences'] = diff
+            return state('CONTENT_MISMATCH')
+        if view.get('localization') != 'CONFIRMED':
+            return state('LOCALIZATION_UNCONFIRMED')
+        return state('READY')
+
+    def saved_map_block(self, robot_id):
+        """저장 지도를 선택했는데 적용·위치추정이 확인되지 않은 사유(없으면 None)."""
+        state = self.central_map_view(robot_id)['state']
+        return None if state in ('NONE', 'READY') else 'SAVED_MAP_' + state
+
+    def _central_map_instructions(self, rec):
+        bdir = self.map_registry.one('SELECT storage_key FROM map_versions WHERE map_version_id=?', (rec['map_version_id'],))
+        return {'mode': 'saved', 'map_yaml': f"{self.map_registry.bundles_dir}/{bdir['storage_key']}/map.yaml",
+                'map_id': rec['central_map_id'], 'map_version': rec['central_map_version']}
+
+    def request_central_map(self, robot_id, principal, body):
+        """관리자 전용. action='select'(map_version_id) 또는 'clear'. 본인의 현재 Lease가 필요하고 미완료 이동·맵핑이 없어야 한다."""
+        from .service import ApiError
+        if not self.gate_enabled():
+            raise ApiError(409, 'central_goal_gate_unavailable', 'Central 목표 게이트 연결이 꺼져 있습니다')
+        if principal.role != 'admin':
+            raise ApiError(403, 'forbidden', 'admin only')
+        action = body.get('action') if isinstance(body, dict) else None
+        if action not in ('select', 'clear'):
+            raise ApiError(400, 'bad_action', "action must be 'select' or 'clear'")
+        with self.lock, self.db.transaction():
+            if robot_id not in self.robots:
+                raise ApiError(404, 'unknown_robot', 'unknown robot')
+            lease = self.lease_view(robot_id)
+            if not lease or lease['owner'] != principal.name or body.get('lease_epoch') != lease['epoch']:
+                raise ApiError(409, 'lease_required', '관리자 본인의 현재 Lease가 필요합니다')
+            if self.db.one("SELECT 1 AS x FROM missions WHERE robot_id=? AND status NOT IN ('SUCCEEDED','FAILED','CANCELED','REJECTED','EXPIRED')", (robot_id,)):
+                raise ApiError(409, 'mission_active', '끝나지 않은 이동 임무가 있어 지도를 바꿀 수 없습니다')
+            mapping = self.mapping_block(robot_id)
+            if mapping:
+                raise ApiError(409, 'mapping_active', mapping)
+            if action == 'clear':
+                self.db.x('DELETE FROM meta WHERE k=?', (self._central_map_key(robot_id),))
+                self.db.event('central_map', f'{principal.name}: saved map selection cleared', robot_id)
+                return self.central_map_view(robot_id)
+            mvid = body.get('map_version_id')
+            if self.map_registry is None:
+                raise ApiError(409, 'map_registry_unavailable', 'Map Registry가 연결돼 있지 않습니다')
+            if not isinstance(mvid, str) or self._map_row(mvid) is None:
+                raise ApiError(404, 'unknown_map_version', 'no such map version')
+            if self._map_quarantined(mvid) is not False:
+                raise ApiError(409, 'map_quarantined', '격리됐거나 격리 여부를 확인할 수 없는 지도입니다')
+            if not self._map_integrity_ok(mvid):
+                raise ApiError(409, 'map_integrity_failed', '지도 파일이 등록 해시와 다릅니다')
+            try:
+                meta = parse_ros_map_yaml(self.map_registry.read_bundle_file(mvid, 'map.yaml'))
+                pgm = parse_pgm_p5(self.map_registry.read_bundle_file(mvid, 'map.pgm'))
+                if not meta.get('negate', 0) and float(meta.get('free_thresh', 0.25)) > FREE_THRESH_MAX:
+                    raise ApiError(409, 'map_unknown_as_free', 'free_thresh가 0.196보다 커서 미탐색 영역이 자유 공간이 됩니다')
+                if pgm['width'] * pgm['height'] > MAX_CELLS:
+                    raise ApiError(409, 'map_too_large', f'cells > {MAX_CELLS}')
+                expected = from_pgm(pgm['pixel_bytes'], pgm['width'], pgm['height'],
+                                    float(meta['resolution']), [float(v) for v in meta['origin']], 'map')
+            except ApiError:
+                raise
+            except Exception as e:
+                raise ApiError(409, 'map_unreadable', type(e).__name__)
+            row = self._map_row(mvid)
+            rec = {'map_version_id': mvid, 'central_map_id': mvid, 'central_map_version': row['pgm_sha256'][:16], 'expected': expected,
+                   'selected_by': principal.name, 'selected_at': time.time(), 'verification_status': row['verification_status']}
+            self.db.x('INSERT OR REPLACE INTO meta(k,v) VALUES(?,?)', (self._central_map_key(robot_id), json.dumps(rec)))
+            self.db.event('central_map', f'{principal.name}: selected saved map {mvid} (not applied yet)', robot_id)
+            out = self.central_map_view(robot_id)
+            out['apply_instructions'] = self._central_map_instructions(rec)
+            return out

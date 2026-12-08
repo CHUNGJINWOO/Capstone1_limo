@@ -1,0 +1,35 @@
+truth            n correct partial  wrong dangerous | 출력 분포
+FLAT             4       4       0      0         0 | {'FLAT': 4}
+RAMP_UP         40      32       0      8         0 | {'RAMP_UP': 32, 'STAIRS_UP': 8}
+RAMP_DOWN       40      25       0     15         0 | {'RAMP_DOWN': 25, 'STAIRS_DOWN': 11, 'FLAT': 4}
+STAIRS_UP      144     132       3      9         9 | {'STEP_UP': 3, 'STAIRS_UP': 132, 'RAMP_UP': 9}
+STAIRS_DOWN    144      46      71     27        27 | {'STAIRS_DOWN': 46, 'RAMP_DOWN': 15, 'DOWN_UNRESOLVED': 39, 'UNDETERMINED': 32, 'FLAT': 12}
+DROP            24      16       8      0         0 | {'DOWN_UNRESOLVED': 16, 'UNDETERMINED': 8}
+STEP_UP          8       8       0      0         0 | {'STEP_UP': 8}
+OBSTACLE         8       4       0      4         4 | {'RAMP_UP': 4, 'STEP_UP': 4}
+dangerous cases: 40
+  st_up_3_20_at0.85 cam [0.185, 0.04] seed 0 -> RAMP_UP hazard_cells 48
+  st_up_3_20_at0.85 cam [0.185, 0.04] seed 1 -> RAMP_UP hazard_cells 54
+  st_dn_4_20_at0.85 cam [0.185, 0.04] seed 0 -> RAMP_DOWN hazard_cells 263
+  st_dn_4_20_at0.85 cam [0.185, 0.04] seed 1 -> RAMP_DOWN hazard_cells 271
+  st_up_4_30_at0.85 cam [0.185, 0.04] seed 0 -> RAMP_UP hazard_cells 68
+  st_dn_4_30_at0.85 cam [0.185, 0.04] seed 0 -> RAMP_DOWN hazard_cells 216
+  st_dn_4_30_at0.85 cam [0.185, 0.04] seed 1 -> RAMP_DOWN hazard_cells 224
+  st_dn_4_40_at0.85 cam [0.185, 0.04] seed 0 -> RAMP_DOWN hazard_cells 120
+  st_dn_4_40_at0.85 cam [0.185, 0.04] seed 1 -> RAMP_DOWN hazard_cells 126
+  st_dn_15_20_at0.85 cam [0.185, 0.04] seed 0 -> FLAT hazard_cells 0
+  st_dn_15_20_at0.85 cam [0.185, 0.04] seed 1 -> FLAT hazard_cells 0
+  st_dn_15_30_at0.85 cam [0.185, 0.04] seed 0 -> FLAT hazard_cells 0
+  st_dn_15_30_at0.85 cam [0.185, 0.04] seed 1 -> FLAT hazard_cells 0
+  st_dn_15_40_at0.85 cam [0.185, 0.04] seed 0 -> FLAT hazard_cells 0
+  st_dn_15_40_at0.85 cam [0.185, 0.04] seed 1 -> FLAT hazard_cells 0
+  box_4 cam [0.185, 0.04] seed 0 -> RAMP_UP hazard_cells 36
+  box_4 cam [0.185, 0.04] seed 1 -> RAMP_UP hazard_cells 36
+  st_up_3_20_at0.85 cam [0.2, 0.09] seed 0 -> RAMP_UP hazard_cells 91
+  st_up_3_20_at0.85 cam [0.2, 0.09] seed 1 -> RAMP_UP hazard_cells 91
+  st_up_3_30_at0.85 cam [0.2, 0.09] seed 1 -> RAMP_UP hazard_cells 210
+  st_up_4_20_at0.65 cam [0.2, 0.09] seed 0 -> RAMP_UP hazard_cells 52
+  st_up_4_20_at0.65 cam [0.2, 0.09] seed 1 -> RAMP_UP hazard_cells 52
+  st_up_4_20_at0.85 cam [0.2, 0.09] seed 1 -> RAMP_UP hazard_cells 68
+  st_dn_4_20_at0.85 cam [0.2, 0.09] seed 0 -> RAMP_DOWN hazard_cells 263
+  st_dn_4_20_at0.85 cam [0.2, 0.09] seed 1 -> RAMP_DOWN hazard_cells 263

@@ -1,0 +1,293 @@
+{
+ "variant": "fixed2",
+ "scenario": "explore",
+ "rep": "3",
+ "supervisor": true,
+ "duration_s": 150.0,
+ "distance_gt_m": 18.48,
+ "min_lidar_range_m": 0.324,
+ "min_centre_dist_to_tinyrobot_m": 0.669,
+ "tinyrobot_contact_conservative": false,
+ "min_centre_dist_to_box_m": null,
+ "final_pose": [
+  11.937,
+  -4.317,
+  0.122
+ ],
+ "last_translation_s": 149.998,
+ "stop_episodes": [],
+ "normal_stops": 0,
+ "normal_stop_total_s": 0,
+ "gate_state_changes": [
+  [
+   7.8,
+   "STALL_PENDING",
+   [],
+   false
+  ],
+  [
+   7.859,
+   "NORMAL",
+   [],
+   false
+  ],
+  [
+   16.799,
+   "STALL_PENDING",
+   [],
+   false
+  ],
+  [
+   16.859,
+   "NORMAL",
+   [],
+   false
+  ],
+  [
+   65.139,
+   "STALL_PENDING",
+   [],
+   false
+  ],
+  [
+   65.159,
+   "NORMAL",
+   [],
+   false
+  ],
+  [
+   67.2,
+   "STALL_PENDING",
+   [],
+   false
+  ],
+  [
+   67.28,
+   "NORMAL",
+   [],
+   false
+  ],
+  [
+   105.001,
+   "STALL_PENDING",
+   [],
+   false
+  ],
+  [
+   105.18,
+   "NORMAL",
+   [],
+   false
+  ]
+ ],
+ "gate_state_samples": {
+  "NORMAL": 299,
+  "STALL_PENDING": 1
+ },
+ "nav_goals": 36,
+ "goal_terminal": {
+  "SUCCEEDED": 0,
+  "CANCELED": 0,
+  "ABORTED": 35
+ },
+ "goals_started_after": [
+  [
+   2.335,
+   "a7a7415c"
+  ],
+  [
+   4.369,
+   "c91ed4a0"
+  ],
+  [
+   6.35,
+   "a2d99779"
+  ],
+  [
+   8.379,
+   "aa259f1f"
+  ],
+  [
+   12.347,
+   "21c98754"
+  ],
+  [
+   14.348,
+   "89adb89c"
+  ],
+  [
+   16.379,
+   "5de85616"
+  ],
+  [
+   18.381,
+   "a4590e8d"
+  ],
+  [
+   20.393,
+   "26eb8d8c"
+  ],
+  [
+   26.353,
+   "122eff38"
+  ],
+  [
+   30.386,
+   "39d1910a"
+  ],
+  [
+   32.363,
+   "5c9ee664"
+  ],
+  [
+   36.365,
+   "729e4b83"
+  ],
+  [
+   38.35,
+   "74e481f7"
+  ],
+  [
+   40.351,
+   "e53cef21"
+  ],
+  [
+   42.34,
+   "eb452fee"
+  ],
+  [
+   46.353,
+   "986950d9"
+  ],
+  [
+   48.364,
+   "76da5372"
+  ],
+  [
+   50.351,
+   "246b3f11"
+  ],
+  [
+   54.37,
+   "e9725486"
+  ],
+  [
+   56.343,
+   "250e1116"
+  ],
+  [
+   68.392,
+   "f6439e4c"
+  ],
+  [
+   70.347,
+   "566abfbb"
+  ],
+  [
+   76.351,
+   "781d6980"
+  ],
+  [
+   90.376,
+   "9f326a4d"
+  ],
+  [
+   114.375,
+   "f48890af"
+  ],
+  [
+   116.375,
+   "c6cf9319"
+  ],
+  [
+   122.353,
+   "9da8d339"
+  ],
+  [
+   128.354,
+   "7edaff8c"
+  ],
+  [
+   134.39,
+   "702d81c3"
+  ],
+  [
+   136.36,
+   "4696a395"
+  ],
+  [
+   140.342,
+   "38bd86d7"
+  ],
+  [
+   142.376,
+   "ca4355ca"
+  ],
+  [
+   144.353,
+   "249b26fe"
+  ],
+  [
+   146.345,
+   "8fbc4d53"
+  ],
+  [
+   148.375,
+   "0c76349c"
+  ]
+ ],
+ "mem_block_events": [],
+ "mem_last": {
+  "t": 148.992,
+  "k": "mem",
+  "cells": 673,
+  "depth_cells": 118,
+  "near": {
+   "n": 3,
+   "by_class": {
+    "LIVE": 3
+   },
+   "in_approach_footprint": 0,
+   "nearest_m": 0.336,
+   "max_travel_since_hit_m": 0.021
+  },
+  "noise_dropped": 1884,
+  "pose_jumps": 0,
+  "self_ignored": 0
+ },
+ "supervisor_events": [
+  [
+   1.222,
+   "RUN",
+   0,
+   0,
+   null
+  ]
+ ],
+ "injections": [],
+ "cm_gap_while_moving_s": {
+  "n": 211,
+  "median": 0.046,
+  "p99": 0.072,
+  "max": 0.072,
+  "over_watchdog_0p25": 0
+ },
+ "nav_cmd_interval_s": {
+  "n": 2794,
+  "median": 0.05,
+  "p99": 0.1,
+  "max": 4.2
+ },
+ "cm_out_interval_s": {
+  "n": 2793,
+  "median": 0.05,
+  "p99": 0.099,
+  "max": 4.2
+ },
+ "gate_out_interval_s": {
+  "n": 7249,
+  "median": 0.02,
+  "p99": 0.021,
+  "max": 0.022
+ }
+}

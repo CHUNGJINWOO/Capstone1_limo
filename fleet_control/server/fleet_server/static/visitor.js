@@ -21,6 +21,22 @@
   }
   const state = { catalog: null, floor: '', area: '', q: '', request: store(K_REQUEST), timer: null };
 
+  const floorplan = window.FloorplanPanel($('vFloorplan'), (id, asset) =>
+    fetch('/api/v1/visitor/floorplans/' + String(id).split('/').map(encodeURIComponent).join('/') + (asset ? '/' + asset : ''),
+      {headers: {'Authorization': 'Visitor ' + token, 'X-Visitor-Session': session}}));
+
+  window.CampusMap($('vCampusMap'), suffix => fetch('/api/v1/visitor/campus' + suffix,
+    {headers: {'Authorization': 'Visitor ' + token, 'X-Visitor-Session': session}}), place => {
+    const floors = (state.catalog?.floors || []).filter(f => f.building_id === place.building_id);
+    return floors.find(f => f.floor_id === place.entry_floor_id) || floors[0];
+  }, (floor, mode) => {
+    const select = $('vFloor');
+    select.value = floor.floor_id;
+    state.floor = floor.floor_id;
+    floorplan.select(floor.floor_id, false, mode);
+    select.dispatchEvent(new Event('change'));
+  }, open => { $('vIndoor').hidden = open; });
+
   async function api(path, opt = {}) {
     const r = await fetch('/api/v1/visitor' + path, { method: opt.method || 'GET', body: opt.body ? JSON.stringify(opt.body) : undefined,
       headers: { 'Authorization': 'Visitor ' + token, 'X-Visitor-Session': session, 'Content-Type': 'application/json' } });
@@ -42,15 +58,19 @@
     sel.value = state.floor; renderAreas();
   }
   function renderAreas() {
+    floorplan.select(state.floor);
     const f = (state.catalog?.floors || []).find(x => x.floor_id === state.floor);
     const areas = f ? f.areas : [];
     if (!areas.some(a => a.area_id === state.area)) state.area = '';
     $('vAreas').innerHTML = [`<button type="button" data-area="" aria-pressed="${state.area === ''}">전체</button>`]
       .concat(areas.map(a => `<button type="button" data-area="${esc(a.area_id)}" aria-pressed="${state.area === a.area_id}">${esc(a.name)}</button>`)).join('');
   }
+  let listTicket = 0;
   async function loadList() {
+    const ticket = ++listTicket;
     const qs = new URLSearchParams(); if (state.floor) qs.set('floor_id', state.floor); if (state.area) qs.set('area_id', state.area); if (state.q) qs.set('q', state.q);
     const { destinations } = await api('/destinations?' + qs.toString());
+    if (ticket !== listTicket) return;
     $('vList').innerHTML = destinations.map(d => `<li class="v-item" data-dest="${esc(d.destination_id)}" data-available="${d.available}">
         <b>${esc(d.name)}</b><button type="button" data-go="${esc(d.destination_id)}" ${d.available ? '' : 'disabled'} aria-label="${esc(d.name)}(으)로 안내 요청">안내 요청</button>
         <span class="v-desc">${esc(d.description || '')}</span>${d.available ? '' : `<span class="v-why">이용 불가: ${esc(d.reason_text || d.reason)}</span>`}</li>`).join('')
@@ -84,7 +104,7 @@
     try { await loadCatalog(); await loadList(); err(''); }
     catch (e) { if (e.status === 401) return linkProblem(e.message); err('목적지를 불러오지 못했습니다.'); }
   }
-  $('vFloor').addEventListener('change', e => { state.floor = e.target.value; state.area = ''; renderAreas(); loadList().catch(() => err('목적지를 불러오지 못했습니다.')); });
+  $('vFloor').addEventListener('change', e => { state.floor = e.target.value; state.area = ''; $('vList').replaceChildren(); renderAreas(); loadList().catch(() => err('목적지를 불러오지 못했습니다.')); });
   $('vAreas').addEventListener('click', e => { const b = e.target.closest('button[data-area]'); if (!b) return; state.area = b.dataset.area; renderAreas(); loadList().catch(() => {}); });
   let qTimer = null;
   $('vSearch').addEventListener('input', e => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = e.target.value.trim().slice(0, 40); loadList().catch(() => {}); }, 250); });

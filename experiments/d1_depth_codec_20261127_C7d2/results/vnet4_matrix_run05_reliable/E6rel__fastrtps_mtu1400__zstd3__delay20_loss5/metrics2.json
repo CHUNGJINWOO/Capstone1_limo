@@ -1,0 +1,199 @@
+{
+ "depth_mode": "zstd3",
+ "link_events": {},
+ "topics": {
+  "/scan": {
+   "budget_ms": 300,
+   "windows": {
+    "STEADY": {
+     "expected": 140,
+     "delivered": 136,
+     "loss_pct": 2.86,
+     "stale_discarded": 0,
+     "usable_pct": 97.14,
+     "age_ms": {
+      "p50": 20.79,
+      "p95": 25.21,
+      "p99": 25.9,
+      "max": 26.28
+     },
+     "jitter_p99_ms": 104.31,
+     "max_gap_ms": 292.6,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/imu": {
+   "budget_ms": 100,
+   "windows": {
+    "STEADY": {
+     "expected": 1400,
+     "delivered": 1372,
+     "loss_pct": 2.0,
+     "stale_discarded": 52,
+     "usable_pct": 94.29,
+     "age_ms": {
+      "p50": 22.95,
+      "p95": 95.87,
+      "p99": 110.98,
+      "max": 118.25
+     },
+     "jitter_p99_ms": 96.12,
+     "max_gap_ms": 119.1,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/odom": {
+   "budget_ms": 200,
+   "windows": {
+    "STEADY": {
+     "expected": 700,
+     "delivered": 697,
+     "loss_pct": 0.43,
+     "stale_discarded": 320,
+     "usable_pct": 53.86,
+     "age_ms": {
+      "p50": 143.45,
+      "p95": 819.8,
+      "p99": 955.53,
+      "max": 997.65
+     },
+     "jitter_p99_ms": 740.78,
+     "max_gap_ms": 1037.8,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/ctrl": {
+   "budget_ms": 200,
+   "windows": {
+    "STEADY": {
+     "expected": 321,
+     "delivered": 319,
+     "loss_pct": 0.62,
+     "stale_discarded": 47,
+     "usable_pct": 84.74,
+     "age_ms": {
+      "p50": 22.79,
+      "p95": 422.5,
+      "p99": 1368.68,
+      "max": 1517.75
+     },
+     "jitter_p99_ms": 412.4,
+     "max_gap_ms": 1500.2,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/depth": {
+   "budget_ms": 380,
+   "windows": {
+    "STEADY": {
+     "expected": 210,
+     "delivered": 209,
+     "loss_pct": 0.48,
+     "stale_discarded": 0,
+     "usable_pct": 99.52,
+     "age_ms": {
+      "p50": 71.06,
+      "p95": 103.39,
+      "p99": 138.67,
+      "max": 143.12
+     },
+     "jitter_p99_ms": 76.86,
+     "max_gap_ms": 181.9,
+     "integrity_fail": 0
+    }
+   }
+  }
+ },
+ "env": "RMW_CTL=fastrtps RMW_DEPTH=fastrtps NETEM=delay 20ms 5ms loss 5% DEPTH=zstd3 DEPTH_QOS=rel CORRUPT_PCT=0 POLICY=safe XML_OVERRIDE=/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d1_depth_codec_20261127_C7d2/config/fastdds_udp_mtu1400.xml CYCLONE_URI=",
+ "central_logs_tail": {
+  "central_all.txt": "CENTRAL_DONE rows=2586 ctrl_sent=341 depth_decode_ms_p50=2.63 p99=3.53 status={'OK': 224} died=None"
+ },
+ "central_crashed": false,
+ "fault_injection": {
+  "corrupted_frames": 0,
+  "by_mode_status": {},
+  "accepted_with_same_hash": 0,
+  "wrong_pixels_accepted": 0,
+  "clean_frames_rejected": 0,
+  "status_totals": {
+   "OK": 224
+  }
+ },
+ "net_diag": {
+  "snmp_edge_delta": {
+   "Tcp": {
+    "OutSegs": 0,
+    "InSegs": 0,
+    "RetransSegs": 0,
+    "InErrs": 0,
+    "OutRsts": 0
+   },
+   "Udp": {
+    "InDatagrams": 1960,
+    "OutDatagrams": 20133,
+    "InErrors": 0,
+    "RcvbufErrors": 0,
+    "SndbufErrors": 0,
+    "NoPorts": 0
+   },
+   "Ip": {
+    "InReceives": 1971,
+    "OutRequests": 20140,
+    "ReasmReqds": 0,
+    "ReasmOKs": 0,
+    "ReasmFails": 0,
+    "FragOKs": 0,
+    "FragFails": 0,
+    "FragCreates": 0
+   }
+  },
+  "snmp_central_delta": {
+   "Tcp": {
+    "OutSegs": 0,
+    "InSegs": 0,
+    "RetransSegs": 0,
+    "InErrs": 0,
+    "OutRsts": 0
+   },
+   "Udp": {
+    "InDatagrams": 19151,
+    "OutDatagrams": 2073,
+    "InErrors": 0,
+    "RcvbufErrors": 0,
+    "SndbufErrors": 0,
+    "NoPorts": 0
+   },
+   "Ip": {
+    "InReceives": 19157,
+    "OutRequests": 2077,
+    "ReasmReqds": 0,
+    "ReasmOKs": 0,
+    "ReasmFails": 0,
+    "FragOKs": 0,
+    "FragFails": 0,
+    "FragCreates": 0
+   }
+  },
+  "qdisc_edge": {
+   "sent_pkts": 19136,
+   "dropped": 995
+  },
+  "qdisc_central": {
+   "sent_pkts": 1947,
+   "dropped": 123
+  },
+  "pcap_edge_veth": {
+   "udp_ip_packets": 21062,
+   "ip_fragment_packets": 0,
+   "datagrams": 21062,
+   "datagram_payload_bytes_p50": 1408,
+   "datagram_payload_bytes_max": 1408,
+   "datagrams_fragmented": 0,
+   "fragments_per_fragmented_datagram_p50": null
+  }
+ }
+}

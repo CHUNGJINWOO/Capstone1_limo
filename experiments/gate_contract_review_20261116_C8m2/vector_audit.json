@@ -1,0 +1,402 @@
+{
+  "total": 32,
+  "distinct_ids": 32,
+  "all_decision_and_status": true,
+  "results": [
+    {
+      "id": "V01",
+      "title": "normal first boot: fresh, single writer, Gate-observed idle",
+      "events": {
+        "status": 1,
+        "decide": 1
+      },
+      "decision_count": 1,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V02",
+      "title": "first boot without Gate idle proof (Nav2 never observed)",
+      "events": {
+        "status": 1,
+        "decide": 1
+      },
+      "decision_count": 1,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V03",
+      "title": "A -> B -> A alive: new boot reconciles, old boot answering again = duplicate Gate",
+      "events": {
+        "status": 4,
+        "decide": 4
+      },
+      "decision_count": 4,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V04",
+      "title": "A -> B, then a RECORDED old A message is replayed (stale): rejected, B stays usable",
+      "events": {
+        "status": 4,
+        "decide": 2
+      },
+      "decision_count": 2,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V05",
+      "title": "same boot, reversed: seq 6 fault then seq 5 NORMAL",
+      "events": {
+        "status": 3,
+        "decide": 1
+      },
+      "decision_count": 1,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V05b",
+      "title": "same boot, SAME epoch reversed: seq 6 fault (epoch 3, pending 1) then late seq 5 NORMAL (epoch 3)",
+      "events": {
+        "status": 3,
+        "decide": 1
+      },
+      "decision_count": 1,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V06",
+      "title": "duplicate sequence carrying NORMAL after a fault",
+      "events": {
+        "status": 3,
+        "decide": 1
+      },
+      "decision_count": 1,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V07",
+      "title": "delayed NORMAL: newer seq but published 2 s ago, no fresh echo",
+      "events": {
+        "status": 3,
+        "decide": 1
+      },
+      "decision_count": 1,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V08",
+      "title": "no freshness proof: no published_mono_ns, no echo",
+      "events": {
+        "status": 1,
+        "decide": 1
+      },
+      "decision_count": 1,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V09",
+      "title": "publisher GID changes within the same boot",
+      "events": {
+        "status": 3,
+        "decide": 2
+      },
+      "decision_count": 2,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V10",
+      "title": "two writers on the status topic (duplicate Gate / impostor)",
+      "events": {
+        "status": 1,
+        "decide": 1
+      },
+      "decision_count": 1,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V11",
+      "title": "status messages stop: active goal cancelled, no admission",
+      "events": {
+        "status": 1,
+        "decide": 2,
+        "goal": 1
+      },
+      "decision_count": 2,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V12",
+      "title": "NORMAL with fault_epoch_pending > 0 (unpersisted epoch)",
+      "events": {
+        "status": 1,
+        "decide": 1
+      },
+      "decision_count": 1,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V13",
+      "title": "kill before persist: A published epoch 3 (pending 1), new boot B starts at 4",
+      "events": {
+        "status": 3,
+        "decide": 1
+      },
+      "decision_count": 1,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V14",
+      "title": "Gate restart with an owned goal: cancel, terminal, then admission",
+      "events": {
+        "status": 3,
+        "decide": 3,
+        "goal": 2
+      },
+      "decision_count": 3,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V15",
+      "title": "terminal lost: cancel ACK only, no terminal evidence",
+      "events": {
+        "status": 3,
+        "goal": 2,
+        "decide": 1
+      },
+      "decision_count": 1,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V16",
+      "title": "receiver restart with a non-terminal goal in its journal",
+      "events": {
+        "status": 1,
+        "decide": 1
+      },
+      "decision_count": 1,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V17",
+      "title": "receiver restart, journal clean, same accepted boot",
+      "events": {
+        "status": 1,
+        "decide": 1
+      },
+      "decision_count": 1,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V18",
+      "title": "Nav2 ActionServer restart: Gate reports UNOBSERVED until re-proven",
+      "events": {
+        "status": 3,
+        "decide": 3
+      },
+      "decision_count": 3,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V19",
+      "title": "external goal active (Gate reports an active UUID)",
+      "events": {
+        "status": 1,
+        "decide": 1
+      },
+      "decision_count": 1,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V20",
+      "title": "DB rollback: persisted accepted_boot rolled back to A while the live Gate is B",
+      "events": {
+        "status": 2,
+        "decide": 2
+      },
+      "decision_count": 2,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V21",
+      "title": "retired boot alive after rollback is blocked",
+      "events": {
+        "status": 1,
+        "decide": 1
+      },
+      "decision_count": 1,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V22",
+      "title": "unknown contract_version: diagnostics only, no motion",
+      "events": {
+        "status": 1,
+        "decide": 1
+      },
+      "decision_count": 1,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V23",
+      "title": "legacy r6 status (no v1 fields): no motion",
+      "events": {
+        "status": 1,
+        "decide": 1
+      },
+      "decision_count": 1,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V24",
+      "title": "fresh via challenge echo only (different host / no shared clock)",
+      "events": {
+        "challenge": 1,
+        "status": 1,
+        "decide": 1
+      },
+      "decision_count": 1,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V25",
+      "title": "stale challenge echo (nonce issued 3 s earlier)",
+      "events": {
+        "challenge": 1,
+        "status": 1,
+        "decide": 1
+      },
+      "decision_count": 1,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V26",
+      "title": "attestation required: valid OM signature on the current challenge completes reconciliation",
+      "events": {
+        "status": 3,
+        "decide": 2,
+        "attestation": 1
+      },
+      "decision_count": 2,
+      "requires_attestation": true,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V27",
+      "title": "invalid signature (unregistered key)",
+      "events": {
+        "status": 1,
+        "attestation": 1,
+        "decide": 1
+      },
+      "decision_count": 1,
+      "requires_attestation": true,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V28",
+      "title": "expired attestation challenge (> 5 s)",
+      "events": {
+        "status": 2,
+        "attestation": 1,
+        "decide": 1
+      },
+      "decision_count": 1,
+      "requires_attestation": true,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V29",
+      "title": "reused attestation challenge (replayed record after B2 boot)",
+      "events": {
+        "status": 4,
+        "attestation": 2,
+        "decide": 2
+      },
+      "decision_count": 2,
+      "requires_attestation": true,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V30",
+      "title": "attestation boolean/signature alone cannot replace Gate idle proof",
+      "events": {
+        "status": 2,
+        "attestation": 1,
+        "decide": 1
+      },
+      "decision_count": 1,
+      "requires_attestation": true,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    },
+    {
+      "id": "V31",
+      "title": "old mission resumes after Gate restart: stored admission (A, 3) presented under B",
+      "events": {
+        "status": 2,
+        "admit": 1,
+        "command": 1
+      },
+      "decision_count": 1,
+      "requires_attestation": false,
+      "structural_ok": true,
+      "independent_semantic_verdict": "NOT_RUN_AS_INDEPENDENT_IMPLEMENTATION"
+    }
+  ]
+}

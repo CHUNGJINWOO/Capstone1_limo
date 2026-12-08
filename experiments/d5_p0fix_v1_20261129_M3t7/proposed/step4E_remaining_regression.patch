@@ -1,0 +1,36 @@
+--- /dev/null
++++ b/analysis/sp1_regression_remaining.sh
+@@ -0,0 +1,33 @@
++#!/usr/bin/env bash
++# f4에서 실행되지 않은 13개 + 추가 Fleet 1개. 중단 조건·판정 도구는 sp1_regression.sh와 같다(완화 없음).
++# 주의: 이 실행이 모두 통과해도 f4 전체 회귀가 통과한 것이 **아니다**(f4-clk-second의 FAIL은 남는다). 진단 범위를 채우는 용도다.
++# 순서: 감지 시한 초과 가능성이 알려진 sensordup을 뒤에 둬, 앞의 12개 결과가 중단에 가려지지 않게 한다.
++# 사용: sp1_regression_remaining.sh <새 접두사> <후보 해시 파일>
++cd "$(dirname "$0")/.." || exit 2
++P="${1:?새 접두사}"; BASE="${2:?후보 해시 파일(후보 최상위 기준)}"
++abort() { echo "REGRESSION_ABORTED run=$1 reason=$2 code=$3 $(date -Is)"; exit "$3"; }
++go() {
++  local id="$P-$1" scen="$2"; shift 2
++  [ -e "runs/$id" ] && abort "$id" "run ID already exists" 26
++  local tid
++  for try in 0 1 2 3 4 5 6 7; do
++    tid="$id"; [ "$try" != 0 ] && tid="$id-t$try"
++    analysis/vrun.sh "$tid" "$scen" none "$@"
++    if grep -q '시작하지 않음' "runs/$tid.console.log" 2>/dev/null; then echo "RESOURCE_BUSY $tid"; sleep 60; continue; fi
++    break
++  done
++  grep -q '시작하지 않음' "runs/$tid.console.log" 2>/dev/null && abort "$tid" "bench lock busy after retries" 27
++  python3 -I -B analysis/regress_gate.py "runs/$tid" "$BASE" || abort "$tid" "gate" "$?"
++}
++go clk-forged clk_forged
++go replay replay
++go delayed delayed
++go authz-out authz D5_ACL_LABELS=unauth,otherca,monitor
++go authz-central authz D5_ACL_LABELS=codec,central
++for b in central_plain central_missing gate_missing clock_missing; do go "failclosed-$b" failclosed "D5_SEC_BREAK=$b" D5_WD=0; done
++go fleet fleet
++go func-shm func D5_SHM=1
++go recover recover
++go clk-sensordup clk_sensordup
++go b-fleet fleet
++echo "REGRESSION_REMAINING_DONE $(date -Is)"

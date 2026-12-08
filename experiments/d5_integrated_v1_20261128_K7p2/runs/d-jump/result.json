@@ -1,0 +1,25 @@
+{
+ "scenario": "clk_jump",
+ "summary": {
+  "PASS": 1,
+  "FAIL": 2
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "clk_moving",
+   "status": "FAIL",
+   "detail": "(409, \"{'error': {'code': 'central_goal_gate_not_ready', 'message': 'NOT_ARMED:CENTRAL_BLOCKED:DEPTH_MISSING_OR_STALE; GATE_CONTEXT_INCOMPLETE:arm_id'}}\", 0)"
+  },
+  {
+   "name": "nonzero_output_before_fault",
+   "status": "FAIL",
+   "detail": "{'rows_last_0p5s': 0, 'mission': None}"
+  }
+ ],
+ "results": {}
+}

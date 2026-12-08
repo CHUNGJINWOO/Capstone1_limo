@@ -1,0 +1,18 @@
+diff -ruN a/tests/vnet/scancm_scenario.py b/tests/vnet/scancm_scenario.py
+--- a/tests/vnet/scancm_scenario.py	2026-12-01 01:18:59.858925510 +0900
++++ b/tests/vnet/scancm_scenario.py	2026-12-01 01:44:01.136542739 +0900
+@@ -20,8 +20,13 @@
+     got = {'scan': None, 'grid': []}
+     buf = Buffer()
+     TransformListener(buf, d)
+-    if not d.ready():
++    # 관측만 하므로 승인 가능 상태(d.ready: Watchdog 허가까지 필요, Fleet이 있어야 함)를 기다리지 않는다.
++    # 첫 실행(tf80_scancm_fix_20261201rrr)은 Fleet 없이 d.ready()를 기다려 EDGE_WATCHDOG_NOT_AUTHORIZED로 실패했다(시험 코드 원인).
++    up = d.until(lambda: bool(d.gate) and d.gate.get('map') and d.gate['localization'].get('ok'), 90)
++    d.check('graph_observable_map_and_localization', up, (d.gate or {}).get('block_reasons'))
++    if not up:
+         return
++    d.spin(8.0)
+     d.create_subscription(LaserScan, '/scan', lambda m: got.__setitem__('scan', m), qos_profile_sensor_data)
+     d.create_subscription(OccupancyGrid, '/local_costmap/costmap', got['grid'].append, 5)
+     total = hits = used = 0

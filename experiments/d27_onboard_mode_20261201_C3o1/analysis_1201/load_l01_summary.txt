@@ -1,0 +1,267 @@
+{
+ "sensors": {
+  "n": 147,
+  "cpu_all_mean_max": [
+   3.9,
+   4.5
+  ],
+  "busiest_core_mean": 30.7,
+  "temp_median_max": [
+   56.0,
+   71.0
+  ],
+  "load_max": 1.11,
+  "mem_avail_min_mb": 5528,
+  "throttle_max": 3,
+  "cmd_vel_publishers_max": 0,
+  "rates_mean_min": {
+   "/camera/depth/camera_info": [
+    29.0,
+    28.0
+   ],
+   "/scan": [
+    10.0,
+    9.6
+   ]
+  },
+  "top_proc_cpu%_rssMB": [
+   [
+    52.5,
+    0,
+    "astra_camera_container"
+   ],
+   [
+    1.2,
+    0,
+    "ydlidar_ros2_driver_node"
+   ],
+   [
+    1.0,
+    0,
+    "static_tf_base_to_camera"
+   ],
+   [
+    1.0,
+    0,
+    "static_tf_base_footprint_to_base_link"
+   ],
+   [
+    1.0,
+    0,
+    "ros2"
+   ]
+  ]
+ },
+ "slam": {
+  "n": 148,
+  "cpu_all_mean_max": [
+   4.7,
+   6.6
+  ],
+  "busiest_core_mean": 29.0,
+  "temp_median_max": [
+   59.0,
+   78.0
+  ],
+  "load_max": 1.2,
+  "mem_avail_min_mb": 5424,
+  "throttle_max": 3,
+  "cmd_vel_publishers_max": 0,
+  "rates_mean_min": {
+   "/camera/depth/camera_info": [
+    29.0,
+    28.1
+   ],
+   "/map": [
+    1.0,
+    1.0
+   ],
+   "/odometry/lidar_odom": [
+    10.0,
+    9.6
+   ],
+   "/scan": [
+    10.0,
+    9.6
+   ]
+  },
+  "top_proc_cpu%_rssMB": [
+   [
+    52.1,
+    0,
+    "astra_camera_container"
+   ],
+   [
+    9.3,
+    0,
+    "lidar_scan_matcher_odom_node"
+   ],
+   [
+    1.6,
+    0,
+    "slam_toolbox"
+   ],
+   [
+    1.2,
+    0,
+    "ydlidar_ros2_driver_node"
+   ],
+   [
+    1.2,
+    0,
+    "static_tf_base_to_camera"
+   ]
+  ]
+ },
+ "ekf": {
+  "n": 118,
+  "cpu_all_mean_max": [
+   4.6,
+   5.4
+  ],
+  "busiest_core_mean": 29.6,
+  "temp_median_max": [
+   60.0,
+   78.0
+  ],
+  "load_max": 1.68,
+  "mem_avail_min_mb": 5401,
+  "throttle_max": 3,
+  "cmd_vel_publishers_max": 0,
+  "rates_mean_min": {
+   "/camera/depth/camera_info": [
+    29.0,
+    28.0
+   ],
+   "/map": [
+    1.0,
+    1.0
+   ],
+   "/odometry/f5_improved": [
+    9.8,
+    7.9
+   ],
+   "/odometry/lidar_odom": [
+    10.0,
+    9.0
+   ],
+   "/scan": [
+    10.0,
+    9.6
+   ]
+  },
+  "top_proc_cpu%_rssMB": [
+   [
+    50.8,
+    0,
+    "astra_camera_container"
+   ],
+   [
+    9.1,
+    0,
+    "lidar_scan_matcher_odom_node"
+   ],
+   [
+    1.9,
+    0,
+    "slam_toolbox"
+   ],
+   [
+    1.9,
+    0,
+    "ekf_f5_improved_node"
+   ],
+   [
+    1.2,
+    0,
+    "ydlidar_ros2_driver_node"
+   ]
+  ]
+ },
+ "navdepth": {
+  "n": 238,
+  "cpu_all_mean_max": [
+   8.7,
+   24.9
+  ],
+  "busiest_core_mean": 27.8,
+  "temp_median_max": [
+   65.0,
+   83.0
+  ],
+  "load_max": 1.92,
+  "mem_avail_min_mb": 4983,
+  "throttle_max": 3,
+  "cmd_vel_publishers_max": 0,
+  "rates_mean_min": {
+   "/camera/depth/camera_info": [
+    29.0,
+    28.0
+   ],
+   "/cmd_vel_locked": [
+    50.0,
+    49.0
+   ],
+   "/depth_obstacles/points": [
+    3.1,
+    0
+   ],
+   "/global_costmap/costmap": [
+    0.8,
+    0
+   ],
+   "/local_costmap/costmap": [
+    1.7,
+    1.0
+   ],
+   "/map": [
+    1.0,
+    1.0
+   ],
+   "/odometry/f5_improved": [
+    9.8,
+    7.8
+   ],
+   "/odometry/lidar_odom": [
+    10.0,
+    9.0
+   ],
+   "/scan": [
+    10.0,
+    9.8
+   ],
+   "/stall_detector/status_json": [
+    10.0,
+    9.0
+   ]
+  },
+  "top_proc_cpu%_rssMB": [
+   [
+    52.8,
+    0,
+    "astra_camera_container"
+   ],
+   [
+    20.7,
+    0,
+    "depth_obstacle_filter"
+   ],
+   [
+    8.8,
+    0,
+    "lidar_scan_matcher_odom_node"
+   ],
+   [
+    8.2,
+    0,
+    "stall_detector_node"
+   ],
+   [
+    5.1,
+    0,
+    "controller_server"
+   ]
+  ]
+ }
+}
+[{'event': 'stopping', 'abort': None, 'interrupted': False, 'wall': 1796136090.4079788}, {'event': 'end', 'result': 'COMPLETED', 'abort': None, 'boot_id_same': True, 'temps': {'iwlwifi_1': 54.0, 'acpitz': 62.0, 'x86_pkg_temp': 51.0}, 'throttle': 3}]

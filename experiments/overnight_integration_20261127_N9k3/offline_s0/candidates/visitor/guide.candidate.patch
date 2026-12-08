@@ -1,0 +1,19 @@
+--- candidates/visitor/guide.deployed.py	2026-11-27 03:09:27.787249105 +0900
++++ server/fleet_server/guide.py	2026-11-27 03:09:27.816249058 +0900
+@@ -23,6 +23,7 @@
+ SESSION_RE = re.compile(r'[A-Za-z0-9_-]{16,64}')
+ LINK_MAX_TTL_S = 30 * 24 * 3600
+ CREATE_LIMIT_PER_MIN = 10
++ACTIVE_LIMIT_PER_LINK = 5     # 2026-11-27 수정 후보: 한 링크가 세션을 바꿔 가며 대기열을 끝없이 늘리지 못하게 하는 상한(동시 진행·대기 요청 수)
+ ACTIVE = ('RECEIVED', 'QUEUED', 'ACCEPTED', 'IN_PROGRESS', 'CANCELING')
+ RESERVING = ('ACCEPTED', 'IN_PROGRESS', 'CANCELING')     # a robot with one of these guide requests is reserved (one execution owner)
+ TRANSIENT_CREATE_ERRORS = ('safety_not_ready', 'manual_active', 'robot_not_ready')
+@@ -343,6 +344,8 @@
+                 raise ApiError(409, 'request_active', 'you already have an active guide request')
+             n = self.db.one('SELECT COUNT(*) n FROM guide_requests WHERE link_id=? AND created_at > ?', (visitor.link_id, time.time() - 60))['n']
+             if n >= CREATE_LIMIT_PER_MIN: raise ApiError(429, 'rate_limited', 'too many requests; try again in a minute')
++            waiting = self.db.one('SELECT COUNT(*) n FROM guide_requests WHERE link_id=? AND status IN (%s)' % ','.join('?' * len(ACTIVE)), (visitor.link_id, *ACTIVE))['n']
++            if waiting >= ACTIVE_LIMIT_PER_LINK: raise ApiError(429, 'queue_full', 'the guide queue is full; try again later')
+             now = time.time(); rq = 'gr_' + uuid.uuid4().hex[:12]
+             self.db.x('INSERT INTO guide_requests(request_id,destination_id,link_id,session,status,created_at,updated_at,history_json) VALUES(?,?,?,?,?,?,?,?)',
+                       (rq, did, visitor.link_id, visitor.session, 'RECEIVED', now, now, json.dumps([[round(now, 2), 'RECEIVED', None]])))

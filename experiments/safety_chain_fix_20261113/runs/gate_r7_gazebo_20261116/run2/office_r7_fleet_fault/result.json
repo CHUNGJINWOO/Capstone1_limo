@@ -1,0 +1,119 @@
+{
+ "checks": [
+  {
+   "id": "Z1_gate_normal_with_real_nav2",
+   "verdict": "PASS",
+   "state": "NORMAL",
+   "not_ready": [],
+   "reasons": [],
+   "nav": {
+    "navigate_to_pose": {
+     "verdict": "IDLE_PROVEN_EL",
+     "lifecycle_node": "bt_navigator",
+     "lifecycle_state": "active",
+     "writer_gid": "010fab495292c2df"
+    },
+    "navigate_through_poses": {
+     "verdict": "IDLE_PROVEN_EL",
+     "lifecycle_node": "bt_navigator",
+     "lifecycle_state": "active",
+     "writer_gid": "010fab495292c2df"
+    },
+    "follow_path": {
+     "verdict": "IDLE_PROVEN_EL",
+     "lifecycle_node": "controller_server",
+     "lifecycle_state": "active",
+     "writer_gid": "010fab492b929586"
+    },
+    "spin": {
+     "verdict": "IDLE_PROVEN_EL",
+     "lifecycle_node": "behavior_server",
+     "lifecycle_state": "active",
+     "writer_gid": "010fab4941926fed"
+    },
+    "backup": {
+     "verdict": "IDLE_PROVEN_EL",
+     "lifecycle_node": "behavior_server",
+     "lifecycle_state": "active",
+     "writer_gid": "010fab4941926fed"
+    }
+   }
+  },
+  {
+   "id": "Z2_gate_is_only_cmd_vel_publisher",
+   "verdict": "PASS",
+   "publishers": [
+    "//stall_detector_node"
+   ]
+  },
+  {
+   "id": "Z3_fleet_server_agent_nav2_goal",
+   "verdict": "BLOCKED",
+   "http": 409,
+   "body": "{\"error\": {\"code\": \"safety_not_ready\", \"message\": \"fresh verified safety context and idle Nav2 required\"}}",
+   "mission": null,
+   "agent_reasons": [
+    "NAV2_STATUS_STALE_OR_UNKNOWN"
+   ],
+   "nav2": {
+    "source": "navigate_to_pose/_action/status",
+    "known": true,
+    "publishers": 1,
+    "active_count": 0,
+    "received_status_array": false,
+    "age_s": null,
+    "last_change_age_s": null,
+    "active_goal_uuids": [],
+    "foreign_active_goal_uuids": []
+   },
+   "note": "Fleet path did not produce a Nav2 goal; fallback = one DIRECT_TEST_CLIENT_GOAL (not Fleet-path evidence)"
+  },
+  {
+   "id": "Z4_robot_drives_in_gazebo",
+   "verdict": "PASS",
+   "gt_speed": 0.319,
+   "path": 0.504,
+   "via": "DIRECT_TEST_CLIENT_GOAL"
+  },
+  {
+   "id": "Z5_gate_fault_published",
+   "verdict": "PASS",
+   "latency_s": 0.374,
+   "state": "FAILSAFE_SENSOR_TIMEOUT",
+   "reasons": [
+    "lidar_odom:STAMP_NOT_ADVANCING",
+    "est_odom:STAMP_NOT_ADVANCING"
+   ]
+  },
+  {
+   "id": "Z6_gate_output_zero_held",
+   "verdict": "PASS",
+   "first_zero_s": 0.374,
+   "nonzero_after": 0,
+   "n_out": 401,
+   "note": "Gate publishes on input; absence of output after the first zero counts as held (the driver/bridge keeps the last command: see report)"
+  },
+  {
+   "id": "Z7_gazebo_ground_truth_stop",
+   "verdict": "PASS",
+   "stop_s": 0.52,
+   "travel_after_inject_m": 0.119
+  },
+  {
+   "id": "Z8_no_automatic_resumption",
+   "verdict": "PASS",
+   "moved": 0.0,
+   "gate": "FAULT",
+   "nav2_goals": {
+    "a1cc99722b024b4fbd513f2270544c84": 2
+   },
+   "mission": null
+  }
+ ],
+ "counts": {
+  "PASS": 7,
+  "FAIL": 0,
+  "BLOCKED": 1,
+  "SKIP": 0
+ }
+}

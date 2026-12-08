@@ -1,0 +1,229 @@
+--- /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d15_field_run_20261130_H1m7/candidate/central/central_ingress.py	2026-11-30 01:08:20.327815432 +0900
++++ cand/candidate/central/central_ingress.py	2026-12-01 14:33:15.135915278 +0900
+@@ -1,6 +1,7 @@
+ """토픽 경계에서 센서, 원본 Edge 추정치, TF를 검증해 Central 소비자에게 전달한다."""
+ import argparse
+ from array import array
++import math
+ from collections import Counter
+ from importlib.util import module_from_spec, spec_from_file_location
+ import json
+@@ -15,12 +16,14 @@
+ from rclpy.executors import ExternalShutdownException
+ from rclpy._rclpy_pybind11 import RCLError  # noqa: E402  [V3c]
+ from rclpy.qos import QoSProfile, DurabilityPolicy, qos_profile_sensor_data
++from geometry_msgs.msg import TransformStamped
+ from sensor_msgs.msg import Image, CameraInfo, LaserScan, PointCloud2, PointField
+ from std_msgs.msg import String
+ from tf2_msgs.msg import TFMessage
+ import yaml
+ 
+ from central_core import Fence, normalized, stamp_ns, xyz
++from ekf_adapter_core import OutputGuard
+ 
+ ROOT = Path(__file__).resolve().parent
+ STATIC_QOS = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+@@ -34,8 +37,12 @@
+ 
+ 
+ class Ingress(Node):
+-    def __init__(self, config, mode, scan_core):
++    def __init__(self, config, mode, scan_core, ekf=False):
+         super().__init__('d3_ingress')
++        # [EKF 후보] 켜면 Edge ICP odom은 /d5/icp_odom(EKF 입력)으로만 내고, /odom_nav2·TF는 EKF 출력을 검사해 낸다(TF 발행자는 계속 이 노드 하나).
++        self.ekf = OutputGuard() if ekf else None
++        self.ekf_last_out = None
++        self.ekf_degenerate = False
+         self.config = config
+         self.mode = mode
+         self.central_session = uuid.uuid4().hex
+@@ -67,6 +74,10 @@
+                 continue
+             self.create_subscription(self.types[key], topic, self.callback(key), self.qos(key))
+         self.create_subscription(String, '/d3/central/tf_fault', self.on_tf_fault, STATIC_QOS)
++        if self.ekf is not None:
++            self.icp_pub = self.create_publisher(Odometry, '/d5/icp_odom', QoSProfile(depth=20))
++            self.create_subscription(Odometry, '/d5/ekf/odom', self.on_ekf_odom, QoSProfile(depth=20))
++            self.create_subscription(String, '/d5/ekf/health', self.on_ekf_health, QoSProfile(depth=1))
+         self.create_timer(0.2, self.status, clock=rclpy.clock.Clock(clock_type=rclpy.clock.ClockType.STEADY_TIME))
+ 
+     @staticmethod
+@@ -137,6 +148,10 @@
+             self.first_input_rejections.setdefault('odom', 'ODOM_FRAME')
+             return
+         if self.gated('odom', msg.header):
++            if self.ekf is not None:
++                self.icp_pub.publish(msg)
++                self.stats['icp_to_ekf'] += 1
++                return
+             self.pub['odom'].publish(msg)
+             self.stats['odom_out'] += 1
+ 
+@@ -145,9 +160,44 @@
+             if (transform.header.frame_id, transform.child_frame_id) != ('odom', 'base_footprint'):
+                 self.stats['TF_EDGE_REJECTED'] += 1
+             elif self.gated('tf', transform.header):
++                if self.ekf is not None:
++                    self.stats['tf_edge_held_for_ekf'] += 1
++                    continue
+                 self.pub['tf'].publish(TFMessage(transforms=[transform]))
+                 self.stats['tf_out'] += 1
+ 
++    def on_ekf_health(self, msg):
++        try:
++            value = json.loads(msg.data)
++            self.ekf.health(value['ok'] is True, time.monotonic())
++            self.ekf_degenerate = bool(value.get('degenerate'))
++        except (ValueError, KeyError, TypeError, AttributeError):
++            self.stats['INVALID_EKF_HEALTH'] += 1
++
++    def on_ekf_odom(self, msg):
++        """[EKF 후보] Fence가 열려 있고 입력이 건강할 때만 EKF 출력을 /odom_nav2와 odom→base_footprint TF로 낸다."""
++        if (msg.header.frame_id, msg.child_frame_id) != ('odom', 'base_footprint'):
++            self.stats['EKF_FRAME'] += 1
++            return
++        if self.fence.identity is None or self.fence.block is not None or not self.gated('ekf', msg.header, 'odom'):
++            return
++        p, q = msg.pose.pose.position, msg.pose.pose.orientation
++        yaw = math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
++        reason = self.ekf.check(stamp_ns(msg.header), p.x, p.y, yaw, time.monotonic())
++        if reason:
++            self.stats[reason] += 1
++            if reason == 'EKF_JUMP':
++                self.fence.stop('EKF_JUMP')
++            return
++        transform = TransformStamped(header=msg.header, child_frame_id=msg.child_frame_id)
++        transform.transform.translation.x, transform.transform.translation.y, transform.transform.translation.z = p.x, p.y, p.z
++        transform.transform.rotation = q
++        self.pub['odom'].publish(msg)
++        self.pub['tf'].publish(TFMessage(transforms=[transform]))
++        self.ekf_last_out = self.get_clock().now().nanoseconds
++        self.stats['odom_out'] += 1
++        self.stats['tf_out'] += 1
++
+     def on_static(self, msg):
+         if self.fence.identity is None:
+             self.pending_static = msg
+@@ -219,6 +269,12 @@
+             ages.pop('depth')
+         unavailable = [f'{key.upper()}_MISSING_OR_STALE' for key, age in ages.items()
+                        if age is None or age < -20 or age > self.config['limits_ms'][key]]
++        ekf_status = None
++        if self.ekf is not None:                     # [EKF 후보] 출력이 끊기면 주행 입력이 최신이 아니라고 알린다
++            age = None if self.ekf_last_out is None else (now - self.ekf_last_out) / 1_000_000
++            ekf_status = {'output_age_ms': age, 'health_ok': self.ekf.health_ok, 'degenerate': self.ekf_degenerate}
++            if age is None or age > self.config['limits_ms']['odom']:
++                unavailable.append('EKF_OUTPUT_MISSING_OR_STALE')
+         if self.fence.identity is not None:
+             late = any(ages[k] is not None and ages[k] > self.config['limits_ms'][k] for k in ('scan', 'odom', 'tf'))
+             if late:
+@@ -238,6 +294,7 @@
+             'fence': {'continuity': self.fence.continuity, 'resyncing': self.fence.resync_since is not None,
+                       'hard_blocked': self.fence.hard_blocked(), 'interruptions': dict(self.fence.interruptions)},
+             'motion_allowed': False, 'drive_authority': False,
++            **({} if ekf_status is None else {'ekf': ekf_status}),
+         })))
+         # [V3 구조 정리] 차단은 주행 차단(sensor_input_fresh=false, block_reasons)으로만 전달하고 프로세스를 종료하지 않는다.
+         # 이전에는 여기서 stop_reason을 정해 종료값 3으로 끝냈고, launch 가드가 SLAM·Nav2를 포함한 Central 그래프 전체를 닫았다.
+@@ -258,10 +315,11 @@
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument('--mode', required=True)
+     parser.add_argument('--scan-core', required=True, type=Path)
++    parser.add_argument('--ekf', action='store_true', help='[EKF 후보] /odom_nav2·TF를 EKF 출력에서 낸다')
+     args, ros_args = parser.parse_known_args()
+     cfg = yaml.safe_load((ROOT / 'central_remaps.yaml').read_text())
+     rclpy.init(args=ros_args)
+-    node = Ingress(cfg, args.mode, normalizer(args.scan_core))
++    node = Ingress(cfg, args.mode, normalizer(args.scan_core), ekf=args.ekf)
+     code = 0
+     try:
+         # [D3-R-01 수정] rclpy.spin(node) 대신 짧은 spin_once 루프를 쓴다.
+--- /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d15_field_run_20261130_H1m7/candidate/central/central_replay.launch.py	2026-11-29 23:32:40.008524500 +0900
++++ cand/candidate/central/central_replay.launch.py	2026-12-01 14:34:07.109568534 +0900
+@@ -90,6 +90,8 @@
+                'obstacle_scan': cfg['outputs']['scan_raw'], 'planner_only': planner,
+                'frontier_preview': frontier, 'fixed2_observer': memory, 'ldc1_decoder': bool(decoder),
+                'bag_feeder': bool(bag), 'depth_required': depth, 'motion_egress': False}
++    if get('ekf') == 'true':
++        summary.update(odom_to_base_footprint='Central EKF → d3_ingress', ekf_inputs=get('ekf_inputs'))
+     if get('plan_only') == 'true':
+         print(json.dumps(summary, ensure_ascii=False), flush=True)
+         return []
+@@ -116,14 +118,25 @@
+         with path.open('x') as handle:
+             yaml.safe_dump(values, handle)
+     clock = {'use_sim_time': sim}
++    # [EKF 후보] ekf:=false(기본)면 이전과 같다. true면 ingress가 EKF 출력으로 /odom_nav2·TF를 내고, 어댑터·ekf_node를 띄운다.
++    ekf, ekf_inputs = get('ekf'), get('ekf_inputs')
++    if ekf not in ('true', 'false') or ekf_inputs not in ('full', 'icp'):
++        raise ValueError('ekf는 true/false, ekf_inputs는 full/icp')
++    ekf = ekf == 'true'
+     ingress = ExecuteProcess(cmd=[sys.executable, '-s', '-B', str(HERE / 'central_ingress.py'),
+-                                  '--mode', mode, '--scan-core', str(normalizer), '--ros-args',
++                                  '--mode', mode, '--scan-core', str(normalizer), *(['--ekf'] if ekf else []), '--ros-args',
+                                   '-p', f'use_sim_time:={str(sim).lower()}',
+                                   '-p', f'enable_depth:={str(depth).lower()}'], output='screen')
+     audit = Path(get('tf_audit_executable')).resolve(strict=True)
+     if not audit.is_file() or not os.access(audit, os.X_OK):
+         raise ValueError('D3 tf_audit 실행 파일을 명시해야 합니다')
+     actions = [ingress, ExecuteProcess(cmd=[str(audit), '--ros-args', '-p', f'map_owner:={owner}'])]
++    if ekf:
++        actions.append(ExecuteProcess(cmd=[sys.executable, '-s', '-B', str(HERE / 'ekf_input_adapter.py'), '--inputs', ekf_inputs,
++                                           '--ros-args', '-p', f'use_sim_time:={str(sim).lower()}'], output='screen'))
++        actions.append(Node(package='robot_localization', executable='ekf_node', name='ekf_filter_node',
++                            parameters=[str(HERE / f'ekf_{ekf_inputs}.yaml'), clock],
++                            remappings=[('odometry/filtered', '/d5/ekf/odom')], output='screen'))
+ 
+     if depth:
+         # 별도 참가자가 실패하면 기존 OnProcessExit 가드가 Central 그래프를 닫는다.
+@@ -210,7 +223,7 @@
+ 
+ 
+ def generate_launch_description():
+-    defaults = {'guard_policy': 'graph', 'amcl_params': '', 'mode': 'offline_replay', 'plan_only': 'false', 'planner': 'false', 'frontier': 'false',
++    defaults = {'ekf': 'false', 'ekf_inputs': 'full', 'guard_policy': 'graph', 'amcl_params': '', 'mode': 'offline_replay', 'plan_only': 'false', 'planner': 'false', 'frontier': 'false',
+                 'fixed2': 'false', 'depth': 'false', 'map_yaml': '', 'run_dir': '', 'scan_core': '', 'capstone_config': '',
+                 'fixed2_source': '', 'fixed2_variant': 'orig', 'depth_filter_source': '', 'depth_filter_pythonpath': '', 'decoder_executable': '', 'tf_audit_executable': '', 'replay_bag': '', 'replay_stream': 'mapping'}
+     args = [DeclareLaunchArgument(name, default_value=value) for name, value in defaults.items()]
+--- /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d15_field_run_20261130_H1m7/candidate/launch/d5_central.launch.py	2026-11-30 22:42:45.514275103 +0900
++++ cand/candidate/launch/d5_central.launch.py	2026-12-01 14:33:15.136915289 +0900
+@@ -201,7 +201,7 @@
+     d3_args = {'guard_policy': 'none', 'mode': mode, 'planner': 'external', 'frontier': 'false', 'scan_core': get('scan_core'),
+                'capstone_config': str(config), 'tf_audit_executable': get('tf_audit_executable'), 'run_dir': str(run_dir),
+                'depth': get('depth'), 'decoder_executable': get('decoder_executable'), 'map_yaml': get('map_yaml'),
+-               'amcl_params': get('amcl_params')}
++               'amcl_params': get('amcl_params'), 'ekf': get('ekf'), 'ekf_inputs': get('ekf_inputs')}
+     actions = [IncludeLaunchDescription(PythonLaunchDescriptionSource(str(CAND / 'central/central_replay.launch.py')),
+                                         launch_arguments=d3_args.items())]
+     if get('plan_only') == 'true':
+@@ -227,6 +227,8 @@
+     for k, v in gate_params.items():
+         if v != '':
+             gate_cmd += ['-p', f'{k}:={v}']
++    if get('ekf') == 'true':                     # [EKF 후보] 게이트의 정지 확인은 이전과 같이 원 LiDAR ICP를 본다(EKF 출력이 아님)
++        gate_cmd += ['-r', '/odom_nav2:=/d5/icp_odom']
+     gate = ExecuteProcess(cmd=gate_cmd, output='screen')
+     actions += [local, gate] + bridge
+     # [Depth] Central 점군(/camera/depth/points)에서 바닥을 뺀 장애물 점을 낸다(기존 limo_depth_obstacles 필터 재사용).
+@@ -317,7 +319,7 @@
+                 'frontier': 'stock', 'frontier_executable': '', 'frontier_sha256': '',
+                 'rpp_collision_check': '', 'p1_real_field': 'false',
+                 'checkpoint': 'false', 'checkpoint_period_s': '30', 'checkpoint_dir': '', 'clock_reprove_hold_s': '0',
+-                'stationary_odom_topic': '/odom_nav2',
++                'stationary_odom_topic': '/odom_nav2', 'ekf': 'false', 'ekf_inputs': 'full',
+                 'depth_obstacles': 'false', 'depth_obstacles_hz': '5.0', 'depth_obstacles_timeout_s': '0.38'}
+     return LaunchDescription([DeclareLaunchArgument(k, default_value=v) for k, v in defaults.items()]
+                              + [OpaqueFunction(function=setup)])
+--- /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d15_field_run_20261130_H1m7/candidate/launch/lifecycle_policy.py	2026-11-29 23:32:21.478848171 +0900
++++ cand/candidate/launch/lifecycle_policy.py	2026-12-01 14:33:15.136915289 +0900
+@@ -21,8 +21,8 @@
+ DRIVE_EXECUTABLES = ('controller_server', 'planner_server', 'smoother_server', 'behavior_server', 'bt_navigator',
+                      'waypoint_follower', 'velocity_smoother', 'explore')
+ DRIVE_SCRIPTS = ('goal_gate_node.py', 'watchdog_bridge.py')
+-PREREQ_EXECUTABLES = ('async_slam_toolbox_node', 'sync_slam_toolbox_node', 'amcl', 'map_server', 'tf_audit')
+-PREREQ_SCRIPTS = ('central_ingress.py', 'central_local.py')
++PREREQ_EXECUTABLES = ('async_slam_toolbox_node', 'sync_slam_toolbox_node', 'amcl', 'map_server', 'tf_audit', 'ekf_node')
++PREREQ_SCRIPTS = ('central_ingress.py', 'central_local.py', 'ekf_input_adapter.py')
+ DRIVE_LIFECYCLE = 'lifecycle_manager_navigation'
+ PREREQ_LIFECYCLE = 'd3_lifecycle'
+ 

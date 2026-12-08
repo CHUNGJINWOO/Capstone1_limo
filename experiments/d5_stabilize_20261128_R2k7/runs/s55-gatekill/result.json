@@ -1,0 +1,61 @@
+{
+ "scenario": "gatekill",
+ "summary": {
+  "PASS": 8,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': None}"
+  },
+  {
+   "name": "goal_active",
+   "status": "PASS",
+   "detail": "[('VALIDATING', ''), ('ACTIVE', '')]"
+  },
+  {
+   "name": "edge_drives_with_goal",
+   "status": "PASS",
+   "detail": "nonzero=11"
+  },
+  {
+   "name": "gate_process_found_once",
+   "status": "PASS",
+   "detail": "[547766]"
+  },
+  {
+   "name": "gate_kill_commands_stop",
+   "status": "PASS",
+   "detail": "last_nonzero_after_kill_ms=21 count=2"
+  },
+  {
+   "name": "gate_kill_no_motion_later",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "central_graph_closed",
+   "status": "PASS",
+   "detail": "True"
+  }
+ ],
+ "results": {
+  "ab0365b31829": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ]
+  ]
+ }
+}

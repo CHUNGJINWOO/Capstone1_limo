@@ -1,0 +1,11 @@
+--- candidates/visitor/visitor.deployed.js	2026-11-27 03:09:27.817249056 +0900
++++ server/fleet_server/static/visitor.js	2026-11-27 03:09:27.817249056 +0900
+@@ -96,7 +96,7 @@
+       state.request = r.request_id; store(K_REQUEST, r.request_id); renderRequest(r); err(''); if (!r.terminal) poll();
+     } catch (ex) {
+       if (ex.status === 401) return linkProblem(ex.message);
+-      err(ex.code === 'request_active' ? '이미 진행 중인 안내 요청이 있습니다.' : ex.code === 'rate_limited' ? '요청이 많습니다. 잠시 후 다시 시도해 주세요.' : '요청을 보내지 못했습니다.');
++      err(ex.code === 'request_active' ? '이미 진행 중인 안내 요청이 있습니다.' : ex.code === 'rate_limited' || ex.code === 'queue_full' ? '요청이 많습니다. 잠시 후 다시 시도해 주세요.' : '요청을 보내지 못했습니다.');
+       b.disabled = false;
+     }
+   });

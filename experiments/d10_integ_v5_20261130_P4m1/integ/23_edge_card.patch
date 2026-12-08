@@ -1,0 +1,79 @@
+--- a/candidate/fleet_control/server/fleet_server/static/edge_panel.js
++++ b/candidate/fleet_control/server/fleet_server/static/edge_panel.js
+@@ -21,9 +21,24 @@
+   const reasonText = r => { const s = String(r || ''); if (REASON[s]) return REASON[s];
+     if (s.startsWith('EDGE_')) return 'Edge 정지: ' + s.slice(5); if (s.startsWith('OPEN_REJECTED:')) return 'Edge가 세션 거부: ' + s.slice(14); return s || '-'; };
+ 
+-  /** state.edge → 표시 모델. level: ok | warn | bad | none */
+-  function view(state) {
++  const LINK = { STALE: ['Edge 상태 오래됨', 'bad'], OFFLINE: ['Edge 연결 끊김', 'bad'], UNRECEIVED: ['Edge 보고 없음', 'warn'], UNKNOWN: ['Edge 상태 확인 불가', 'warn'] };
++  /** 분산 구성(state.distributed.edge). 신선도는 서버 판정(robot.distributed.edge)만 쓴다. 연결 보고는 안전·주행 허가의 근거가 아니므로 'ok'로 보이지 않는다. */
++  function distributedView(state, d) {
++    if (d.edge !== 'ONLINE') {
++      const status = LINK[d.edge] ? d.edge : 'UNKNOWN';
++      return { level: LINK[status][1], title: LINK[status][0], lines: [`서버 판정: ${status}`], next: '지난 Edge 값을 판단 근거로 쓰지 마세요.' };
++    }
++    const e = (state && state.distributed && state.distributed.edge) || {};
++    const stops = Array.isArray(e.block_reasons) ? e.block_reasons.map(String) : [];
++    return { level: stops.length ? 'warn' : 'none', title: stops.length ? 'Edge 정지 사유 보고' : 'Edge 연결 보고 수신', next: '연결 보고는 안전 정상이나 주행 허가가 아닙니다.',
++      lines: ['서버 판정: ONLINE(Agent 보고가 새로움)', `Edge 안전 게이트 보고: ${d.safety_gate || '미확인'}`, `Watchdog 보고: ${d.watchdog || '미확인'}`,
++        `Edge 정지 사유: ${stops.join(', ') || '보고 없음'}`, `부팅 ${e.boot_id ?? '-'} · 세대 ${e.epoch ?? '-'}`] };
++  }
++
++  /** state.edge(단독 Adapter 구성) 또는 분산 구성의 보고 → 표시 모델. level: ok | warn | bad | none */
++  function view(state, distributed) {
+     const e = (state && typeof state.edge === 'object' && state.edge) || null;
++    if ((!e || e.status === 'NOT_CONFIGURED') && distributed) return distributedView(state, distributed);
+     if (!e || e.status === 'NOT_CONFIGURED') return { level: 'none', title: '분산 Edge 미구성', lines: ['이 로봇은 Central/Edge 분산 구성이 아닙니다.'], next: '' };
+     if (e.status === 'STALE') return { level: 'bad', title: 'Edge 상태 오래됨', lines: [`마지막 보고 ${e.age_s ?? '?'} s 전 — Central Adapter 정지 또는 Agent 단절`], next: '상태를 판단 근거로 쓰지 마세요.' };
+     const lines = [
+@@ -45,7 +60,9 @@
+   function mount(host, opts) {
+     const render = () => {
+       const r = opts.getRobot ? opts.getRobot() : null;
+-      const v = view(r && r.state);
++      const v = opts.isConnected && !opts.isConnected()
++        ? { level: 'warn', title: '서버 연결 없음 · Edge 상태 확인 불가', lines: ['지난 값은 표시하지 않습니다.'], next: '' }
++        : view(r && r.state, r && r.distributed);
+       host.dataset.level = v.level;
+       host.innerHTML = `<h2>분산 Edge 링크</h2><p class="muted small">읽기 전용 · 승인/Reset 버튼 없음(서버 경유 계약 제안 중)</p>`
+         + `<p><strong data-edge-title>${esc(v.title)}</strong></p><ul>${v.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`
+--- a/candidate/fleet_control/server/fleet_server/static/app.js
++++ b/candidate/fleet_control/server/fleet_server/static/app.js
+@@ -1491,7 +1491,7 @@
+   });
+   // 2026-11-26 분산 Edge 링크 카드(읽기 전용, state.edge 표시만). 스크립트가 없으면 아무것도 하지 않는다.
+   if (window.EdgePanel) { const edgeHost = document.createElement('section'); edgeHost.className = 'card'; edgeHost.id = 'edgeLinkCard';
+-    gateResetHost.after(edgeHost); window.EdgePanel.mount(edgeHost, { getRobot: () => data?.robots?.find(r => r.robot_id === (selectedRobotId || $('mrobot').value)) || null }); }
++    gateResetHost.after(edgeHost); window.EdgePanel.mount(edgeHost, { isConnected: () => !serverDisconnected(), getRobot: () => data?.robots?.find(r => r.robot_id === (selectedRobotId || $('mrobot').value)) || null }); }
+   // D5 분산 운영 카드: arm·맵핑·저장·위치 확정. 서버 distributed-op API만 부른다.
+   if (window.DistributedOpsPanel) {
+     const opsHost = document.createElement('section'); opsHost.className = 'card'; opsHost.id = 'distributedOpsCard';
+--- /dev/null
++++ b/webtests/test_d10_edge_card.cjs
+@@ -0,0 +1,25 @@
++'use strict';
++/* 분산 구성의 'Edge 링크' 카드(node, DOM·네트워크 없음). 사용: node webtests/test_d10_edge_card.cjs <static 폴더> */
++const assert = require('node:assert/strict');
++const path = require('node:path');
++const E = require(path.join(path.resolve(process.argv[2]), 'edge_panel.js'));
++const state = (edge) => ({ distributed: { edge: Object.assign({ connected: true, boot_id: '7', epoch: 1, block_reasons: [] }, edge) } });
++const server = (edge) => ({ edge, safety_gate: 'NOT_CONNECTED', watchdog: 'NOT_CONNECTED' });
++let n = 0;
++const check = (v, level, words) => { n += 1; assert.equal(v.level, level, v.title); for (const w of words) assert.ok(JSON.stringify(v).includes(w), `${w}: ${JSON.stringify(v)}`); };
++
++check(E.view(state(), server('ONLINE')), 'none', ['Edge 연결 보고 수신', 'NOT_CONNECTED', '주행 허가가 아닙니다']);
++check(E.view(state({ block_reasons: ['EDGE_TIMEOUT'] }), server('ONLINE')), 'warn', ['EDGE_TIMEOUT']);
++for (const [status, level] of [['STALE', 'bad'], ['OFFLINE', 'bad'], ['UNRECEIVED', 'warn'], ['UNKNOWN', 'warn'], ['??', 'warn'], [undefined, 'warn']]) {
++  const v = E.view(state({ boot_id: 'old-boot' }), server(status));
++  check(v, level, ['서버 판정']);
++  assert.ok(!JSON.stringify(v).includes('old-boot'), 'old values shown for ' + status);
++}
++// 서버 판정이 없으면(단일 구성) 기존 표시를 바꾸지 않는다. state.edge가 있으면 그 표시가 우선이다.
++check(E.view(state(), null), 'none', ['분산 Edge 미구성']);
++check(E.view({ edge: { status: 'ACTIVE', edge_state: 'ARMED' } }, server('STALE')), 'ok', ['Edge 링크 정상']);
++// 서버와 끊기면 지난 ONLINE을 보이지 않는다.
++const host = { dataset: {}, innerHTML: '' };
++clearInterval(E.mount(host, { isConnected: () => false, getRobot: () => ({ state: state(), distributed: server('ONLINE') }) }));
++n += 1; assert.ok(host.innerHTML.includes('확인 불가') && !host.innerHTML.includes('연결 보고 수신'), host.innerHTML);
++console.log(`Ran ${n}, failed 0`);

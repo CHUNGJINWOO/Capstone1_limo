@@ -1,0 +1,171 @@
+--- a/candidate/clock_sync/sync_monitor.py
++++ b/candidate/clock_sync/sync_monitor.py
+@@ -185,6 +185,7 @@
+         self.pending_probes: Dict[int, Tuple[int, int, int]] = {}  # seq -> (t1_mono, t1_wall, nonce)
+         self.next_probe_seq = 1
+         self.last_bounds = (None, None, 0)       # [R4m6] 최근 계산한 오프셋 구간(기록용)
++        self.anomaly_count, self.last_anomaly = 0, None   # [T-A] 표본에서 본 동기 이상(출력 전용, 아래 _note_anomaly)
+         self.status_seq = 0
+         self.counts: Dict[str, int] = {}
+ 
+@@ -202,6 +203,50 @@
+         self.edge_chrony_error = None
+         self.edge_ref_id_initial = None
+         self.pending_probes.clear()
++        self.anomaly_count, self.last_anomaly = 0, None
++
++    def _chrony_bound(self, c: HostClockSample, e: HostClockSample, drift_ns: int) -> int:
++        """Bound B: chrony 추정 + 미적용 slew 잔차(system_time) 기반 상대 오차 상한 [ns]."""
++        if self.cfg.edge_syncs_to_central:
++            # Central이 Edge에 제공하는 시계는 (Central_wall + c.system_time_ns).
++            # Edge 시계는 (Central_chronyd_true - e.system_time_ns)이므로 상대 편차는 (c.system_time_ns - e.system_time_ns).
++            chrony_rel_est = c.tracking.system_time_ns - e.tracking.system_time_ns
++            inc_delay = max(0, e.tracking.root_delay_ns - c.tracking.root_delay_ns)
++            inc_disp = max(0, e.tracking.root_dispersion_ns - c.tracking.root_dispersion_ns)
++            return abs(chrony_rel_est) + inc_disp + ((inc_delay + 1) // 2) + drift_ns
++        return e.tracking.error_bound_ns + c.tracking.error_bound_ns + drift_ns
++
++    def sample_anomaly(self) -> Optional[str]:
++        """[T-A] 만료 판정과 무관하게, 지금 가진 표본 자체가 동기 이상을 말하는가. 출력 전용이며 이 감시기의 판정·래치는 바꾸지 않는다.
++
++        왜 필요한가: evaluate()는 상태·프로브 만료를 먼저 돌려주므로, 만료 중에 생겼다 사라진 이상은 판정 사유로 드러나지 않는다.
++        기준 시각 노후는 표본 자신의 wall 시각으로, chrony 상한은 표본 나이에 따른 drift 항 없이 본다(만료 자체를 이상으로 세지 않게).
++        """
++        c, e = self.central_sample, self.edge_sample
++        for name, s in (('CENTRAL', c), ('EDGE', e)):
++            if s is None:
++                continue
++            if s.tracking.sync_mode == SyncMode.UNSYNCED:
++                return f'{name}_CLOCK_UNSYNCED'
++            if (s.wall_ns / 1e9) - s.tracking.ref_time_epoch_s > self.cfg.max_chrony_ref_age_s:
++                return f'{name}_REF_TIME_STALE'
++            if s.tracking.sync_mode == SyncMode.INTERNAL_RELATIVE and not self.cfg.allow_internal_relative:
++                return 'EXTERNAL_UTC_REQUIRED'
++        if e is not None and self.expected_ref_id is not None:
++            if e.tracking.reference_id != self.expected_ref_id:
++                return 'EDGE_UNEXPECTED_REF_SOURCE'
++            if self.cfg.central_ip and e.tracking.reference_name and e.tracking.reference_name != self.cfg.central_ip:
++                return 'EDGE_UNEXPECTED_REF_IP'
++        if c is not None and e is not None and self._chrony_bound(c, e, 0) > self.cfg.clock_limit_ns:
++            return 'CHRONY_BOUND_EXCEEDS_LIMIT'
++        return None
++
++    def _note_anomaly(self) -> None:
++        """표본을 받을 때마다 센다. 평가 주기 사이에 몰려 온 표본(재연결 backlog)의 이상도 놓치지 않는다."""
++        why = self.sample_anomaly()
++        if why is not None:
++            self.anomaly_count += 1
++            self.last_anomaly = why
+ 
+     def _latch(self, reason: str) -> str:
+         if self.latched_fault is None:
+@@ -274,6 +319,7 @@
+                                seq, wall_ns, mono_ns, boottime_ns, tr, now_mono_ns)
+         jump = self._check_clock_continuity(prev, curr, 'CENTRAL')
+         self.central_sample = curr
++        self._note_anomaly()
+         if self.central_ref_id_initial is None and tr.sync_mode != SyncMode.UNSYNCED:
+             self.central_ref_id_initial = tr.reference_id
+         elif (self.central_ref_id_initial is not None and tr.sync_mode != SyncMode.UNSYNCED
+@@ -302,6 +348,7 @@
+                                seq, wall_ns, mono_ns, boottime_ns, tr, now_mono_ns)
+         jump = self._check_clock_continuity(prev, curr, 'EDGE')
+         self.edge_sample = curr
++        self._note_anomaly()
+         if self.edge_ref_id_initial is None and tr.sync_mode != SyncMode.UNSYNCED:
+             self.edge_ref_id_initial = tr.reference_id
+         elif (self.edge_ref_id_initial is not None and tr.sync_mode != SyncMode.UNSYNCED
+@@ -449,16 +496,8 @@
+             return SyncDecision(False, probe_fault, effective_mode, None, None, None, p.rtt_ns, probe_drift_ns,
+                                 self.latched_fault, e.boot_id, e.session_id)
+ 
+-        # Bound B: chrony 추정 + 미적용 slew 잔차(system_time) 기반 상대 오차 상한
+-        if self.cfg.edge_syncs_to_central:
+-            # Central이 Edge에 제공하는 시계는 (Central_wall + c.system_time_ns).
+-            # Edge 시계는 (Central_chronyd_true - e.system_time_ns)이므로 상대 편차는 (c.system_time_ns - e.system_time_ns).
+-            chrony_rel_est = c.tracking.system_time_ns - e.tracking.system_time_ns
+-            inc_delay = max(0, e.tracking.root_delay_ns - c.tracking.root_delay_ns)
+-            inc_disp = max(0, e.tracking.root_dispersion_ns - c.tracking.root_dispersion_ns)
+-            chrony_worst_err = abs(chrony_rel_est) + inc_disp + ((inc_delay + 1) // 2) + health_drift_ns
+-        else:
+-            chrony_worst_err = e.tracking.error_bound_ns + c.tracking.error_bound_ns + health_drift_ns
++        # Bound B: chrony 추정 + 미적용 slew 잔차(system_time) 기반 상대 오차 상한(식은 _chrony_bound)
++        chrony_worst_err = self._chrony_bound(c, e, health_drift_ns)
+ 
+         worst_err = max(probe_worst_err, chrony_worst_err)
+         # StagingGuard(abs(offset) + uncertainty <= limit)와 DataFreshnessEvaluator가 동일 상한을 보도록 정합
+@@ -489,6 +528,8 @@
+             'worst_abs_error_ns': dec.worst_abs_error_ns,
+             'latched_fault': dec.latched_fault,
+             'chrony_worst_ns': dec.chrony_worst_ns,      # [T-A] 같은 평가의 chrony 상한(출력 전용)
++            'anomaly_count': self.anomaly_count,         # [T-A] 표본에서 본 동기 이상 누적(출력 전용)
++            'anomaly': self.last_anomaly,
+         }
+ 
+ 
+--- a/candidate/clock_sync/clock_reprove.py
++++ b/candidate/clock_sync/clock_reprove.py
+@@ -20,7 +20,8 @@
+ PREFIX = 'CLOCK_REPROVING:'          # 닫혀 있는 동안 '정상으로 돌아왔지만 아직 시간이 차지 않음'을 알리는 사유 머리말
+ # 승인값(2026-11-30): 연속 정상 10 s. 이보다 짧게 쓰면 실차 프로파일에서 시작을 거부한다(호출자 책임).
+ APPROVED_HOLD_S = 10.0
+-# 'Edge 상태 보고만 끊기고 프로브 응답은 온다'가 이 시간 넘게 이어지면 통신 공백이 아니라 LIMO 쪽 보고·chrony 이상으로 본다.
++# 'Edge 상태 보고만 끊기고 프로브 응답은 온다'가 마지막 정상 상태 이후 합해서 이 시간에 이르면 통신 공백이 아니라 LIMO 쪽
++# 보고·chrony 이상으로 본다. 감시기의 보고 만료(2 s) 뒤부터 세므로 실제 허용되는 보고 공백은 마지막 보고부터 약 4 s다.
+ HEALTH_ONLY_LIMIT_NS = 2_000_000_000
+ # 프로브 응답의 나이가 이보다 작으면 '링크는 살아 있다'로 본다(프로브 주기 0.5 s의 두 배).
+ PROBE_ALIVE_NS = 1_000_000_000
+@@ -82,12 +83,15 @@
+         self.need = max(1, math.ceil(hold_s / PROBE_PERIOD_S))
+         self.interrupted: Optional[str] = None       # 닫힌 첫 사유(None = 닫혀 있지 않음)
+         self.cuts = 0                                # 열린 상태에서 닫힌 횟수(관측용, 상한 없음: 열 때마다 사람이 다시 승인한다)
+-        self._health_only_since: Optional[int] = None
++        self._health_only_ns = 0                     # 마지막 정상 이후 '프로브 생존 + Edge 보고 만료' 누적
++        self._health_prev: Optional[int] = None
++        self._anomaly_base: Optional[int] = None     # 마지막 정상 상태에서 본 동기 이상 누적값
+         self._restart_count()
+ 
+     def reset(self) -> None:
+         super().reset()
+-        self.interrupted, self.cuts, self._health_only_since = None, 0, None
++        self.interrupted, self.cuts, self._anomaly_base = None, 0, None
++        self._health_only_ns, self._health_prev = 0, None
+         self._restart_count()
+ 
+     def _restart_count(self) -> None:
+@@ -101,8 +105,15 @@
+         super().on_monitor_status(status, rx_mono_ns)
+         if self.latched_reason is not None or self.last_seq == before:
+             return                                    # 이미 래치됐거나 옛 상태를 다시 읽음
++        anomalies = status.get('anomaly_count')
++        if self.had_ok and self._anomaly_base is not None and type(anomalies) is int and anomalies > self._anomaly_base:
++            # 한 번 정상이 된 뒤 표본에서 동기 이상을 봤다. 만료에 가려졌거나 이미 사라졌어도 '실제 이상'이므로 영구 래치.
++            self.latched_reason = 'SYNC_ANOMALY:%s' % status.get('anomaly')
++            return
+         if status.get('ok'):
+-            self._health_only_since = None
++            if type(anomalies) is int:
++                self._anomaly_base = anomalies
++            self._health_only_ns, self._health_prev = 0, None
+             probe = status.get('probe_seq')
+             if self.interrupted is not None and type(probe) is int and probe != self._probe_seq:
+                 if self._probe_seq is None:
+@@ -115,13 +126,14 @@
+         reason = str(status.get('reason') or 'SYNC_MONITOR_REPORTED_FAIL')
+         age = status.get('probe_age_ns')
+         if reason == 'EDGE_HEALTH_EXPIRED' and (type(age) is not int or age < PROBE_ALIVE_NS):
+-            if self._health_only_since is None:
+-                self._health_only_since = rx_mono_ns
+-            elif rx_mono_ns - self._health_only_since >= HEALTH_ONLY_LIMIT_NS:
++            if self._health_prev is not None:
++                self._health_only_ns += rx_mono_ns - self._health_prev
++            self._health_prev = rx_mono_ns
++            if self._health_only_ns >= HEALTH_ONLY_LIMIT_NS:
+                 self.latched_reason = 'EDGE_HEALTH_LOST_WITH_LIVE_PROBE'
+                 return
+         else:
+-            self._health_only_since = None
++            self._health_prev = None                  # 누적값은 정상 상태에서만 0으로(프로브가 끊겼다 이어져도 계속 센다)
+         if self.interrupted is None:
+             self.interrupted = reason
+             self.cuts += 1

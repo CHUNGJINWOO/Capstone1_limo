@@ -1,0 +1,153 @@
+{
+ "scenario": "nav",
+ "summary": {
+  "PASS": 18,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "watchdog_authorized_before_scenario",
+   "status": "PASS",
+   "detail": "{'output_topic': '/cmd_vel_raw', 'output_gid': 'e3c8cce79c2d6da82d04ff16000011030000000000000000', 'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'ready_to_submit': True, 'shutting_down': False, 'boot_id': '677155be23ee43aa8e679986e54c892c', 'trips': 0, 'heartbeat_age_s': 0.036, 'gate_status_age_s': 0.036, 'control_loop_age_s': 0.088, 'agent_boot_id': 'a4c2852556c44997ae458263bfbb4b80:ba531972c62a', 'nav_active': None, 'nav_status_publishers': 1, 'nav_status_gid': 'f50903c221855c64b35e4c45000014030000000000000000', 'nav_status_received': False, 'status_resubscriptions': 1"
+  },
+  {
+   "name": "saved_map_loaded",
+   "status": "PASS",
+   "detail": "{'map_id': 'd5gz-map', 'map_version': 'rd332cc7e8bb7510a', 'live': False, 'content_hash': '322c21b9e4304c58'}"
+  },
+  {
+   "name": "saved_map_unknown_preserved",
+   "status": "PASS",
+   "detail": "{'unknown': 44195, 'free': 22749, 'occupied': 1396}"
+  },
+  {
+   "name": "localization_unconfirmed_before_initial_pose",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'NO_MAP_TF', 'age_s': 1000000000.0, 'pose': None}"
+  },
+  {
+   "name": "goal_rejected_without_localization",
+   "status": "PASS",
+   "detail": "('REJECTED', 'LOCALIZATION_INVALID:NO_MAP_TF')"
+  },
+  {
+   "name": "initial_pose_gives_unconfirmed_state",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'UNCONFIRMED', 'age_s': 0.030000000000000002, 'pose': [-0.0037, -0.0092, -0.0018]}"
+  },
+  {
+   "name": "localization_confirmed",
+   "status": "PASS",
+   "detail": "{'ok': True, 'reason': 'OK', 'age_s': 0.03, 'pose': [-0.0037, -0.0092, -0.0018]}"
+  },
+  {
+   "name": "stage1_stationary_localization_ok",
+   "status": "PASS",
+   "detail": "{'ok': True, 'reason': 'OK', 'age_s': 0.03, 'pose': [-0.0037, -0.0092, -0.0018]}"
+  },
+  {
+   "name": "stage1_stationary_error_within_xy_tolerance",
+   "status": "PASS",
+   "detail": "{'xy_m': 0.01, 'yaw_deg': -0.1, 'est': [-0.004, -0.009, -0.002], 'ref': [0.0, 0.0, 0.0]}"
+  },
+  {
+   "name": "stage1_no_motion",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "stage2_ahead_goal_succeeded",
+   "status": "PASS",
+   "detail": "{'dist': 0.6, 'outcome': ('SUCCEEDED', ''), 'gt_travel_m': 0.48, 'error_after': {'xy_m': 0.017, 'yaw_deg': 0.1, 'est': [0.489, -0.022, 0.034], 'ref': [0.484, -0.006, 0.032]}, 'latches': ['STALL_PENDING:None']}"
+  },
+  {
+   "name": "stage2_ahead_error_within_xy_tolerance",
+   "status": "PASS",
+   "detail": "{'xy_m': 0.017, 'yaw_deg': 0.1, 'est': [0.489, -0.022, 0.034], 'ref': [0.484, -0.006, 0.032]}"
+  },
+  {
+   "name": "stage2_behind_goal_succeeded",
+   "status": "PASS",
+   "detail": "{'target': (0.0, 0.0), 'outcome': ('SUCCEEDED', ''), 'gt_travel_m': 0.96, 'seconds': 22.6, 'error_after': {'xy_m': 0.049, 'yaw_deg': 0.8, 'est': [-0.007, 0.117, -2.442], 'ref': [0.007, 0.164, -2.456]}, 'localization': {'ok': True, 'reason': 'OK', 'age_s': 0.03, 'pose': [-0.0075, 0.1165, -2.442]}, 'latches': ['STALL_PENDING:None'], 'invalidation': None}"
+  },
+  {
+   "name": "stage2_behind_goal_localization_error_within_xy_tolerance",
+   "status": "PASS",
+   "detail": "{'xy_m': 0.049, 'yaw_deg': 0.8, 'est': [-0.007, 0.117, -2.442], 'ref': [0.007, 0.164, -2.456]}"
+  },
+  {
+   "name": "stage3_robot_was_moving_at_cancel",
+   "status": "PASS",
+   "detail": "(('VALIDATING', ''), 0.052)"
+  },
+  {
+   "name": "stage3_cancel_confirmed",
+   "status": "PASS",
+   "detail": "('CANCELED', 'USER_CANCEL')"
+  },
+  {
+   "name": "stage3_command_zero_within_600ms",
+   "status": "PASS",
+   "detail": "23 ms"
+  },
+  {
+   "name": "stage3_gt_stationary_after_1s",
+   "status": "PASS",
+   "detail": "0.0"
+  }
+ ],
+ "results": {
+  "056606fc7b7d": [
+   [
+    "REJECTED",
+    "LOCALIZATION_INVALID:NO_MAP_TF"
+   ]
+  ],
+  "30cdbb957427": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "704a3bb2d732": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "6cac221dcb33": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL"
+   ]
+  ]
+ }
+}

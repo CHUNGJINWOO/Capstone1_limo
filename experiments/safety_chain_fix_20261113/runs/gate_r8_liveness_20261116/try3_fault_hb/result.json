@@ -1,0 +1,197 @@
+{
+ "case": "fault_hb",
+ "checks": [
+  {
+   "id": "P1_contract_fields",
+   "verdict": "PASS",
+   "keys": [
+    "attestation",
+    "blocked_since_mono_ns",
+    "boot_id",
+    "challenge_echo",
+    "cmd_blocked",
+    "cmd_vx_in",
+    "cmd_vx_out",
+    "contract_version",
+    "depth_code",
+    "depth_mode",
+    "depth_stale",
+    "depth_state",
+    "enable_auto_reverse",
+    "epoch_persisted",
+    "epoch_state",
+    "est_odom_stale",
+    "failsafe_events",
+    "fault_epoch",
+    "fault_epoch_pending",
+    "fault_goals_blocking",
+    "fault_id",
+    "fault_latched",
+    "fault_reasons",
+    "gate_boot_id",
+    "generation",
+    "host_boot_id",
+    "icp_contract",
+    "icp_degraded_events",
+    "icp_error_m",
+    "icp_inlier_ratio",
+    "icp_inliers",
+    "icp_residual_p90_m",
+    "icp_valid_beams",
+    "in_fault_episode",
+    "last_fault_reasons",
+    "lidar_speed",
+    "memory_state",
+    "min_front_scan_m",
+    "nav_evidence",
+    "nav_first_sample_after_pub_s",
+    "nav_status_detail",
+    "nav_status_evidence",
+    "nav_status_unexpected_publishers",
+    "not_ready",
+    "operator_unlatch_count",
+    "published_mono_ns",
+    "reconciliation_required",
+    "require_operator_unlatch",
+    "safety_state",
+    "shadow",
+    "sim_time",
+    "stall_events",
+    "state",
+    "state_code",
+    "status_seq",
+    "supervisor",
+    "trust",
+    "wheel_odom_stale",
+    "wheel_vx"
+   ]
+  },
+  {
+   "id": "P2_status_seq_strictly_increasing",
+   "verdict": "PASS",
+   "n": 20,
+   "head": [
+    64,
+    65,
+    66,
+    67,
+    68
+   ]
+  },
+  {
+   "id": "P3_trust_label_unauthenticated",
+   "verdict": "PASS"
+  },
+  {
+   "id": "P4_nav_idle_proven_by_gate_observation",
+   "verdict": "PASS",
+   "nav_verdict": "IDLE_PROVEN_EL",
+   "lifecycle": "active"
+  },
+  {
+   "id": "P5_safety_state_normal_and_legacy_state",
+   "verdict": "PASS",
+   "safety_state": "NORMAL",
+   "state": "NORMAL"
+  },
+  {
+   "id": "P6_challenge_echo_unauthenticated",
+   "verdict": "PASS",
+   "note": "driver-published challenge; the current Agent sends none"
+  },
+  {
+   "id": "S1_agent_permits_motion_before_mission",
+   "verdict": "PASS",
+   "reasons": []
+  },
+  {
+   "id": "T1_goal_uuid_tracked",
+   "verdict": "PASS",
+   "nav_uuid": "d0756f65936b44c0ae1366c8971e0450",
+   "journal": {
+    "c_b1b776706e4e": {
+     "status": "RECEIVED",
+     "goal_uuid": "d0756f65936b44c0ae1366c8971e0450",
+     "sub": "MAY_HAVE_SENT"
+    }
+   }
+  },
+  {
+   "id": "T1b_gate_observes_same_uuid_active",
+   "verdict": "PASS",
+   "uuid": "d0756f65936b44c0ae1366c8971e0450"
+  },
+  {
+   "id": "T1c_robot_moves_through_gate",
+   "verdict": "PASS",
+   "robot": {
+    "t": 0.9132,
+    "k": "robot",
+    "x": 0.0143,
+    "y": 0.0,
+    "yaw": 0.0,
+    "v": 0.15,
+    "w": 0.0
+   }
+  },
+  {
+   "id": "H1_gate_fault_with_live_heartbeat_blocks",
+   "verdict": "PASS",
+   "limit_s": 0.75,
+   "last_nonzero_out_after_s": 0.346,
+   "first_held_zero_after_s": 0.368,
+   "nonzero_out_after_inject": 18,
+   "nonzero_out_after_first_zero": 0,
+   "n_out": 100,
+   "gate_block_status_after_s": 0.368,
+   "gate_reasons": [
+    "lidar_odom:STAMP_NOT_ADVANCING",
+    "est_odom:STAMP_NOT_ADVANCING"
+   ],
+   "nav2_position_cmds": 8,
+   "nav2_position_nonzero": 7,
+   "plant": {
+    "t": 3.9377,
+    "k": "robot",
+    "x": 0.2459,
+    "y": 0.0,
+    "yaw": 0.0,
+    "v": 0.0,
+    "w": 0.0
+   }
+  },
+  {
+   "id": "H2_supervisor_stayed_alive",
+   "verdict": "PASS",
+   "supervisor": {
+    "contract": "gate-supervisor/0-sim",
+    "alive": true,
+    "bound_agent_boot_id": "agent-boot-1",
+    "age_s": 0.003,
+    "timeout_s": 0.5,
+    "authority": true,
+    "accepted": 97,
+    "retired_agent_boot_ids": [],
+    "rejects": {},
+    "last_reject": null,
+    "conflict_agent_boot_id": null,
+    "graph_faults": [],
+    "reported_owned_goal_uuids": [
+     "d0756f65936b44c0ae1366c8971e0450"
+    ]
+   }
+  },
+  {
+   "id": "H3_agent_cancels_owned_uuid",
+   "verdict": "PASS",
+   "cancels": [
+    "d0756f65936b44c0ae1366c8971e0450"
+   ]
+  }
+ ],
+ "counts": {
+  "PASS": 13,
+  "FAIL": 0,
+  "SKIP": 0
+ }
+}

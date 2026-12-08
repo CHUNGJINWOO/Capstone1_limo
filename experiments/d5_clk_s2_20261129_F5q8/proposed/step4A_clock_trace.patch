@@ -1,0 +1,143 @@
+--- a/candidate/edge_link/edge_clock_reporter.py
++++ b/candidate/edge_link/edge_clock_reporter.py
+@@ -6,6 +6,8 @@
+ 사용: edge_clock_reporter.py --robot-id limo-01 --hmac-key-file <0600> [--chrony-source chronyc|synthetic:<json> --allow-synthetic-clock]
+ """
+ import argparse
++import json
++import os
+ import sys
+ import threading
+ import time
+@@ -29,6 +31,16 @@
+        'best_effort': QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)}
+ 
+ 
++# [계측] D5_CLOCK_TRACE=1일 때만 단계별 시각을 남긴다. 판정·발행 내용은 바꾸지 않는다. 키·서명 값은 기록하지 않는다.
++# t_wall은 다른 로그와 맞추는 용도, t_mono는 같은 PC의 패킷·감시 기록과 간격을 재는 용도다(단위 s).
++TRACE = os.environ.get('D5_CLOCK_TRACE') == '1'
++
++
++def trace(stage, **data):
++    if TRACE:
++        print('edge_clock: TRACE ' + json.dumps({'stage': stage, 't_wall': time.time(), 't_mono': time.monotonic(), **data}), flush=True)
++
++
+ class Reporter(Node):
+     def __init__(self, a, key):
+         super().__init__('d5_edge_clock')
+@@ -39,6 +51,7 @@
+         self.bias_ns = 0
+         self.lock = threading.Lock()
+         self.pending = None
++        self.traced = set()                                # [계측] 이미 기록한 단계
+         qos = QOS[a.clock_qos]
+         self.health_pub = self.create_publisher(String, '/edge/clock_health', qos)
+         self.resp_pub = self.create_publisher(String, '/edge/clock_probe_resp', qos)
+@@ -61,12 +74,24 @@
+         if self.errors % 10 == 1:
+             print('edge_clock: chrony 질의 실패 %s (누적 %d)' % (why, self.errors), flush=True)
+ 
++    def trace_match(self):
++        """[계측] 상대 구독자가 처음 맺어진 시각(=이 발행자의 표본이 전달될 수 있는 첫 시점). 20 Hz로 보므로 해상도는 50 ms."""
++        for name, pub in (('health', self.health_pub), ('probe_resp', self.resp_pub)):
++            if name not in self.traced and pub.get_subscription_count() > 0:
++                self.traced.add(name)
++                trace('matched_' + name, session=self.session_id[:8])
++
+     def flush(self):
++        if TRACE:
++            self.trace_match()
+         with self.lock:
+             item, self.pending = self.pending, None
+         if item is None or time.monotonic() - item[2] > clock_link.HEALTH_PERIOD_S:
+             return                                         # 낡은 표본은 보내지 않는다
+         self.seq += 1
++        if TRACE and 'health' in self.traced and 'first_matched_publish' not in self.traced:
++            self.traced.add('first_matched_publish')
++            trace('first_matched_publish', seq=self.seq, session=self.session_id[:8])
+         self.health_pub.publish(String(data=clock_link.health_message(
+             'edge', self.robot_id, self.boot_id, self.session_id, self.seq, item[0], item[1], self.key, self.declared)))
+ 
+@@ -91,12 +116,14 @@
+     ap.add_argument('--edge-profile', choices=('real_drive', 'real_no_drive', 'mock', 'gazebo'), default='real_drive',
+                     help='이 LIMO(또는 모의 Edge)의 안전 프로파일 선언. Central의 프로파일과 맞아야 승인된다')
+     a, ros_args = ap.parse_known_args()
++    trace('process_main')
+     startup_guard.arm('edge_clock')
+     key = clock_link.load_key(a.hmac_key_file)
+     rclpy.init(args=ros_args)
+     node = Reporter(a, key)
+     startup_guard.stage('participant')
+     startup_guard.ready()
++    trace('node_ready', session=node.session_id[:8])
+     try:
+         rclpy.spin(node)
+     except (KeyboardInterrupt, ExternalShutdownException):
+--- a/candidate/edge_link/central_net.py
++++ b/candidate/edge_link/central_net.py
+@@ -120,8 +120,11 @@
+             self.create_subscription(Clock, '/clock', self.on_clock, BE, raw=True)
+         if self.clock is not None:
+             cqos = rel(5) if a.clock_qos == 'reliable' else BE               # 후보 D: 최신 1개 BestEffort
+-            self.create_subscription(String, '/edge/clock_health', lambda m: self.clock.on_edge_health(m.data), cqos)
+-            self.create_subscription(String, '/edge/clock_probe_resp', lambda m: self.clock.on_probe_reply(m.data), cqos)
++            # [계측] D5_CLOCK_TRACE=1이면 수신·그래프·래치 시각을 events에 남긴다. 감시기에 넘기는 데이터는 그대로다.
++            self.trace_on = os.environ.get('D5_CLOCK_TRACE') == '1'
++            self.trace_sessions, self.trace_probe_seqs, self.trace_graph = set(), set(), {}
++            self.create_subscription(String, '/edge/clock_health', lambda m: self.on_clock_health(m.data), cqos)
++            self.create_subscription(String, '/edge/clock_probe_resp', lambda m: self.on_clock_probe(m.data), cqos)
+             self.probe_pub = self.create_publisher(String, '/central/clock_probe_req', cqos)
+             self.clock.start()
+         self.sensor_topics = ([a.scan_topic, a.odom_topic, a.imu_topic] + (['/camera/depth/ldc', '/camera/depth/camera_info'] if a.depth else [])
+@@ -197,6 +200,37 @@
+                 f.write(json.dumps(rec) + '\n')
+ 
+     # ---- 시계 근거 ----
++    # ---- [계측] 시계 증거의 수신 시각 ----
++    @staticmethod
++    def trace_field(data, key):
++        try:
++            return json.loads(data).get(key) if len(data) <= 4000 else None
++        except (ValueError, AttributeError):
++            return None
++
++    def on_clock_health(self, data):
++        if self.trace_on:
++            sid = str(self.trace_field(data, 'session_id'))[:8]       # 세션 ID는 무작위 식별자(비밀 아님). 앞 8자만
++            if sid not in self.trace_sessions and len(self.trace_sessions) < 16:
++                self.trace_sessions.add(sid)
++                self.event('trace_health_first', session=sid)         # 서명 확인 **전**의 첫 수신 시각
++        before = self.clock.monitor.latched_fault
++        self.clock.on_edge_health(data)
++        if self.trace_on and self.clock.monitor.latched_fault != before:
++            self.event('trace_monitor_latch', reason=self.clock.monitor.latched_fault, via='health')
++
++    def on_clock_probe(self, data):
++        if self.trace_on:
++            seq = self.trace_field(data, 'seq')
++            if type(seq) is int:
++                if seq in self.trace_probe_seqs:                      # 한 요청에 두 번째 응답 = 응답자가 둘
++                    self.event('trace_probe_second_reply', seq=seq)
++                self.trace_probe_seqs.add(seq)
++        before = self.clock.monitor.latched_fault
++        self.clock.on_probe_reply(data)
++        if self.trace_on and self.clock.monitor.latched_fault != before:
++            self.event('trace_monitor_latch', reason=self.clock.monitor.latched_fault, via='probe')
++
+     def clock_ok(self):
+         return self.clock is None or self.clock_gate.ok
+ 
+@@ -206,6 +240,12 @@
+             self.guard.block, self.guard.connected = self.sensor_block, False
+         if self.clock is None:
+             return
++        if self.trace_on:                              # [계측] ROS 그래프에 발행자가 반영된 시각(100 Hz, 해상도 10 ms)
++            for topic in ('/edge/clock_health', '/edge/clock_probe_resp'):
++                n = self.count_publishers(topic)
++                if self.trace_graph.get(topic) != n:
++                    self.trace_graph[topic] = n
++                    self.event('trace_graph', topic=topic, publishers=n)
+         probe = self.clock.due_probe()                 # t1은 발행 직전에 찍힌다
+         if probe is not None:
+             self.probe_pub.publish(String(data=probe))

@@ -1,0 +1,209 @@
+{
+ "case": "fault",
+ "checks": [
+  {
+   "id": "P1_contract_fields",
+   "verdict": "PASS",
+   "keys": [
+    "attestation",
+    "boot_id",
+    "challenge_echo",
+    "cmd_blocked",
+    "cmd_vx_in",
+    "cmd_vx_out",
+    "contract_version",
+    "depth_code",
+    "depth_mode",
+    "depth_stale",
+    "depth_state",
+    "enable_auto_reverse",
+    "epoch_persisted",
+    "epoch_state",
+    "est_odom_stale",
+    "failsafe_events",
+    "fault_epoch",
+    "fault_epoch_pending",
+    "fault_goals_blocking",
+    "fault_id",
+    "fault_latched",
+    "fault_reasons",
+    "gate_boot_id",
+    "generation",
+    "host_boot_id",
+    "icp_contract",
+    "icp_degraded_events",
+    "icp_error_m",
+    "icp_inlier_ratio",
+    "icp_inliers",
+    "icp_residual_p90_m",
+    "icp_valid_beams",
+    "in_fault_episode",
+    "last_fault_reasons",
+    "lidar_speed",
+    "memory_state",
+    "min_front_scan_m",
+    "nav_evidence",
+    "nav_first_sample_after_pub_s",
+    "nav_status_detail",
+    "nav_status_evidence",
+    "nav_status_unexpected_publishers",
+    "not_ready",
+    "operator_unlatch_count",
+    "published_mono_ns",
+    "reconciliation_required",
+    "require_operator_unlatch",
+    "safety_state",
+    "shadow",
+    "sim_time",
+    "stall_events",
+    "state",
+    "state_code",
+    "status_seq",
+    "trust",
+    "wheel_odom_stale",
+    "wheel_vx"
+   ]
+  },
+  {
+   "id": "P2_status_seq_strictly_increasing",
+   "verdict": "PASS",
+   "n": 20,
+   "head": [
+    64,
+    65,
+    66,
+    67,
+    68
+   ]
+  },
+  {
+   "id": "P3_trust_label_unauthenticated",
+   "verdict": "PASS"
+  },
+  {
+   "id": "P4_nav_idle_proven_by_gate_observation",
+   "verdict": "PASS",
+   "nav_verdict": "IDLE_PROVEN_EL",
+   "lifecycle": "active"
+  },
+  {
+   "id": "P5_safety_state_normal_and_legacy_state",
+   "verdict": "PASS",
+   "safety_state": "NORMAL",
+   "state": "NORMAL"
+  },
+  {
+   "id": "P6_challenge_echo_unauthenticated",
+   "verdict": "PASS",
+   "note": "driver-published challenge; the current Agent sends none"
+  },
+  {
+   "id": "S1_agent_permits_motion_before_mission",
+   "verdict": "PASS",
+   "reasons": []
+  },
+  {
+   "id": "T1_goal_uuid_tracked",
+   "verdict": "PASS",
+   "nav_uuid": "bf8a770db91749ca935f671fa2cc9cba",
+   "journal": {
+    "c_bd2ec8768ee3": {
+     "status": "RECEIVED",
+     "goal_uuid": "bf8a770db91749ca935f671fa2cc9cba",
+     "sub": "MAY_HAVE_SENT"
+    }
+   }
+  },
+  {
+   "id": "T1b_gate_observes_same_uuid_active",
+   "verdict": "PASS",
+   "uuid": "bf8a770db91749ca935f671fa2cc9cba"
+  },
+  {
+   "id": "T1c_robot_moves_through_gate",
+   "verdict": "PASS",
+   "robot": {
+    "t": 1.2129,
+    "k": "robot",
+    "x": 0.02,
+    "y": 0.0,
+    "yaw": 0.0,
+    "v": 0.15,
+    "w": 0.0
+   }
+  },
+  {
+   "id": "F1_gate_publishes_fault",
+   "verdict": "PASS",
+   "state": "FAILSAFE_SENSOR_TIMEOUT",
+   "reasons": [
+    "lidar_odom:STAMP_NOT_ADVANCING",
+    "est_odom:STAMP_NOT_ADVANCING"
+   ],
+   "latency_s": 0.357
+  },
+  {
+   "id": "F2_gate_output_zero_and_held",
+   "verdict": "PASS",
+   "first_zero_after_s": 0.357,
+   "nonzero_after": 0
+  },
+  {
+   "id": "F3_plant_stopped",
+   "verdict": "PASS",
+   "robot": {
+    "t": 3.8126,
+    "k": "robot",
+    "x": 0.2547,
+    "y": 0.0,
+    "yaw": 0.0,
+    "v": 0.0,
+    "w": 0.0
+   },
+   "note": "synthetic plant, ASSUMED actuation model"
+  },
+  {
+   "id": "F4_cancel_requested_for_owned_uuid_only",
+   "verdict": "PASS",
+   "cancels": [
+    "bf8a770db91749ca935f671fa2cc9cba"
+   ],
+   "owned": "bf8a770db91749ca935f671fa2cc9cba"
+  },
+  {
+   "id": "F5_cancel_ack_not_terminal",
+   "verdict": "FAIL",
+   "journal_status": [
+    "CANCELED"
+   ],
+   "agent_active": null,
+   "mission": "CANCELED"
+  },
+  {
+   "id": "F6_terminal_after_result_only",
+   "verdict": "PASS",
+   "mission": "CANCELED",
+   "terminal_t": 2.02
+  },
+  {
+   "id": "F7_no_automatic_rerun_after_recovery",
+   "verdict": "PASS",
+   "accepted": 1,
+   "moved": 0.0,
+   "mission": "CANCELED",
+   "gate_normal_again": false
+  },
+  {
+   "id": "F8_new_operator_mission_after_recovery",
+   "verdict": "OBSERVED",
+   "http": 409,
+   "accepted": 1,
+   "body": "{\"error\": {\"code\": \"safety_not_ready\", \"message\": \"fresh verified safety context and idle Nav2 required\"}}"
+  }
+ ],
+ "counts": {
+  "PASS": 16,
+  "FAIL": 1,
+  "SKIP": 0
+ }
+}

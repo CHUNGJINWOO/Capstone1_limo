@@ -1,0 +1,40 @@
+--- CANDIDATE_v4/nodes/stall_detector_node.py	2026-11-15 16:38:10.930816840 +0900
++++ CANDIDATE_v4_1/nodes/stall_detector_node.py	2026-11-15 17:16:53.170824084 +0900
+@@ -207,7 +207,7 @@
+         self.declare_parameter('footprint_timeout_sec', 0.6)
+         self.declare_parameter('memory_points_timeout_sec', 0.0)       # 0 = sensor_timeout_sec (v3 behaviour)
+         self.declare_parameter('nav_status_evidence_required', False)  # arm only with an OBSERVED status or a matched transient-local status publisher; never on time alone
+-        self.declare_parameter('nav_match_settle_sec', 1.0)
++        self.declare_parameter('nav_match_settle_sec', 3.0)            # v4.1: 1.0 s was shorter than the measured late-joiner history delivery (1.68 s)
+         self.declare_parameter('monitor_node_name', '')                # graph check: this node must subscribe memory_points / footprint with QoS compatible with every publisher
+         self.declare_parameter('shadow_approach_check', False)         # monitor output must not exceed the memory-only approach/StopZone bound (behavioural evidence)
+         self.declare_parameter('shadow_violations_to_fault', 2)
+@@ -268,7 +268,7 @@
+         self.fp_topic = str(g('footprint_topic')).strip(); self.fp_timeout = float(g('footprint_timeout_sec')); self.streams['footprint'] = Stream('approach_footprint')
+         self.mp_timeout = float(g('memory_points_timeout_sec')) or self.sensor_timeout
+         self.nav_evidence = bool(g('nav_status_evidence_required')); self.nav_settle = float(g('nav_match_settle_sec')); self.nav_pub_since = None; self.nav_pub_ok = False
+-        self.nav_pub_alive = False; self.nav_attested = False; self.nav_evidence_state = 'UNKNOWN'; self.nav_first_sample_after_pub_s = None
++        self.nav_pub_alive = False; self.nav_pub_absent_after_boot = False; self.nav_attested = False; self.nav_evidence_state = 'UNKNOWN'; self.nav_first_sample_after_pub_s = None
+         self.mon_node = str(g('monitor_node_name')).strip(); self.graph_faults = []
+         self.shadow = bool(g('shadow_approach_check')); self.shadow_n = int(g('shadow_violations_to_fault')); self.mem_pts = []; self.mem_frame = None; self.mon_in = []; self.shadow_bad = 0; self.shadow_last = None
+         self.shadow_poly = [(float(np.float32(x)), float(np.float32(y))) for x, y in self.ap_expected]; self.shadow_ms = 0.0; self.base_frame_for_shadow = str(g('shadow_base_frame'))
+@@ -425,7 +425,7 @@
+                 pubs = self.get_publishers_info_by_topic(str(self.get_parameter('nav_status_topic').value))
+                 alive = len(pubs) > 0; ok = alive and all(x.qos_profile.durability == DurabilityPolicy.TRANSIENT_LOCAL and x.qos_profile.reliability == ReliabilityPolicy.RELIABLE for x in pubs)
+                 if alive and self.nav_pub_since is None: self.nav_pub_since = time.monotonic()
+-                if not alive: self.nav_pub_since = None
++                if not alive: self.nav_pub_since = None; self.nav_pub_absent_after_boot = True   # v4.1: a publisher seen to APPEAR after this boot
+                 self.nav_pub_alive, self.nav_pub_ok = alive, ok
+         except Exception as exc:
+             f.append(f'graph_check:ERROR:{type(exc).__name__}')
+@@ -739,7 +739,9 @@
+             'fault_goal_ended': not blocked_goals,
+         }
+         if self.nav_evidence:                          # v4: no time-only arming
+-            inferred = (not self.nav_seen) and self.nav_pub_ok and self.nav_pub_since is not None and time.monotonic() - self.nav_pub_since >= self.nav_settle
++            # v4.1: the 'never published' inference is only valid for a status publisher that appeared AFTER this Gate started (a pre-existing one may hold
++            # an active goal whose history is still in flight; measured up to 1.68 s after discovery). Pre-existing publisher: OBSERVED or operator attestation only.
++            inferred = (not self.nav_seen) and self.nav_pub_absent_after_boot and self.nav_pub_ok and self.nav_pub_since is not None and time.monotonic() - self.nav_pub_since >= self.nav_settle
+             self.nav_evidence_state = 'OBSERVED' if (self.nav_seen and self.nav_pub_alive) else ('NO_GOAL_EVER_INFERRED' if inferred else ('OPERATOR_ATTESTED' if self.nav_attested else 'UNKNOWN'))
+             checks['nav_status_evidence'] = self.nav_evidence_state != 'UNKNOWN'
+         elif self.boot_goals and self.block_fault_goals:   # v3: the boot-goal capture must happen BEFORE the first arming (late-joining status delivery took ~2 s in the mock graph)

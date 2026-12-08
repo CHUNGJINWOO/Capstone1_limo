@@ -1,0 +1,571 @@
+"""지도 체크포인트 A안 — 저장·검증·확정·보존 규칙(ROS 없음).
+
+[왜 필요한가]
+  A3 Gazebo 분석에서 LiDAR·F4가 약 0.5 s만 끊겨도 D3 fence가 Central 그래프(SLAM 포함)를 닫았다. 기존 저장은 운영자의
+  PAUSE/STOP 뒤에만 가능하고 pose graph를 저장하지 않으므로, 저장 전에 두절되면 지도를 모두 잃는다.
+  체크포인트는 맵핑 중 주기적으로 '그때까지의 지도'를 별도 파일로 남겨, 그래프가 죽어도 마지막 정상본이 디스크에 남게 한다.
+
+[바꾸지 않는 것 — 안전 계약]
+  - 속도 명령, 승인(arm), 래치, 센서 fence, 기존 PAUSE/STOP 저장 경로를 건드리지 않는다.
+  - 체크포인트를 읽는 기능은 '어느 파일이 마지막 정상본인가'만 알려 준다. 지도 불러오기·위치 확정·주행 승인·임무 재개는 하지 않는다.
+
+[원자성 — 부분 저장이 정상본이 되지 않게 하는 방법]
+  1) 매 시도는 새 폴더 ckpt_NNNNNN.staging 에 쓴다(기존 확정본은 열지도 않는다).
+  2) 모든 파일이 검증되면 manifest.json을 쓰고 fsync한 뒤, 폴더 이름을 ckpt_NNNNNN 으로 바꾼다(같은 파일시스템의 rename은 원자적).
+  3) 포인터 파일(LATEST*.json)은 임시 파일 + os.replace(원자적)로 갱신한다. 포인터가 낡거나 깨져도 reader는 폴더를 직접 훑어
+     검증하므로 확정본을 찾는다.
+  4) 실패·강제 종료로 남은 .staging 폴더는 **지우지 않고** 상태만 기록한다(사후 분석, 그리고 삭제 코드가 정상본을 지울 위험 제거).
+
+[검증 — '저장 성공'을 파일 내용으로 확인]
+  - raster(PGM·YAML): map_saver가 어느 순간의 /map을 저장했는지 모르므로, 저장 구간에 관측한 /map 버전들 중 하나와 칸 분류가
+    **정확히 같아야** 한다(같은 크기·해상도·원점, free_thresh 0.196). 일치하는 버전이 없으면 부분·손상·낡은 파일로 보고 거부.
+  - pose graph: slam_toolbox의 boost binary archive 두 파일(.posegraph, .data). 머리표('serialization::archive')와 크기 > 머리표,
+    그리고 서비스 결과 코드 0. (boost binary에는 끝 표식·체크섬이 없어 중간 손상은 해시 기록 뒤의 변경만 검출한다.)
+
+[시점 일관성]
+  raster는 어떤 /map 버전, pose graph는 그 뒤 serialize 시점의 그래프다. 저장 구간 동안 /map이 바뀌지 않고 로봇이 거의 움직이지
+  않았으면 CONSISTENT, 아니면 TIME_SKEWED로 표시한다(pose graph가 raster보다 새로울 수 있음). 판단 재료(변경 횟수·이동량·시간차)를
+  manifest에 남긴다. SLAM을 멈춰 일관성을 강제하지 않는다(맵핑 동작을 바꾸지 않는다는 조건).
+
+단위: 시간 [s](벽시각은 time.time, 간격은 time.monotonic), 거리 [m], 각 [rad], 해상도 [m/칸], 크기 [byte].
+"""
+from __future__ import annotations
+
+import errno
+import hashlib
+import json
+import math
+import os
+import re
+import shutil
+import struct
+import threading
+import time
+from collections import deque
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+import numpy as np
+import yaml
+
+SCHEMA = 'limo.map_checkpoint/1'
+FILES = {'yaml': 'map.yaml', 'pgm': 'map.pgm', 'posegraph': 'graph.posegraph', 'data': 'graph.data'}
+FREE_THRESH = 0.196              # 기존 map_save_worker·목표 게이트 저장과 같은 값. 0.25면 미탐색(205)이 다시 읽을 때 자유 공간이 된다
+BOOST_MAGIC = struct.pack('<Q', 22) + b'serialization::archive'     # boost binary archive 머리표(실제 slam_toolbox 파일에서 확인)
+SESSION_RE = re.compile(r'^[A-Za-z0-9_-]{1,64}$')
+CKPT_RE = re.compile(r'^ckpt_(\d{6})(\.staging)?$')
+MOVE_TOL_M = 0.05                # 저장 구간 동안 이보다 적게 움직였으면 '정지에 가까움'
+ROT_TOL_RAD = 0.05
+RESTORE_POLICY = ('NO_AUTO_RESTORE: 이 파일은 지도 보존용이다. 자동 불러오기·주행 승인·임무 재개를 하지 않는다. '
+                  '다시 쓰려면 새 Central 세션에서 운영자가 지도를 지정하고 위치를 확정한 뒤 새 승인을 해야 한다.')
+
+
+class CheckpointError(Exception):
+    def __init__(self, code: str, message: str):
+        super().__init__('%s: %s' % (code, message))
+        self.code, self.message = code, message
+
+
+# ---------------------------------------------------------------- 지도 표현
+@dataclass(frozen=True)
+class Grid:
+    """/map(nav_msgs/OccupancyGrid) 한 버전. data는 int8 원본 바이트(행 우선, 첫 행이 +y 아래쪽)."""
+    width: int
+    height: int
+    resolution: float
+    origin: Tuple[float, float, float]
+    frame_id: str
+    stamp_ns: int
+    data: bytes
+    received_mono: float = 0.0
+
+    @property
+    def digest(self) -> str:
+        h = hashlib.sha256()
+        h.update(struct.pack('<IIdddd', self.width, self.height, self.resolution, *self.origin))
+        h.update(self.frame_id.encode())
+        h.update(self.data)
+        return h.hexdigest()
+
+    def classes(self) -> np.ndarray:
+        """-1 미지, 0 자유, 1 점유. map_saver trinary(free 0.196, occupied 0.65) 규칙: 중간값은 미지로 저장된다."""
+        a = np.frombuffer(self.data, dtype=np.int8).astype(np.int16).reshape(self.height, self.width)
+        c = np.full(a.shape, -1, dtype=np.int8)
+        c[(a >= 0) & (a <= int(FREE_THRESH * 100))] = 0
+        c[a >= 65] = 1
+        return c
+
+
+class GridHistory:
+    """최근 /map 버전을 보관(스레드 안전). 저장 구간에 어떤 버전들이 있었는지 알아야 raster를 검증할 수 있다."""
+
+    def __init__(self, maxlen: int = 64):
+        self._items: 'deque[Grid]' = deque(maxlen=maxlen)
+        self._lock = threading.Lock()
+
+    def add(self, grid: Grid) -> None:
+        with self._lock:
+            if not self._items or self._items[-1].digest != grid.digest:
+                self._items.append(grid)
+
+    def latest(self) -> Optional[Grid]:
+        with self._lock:
+            return self._items[-1] if self._items else None
+
+    def since(self, digest: str) -> List[Grid]:
+        """digest 버전부터 최신까지. 이미 밀려났으면 전체(검증은 일치하는 것이 있어야만 통과하므로 안전)."""
+        with self._lock:
+            items = list(self._items)
+        for i, g in enumerate(items):
+            if g.digest == digest:
+                return items[i:]
+        return items
+
+
+def _os_code(exc: OSError) -> str:
+    """운영체제 오류를 운영자가 읽을 코드로. 공간 부족(ENOSPC)·할당량 초과(EDQUOT)는 DISK_FULL."""
+    return 'DISK_FULL' if exc.errno in (errno.ENOSPC, errno.EDQUOT) else 'IO_ERROR'
+
+
+# ---------------------------------------------------------------- 파일 검증
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def read_pgm(path: Path) -> np.ndarray:
+    """P5 PGM(maxval 255)을 엄격히 읽는다. 화소 수가 모자라거나 남으면 오류(잘린 파일 검출)."""
+    raw = Path(path).read_bytes()
+    tokens, i = [], 0
+    while len(tokens) < 4:
+        while i < len(raw) and raw[i:i + 1].isspace():
+            i += 1
+        if raw[i:i + 1] == b'#':
+            end = raw.find(b'\n', i)
+            if end < 0:
+                raise CheckpointError('PGM_INVALID', 'comment without end')
+            i = end + 1
+            continue
+        j = i
+        while j < len(raw) and not raw[j:j + 1].isspace():
+            j += 1
+        if j == i:
+            raise CheckpointError('PGM_INVALID', 'truncated header')
+        tokens.append(raw[i:j])
+        i = j
+    if tokens[0] != b'P5':
+        raise CheckpointError('PGM_INVALID', 'not P5')
+    try:
+        w, h, maxval = (int(t) for t in tokens[1:4])
+    except ValueError as exc:
+        raise CheckpointError('PGM_INVALID', 'bad header numbers') from exc
+    body = raw[i + 1:]
+    if maxval != 255 or w <= 0 or h <= 0 or len(body) != w * h:
+        raise CheckpointError('PGM_INVALID', 'size %dx%d maxval %d body %d' % (w, h, maxval, len(body)))
+    return np.frombuffer(body, dtype=np.uint8).reshape(h, w)
+
+
+def verify_raster(directory: Path, candidates: List[Grid]) -> Grid:
+    """PGM·YAML이 candidates 중 한 버전과 정확히 같은지 확인하고 그 버전을 돌려준다."""
+    try:
+        meta = yaml.safe_load((directory / FILES['yaml']).read_text())
+        assert isinstance(meta, dict)
+        origin = [float(v) for v in meta['origin']]
+        res = float(meta['resolution'])
+        free, occ, negate = float(meta['free_thresh']), float(meta['occupied_thresh']), int(meta.get('negate', 0))
+    except (OSError, KeyError, TypeError, ValueError, AssertionError, yaml.YAMLError) as exc:
+        raise CheckpointError('YAML_INVALID', '%s' % type(exc).__name__) from exc
+    if meta.get('image') != FILES['pgm']:
+        raise CheckpointError('YAML_INVALID', 'image must be %s, got %r' % (FILES['pgm'], meta.get('image')))
+    if abs(free - FREE_THRESH) > 1e-6 or negate != 0:
+        raise CheckpointError('YAML_INVALID', 'free_thresh %r negate %r' % (free, negate))
+    img = np.flipud(read_pgm(directory / FILES['pgm'])).astype(np.float64)    # PGM 첫 행은 +y 위쪽 → 격자 순서로 뒤집음
+    p = (255.0 - img) / 255.0                                                  # map_server와 같은 점유 확률 환산
+    classes = np.full(img.shape, -1, dtype=np.int8)
+    classes[p < free] = 0
+    classes[p > occ] = 1
+    for g in reversed(candidates):                                             # 최신 버전부터
+        if classes.shape == (g.height, g.width) and abs(res - g.resolution) < 1e-6 \
+                and abs(origin[0] - g.origin[0]) < 0.01 and abs(origin[1] - g.origin[1]) < 0.01 \
+                and np.array_equal(classes, g.classes()):
+            return g
+    raise CheckpointError('RASTER_MISMATCH', 'saved map matches none of %d observed /map versions' % len(candidates))
+
+
+def verify_posegraph(directory: Path) -> None:
+    for key in ('posegraph', 'data'):
+        p = directory / FILES[key]
+        try:
+            with open(p, 'rb') as f:
+                head = f.read(len(BOOST_MAGIC))
+            size = p.stat().st_size
+        except OSError as exc:
+            raise CheckpointError('POSEGRAPH_MISSING', '%s: %s' % (FILES[key], type(exc).__name__)) from exc
+        if head != BOOST_MAGIC or size <= len(BOOST_MAGIC) + 8:
+            raise CheckpointError('POSEGRAPH_INVALID', '%s header/size %d' % (FILES[key], size))
+
+
+def file_records(directory: Path) -> Dict[str, Dict[str, Any]]:
+    """네 파일의 크기·SHA-256. 없는 파일·빈 파일은 오류. 각 파일을 fsync해 확정 전에 디스크에 내려보낸다."""
+    out = {}
+    for key, name in FILES.items():
+        p = directory / name
+        if p.is_symlink() or not p.is_file():
+            raise CheckpointError('FILE_MISSING', name)
+        size = p.stat().st_size
+        if size <= 0:
+            raise CheckpointError('FILE_EMPTY', name)
+        fd = os.open(p, os.O_RDONLY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        out[key] = {'name': name, 'size': size, 'sha256': sha256_file(p)}
+    return out
+
+
+# ---------------------------------------------------------------- 저장소(폴더 규칙)
+def _fsync_dir(path: Path) -> None:
+    fd = os.open(path, os.O_DIRECTORY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+class CheckpointStore:
+    """root/<central_session>/ckpt_NNNNNN[.staging]. 삭제 기능이 없다(보존 우선)."""
+
+    def __init__(self, root: Path, write_json: Callable[[Path, Any], None]):
+        self.root = Path(root).resolve()
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.write_json = write_json                   # 기존 local_process.write_json(임시 파일 + fsync + os.replace) 재사용
+
+    def free_bytes(self) -> int:
+        return shutil.disk_usage(self.root).free
+
+    def session_dir(self, session: str) -> Path:
+        if not SESSION_RE.match(session or ''):
+            raise CheckpointError('BAD_SESSION', repr(session)[:80])
+        return self.root / session
+
+    def _numbers(self, sdir: Path) -> List[Tuple[int, Path, bool]]:
+        out = []
+        if sdir.is_dir():
+            for p in sdir.iterdir():
+                m = CKPT_RE.match(p.name)
+                if m and p.is_dir():
+                    out.append((int(m.group(1)), p, bool(m.group(2))))
+        return sorted(out)
+
+    def begin(self, session: str) -> Path:
+        """새 staging 폴더. 번호는 기존(확정·미완) 최대 + 1이라 어떤 기존 폴더도 다시 쓰지 않는다."""
+        sdir = self.session_dir(session)
+        sdir.mkdir(exist_ok=True)
+        n = (self._numbers(sdir)[-1][0] + 1) if self._numbers(sdir) else 1
+        for _ in range(100):
+            staging = sdir / ('ckpt_%06d.staging' % n)
+            if not (sdir / ('ckpt_%06d' % n)).exists():
+                try:
+                    staging.mkdir()
+                    return staging
+                except FileExistsError:
+                    pass
+            n += 1
+        raise CheckpointError('NO_FREE_SLOT', str(sdir))
+
+    def mark(self, staging: Path, status: str, code: str, detail: str) -> None:
+        """실패·중단 상태 기록. 디스크가 가득 차 기록까지 실패해도 예외를 위로 던지지 않는다(정상본은 이미 안전)."""
+        try:
+            self.write_json(staging / 'status.json', {'status': status, 'code': code, 'detail': detail[:400], 't': time.time()})
+        except OSError:
+            pass
+
+    def confirm(self, staging: Path, manifest: Dict[str, Any], consistent: bool) -> Path:
+        final = staging.with_name(staging.name[:-len('.staging')])
+        if final.exists():
+            raise CheckpointError('TARGET_EXISTS', final.name)
+        self.write_json(staging / 'manifest.json', manifest)       # manifest가 없는 폴더는 확정본이 아니다
+        _fsync_dir(staging)
+        os.rename(staging, final)                                  # 원자적 확정 지점
+        _fsync_dir(final.parent)
+        pointer = {'dir': str(final), 'session': manifest['session']['central_session'], 't': manifest['times']['finished_wall'],
+                   'consistency': manifest['consistency']['level']}
+        for target in [final.parent / 'LATEST.json', self.root / 'LATEST.json'] \
+                + ([final.parent / 'LATEST_CONSISTENT.json', self.root / 'LATEST_CONSISTENT.json'] if consistent else []):
+            try:
+                self.write_json(target, pointer)
+            except OSError:
+                pass                                               # 포인터는 편의일 뿐, reader는 폴더를 직접 검증한다
+        return final
+
+    def recover(self) -> List[str]:
+        """시작 시: 이전 프로세스가 강제 종료돼 남은 .staging에 INTERRUPTED를 적는다. 지우거나 이어 쓰지 않는다."""
+        marked = []
+        for sdir in sorted(p for p in self.root.iterdir() if p.is_dir()):
+            for _, path, is_staging in self._numbers(sdir):
+                if is_staging and not (path / 'status.json').exists():
+                    self.mark(path, 'INTERRUPTED', 'PROCESS_ENDED', 'checkpoint process ended during this save; never resumed')
+                    marked.append(str(path))
+        return marked
+
+    @staticmethod
+    def verify(directory: Path) -> Dict[str, Any]:
+        """확정본 재검증: manifest, 네 파일의 크기·해시, pose graph 머리표. 실패하면 CheckpointError."""
+        directory = Path(directory)
+        if directory.name.endswith('.staging'):
+            raise CheckpointError('NOT_CONFIRMED', directory.name)
+        try:
+            manifest = json.loads((directory / 'manifest.json').read_text())
+            assert manifest['schema'] == SCHEMA and manifest['status'] == 'CONFIRMED'
+            recorded = manifest['files']
+            assert set(recorded) == set(FILES)
+        except (OSError, ValueError, KeyError, TypeError, AssertionError) as exc:
+            raise CheckpointError('MANIFEST_INVALID', type(exc).__name__) from exc
+        actual = file_records(directory)
+        for key in FILES:
+            if actual[key]['size'] != recorded[key]['size'] or actual[key]['sha256'] != recorded[key]['sha256']:
+                raise CheckpointError('HASH_MISMATCH', FILES[key])
+        verify_posegraph(directory)
+        return manifest
+
+    def latest_valid(self, session: Optional[str] = None, consistent_only: bool = False) -> Tuple[Optional[Path], List[str]]:
+        """가장 최근의 검증 통과 확정본과, 건너뛴(손상된) 폴더 목록. session이 없으면 모든 세션에서 manifest 완료 시각 기준."""
+        sessions = [self.session_dir(session)] if session else [p for p in self.root.iterdir() if p.is_dir()]
+        found, skipped = [], []
+        for sdir in sessions:
+            for _, path, is_staging in self._numbers(sdir):
+                if not is_staging:
+                    found.append(path)
+
+        def finished(p: Path) -> float:
+            try:
+                return float(json.loads((p / 'manifest.json').read_text())['times']['finished_wall'])
+            except (OSError, ValueError, KeyError, TypeError):
+                return 0.0
+
+        for path in sorted(found, key=lambda p: (finished(p), p.name), reverse=True):
+            try:
+                manifest = self.verify(path)
+            except CheckpointError as exc:
+                skipped.append('%s: %s' % (path, exc.code))
+                continue
+            if consistent_only and manifest['consistency']['level'] != 'CONSISTENT':
+                continue
+            return path, skipped
+        return None, skipped
+
+
+# ---------------------------------------------------------------- 언제 저장할지
+class Scheduler:
+    """저장 시점.
+    - 주기: 실시간 SLAM 지도가 있으면 첫 지도에서 한 번, 이후 period_s마다. 마지막 확정본과 지도가 같으면 건너뜀.
+      게이트의 맵핑 상태에 묶지 않는 이유: 모터를 쓰지 않는 수동 이동 맵핑(대체 경로)이나 정적 SLAM 확인에서는 게이트 맵핑이
+      IDLE인 채 지도가 자란다. 저장은 읽기 전용이라 어떤 상태에서도 주행에 영향을 주지 않는다.
+    - 전환: PAUSED·STOPPED로 바뀌는 순간 한 번 더(정지 상태라 일관성이 높다). 기존 운영자 저장(PAUSE/STOP 뒤)은 그대로다.
+    저장 중에는 새 시도를 만들지 않는다(중복 방지). 전환 트리거는 진행 중이면 보류했다가 끝난 뒤 한 번 실행."""
+
+    def __init__(self, period_s: float = 30.0):
+        if not (period_s >= 5.0 and math.isfinite(period_s)):
+            raise ValueError('checkpoint period must be a finite number >= 5 s: %r' % period_s)
+        self.period = period_s
+        self.reset(None)
+
+    def reset(self, session: Optional[str]) -> None:
+        self.session, self.state = session, None
+        self.last_attempt: Optional[float] = None
+        self.last_confirmed_grid: Optional[str] = None
+        self.pending: Optional[str] = None
+        self.skipped_busy = 0
+        self.skipped_unchanged = 0
+
+    def observe(self, session: str, mapping: str) -> None:
+        if session != self.session:
+            self.reset(session)
+        if mapping != self.state:
+            if mapping == 'PAUSED' and self.state in ('RUNNING', 'PAUSE_REQUESTED'):
+                self.pending = 'ON_PAUSE'
+            elif mapping == 'STOPPED' and self.state in ('RUNNING', 'PAUSE_REQUESTED', 'STOP_REQUESTED', 'PAUSED'):
+                self.pending = 'ON_STOP'
+            self.state = mapping
+
+    def due(self, now: float, grid_digest: Optional[str], busy: bool) -> Optional[str]:
+        if grid_digest is None or self.session is None:
+            return None
+        periodic = self.last_attempt is None or now - self.last_attempt >= self.period
+        if not self.pending and not periodic:
+            return None
+        if busy:
+            if periodic and not self.pending:
+                self.skipped_busy += 1
+                self.last_attempt = now             # 다음 주기까지 기다린다(1 s마다 세지 않음)
+            return None
+        if self.pending:
+            reason, self.pending = self.pending, None
+            self.last_attempt = now
+            return reason
+        self.last_attempt = now
+        if grid_digest == self.last_confirmed_grid:
+            self.skipped_unchanged += 1
+            return None
+        return 'PERIODIC'
+
+
+# ---------------------------------------------------------------- 한 번의 저장
+class Checkpointer:
+    """저장 1회 = staging → 기존 RosSaver.save_raster → save_posegraph → 검증 → 확정. 한 번에 하나만(비동기 스레드).
+
+    saver: 기존 map_save_worker.RosSaver와 같은 인터페이스(ready, sample, save_raster, save_posegraph, free).
+    history: GridHistory. context(): 게이트 상태에서 뽑은 {central_session, mapping, map_id, ...} 또는 None."""
+
+    def __init__(self, store: CheckpointStore, saver, history: GridHistory, context: Callable[[], Optional[Dict[str, Any]]],
+                 scheduler: Optional[Scheduler] = None, min_free_bytes: int = 500 * 1024 * 1024,
+                 ros_now_ns: Callable[[], int] = lambda: 0, log: Callable[[str], None] = print):
+        self.store, self.saver, self.history, self.context = store, saver, history, context
+        self.scheduler, self.min_free = scheduler, int(min_free_bytes)
+        self.ros_now_ns, self.log = ros_now_ns, log
+        self._busy = threading.Lock()
+        self.stop_event = threading.Event()
+        self.thread: Optional[threading.Thread] = None
+        self.last_result: Optional[Dict[str, Any]] = None
+        self.last_size = 0
+
+    @property
+    def busy(self) -> bool:
+        return self._busy.locked()
+
+    def request(self, reason: str) -> bool:
+        """비동기 저장 요청. 진행 중이면 False(중복 요청 방지) — 호출자는 대기열을 만들지 않는다."""
+        if self.stop_event.is_set() or not self._busy.acquire(blocking=False):
+            return False
+        self.thread = threading.Thread(target=self._guarded, args=(reason,), daemon=True)
+        self.thread.start()
+        return True
+
+    def _guarded(self, reason: str) -> None:
+        try:
+            self.last_result = self.run_once(reason)
+        except Exception as exc:  # noqa: BLE001 — 저장 스레드의 어떤 오류도 노드를 죽이지 않는다
+            self.last_result = {'status': 'FAILED', 'code': 'INTERNAL', 'detail': '%s: %s' % (type(exc).__name__, exc)}
+        finally:
+            self._busy.release()
+        self._report(self.last_result)
+
+    def _report(self, r: Dict[str, Any]) -> None:
+        self.log('checkpoint %s %s %s' % (r.get('status'), r.get('code', ''), r.get('dir', r.get('detail', ''))))
+        try:
+            self.store.write_json(self.store.root / 'STATUS.json', dict(r, t=time.time()))
+        except OSError:
+            pass
+
+    def run_once(self, reason: str) -> Dict[str, Any]:
+        ctx0 = self.context()
+        if not ctx0:
+            return {'status': 'SKIPPED', 'code': 'NO_CONTEXT'}
+        ok, why = self.saver.ready()
+        if not ok:
+            return {'status': 'SKIPPED', 'code': 'SAVER_NOT_READY', 'detail': why}
+        g0 = self.history.latest()
+        if g0 is None:
+            return {'status': 'SKIPPED', 'code': 'NO_MAP'}
+        # 디스크 여유: 최소 예약량과 직전 크기의 3배 중 큰 값. 부족하면 아무 파일도 만들지 않고 기존 정상본을 그대로 둔다.
+        need = max(self.min_free, 3 * self.last_size)
+        try:
+            free = self.store.free_bytes()
+        except OSError as exc:
+            return {'status': 'FAILED', 'code': 'DISK_UNREADABLE', 'detail': type(exc).__name__}
+        if free < need:
+            return {'status': 'SKIPPED', 'code': 'LOW_DISK', 'detail': 'free %d < required %d bytes' % (free, need)}
+        try:
+            staging = self.store.begin(ctx0['central_session'])
+        except CheckpointError as exc:
+            return {'status': 'FAILED', 'code': exc.code, 'detail': exc.message}
+        except OSError as exc:
+            return {'status': 'FAILED', 'code': _os_code(exc), 'detail': str(exc)}
+        try:
+            return self._save(reason, ctx0, g0, staging)
+        except CheckpointError as exc:
+            self.store.mark(staging, 'FAILED', exc.code, exc.message)
+            return {'status': 'FAILED', 'code': exc.code, 'detail': exc.message, 'dir': str(staging)}
+        except OSError as exc:
+            code = _os_code(exc)
+            self.store.mark(staging, 'FAILED', code, str(exc))
+            return {'status': 'FAILED', 'code': code, 'detail': str(exc), 'dir': str(staging)}
+
+    def _check_abort(self) -> None:
+        if self.stop_event.is_set():
+            raise CheckpointError('ABORTED_SHUTDOWN', 'graph is shutting down')
+
+    def _save(self, reason: str, ctx0: Dict[str, Any], g0: Grid, staging: Path) -> Dict[str, Any]:
+        t0_wall, t0, ros0 = time.time(), time.monotonic(), self.ros_now_ns()
+        samples = [self.saver.sample()]
+        self._check_abort()
+        raster = self.saver.save_raster(staging)                    # 기존 map_saver_cli 호출(free 0.196)
+        samples.append(self.saver.sample())
+        if not raster.get('ok'):
+            raise CheckpointError('RASTER_FAILED', raster.get('error', ''))
+        self._check_abort()
+        graph = self.saver.save_posegraph(staging)                  # 기존 serialize_map 호출
+        samples.append(self.saver.sample())
+        if not graph.get('ok'):
+            raise CheckpointError('POSEGRAPH_FAILED', graph.get('error', ''))
+        self._check_abort()
+        t1 = time.monotonic()
+        ctx1 = self.context() or {}
+        if ctx1.get('central_session') != ctx0['central_session']:
+            raise CheckpointError('SESSION_CHANGED', 'mapping session changed during the save')
+        versions = self.history.since(g0.digest)
+        matched = verify_raster(staging, versions)                  # raster가 관측한 /map 버전 중 하나와 정확히 같은가
+        verify_posegraph(staging)
+        files = file_records(staging)
+        g1 = self.history.latest() or g0
+        pts = [(s.get('x'), s.get('y'), s.get('yaw')) for s in samples if s.get('x') is not None]
+        moved = rotated = None
+        if len(pts) == len(samples):
+            moved = max(math.hypot(a[0] - b[0], a[1] - b[1]) for a in pts for b in pts)
+            rotated = max(abs(math.atan2(math.sin(a[2] - b[2]), math.cos(a[2] - b[2]))) for a in pts for b in pts)
+        changes = len({v.digest for v in versions}) - 1
+        if moved is None:
+            level = 'UNKNOWN_MOTION'
+        elif changes == 0 and matched.digest == g0.digest == g1.digest and moved <= MOVE_TOL_M and rotated <= ROT_TOL_RAD:
+            level = 'CONSISTENT'
+        else:
+            level = 'TIME_SKEWED'
+        manifest = {
+            'schema': SCHEMA, 'status': 'CONFIRMED', 'trigger': reason,
+            'session': {k: ctx0.get(k) for k in ('central_session', 'map_id', 'map_version', 'content_hash', 'edge_boot_id')},
+            'mapping_state': {'start': ctx0.get('mapping'), 'end': ctx1.get('mapping')},
+            'times': {'started_wall': t0_wall, 'finished_wall': time.time(), 'duration_s': round(t1 - t0, 3),
+                      'ros_time_ns_start': ros0, 'ros_time_ns_end': self.ros_now_ns(), 'map_stamp_ns': matched.stamp_ns},
+            'frame': {'frame_id': matched.frame_id, 'resolution': matched.resolution, 'width': matched.width,
+                      'height': matched.height, 'origin': list(matched.origin)},
+            'files': files,
+            'integrity': {'raster_matches_map_digest': matched.digest, 'free_thresh': FREE_THRESH,
+                          'cells': {'unknown': int((matched.classes() == -1).sum()), 'free': int((matched.classes() == 0).sum()),
+                                    'occupied': int((matched.classes() == 1).sum())},
+                          'serialize_result_code': graph.get('result_code'), 'posegraph_header': 'boost serialization::archive'},
+            'consistency': {'level': level, 'map_versions_during_save': changes + 1, 'moved_m': None if moved is None else round(moved, 4),
+                            'rotated_rad': None if rotated is None else round(rotated, 4),
+                            'raster_to_graph_skew_s': round(graph.get('finished', 0) - raster.get('started', 0), 3),
+                            'tolerance': {'move_m': MOVE_TOL_M, 'rot_rad': ROT_TOL_RAD}},
+            'pose_map_frame': [p for p in pts],
+            'saver': {'raster': 'nav2_map_server map_saver_cli (limo_robot_agent.map_save_worker.RosSaver)',
+                      'posegraph': 'slam_toolbox serialize_map'},
+            'restore_policy': RESTORE_POLICY,
+        }
+        final = self.store.confirm(staging, manifest, level == 'CONSISTENT')
+        self.last_size = sum(f['size'] for f in files.values())
+        if self.scheduler is not None:
+            self.scheduler.last_confirmed_grid = matched.digest
+        return {'status': 'CONFIRMED', 'code': level, 'dir': str(final), 'reason': reason, 'bytes': self.last_size,
+                'duration_s': manifest['times']['duration_s']}
+
+    def shutdown(self, wait_s: float = 2.0) -> None:
+        """그래프 종료: 새 저장을 막고 진행 중 저장을 잠시 기다린다. 못 끝내면 staging이 남고 다음 시작 때 INTERRUPTED."""
+        self.stop_event.set()
+        if self.thread is not None:
+            self.thread.join(timeout=wait_s)

@@ -1,0 +1,59 @@
+PASS full: accepted ACCEPTED
+PASS full: only -0.050 straight while reversing
+PASS full: no forward frame inside the reverse interval
+PASS full: reverse duration 3.01 s
+PASS full: continuous forward resumes only after the settle pause (1.03 s)
+PASS full: driver odom reverse distance 0.1502
+FAIL full full: forward-again recorded None
+PASS driver0: gate accepted
+PASS driver0: reverse_limit=0 driver never sends negative to UART (negative control)
+PASS driver0: gate ends by time limit {'seq': 1, 'result': 'TIME_LIMIT', 'target_m': 0.15, 'duration_s': 3.5004, 'commanded_m': 0.15, 'odom_m': -0.0, 'odom_side_m': 0.0, 'odom_turn_rad': 0.0, 'start': [0.4004, 0.0, 0.0], 'end': [0.4004, 0.0, 0.0], 'total_m': 0.15, 'forward_again_s': None}
+PASS slip: accepted
+PASS slip: no odom motion -> UART stops by time limit 3.48 s
+PASS slip: budget charged by commanded distance 0.15
+PASS authority_false(stop): backoff accepted (ACCEPTED)
+PASS authority_false(stop): UART carries exactly -0.050 m/s straight (positive control)
+PASS authority_false(stop): UART zero 29 ms (limit 200)
+PASS authority_false(stop): gate state NORMAL []
+PASS authority_false(stop): reverse does not restart by itself
+PASS authority_silent(control_lost): backoff accepted (ACCEPTED)
+PASS authority_silent(control_lost): UART carries exactly -0.050 m/s straight (positive control)
+PASS authority_silent(control_lost): UART zero 1005 ms (limit 1300)
+PASS authority_silent(control_lost): gate state LATCHED ['authority:LOST']
+PASS authority_silent(control_lost): reason ['authority:LOST']
+PASS authority_silent(control_lost): reverse does not restart by itself
+PASS estop: backoff accepted (ACCEPTED)
+PASS estop: UART carries exactly -0.050 m/s straight (positive control)
+PASS estop: UART zero 30 ms (limit 200)
+PASS estop: gate state LATCHED ['estop']
+PASS estop: reason ['estop']
+PASS estop: reverse does not restart by itself
+PASS scan_loss: backoff accepted (ACCEPTED)
+PASS scan_loss: UART carries exactly -0.050 m/s straight (positive control)
+PASS scan_loss: UART zero 371 ms (limit 800)
+PASS scan_loss: gate state LATCHED ['scan:STALE']
+PASS scan_loss: reason ['scan:STALE']
+PASS scan_loss: reverse does not restart by itself
+PASS uart_feedback_loss: backoff accepted (ACCEPTED)
+PASS uart_feedback_loss: UART carries exactly -0.050 m/s straight (positive control)
+PASS uart_feedback_loss: UART zero 372 ms (limit 800)
+PASS uart_feedback_loss: gate state LATCHED ['odom:STALE']
+PASS uart_feedback_loss: reason ['odom:STALE']
+PASS uart_feedback_loss: reverse does not restart by itself
+PASS mcu_motor_error: backoff accepted (ACCEPTED)
+PASS mcu_motor_error: UART carries exactly -0.050 m/s straight (positive control)
+PASS mcu_motor_error: UART zero 15 ms (limit 200)
+PASS mcu_motor_error: reverse does not restart by itself
+PASS foreign: backoff accepted (ACCEPTED)
+PASS foreign: UART carries exactly -0.050 m/s straight (positive control)
+PASS foreign: second /cmd_vel publisher -> UART zero 62 ms
+PASS gate_sigkill: backoff accepted (ACCEPTED)
+PASS gate_sigkill: UART carries exactly -0.050 m/s straight (positive control)
+PASS gate_sigkill: driver 250 ms timeout zero 254 ms
+PASS gate_freeze: backoff accepted (ACCEPTED)
+PASS gate_freeze: UART carries exactly -0.050 m/s straight (positive control)
+PASS gate_freeze: driver 250 ms timeout zero 240 ms
+PASS gate_freeze: resumed gate stays stopped, latched
+MEASURED {"full": {"reverse_s": 3.01, "forward_resume_gap_s": 1.03, "report": {"seq": 1, "result": "DONE", "target_m": 0.15, "duration_s": 3.0292, "commanded_m": 0.15, "odom_m": 0.1502, "odom_side_m": 0.0, "odom_turn_rad": 0.0, "start": [0.3989, 0.0, 0.0], "end": [0.2486, 0.0, 0.0], "total_m": 0.1502, "forward_again_s": null}}, "slip_reverse_s": 3.48, "authority_false(stop)_to_uart_zero_ms": 28.9, "authority_silent(control_lost)_to_uart_zero_ms": 1005.4, "estop_to_uart_zero_ms": 29.9, "scan_loss_to_uart_zero_ms": 371.1, "uart_feedback_loss_to_uart_zero_ms": 372.0, "mcu_motor_error_to_uart_zero_ms": 15.1, "foreign_publisher_to_uart_zero_ms": 61.8, "gate_sigkill_to_uart_zero_ms": 254.4, "gate_freeze_to_uart_zero_ms": 239.7}
+FAILED full
+exit=1

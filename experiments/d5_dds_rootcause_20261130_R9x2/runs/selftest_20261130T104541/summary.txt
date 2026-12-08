@@ -1,0 +1,10 @@
+PASS clean rc=0 write_after_free=0(want 0) double=0(want 0)
+PASS uaf rc=0 write_after_free=1(want 1) double=0(want 0)
+PASS double rc=0 write_after_free=0(want 0) double=1(want 1)
+PASS python_clean rc=0 write_after_free=0(want 0) double=0(want 0)
+UAFWATCH WRITE_AFTER_FREE when=exit chunk=0x61a898a43250 size=40 first_off=0 last_off=7 changed=8 freed_by_tid=269307
+UAFWATCH   bytes@first_off: 00 00 00 00 00 00 00 00 d5 d5 d5 d5 d5 d5 d5 d5 d5 d5 d5 d5 d5 d5 d5 d5 d5 d5 d5 d5 d5 d5 d5 d5 
+UAFWATCH   free_bt[0]=0x7d868a017dda
+UAFWATCH   free_bt[1]=0x61a8770ef248
+UAFWATCH   free_bt[2]=0x7d8689c949e3
+UAFWATCH   free_bt[3]=0x7d8689d26860

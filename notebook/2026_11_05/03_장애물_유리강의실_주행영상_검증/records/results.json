@@ -1,0 +1,35 @@
+{
+  "mission": "LIMO 장애물 회피·유리강의실·목표 블랙리스트 자율 탐색 맵핑 실환경 검증",
+  "date": "2026-11-05",
+  "world_sdf": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/gazebo_obstacle_mapping/worlds/c103_obstacle_exploration.sdf",
+  "code_provenance": {
+    "package": "limo_auto_mapping",
+    "robot_sdf": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/gazebo_obstacle_mapping/models/limo_ackermann_fixed.sdf",
+    "ws_install": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/gazebo_obstacle_mapping/ws/install/limo_auto_mapping",
+    "baseline_source": "notebook/2026_11_04/05_실제주행_장애물자동맵핑검증/LIMO_COPY/capstone_ws/src/limo_auto_mapping"
+  },
+  "measurements": {
+    "recorded_frames": 570,
+    "duration_sec": 38.0,
+    "distance_traveled_m": 2.702075245809775,
+    "final_robot_pose": [
+      2.6854258498958634,
+      0.29949731005308833,
+      0.32471572971624046
+    ],
+    "blacklisted_goals_count": 1,
+    "map_area_expanded_m2": 12.717263360334213
+  },
+  "features_verified": {
+    "unmapped_initial_slam": true,
+    "dynamic_obstacle_replanning": true,
+    "transparent_glass_classroom_view": true,
+    "goal_blacklisting_cooldown": true,
+    "alternative_frontier_switch": true
+  },
+  "video_outputs": {
+    "mp4_1080p": "/home/USER_NAME/school/2026-2/Capstone1_limo/output/simulation/2026_11_05/limo_obstacle_exploration_driving_1080p.mp4",
+    "preview_gif": "/home/USER_NAME/school/2026-2/Capstone1_limo/output/simulation/2026_11_05/limo_obstacle_exploration_driving_preview.gif",
+    "cover_png": "/home/USER_NAME/school/2026-2/Capstone1_limo/output/simulation/2026_11_05/limo_obstacle_exploration_cover.png"
+  }
+}

@@ -1,0 +1,81 @@
+--- a/candidate/launch/d5_edge_real.launch.py
++++ b/candidate/launch/d5_edge_real.launch.py
+@@ -49,6 +49,27 @@
+     raise RuntimeError('EDGE_REAL_REFUSED: ' + message)
+ 
+ 
++def program_names(argv):
++    """프로세스의 '실행 중인 프로그램' 이름: argv[0]과, 파이썬이면 첫 번째 비옵션 인자(스크립트). 확장자 .py는 뗀다.
++
++    다른 인자는 보지 않는다. `ros2 node info edge_command_gate`나 `--edge-gate-node edge_command_gate` 같은 인자값을 실행 중인
++    주행 프로세스로 잘못 판정하지 않기 위해서다(격리 확인에서 오탐 확인)."""
++    if not argv or not argv[0]:
++        return set()
++    programs = [argv[0]]
++    if os.path.basename(argv[0]).startswith('python'):
++        rest = iter(argv[1:])
++        for a in rest:
++            if a == '-m':                       # python -m <모듈>
++                programs.append(next(rest, '').rsplit('.', 1)[-1])
++                break
++            if a and not a.startswith('-'):
++                programs.append(a)
++                break
++    names = {os.path.basename(p) for p in programs if p}
++    return names | {n[:-3] for n in names if n.endswith('.py')}
++
++
+ def running_drive_processes():
+     """이미 떠 있는 주행 계층 프로세스 이름. 두 벌이 뜨면 같은 속도 토픽에 발행자가 둘이 된다."""
+     found = []
+@@ -59,8 +80,8 @@
+             argv = Path('/proc/%s/cmdline' % pid).read_bytes().split(b'\0')
+         except OSError:
+             continue
+-        names = {os.path.basename(a.decode(errors='replace')) for a in argv if a}
+-        found += ['%s:%s' % (pid, n) for n in DRIVE_PROCESSES if n in names or (n + '.py') in names]
++        names = program_names([a.decode(errors='replace') for a in argv])
++        found += ['%s:%s' % (pid, n) for n in DRIVE_PROCESSES if n in names]
+     return found
+ 
+ 
+--- a/integ/field/make_edge_bundle.sh
++++ b/integ/field/make_edge_bundle.sh
+@@ -18,6 +18,9 @@
+ cp_clean "$ROOT/build_close/install" "$S/install_close"
+ cp_clean "$ROOT/build_edge/install" "$S/install_codec"
+ cp_clean "$WD_SITE/limo_robot_agent" "$S/watchdog_site/limo_robot_agent"
++# 현장에서 LIMO가 쓰는 보조 도구: 기록기와 정적 피어 XML의 인터페이스 한정 도구(D6 수집 도구와 같은 파일).
++mkdir -p "$S/field_tools"
++cp "$ROOT/integ/field/record_limo.sh" "$ROOT/../d6_edge_nodrive_20261129_N4d2/tools/peer_xml_restrict.py" "$S/field_tools/"
+ bad=$(find "$S" \( -name '*.pem' -o -name '*.p7s' -o -name '*.key' -o -name '*.hmac' -o -name '*.db' \) | head -5)
+ [ -z "$bad" ] || { echo "묶음에 키·DB 파일이 들어갔습니다: $bad" >&2; exit 6; }
+ { echo "edge_real_bundle created=$(date -Is) source=$(basename "$ROOT")"
+--- a/integ/tests_ros/test_edge_real_launch.py
++++ b/integ/tests_ros/test_edge_real_launch.py
+@@ -103,6 +103,25 @@
+             self.check()
+ 
+ 
++class ProcessNames(unittest.TestCase):
++    def hit(self, *argv):
++        return sorted(set(M.DRIVE_PROCESSES) & M.program_names(list(argv)))
++
++    def test_running_programs_are_detected(self):
++        for argv in (['/opt/x/lib/limo_base/limo_base_node', '--ros-args'], ['/b/edge_command_gate'],
++                     ['/usr/bin/python3', '-s', '-u', '/v/candidate/safety/stall_detector_node.py'],
++                     ['python3', '/opt/lib/limo_capstone/stall_detector_node', '--ros-args'],
++                     ['python3', '-s', '-B', '/v/edge_link/watchdog_distributed.py'],
++                     ['python3', '-m', 'limo_robot_agent.fleet_motion_watchdog']):
++            self.assertTrue(self.hit(*argv), argv)
++
++    def test_names_in_other_arguments_are_ignored(self):
++        for argv in (['python3', '/opt/ros/humble/bin/ros2', 'node', 'info', 'edge_command_gate'],
++                     ['python3', '-s', '/v/edge_link/central_net.py', '--edge-gate-node', 'edge_command_gate'],
++                     ['grep', 'stall_detector_node'], ['bash', '-c', 'echo limo_base_node'], []):
++            self.assertEqual(self.hit(*argv), [], argv)
++
++
+ class Commands(Base):
+     def test_safety_output_locked_unless_motor_allowed(self):
+         locked = M.safety_command(self.check())

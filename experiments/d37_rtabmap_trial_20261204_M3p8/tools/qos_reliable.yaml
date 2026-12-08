@@ -1,0 +1,36 @@
+/camera/depth/image_raw:
+  reliability: reliable
+  history: keep_last
+  depth: 10
+/camera/color/camera_info:
+  reliability: reliable
+  history: keep_last
+  depth: 10
+/camera/color/image_raw/compressed:
+  reliability: reliable
+  history: keep_last
+  depth: 10
+/rec/rgb/compressed:
+  reliability: reliable
+  history: keep_last
+  depth: 10
+/rec/depth/compressed:
+  reliability: reliable
+  history: keep_last
+  depth: 10
+/rec/camera_info:
+  reliability: reliable
+  history: keep_last
+  depth: 10
+/odometry/filtered:
+  reliability: reliable
+  history: keep_last
+  depth: 10
+/odometry/lidar_odom:
+  reliability: reliable
+  history: keep_last
+  depth: 10
+/odom_nav2:
+  reliability: reliable
+  history: keep_last
+  depth: 10

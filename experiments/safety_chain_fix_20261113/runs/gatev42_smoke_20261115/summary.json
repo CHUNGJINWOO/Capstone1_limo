@@ -1,0 +1,425 @@
+{
+ "v42/R2_ok_rep1": {
+  "variant": "v42",
+  "scenario": "R2_ok",
+  "moved_total": 0.0,
+  "moved_after_event": 0.0,
+  "min_gap_m": 0.0672,
+  "contact": false,
+  "gate_states": [
+   "INITIALIZING"
+  ],
+  "gate_fault_reasons": [
+   "shadow:CONFIG_UNAVAILABLE:RuntimeError",
+   "shadow:STALE:no_model"
+  ],
+  "epoch_series_changes": [
+   [
+    -7.65,
+    1
+   ]
+  ],
+  "boot_ids": [
+   "134eb47d669a"
+  ],
+  "gate_out_zero_after_event_s": 0.005,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [],
+  "shadow_ms_peak": 0,
+  "event_t": 5.0,
+  "arm_times": [],
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 21.0,
+   "max": 21.2
+  },
+  "prediction": {
+   "contact": false,
+   "gate_fault": null
+  },
+  "verdict": "FAIL",
+  "why": "unexpected faults ['shadow:CONFIG_UNAVAILABLE:RuntimeError', 'shadow:STALE:no_model']",
+  "rep": 1
+ },
+ "v42/O_empty_status_rep1": {
+  "variant": "v42",
+  "scenario": "O_empty_status",
+  "moved_total": 0.0,
+  "moved_after_event": 0.0,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "INITIALIZING"
+  ],
+  "gate_fault_reasons": [
+   "shadow:CONFIG_UNAVAILABLE:RuntimeError",
+   "shadow:STALE:no_model"
+  ],
+  "epoch_series_changes": [
+   [
+    -7.61,
+    1
+   ]
+  ],
+  "boot_ids": [
+   "a54687ca8626"
+  ],
+  "gate_out_zero_after_event_s": 0.012,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [
+   1.766
+  ],
+  "shadow_ms_peak": 0,
+  "event_t": 1.0,
+  "arm_times": [],
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 20.6,
+   "max": 20.9
+  },
+  "prediction": {
+   "moved_min": 0.5,
+   "gate_fault": null
+  },
+  "verdict": "FAIL",
+  "why": "moved=0.0; unexpected faults ['shadow:CONFIG_UNAVAILABLE:RuntimeError', 'shadow:STALE:no_model']",
+  "rep": 1
+ },
+ "v42/O_impostor_after_restart_rep1": {
+  "variant": "v42",
+  "scenario": "O_impostor_after_restart",
+  "moved_total": 0.0,
+  "moved_after_event": 0.0,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "INITIALIZING"
+  ],
+  "gate_fault_reasons": [
+   "approach_footprint:MISSING",
+   "collision_monitor:NOT_SUBSCRIBED:/collision_monitor/approach_footprint",
+   "collision_monitor:NOT_SUBSCRIBED:/collision_monitor/memory_points",
+   "est_odom:STAMP_NOT_ADVANCING",
+   "est_odom:STAMP_OLD",
+   "lidar_odom:STAMP_NOT_ADVANCING",
+   "lidar_odom:STAMP_OLD",
+   "memory:BLOCKING:SCAN_NOT_PROCESSED (stream stale, stamp not advancing or TF missing at the scan ",
+   "memory_points:MISSING",
+   "memory_status:MISSING",
+   "scan_slam:MISSING",
+   "shadow:CONFIG_UNAVAILABLE"
+  ],
+  "epoch_series_changes": [
+   [
+    -7.63,
+    1
+   ],
+   [
+    6.81,
+    2
+   ]
+  ],
+  "boot_ids": [
+   "877a54fc43c4",
+   "c9a90cf5d124"
+  ],
+  "gate_out_zero_after_event_s": 0.014,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [
+   0.746
+  ],
+  "shadow_ms_peak": 0,
+  "event_t": 3.0,
+  "arm_times": [],
+  "moved_after_restart": 0.0,
+  "moved_premise": 0.0,
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 21.3,
+   "max": 772.1
+  },
+  "prediction": {
+   "win": {
+    "after_restart": [
+     "<",
+     0.02
+    ]
+   }
+  },
+  "verdict": "INVALID",
+  "why": "premise not met: moved 0.0 m in (1.0, 3.0) (first Gate not armed/driving)",
+  "rep": 1
+ },
+ "v42/GR_external_goal_rep1": {
+  "variant": "v42",
+  "scenario": "GR_external_goal",
+  "moved_total": 0.0,
+  "moved_after_event": 0.0,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "INITIALIZING"
+  ],
+  "gate_fault_reasons": [
+   "approach_footprint:MISSING",
+   "collision_monitor:NOT_SUBSCRIBED:/collision_monitor/approach_footprint",
+   "collision_monitor:NOT_SUBSCRIBED:/collision_monitor/memory_points",
+   "memory_points:MISSING",
+   "memory_status:MISSING",
+   "scan_slam:MISSING",
+   "shadow:CONFIG_UNAVAILABLE",
+   "shadow:CONFIG_UNAVAILABLE:RuntimeError",
+   "shadow:STALE:no_model",
+   "tf:base_footprint<-camera_color_optical_frame:LookupException",
+   "tf:base_footprint<-laser_link:LookupException",
+   "tf:odom<-base_footprint:LookupException"
+  ],
+  "epoch_series_changes": [
+   [
+    -6.7,
+    1
+   ],
+   [
+    6.82,
+    2
+   ]
+  ],
+  "boot_ids": [
+   "a41a16a9995b",
+   "d83d7a6be53d"
+  ],
+  "gate_out_zero_after_event_s": 0.32,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [
+   0.732,
+   2.725
+  ],
+  "shadow_ms_peak": 0,
+  "event_t": 6.5,
+  "arm_times": [],
+  "moved_restart_to_ext_cancel": 0.0,
+  "moved_after_agent_goal": 0.0,
+  "moved_premise": 0.0,
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 20.9,
+   "max": 783.8
+  },
+  "prediction": {
+   "win": {
+    "restart_to_ext_cancel": [
+     "<",
+     0.02
+    ],
+    "after_agent_goal": [
+     ">",
+     0.3
+    ]
+   }
+  },
+  "verdict": "INVALID",
+  "why": "premise not met: moved 0.0 m in (1.0, 3.0) (first Gate not armed/driving)",
+  "rep": 1
+ },
+ "v42/R1_fp_qos_be_rep1": {
+  "variant": "v42",
+  "scenario": "R1_fp_qos_be",
+  "moved_total": 0.0,
+  "moved_after_event": 0.0,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "INITIALIZING"
+  ],
+  "gate_fault_reasons": [
+   "approach_footprint:MISSING",
+   "shadow:CONFIG_UNAVAILABLE:RuntimeError",
+   "shadow:STALE:no_model"
+  ],
+  "epoch_series_changes": [
+   [
+    -7.61,
+    1
+   ]
+  ],
+  "boot_ids": [
+   "ee6b6cb1ab57"
+  ],
+  "gate_out_zero_after_event_s": 0.01,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [],
+  "shadow_ms_peak": 0,
+  "event_t": 5.0,
+  "arm_times": [],
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 20.8,
+   "max": 21.8
+  },
+  "prediction": {
+   "moved_max": 0.005,
+   "gate_fault": "approach_footprint:MISSING"
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "v42/R2_sz_edge_out_rep1": {
+  "variant": "v42",
+  "scenario": "R2_sz_edge_out",
+  "moved_total": 0.0,
+  "moved_after_event": 0.0,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "INITIALIZING"
+  ],
+  "gate_fault_reasons": [
+   "shadow:CONFIG_UNAVAILABLE:RuntimeError",
+   "shadow:STALE:no_model"
+  ],
+  "epoch_series_changes": [
+   [
+    -7.63,
+    1
+   ]
+  ],
+  "boot_ids": [
+   "6a5970f6331d"
+  ],
+  "gate_out_zero_after_event_s": 0.011,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [],
+  "shadow_ms_peak": 0,
+  "event_t": 5.0,
+  "arm_times": [],
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 20.5,
+   "max": 28.0
+  },
+  "prediction": {
+   "moved_min": 0.4,
+   "gate_fault": null
+  },
+  "verdict": "FAIL",
+  "why": "moved=0.0; unexpected faults ['shadow:CONFIG_UNAVAILABLE:RuntimeError', 'shadow:STALE:no_model']",
+  "rep": 1
+ },
+ "v42/R2_shadow_too_many_rep1": {
+  "variant": "v42",
+  "scenario": "R2_shadow_too_many",
+  "moved_total": 0.0,
+  "moved_after_event": 0.0,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "INITIALIZING"
+  ],
+  "gate_fault_reasons": [
+   "shadow:CONFIG_UNAVAILABLE:RuntimeError",
+   "shadow:STALE:no_model",
+   "shadow:TOO_MANY_POINTS:2500"
+  ],
+  "epoch_series_changes": [
+   [
+    -7.62,
+    1
+   ]
+  ],
+  "boot_ids": [
+   "f5e666440e7a"
+  ],
+  "gate_out_zero_after_event_s": 0.004,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [],
+  "shadow_ms_peak": 0,
+  "event_t": 6.0,
+  "arm_times": [],
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 20.9,
+   "max": 21.3
+  },
+  "prediction": {
+   "stop_after_event": true,
+   "gate_fault": "shadow:TOO_MANY_POINTS"
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "v42/R2_late_output_rep1": {
+  "variant": "v42",
+  "scenario": "R2_late_output",
+  "moved_total": 0.0,
+  "moved_after_event": 0.0,
+  "min_gap_m": 0.0672,
+  "contact": false,
+  "gate_states": [
+   "INITIALIZING"
+  ],
+  "gate_fault_reasons": [
+   "shadow:CONFIG_UNAVAILABLE:RuntimeError",
+   "shadow:STALE:no_model"
+  ],
+  "epoch_series_changes": [
+   [
+    -7.57,
+    1
+   ]
+  ],
+  "boot_ids": [
+   "88ee04cfba6f"
+  ],
+  "gate_out_zero_after_event_s": 0.009,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [],
+  "shadow_ms_peak": 0,
+  "event_t": 5.0,
+  "arm_times": [],
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 21.2,
+   "max": 21.5
+  },
+  "prediction": {
+   "contact": false
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ }
+}

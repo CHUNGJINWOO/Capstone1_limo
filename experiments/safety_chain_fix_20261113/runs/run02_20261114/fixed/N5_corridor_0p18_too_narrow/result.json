@@ -1,0 +1,49 @@
+{
+ "name": "N5_corridor_0p18_too_narrow",
+ "variant": "fixed",
+ "verdict": "FAIL",
+ "detail": "travelled 0.66 m, at rest at end: True, min gap -0.010 m",
+ "what": "Corridor narrower than the body: stop before contact",
+ "min_gap_m": -0.01,
+ "collision": true,
+ "final_pose": [
+  0.66,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.7096,
+   "INITIALIZING",
+   [
+    "scan_slam:MISSING",
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -6.1886,
+   "NORMAL",
+   []
+  ],
+  [
+   0.3913,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   0.6301,
+   "NORMAL",
+   []
+  ],
+  [
+   6.1323,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "collision_monitor:NO_OUTPUT_WHILE_INPUT_LIVE"
+   ]
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 886,
+ "n_cm_out": 28
+}

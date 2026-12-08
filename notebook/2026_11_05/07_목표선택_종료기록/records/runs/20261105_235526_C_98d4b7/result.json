@@ -1,0 +1,251 @@
+{
+  "run_id": "20261105_235526_C_98d4b7",
+  "scenario": "C",
+  "spawn_world_pose": [
+    0.0,
+    0.0,
+    0.05,
+    0.0
+  ],
+  "input_sha256": {
+    "world": "9c10b05723d015df514fa71d14c887ed51bb95e81a9b6472a0fc282ad229bd3b",
+    "model": "fc88d01798beaff493d8db310452343a813d2aff6a5339e9083f3a3aad8f8bd2",
+    "runner": "ef97b041a4be3126971b703b1c64b8c0b2bc343b704d8a78624608616a2a0716",
+    "metrics": "263f545180a9e4339f215e9f43eb4157482d039d134f993b9d17c4cebfd37b26",
+    "urdf": "0a57d934d4be29a6adc5b4139e36d5f11abce4640b53c6561efd426a71b13ad8"
+  },
+  "provenance": {
+    "prefix": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/mapping_goal_journal_20261105/ws/install/limo_auto_mapping",
+    "server_import": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/mapping_goal_journal_20261105/ws/build/limo_auto_mapping/limo_auto_mapping/server.py",
+    "explorer_import": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/mapping_goal_journal_20261105/ws/build/limo_auto_mapping/limo_auto_mapping/explorer.py",
+    "source_sha256": {
+      "package.xml": "82f9534ca1745ab33260af1881ba33a2ab94129e04f36af7402f8ee9a2e3f634",
+      "setup.py": "cddf03f3f2f2efe434630071d6a1f77485a182d350cf0bf713640221d090abb6",
+      "UPSTREAM_LICENSE": "e367066f53f3bc9deeeeb66634d9db04bd9bf0de2cbee1c771c91b2f252b63e6",
+      "setup.cfg": "0d5812864ccb3596ff2e991233486e9259510970b10c9892fd40d279e623a206",
+      "config/explore.yaml": "2e6a68faf4b72b49e24fe9b1063c42559e76c95fea0c9b64218e9161331f2baa",
+      "config/nav2_mapping_slow.yaml": "52d6ed59d1483d56e0faac0265b5105d8ebe41383168b17f2417e46d1d62bb31",
+      "config/relocalization.yaml": "7a538457af49c08a35466eb1004eb348de6a6ef6c6a5840edf5b85c281991646",
+      "limo_auto_mapping/server.py": "cea0685e7fd62b153305f58f24baee6abe9f6ab19de10d1d3c968e72e2f59f68",
+      "limo_auto_mapping/localization.py": "fb584982646b9f5710aee4273940ed4bf26bff5271145fb580c182029b4b0864",
+      "limo_auto_mapping/selection.py": "137c095323b52802f8d07397fe0ffc4711b1be6bb31806565df002dea674cb19",
+      "limo_auto_mapping/frontier.py": "83745fbb17d01bd305ab0cfc62eb643e39df3ef4323ee9d33726e928b97a690f",
+      "limo_auto_mapping/policy.py": "1e6159e00bbfd7e2d693009b4b04c527b43b77ad55e7e62c2d135050def80d27",
+      "limo_auto_mapping/explorer.py": "567133fcbb289578a9c12f301a8928d5c45b87919f524595d551b6260c05f7b5",
+      "limo_auto_mapping/resume.py": "b0ee13572d20140a513561ff38adc618cb7be4cb3c5434941591607a73e7fd91",
+      "limo_auto_mapping/journal.py": "d2f6ae905bc76b78c3a851ad83a0f3eab48c2e69bd25d2f406312030b4c6521d",
+      "limo_auto_mapping/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "resource/limo_auto_mapping": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "launch/auto_mapping.launch.py": "4f7fc16fa285c2cccd7f799cdc028ed628da296e810cc7b9478b77d1f6965272",
+      "launch/auto_resume.launch.py": "2b5b8994bbd87c7eac458194ec28e049ed403afef70743532ebda2a7d6d892fd"
+    }
+  },
+  "external_limit_sec": 125.0,
+  "ros_domain_id": "97",
+  "ign_partition": "limo_audit_alternatives_C_20261105",
+  "action_accepted": null,
+  "action_result": null,
+  "tester_cancel": null,
+  "dynamic_obstacle": {
+    "created": false,
+    "removed": false
+  },
+  "dynamic_mode": "persistent",
+  "condition_created": "not_established",
+  "failure_observations": [],
+  "system_response": "not_evaluated",
+  "error": "RuntimeError: Action·costmap·scan·map TF 준비 시간 초과",
+  "initial_world_pose_error_m": 1.9563134464498757e-17,
+  "process_exit": [
+    {
+      "name": "world_pose_capture",
+      "exit_code": 0
+    },
+    {
+      "name": "gazebo",
+      "exit_code": 0
+    },
+    {
+      "name": "robot_state",
+      "exit_code": 0
+    },
+    {
+      "name": "bridge",
+      "exit_code": 0
+    },
+    {
+      "name": "spawn",
+      "exit_code": 0
+    },
+    {
+      "name": "mapping",
+      "exit_code": 0
+    }
+  ],
+  "commands": [
+    {
+      "name": "world_pose_capture",
+      "argv": [
+        "ign",
+        "topic",
+        "-e",
+        "--json-output",
+        "-t",
+        "/world/mc3f_world/pose/info"
+      ],
+      "pid": 251188
+    },
+    {
+      "name": "gazebo",
+      "argv": [
+        "ign",
+        "gazebo",
+        "-r",
+        "-s",
+        "-v",
+        "3",
+        "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/failure_measurement_audit_20261105/worlds/world_scenario_c_dense.sdf"
+      ],
+      "pid": 251190
+    },
+    {
+      "name": "robot_state",
+      "argv": [
+        "ros2",
+        "run",
+        "robot_state_publisher",
+        "robot_state_publisher",
+        "--ros-args",
+        "--params-file",
+        "/home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_05/07_목표선택_종료기록/records/runs/20261105_235526_C_98d4b7/robot_state_params.yaml"
+      ],
+      "pid": 251191
+    },
+    {
+      "name": "bridge",
+      "argv": [
+        "ros2",
+        "run",
+        "ros_gz_bridge",
+        "parameter_bridge",
+        "/clock@rosgraph_msgs/msg/Clock[ignition.msgs.Clock",
+        "/cmd_vel@geometry_msgs/msg/Twist]ignition.msgs.Twist",
+        "/scan@sensor_msgs/msg/LaserScan[ignition.msgs.LaserScan",
+        "/odom@nav_msgs/msg/Odometry[ignition.msgs.Odometry",
+        "/tf@tf2_msgs/msg/TFMessage[ignition.msgs.Pose_V",
+        "/joint_states@sensor_msgs/msg/JointState[ignition.msgs.Model",
+        "/imu@sensor_msgs/msg/Imu[ignition.msgs.IMU",
+        "/audit/contacts@ros_gz_interfaces/msg/Contacts[ignition.msgs.Contacts",
+        "/model/limo/pose@tf2_msgs/msg/TFMessage[ignition.msgs.Pose_V",
+        "/world/mc3f_world/pose/info@tf2_msgs/msg/TFMessage[ignition.msgs.Pose_V"
+      ],
+      "pid": 251192
+    },
+    {
+      "name": "spawn",
+      "argv": [
+        "ros2",
+        "run",
+        "ros_gz_sim",
+        "create",
+        "-world",
+        "mc3f_world",
+        "-file",
+        "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/failure_measurement_audit_20261105/models/limo_instrumented.sdf",
+        "-name",
+        "limo",
+        "-x",
+        "0.0",
+        "-y",
+        "0.0",
+        "-z",
+        "0.05",
+        "-Y",
+        "0.0"
+      ],
+      "pid": 251193
+    },
+    {
+      "name": "mapping",
+      "argv": [
+        "ros2",
+        "launch",
+        "limo_auto_mapping",
+        "auto_mapping.launch.py",
+        "nav2_profile:=slow",
+        "use_sim_time:=true"
+      ],
+      "pid": 251403
+    }
+  ],
+  "world_trajectory": {
+    "samples": 3507,
+    "displacement_m": 2.7154776333847656e-10,
+    "cumulative_distance_m": 2.9637447891949856e-10,
+    "first": {
+      "stamp_ns": 3000000,
+      "x": -2.152394441202919e-42,
+      "y": 1.9563134464498757e-17,
+      "z": 0.049941200000000005,
+      "yaw": -4.260557239350864e-15,
+      "parent": "Gazebo world pose/info",
+      "child": "limo",
+      "timestamp_source": "Pose_V.header.stamp"
+    },
+    "last": {
+      "stamp_ns": 59599000000,
+      "x": 5.47191457515132e-11,
+      "y": -2.6597742847025413e-10,
+      "z": 0.04499914760926353,
+      "yaw": -1.5259597934520566e-13,
+      "parent": "Gazebo world pose/info",
+      "child": "limo",
+      "timestamp_source": "Pose_V.header.stamp"
+    }
+  },
+  "contact_messages_received": 116924,
+  "contact_unique_timestamps": 58583,
+  "contact_pairs_seen": [
+    [
+      "limo::front_left_wheel_link::fl_wheel_collision",
+      "ground_plane::ground_plane_link::ground_collision"
+    ],
+    [
+      "limo::front_right_wheel_link::fr_wheel_collision",
+      "ground_plane::ground_plane_link::ground_collision"
+    ],
+    [
+      "limo::rear_left_wheel_link::rl_wheel_collision",
+      "ground_plane::ground_plane_link::ground_collision"
+    ],
+    [
+      "limo::rear_right_wheel_link::rr_wheel_collision",
+      "ground_plane::ground_plane_link::ground_collision"
+    ]
+  ],
+  "obstacle_contact_samples": 0,
+  "obstacle_contact_episodes": [],
+  "contact_status": "measured",
+  "wheel_slip": "not_measured",
+  "scan_properties": {
+    "frame": "laser_link",
+    "range_min": 0.10000000149011612,
+    "range_max": 10.0,
+    "angle_min": -3.141590118408203,
+    "angle_max": 3.141590118408203,
+    "beams": 360
+  },
+  "velocity_commands": {
+    "samples": 1,
+    "maximum_abs_linear_x": 0.0,
+    "maximum_abs_angular_z": 0.0
+  },
+  "explorer_events": [],
+  "saved_files": {
+    ".yaml": false,
+    ".pgm": false,
+    ".posegraph": false,
+    ".data": false
+  },
+  "completed_at_kst": "2026-11-05T23:56:39.309144+09:00"
+}

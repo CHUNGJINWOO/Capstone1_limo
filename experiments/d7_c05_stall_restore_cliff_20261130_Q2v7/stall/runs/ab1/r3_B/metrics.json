@@ -1,0 +1,106 @@
+{
+ "run": "r3_B",
+ "valid": true,
+ "invalid_reasons": [],
+ "run_finished": true,
+ "controller_params_recorded": true,
+ "log_counts": {
+  "goal_reached": 0,
+  "progress_failed": 1,
+  "plan_failed": 2,
+  "collision_ahead": 0,
+  "stall_latched_log": 0,
+  "explore_stopped": 2,
+  "process_died": 7
+ },
+ "died_before_stop": [],
+ "topic_counts": {
+  "/scan": 1665,
+  "/tf": 13961,
+  "/clock": 166493,
+  "/ground_truth/world_odom": 10215,
+  "/ground_truth/odom": 10215,
+  "/tf_static": 3,
+  "/map": 181,
+  "/cmd_vel_raw": 2308,
+  "/local_costmap/published_footprint": 891,
+  "/global_costmap/costmap": 119,
+  "/explore/status": 2,
+  "/navigate_to_pose/_action/status": 67,
+  "/local_costmap/costmap": 296,
+  "/odometry/lidar_odom": 1646,
+  "/odom_nav2": 1646,
+  "/cmd_vel": 8224,
+  "/explore/frontiers": 56,
+  "/stall_detector/status_json": 1688,
+  "/plan": 106
+ },
+ "window": {
+  "window_s": [
+   4.42,
+   124.42
+  ],
+  "complete": true,
+  "contact": {
+   "status": "UNCERTAIN",
+   "episodes": null,
+   "episodes_seen": 0,
+   "first": null,
+   "ground_liveness": {
+    "max_gap_s": {
+     "fl_wheel_collision": null,
+     "fr_wheel_collision": null,
+     "rl_wheel_collision": null,
+     "rr_wheel_collision": null
+    },
+    "alive": false
+   }
+  },
+  "stall": {
+   "latch_entries": 0,
+   "first_latch_sim_s": null,
+   "pending_entries": 25,
+   "state_samples": {
+    "NORMAL": 1152,
+    "STALL_PENDING": 71
+   }
+  },
+  "area_m2_at_end_of_window": 95.37
+ },
+ "rtf": 0.927,
+ "sim_span_s": [
+  4.42,
+  170.91
+ ],
+ "contact": {
+  "status": "UNCERTAIN_NO_GROUND_CONTACT_SEEN",
+  "ground_contact_samples": 0,
+  "episodes": null,
+  "first": null,
+  "all": []
+ },
+ "stall": {
+  "latch_entries": 0,
+  "first_latch_sim_s": null,
+  "pending_entries": 25,
+  "state_samples": {
+   "NORMAL": 1617,
+   "STALL_PENDING": 71
+  }
+ },
+ "map": {
+  "messages": 181,
+  "area_60s": 66.93,
+  "area_120s": 95.37,
+  "area_end": 95.37
+ },
+ "truth_path_m": 11.488,
+ "clearance": {
+  "min_clearance_m": 0.1683,
+  "at_sim_s": 105.31,
+  "nearest": "lounge_table#4@(1.50,-3.00)/leg1_col",
+  "samples_below_5mm": 0,
+  "samples": 1539
+ },
+ "plan_messages": 106
+}

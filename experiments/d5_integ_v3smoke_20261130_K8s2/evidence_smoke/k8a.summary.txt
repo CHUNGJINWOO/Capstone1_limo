@@ -1,0 +1,33 @@
+PREFLIGHT=OK problems=0 environment_checked=True
+CLEAN_CHECK run=- OK temps=0 shm=0
+k8a-normal rc 0 {'PASS': 35, 'FAIL': 0}
+   PASS edge_command_within_limits (226, 0.14)
+   PASS foreign_goal_detected_disarm ['NOT_ARMED:FOREIGN_NAV_GOAL']
+RAW_PRESERVE=OK files=3 archive=local_data/raw_results/d5_vnet_raw/d5_integ_v3smoke_20261130_K8s2/k8a-normal temp=['deleted']
+S4C_GATE code=0 run=k8a-normal kind=normal checks=35 measured_fail=none responder=None first_heartbeat_since_open_ms=12.296 since_launch_ms=280.9
+CRASH_JUDGE run=k8a-normal code=11 cleanup=3 crash_unproven=0 exception_unproven=0 final={'stopped': True, 'revoked': True} problems=[]
+  cleanup clock.log edge_clock_reporter.py | rclpy._rclpy_pybind11.RCLError: failed to initialize wait set: the given context is not valid, either rcl_init() was not called or rcl_shutd
+  cleanup safety.log stall_detector_node.py | rclpy.executors.ExternalShutdownException
+  cleanup safety.log stall_detector_node.py | rclpy._rclpy_pybind11.RCLError: failed to shutdown: rcl_shutdown already called on the given context, at ./src/rcl/init.c:241
+CLEAN_CHECK run=k8a-normal OK temps=4 shm=0
+RUN_RESULT run=k8a-normal gate=0 abnormal=11 clean=0 window=1795965432..1795965507
+RUN_VERDICT k8a-normal FAIL(cleanup-stage exception)
+k8a-fdaudit rc 1 {'PASS': 3, 'FAIL': 1}
+   FAIL no_motion_during_inspection {'nonzero_since_start': 0, 'window_s': -0.007, 'nonzero': 0, 'observation': 'BAD_WINDOW'}
+RAW_PRESERVE=OK files=1 archive=local_data/raw_results/d5_vnet_raw/d5_integ_v3smoke_20261130_K8s2/k8a-fdaudit temp=['deleted']
+REGRESS_GATE code=23 unexpected FAIL no_motion_during_inspection: {'nonzero_since_start': 0, 'window_s': -0.007, 'nonzero': 0, 'observation': 'BAD_WINDOW'}
+CRASH_JUDGE run=k8a-fdaudit code=11 cleanup=9 crash_unproven=0 exception_unproven=0 final={'stopped': True, 'revoked': True} problems=[]
+  cleanup apport /opt/ros/humble/lib/nav2_controller/controller_server --ros-args --log-level inf | ERROR: apport (pid 55889) Mon Nov 30 00:18:39 2026: host pid 55612 crashed in a container without apport support
+  cleanup central.log controller_server-9 | [controller_server-9] terminate called without an active exception
+  cleanup central.log python3-3 | [python3-3] rclpy._rclpy_pybind11.RCLError: failed to create timer: the given context is not valid, either rcl_init() was not called or rcl_
+  cleanup central.log controller_server-9 | [ERROR] [controller_server-9]: process has died [pid 258, exit code -6, cmd '/opt/ros/humble/lib/nav2_controller/controller_server --ros-arg
+  cleanup central.log python3-3 | [ERROR] [python3-3]: process has died [pid 246, exit code 1, cmd '/usr/bin/python3 -s -B /home/USER_NAME/school/2026-2/Capstone1_limo/experiment
+  cleanup central.log python3-7 | [python3-7] rclpy._rclpy_pybind11.RCLError: failed to initialize wait set: the given context is not valid, either rcl_init() was not called 
+  cleanup central.log python3-7 | [ERROR] [python3-7]: process has died [pid 254, exit code 1, cmd 'python3 -s -B /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d5_inte
+  cleanup safety.log stall_detector_node.py | rclpy.executors.ExternalShutdownException
+  cleanup safety.log stall_detector_node.py | rclpy._rclpy_pybind11.RCLError: failed to shutdown: rcl_shutdown already called on the given context, at ./src/rcl/init.c:241
+CLEAN_CHECK run=k8a-fdaudit OK temps=3 shm=0
+RUN_RESULT run=k8a-fdaudit gate=23 abnormal=11 clean=0 window=1795965507..1795965536
+RUN_VERDICT k8a-fdaudit FAIL(gate)
+SMOKE_ABORTED run=k8a-fdaudit reason=gate code=23 2026-11-30T00:18:56+09:00
+SMOKE_STAGE=FAIL

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- D1 시험 전용(실차·기본 설정 아님, 분산 작업트리의 XML 은 수정하지 않고 같은 구조로 새로 만든 사본):
+     fastdds_udp_only.xml(UDPv4 전용, SHM 끔)에 UDP maxMessageSize=1400 B 를 더한다. 목적: Fast DDS 기본 UDP 는 최대 64 KB 데이터그램을 보내 *커널 IP 단편화*(MTU 1500 → 샘플당 약 42개 IP 조각)에
+     의존한다는 가설을 반대로 시험 — RTPS 메시지를 MTU 안에 두면 IP 단편화 대신 RTPS DATA_FRAG 로 쪼개진다(조각 수는 비슷하지만 손실 처리 주체가 RTPS 로 바뀐다). -->
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <transport_descriptors><transport_descriptor><transport_id>udp</transport_id><type>UDPv4</type><maxMessageSize>1400</maxMessageSize></transport_descriptor></transport_descriptors>
+  <participant profile_name="udp_mtu1400" is_default_profile="true"><rtps>
+    <userTransports><transport_id>udp</transport_id></userTransports><useBuiltinTransports>false</useBuiltinTransports>
+  </rtps></participant>
+</profiles>

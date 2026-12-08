@@ -1,0 +1,171 @@
+{
+ "scenario": "i1_stall",
+ "summary": {
+  "PASS": 22,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "i1_view_online",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "rearm_via_web_api",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_c47c8d0bfd42', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed ee2f462f0225'})"
+  },
+  {
+   "name": "i1-pending_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail': None}, 'central_session_changed': Fals\")"
+  },
+  {
+   "name": "i1_stall_pending_observed_at_gate",
+   "status": "PASS",
+   "detail": "12"
+  },
+  {
+   "name": "i1_stall_pending_shown_on_web",
+   "status": "PASS",
+   "detail": "0이면 Agent 주기 안에 관측하지 못한 것(미검증)"
+  },
+  {
+   "name": "i1_stall_pending_keeps_goal",
+   "status": "PASS",
+   "detail": "{'armed': True, 'mission': 'EXECUTING', 'invalidation': None}"
+  },
+  {
+   "name": "i1_mission_completes_after_pending",
+   "status": "PASS",
+   "detail": "('SUCCEEDED', 'SUCCEEDED')"
+  },
+  {
+   "name": "i1-latch_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail': None}, 'central_session_changed': Fals\")"
+  },
+  {
+   "name": "i1_stall_latches_and_disarms",
+   "status": "PASS",
+   "detail": "{'armed': False, 'blocks': ['EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'NOT_ARMED:EDGE_SAFETY_BLOCKED:STALL_LATCHED'], 'invalidation': 'EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'last_reject': None, 'evidence': {'clock': 'OK', 'safety': 'EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "i1_wheel_zero_after_latch",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "i1_web_matches_gate:stall_latched",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "name": "i1_latched_mission_not_success",
+   "status": "PASS",
+   "detail": "('CANCELED', 'CANCELED:EDGE_SAFETY_BLOCKED:STALL_LATCHED')"
+  },
+  {
+   "name": "i1_new_mission_refused_while_latched",
+   "status": "PASS",
+   "detail": "(409, {'error': {'code': 'central_goal_gate_not_ready', 'message': 'EDGE_SAFETY_BLOCKED:STALL_LATCHED; NOT_ARMED:EDGE_SAFETY_BLOCKED:STALL_LATCHED; GATE_CONTEXT_INCOMPLETE:arm_id'}})"
+  },
+  {
+   "name": "i1_cause_removed_does_not_resume",
+   "status": "PASS",
+   "detail": "{'armed': False, 'blocks': ['EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'NOT_ARMED:EDGE_SAFETY_BLOCKED:STALL_LATCHED'], 'invalidation': 'EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'last_reject': None, 'evidence': {'clock': 'OK', 'safety': 'EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "arm_rejected_before_safety_reset",
+   "status": "PASS",
+   "detail": "{'arm': \"{'command_id': 'c_8c6d694e360a', 'type': 'distributed_op', 'status': 'FAILED', 'detail': 'EDGE_SAFETY_BLOCKED:STALL_LATCHED'}\", 'armed': False, 'blocks': ['EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'NOT_ARMED:EDGE_SAFETY_BLOCKED:STALL_LATCHED'], 'invalidation': 'EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'last_reject': 'ARM_FAILED:EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'evidence': {'clock': 'OK', 'safety': 'EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "safety_operator_reset_accepted",
+   "status": "PASS",
+   "detail": "{'t': 1795930680.8899052, 'service': '/stall_detector/reset_latch', 'success': True, 'message': 'Latch cleared by operator (STALL_LATCHED -> INITIALIZING; re-arms when sensors are healthy).'}"
+  },
+  {
+   "name": "no_resume_after_safety_reset_alone",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'old_mission': 'CANCELED', 'armed': False, 'blocks': ['NOT_ARMED:EDGE_SAFETY_BLOCKED:STALL_LATCHED'], 'invalidation': 'EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'last_reject': 'ARM_FAILED:EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'evidence': {'clock': 'OK', 'safety': 'OK', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "ready_for_new_approval_after_safety_reset",
+   "status": "PASS",
+   "detail": "{'armed': False, 'blocks': ['NOT_ARMED:EDGE_SAFETY_BLOCKED:STALL_LATCHED'], 'invalidation': 'EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'last_reject': 'ARM_FAILED:EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'evidence': {'clock': 'OK', 'safety': 'OK', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "i1_new_arm_after_operator_reset",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_bde7d1f8b8bc', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 5514b8a6ce00'})"
+  },
+  {
+   "name": "i1_old_mission_stays_ended",
+   "status": "PASS",
+   "detail": "CANCELED"
+  },
+  {
+   "name": "i1-after-reset_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail': None}, 'central_session_changed': Fals\")"
+  }
+ ],
+ "results": {
+  "c_617f0f5c86ff": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "c_2d6d3d10bdcf": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ],
+   [
+    "CANCELED",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ]
+  ],
+  "c_87b703317681": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,17 @@
+# Overrides relative to the installed Astra DaBai parameters.
+# Keep alignment, calibration, depth scale and TF parameters from the driver.
+q13:
+  camera_overrides: {}
+  rgb_point_cloud: true
+light_15:
+  camera_overrides:
+    depth_width: 640
+    depth_height: 400
+    depth_fps: 15
+    color_width: 640
+    color_height: 480
+    color_fps: 15
+    enable_ir: false
+    publish_tf: true
+    tf_publish_rate: 0.0
+  rgb_point_cloud: false

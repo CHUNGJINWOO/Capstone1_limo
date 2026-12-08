@@ -1,0 +1,158 @@
+{
+ "file": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d24_integ_stallwin_20261201_C3n2/candidate/safety/stall_detector_node.py",
+ "sha256": "892a8ea26852e058",
+ "scenarios": 150,
+ "mutation": "wide_limits",
+ "properties": {
+  "P2_finite_bounded_no_reverse": {
+   "cases": 41594,
+   "fail": 124,
+   "examples": [
+    {
+     "seed": 20,
+     "k": 91,
+     "state": "STALL_PENDING",
+     "out": [
+      "0.14",
+      "0.0",
+      "0.9"
+     ],
+     "depth_mode": "disabled"
+    },
+    {
+     "seed": 24,
+     "k": 8,
+     "state": "STALL_PENDING",
+     "out": [
+      "0.25",
+      "0.0",
+      "-0.45"
+     ],
+     "depth_mode": "required"
+    },
+    {
+     "seed": 31,
+     "k": 56,
+     "state": "STALL_PENDING",
+     "out": [
+      "0.25",
+      "0.0",
+      "0.0"
+     ],
+     "depth_mode": "disabled"
+    }
+   ]
+  },
+  "P1_motion_only_when_healthy": {
+   "cases": 5613,
+   "fail": 0,
+   "examples": []
+  },
+  "P3_latch_holds": {
+   "cases": 439,
+   "fail": 0,
+   "examples": []
+  },
+  "P4_stall_detected_within_3s": {
+   "cases": 20,
+   "fail": 0,
+   "examples": []
+  },
+  "P5_nan_lidar_pose_stops": {
+   "cases": 20,
+   "fail": 20,
+   "examples": [
+    {
+     "seed": 0,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 0
+    },
+    {
+     "seed": 1,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 0
+    },
+    {
+     "seed": 2,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 0
+    }
+   ]
+  },
+  "P5_nan_lidar_pose_intermittent": {
+   "cases": 20,
+   "fail": 20,
+   "examples": [
+    {
+     "seed": 0,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 1
+    },
+    {
+     "seed": 1,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 1
+    },
+    {
+     "seed": 2,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 1
+    }
+   ]
+  },
+  "P5_nan_wheel_stops": {
+   "cases": 20,
+   "fail": 20,
+   "examples": [
+    {
+     "seed": 0,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 0
+    },
+    {
+     "seed": 1,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 0
+    },
+    {
+     "seed": 2,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 0
+    }
+   ]
+  },
+  "P5_inf_lidar_pose_stops": {
+   "cases": 20,
+   "fail": 20,
+   "examples": [
+    {
+     "seed": 0,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 0
+    },
+    {
+     "seed": 1,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 0
+    },
+    {
+     "seed": 2,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 0
+    }
+   ]
+  }
+ }
+}

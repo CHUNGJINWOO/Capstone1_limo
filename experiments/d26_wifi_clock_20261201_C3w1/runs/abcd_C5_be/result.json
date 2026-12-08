@@ -1,0 +1,30 @@
+{
+ "scenario": "linkobs",
+ "summary": {
+  "PASS": 4,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "observation_has_status_rows",
+   "status": "PASS",
+   "detail": "{'rows': 1203, 'duration_s': 120.0}"
+  },
+  {
+   "name": "clock_status_present",
+   "status": "PASS",
+   "detail": "{'clock_rows': 1203}"
+  },
+  {
+   "name": "probe_replies_observed",
+   "status": "PASS",
+   "detail": "{'rows_with_bound': 1141}"
+  },
+  {
+   "name": "plan_fully_executed",
+   "status": "PASS",
+   "detail": "{'left': [], 'done': 464}"
+  }
+ ],
+ "results": {}
+}

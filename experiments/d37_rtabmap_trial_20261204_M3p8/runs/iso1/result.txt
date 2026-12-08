@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d37_rtabmap_trial_20261204_M3p8/tests/isolated.py", line 53, in <module>
+    check(record('same', 400, []) == 0, 'record.sh succeeds with matching sizes')
+  File "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d37_rtabmap_trial_20261204_M3p8/tests/isolated.py", line 48, in record
+    frame(i, color_h); i += 1
+  File "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d37_rtabmap_trial_20261204_M3p8/tests/isolated.py", line 34, in frame
+    info = CameraInfo(height=color_h, width=640, k=k); info.header = m.header
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/sensor_msgs/msg/_camera_info.py", line 130, in __init__
+    self.k = kwargs.get('k')
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/sensor_msgs/msg/_camera_info.py", line 312, in k
+    len(value) == 9 and
+AssertionError: The 'k' field must be a set or sequence with length 9 and each value of type 'float' and each double in [-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368.000000, 179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368.000000]

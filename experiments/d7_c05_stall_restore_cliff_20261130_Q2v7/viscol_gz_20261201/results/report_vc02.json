@@ -1,0 +1,93 @@
+[
+ {
+  "run": "vc02_start_orig",
+  "checks": {
+   "PASS": 17,
+   "FAIL": 2
+  },
+  "failed_checks": [
+   "frontier_goals_succeeded",
+   "map_grew_while_exploring"
+  ],
+  "known_end": 14181,
+  "distance_m": 1.56,
+  "world": "default",
+  "rtf": {
+   "median": 1.0,
+   "p10": 1.0,
+   "samples": 880
+  },
+  "record": {
+   "complete": true,
+   "problems": {}
+  },
+  "bag": [
+   "BAG_CLOSED automap"
+  ],
+  "tilt": {
+   "max_abs_roll_deg": 0.0,
+   "max_abs_pitch_deg": 0.0,
+   "base_z_m": 0.0443,
+   "max_dz_m": 0.0007,
+   "samples": 5469,
+   "status": "CLEAR"
+  },
+  "lidar": {
+   "world": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/office_limo_sim_20261113/office_limo.world",
+   "beams": 244,
+   "visual": 0.84,
+   "collision": 0.348,
+   "status": "PASS"
+  },
+  "boxes": [],
+  "box_reason": "NO_OBSTACLE_JSON",
+  "walls": {
+   "sim": {
+    "status": "CLEAR",
+    "separation_m": 0.25,
+    "object": null,
+    "reason": null
+   },
+   "real": {
+    "status": "CLEAR",
+    "separation_m": 0.25,
+    "object": null,
+    "reason": null
+   }
+  },
+  "stills": {
+   "drive_s": 49.8,
+   "still_s": 0,
+   "still_fraction": 0.0,
+   "long_stills": 0,
+   "max_still_s": 0.0
+  },
+  "frontier_exhausted": false,
+  "save": {
+   "cli": "SAVE_OK",
+   "cli_hit": 1.0,
+   "abs_alignment": "MISALIGNED",
+   "abs_pass": false,
+   "abs_search_diff_m": 0.071,
+   "status": "OK",
+   "pos_err_m": 0.036,
+   "yaw_err_deg": 1.45,
+   "moved_before_save_m": 0.0,
+   "truth_verdict": "WITHIN"
+  },
+  "trajectory": {
+   "status": "OK",
+   "samples": 251,
+   "travel_m": 1.55,
+   "ate_abs_rmse_m": 0.059,
+   "ate_abs_max_m": 0.148,
+   "ate_aligned_rmse_m": 0.043,
+   "align_rot_deg": 0.77,
+   "yaw_rmse_deg": 3.261,
+   "rpe_segments": 1,
+   "rpe_1m_rmse_m": 0.089,
+   "rpe_1m_max_m": 0.089,
+   "rpe_1m_yaw_rmse_deg": 5.387
+  }
+ }
+]

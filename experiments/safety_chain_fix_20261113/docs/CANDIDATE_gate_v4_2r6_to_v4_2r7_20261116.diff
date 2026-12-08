@@ -1,0 +1,207 @@
+--- candidate_gate_r7/stall_detector_node.r6_rebuilt.py	2026-11-16 15:19:57.840148582 +0900
++++ candidate_gate_r7/nodes/stall_detector_node.py	2026-11-16 15:47:41.804769765 +0900
+@@ -56,6 +56,10 @@
+ # v4.2 r3 (after run gatev42r2_live_20261115): the STALE timer restarts after an output gap (> 0.25 s) instead of counting from an earlier episode.
+ # v4.2 r2 (after run gatev42_live_20261115): unresolved DDS node names (_NODE_NAME_UNKNOWN_) are PENDING, not unexpected; vectorised approach
+ # projection (same arithmetic per element) and early exit once the output is shown to be within a bound.
++# v4.2 r7 (2026-11-16, candidate for SIM integration only): status contract fields (gate-status/1.2 subset), real Nav2 action observation
++#   (E-L lifecycle / E-S status + writer continuity) for configured motion action servers, exclusivity faults (foreign /cmd_vel publisher,
++#   duplicate Gate status publisher, multiple writers on a monitored action status topic), unauthenticated challenge echo.
++#   NOT implemented: attestation / signing / publisher authentication (status carries trust=UNAUTHENTICATED_SIM_ONLY).
+ import json
+ import uuid
+ import threading
+@@ -70,6 +74,8 @@
+ from rclpy.qos import QoSProfile, DurabilityPolicy, ReliabilityPolicy, qos_check_compatible, QoSCompatibility
+ import os
+ from action_msgs.msg import GoalStatusArray
++from lifecycle_msgs.msg import TransitionEvent
++from lifecycle_msgs.srv import GetState
+ from rcl_interfaces.srv import GetParameters
+ from rclpy.parameter import parameter_value_to_python
+ import tf2_ros
+@@ -289,6 +295,9 @@
+         self.declare_parameter('shadow_pair_window_sec', 0.15)          # a monitor output is compared only with inputs received this recently
+         self.declare_parameter('shadow_stale_sec', 0.3)                 # non-zero output that cannot be verified for this long -> shadow:STALE
+         self.declare_parameter('epoch_state_require_existing', False)   # True: a missing epoch file is an error (no motion) instead of CREATED
++        self.declare_parameter('motion_action_servers', [''])           # r7: 'action[:lifecycle_node]' per motion action server, e.g. 'navigate_to_pose:bt_navigator'
++        self.declare_parameter('exclusive_cmd_vel_topic', '')           # r7: e.g. '/cmd_vel' -> any other publisher there is a fault
++        self.declare_parameter('challenge_topic', '')                   # r7: e.g. '/stall_detector/freshness_challenge' (unauthenticated echo)
+         self.declare_parameter('monitor_node_name', '')                # graph check: this node must subscribe memory_points / footprint with QoS compatible with every publisher
+         self.declare_parameter('shadow_approach_check', False)         # monitor output must not exceed the memory-only approach/StopZone bound (behavioural evidence)
+         self.declare_parameter('shadow_violations_to_fault', 2)
+@@ -453,6 +462,28 @@
+         if self.shadow and self.shadow_src == 'monitor_params':
+             self.cm_cli = self.create_client(GetParameters, f'/{self.cm_node}/get_parameters')
+             self.create_timer(self.cm_refresh, self.cm_fetch, clock=Clock(clock_type=ClockType.STEADY_TIME)); self.create_timer(0.5, self.cm_watch, clock=Clock(clock_type=ClockType.STEADY_TIME))
++        # ---------------- r7: status contract + action observation + exclusivity
++        self.status_seq = 0
++        try: self.host_boot_id = open('/proc/sys/kernel/random/boot_id').read().strip().replace('-', '')
++        except Exception: self.host_boot_id = None
++        self.act_cfg = []
++        for item in [x for x in self.get_parameter('motion_action_servers').value if x]:
++            a, _, ln = item.partition(':'); self.act_cfg.append((a.strip('/'), ln.strip('/')))
++        self.act = {a: dict(lifecycle=ln, events=[], samples=[], gids=[], state=None, state_t=None, state_pending=False) for a, ln in self.act_cfg}
++        self.act_t0 = time.monotonic(); self.excl_topic = str(self.get_parameter('exclusive_cmd_vel_topic').value).strip(); self.excl_faults = []
++        _q = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL, reliability=ReliabilityPolicy.RELIABLE)
++        self.gs_cli = {}
++        for a, ln in self.act_cfg:
++            self.create_subscription(GoalStatusArray, f'/{a}/_action/status', lambda m, a=a: self._act_sample(a, m), _q)
++            if ln and ln not in self.gs_cli:
++                self.create_subscription(TransitionEvent, f'/{ln}/transition_event', lambda m, ln=ln: self._act_event(ln, m), 10)
++                self.gs_cli[ln] = self.create_client(GetState, f'/{ln}/get_state')
++        self.challenges = {}
++        self.legacy_nav_topic = '/' + str(self.get_parameter('nav_status_topic').value).strip('/')
++        ct = str(self.get_parameter('challenge_topic').value).strip()
++        if ct: self.create_subscription(String, ct, self._on_challenge, 10)
++        if self.act_cfg or self.excl_topic:
++            self._act_poll(); self.create_timer(0.2, self._act_poll, clock=Clock(clock_type=ClockType.STEADY_TIME))
+         if self.mon_node or self.nav_evidence:
+             self.create_timer(0.5, self.graph_check, clock=Clock(clock_type=ClockType.STEADY_TIME))
+         if self.block_fault_goals:
+@@ -649,6 +680,99 @@
+         self.graph_faults = f
+ 
+ 
++    # ---------------- r7 observer (rules validated against real Humble Nav2 binaries: runs/gate_coldstart_nav2_20261116, phases run2/run3, manager run1/run2)
++    def _act_now(self): return time.monotonic() - self.act_t0
++
++    def _act_sample(self, a, m):
++        # a delivered sample implies its writer is matched -> refresh the writer set NOW (same timestamp, recorded before the sample), so the
++        # E-S continuity check does not depend on the 0.2 s poll phase (Nav2 publishes status only on change)
++        try:
++            g = tuple(sorted(bytes(x.endpoint_gid).hex() for x in self.get_publishers_info_by_topic(f'/{a}/_action/status')))
++            if not self.act[a]['gids'] or self.act[a]['gids'][-1][1] != g: self.act[a]['gids'] = (self.act[a]['gids'] + [(self._act_now(), g)])[-50:]
++        except Exception:
++            pass
++        self.act[a]['samples'] = (self.act[a]['samples'] + [(self._act_now(), [(bytes(g.goal_info.goal_id.uuid).hex(), int(g.status)) for g in m.status_list])])[-20:]
++
++    def _act_event(self, ln, m):
++        for a, cfg in self.act.items():
++            if cfg['lifecycle'] == ln: cfg['events'] = (cfg['events'] + [(self._act_now(), m.goal_state.label)])[-20:]
++
++    def _on_challenge(self, m):
++        try:
++            d = json.loads(m.data); n = d.get('nonce'); ab = d.get('agent_boot_id')
++            if isinstance(n, str) and len(n) == 32 and all(c in '0123456789abcdef' for c in n) and isinstance(ab, str) and 0 < len(ab) <= 256:
++                self.challenges[ab] = dict(nonce=n, agent_boot_id=ab, rx_mono_ns=time.monotonic_ns())
++                if len(self.challenges) > 8: self.challenges.pop(next(iter(self.challenges)))
++        except Exception:
++            pass
++
++    def _act_poll(self):
++        t = self._act_now(); f = []
++        try:
++            for a, cfg in self.act.items():
++                g = tuple(sorted(bytes(x.endpoint_gid).hex() for x in self.get_publishers_info_by_topic(f'/{a}/_action/status')))
++                if not cfg['gids'] or cfg['gids'][-1][1] != g: cfg['gids'] = (cfg['gids'] + [(t, g)])[-50:]
++                if len(g) > 1: f.append(f'nav_action:MULTIPLE_WRITERS:{a}')
++                ln = cfg['lifecycle']
++                if ln and not cfg['state_pending'] and self.gs_cli[ln].service_is_ready():
++                    cfg['state_pending'] = True; fut = self.gs_cli[ln].call_async(GetState.Request())
++                    def done(fu, cfg=cfg):
++                        cfg['state_pending'] = False
++                        try: r = fu.result(); cfg['state'] = r.current_state.label if r else None; cfg['state_t'] = self._act_now()
++                        except Exception: cfg['state'] = None
++                    fut.add_done_callback(done)
++            own = lambda x: x.node_name == self.get_name() and x.node_namespace == self.get_namespace()
++            if self.excl_topic:
++                pubs = self.get_publishers_info_by_topic(self.excl_topic)
++                foreign = sorted({f'{x.node_namespace}/{x.node_name}' for x in pubs if not own(x)})
++                if foreign: f.append('cmd_vel:FOREIGN_PUBLISHER:' + ','.join(foreign)[:120])
++                # this node publishes the topic exactly once: a second endpoint under the SAME node name is an impostor or a lingering
++                # endpoint of a killed earlier Gate (observed > 13 s after SIGKILL, runs/gate_r7_integration_20261116/try7_gate_restart) -> fail closed
++                if sum(1 for x in pubs if own(x)) > 1: f.append('cmd_vel:DUPLICATE_GATE_ENDPOINT')
++            sp = self.get_publishers_info_by_topic('/stall_detector/status_json')
++            if any(not own(x) for x in sp) or sum(1 for x in sp if own(x)) > 1: f.append('gate_status:DUPLICATE_PUBLISHER')
++        except Exception as exc:
++            f.append(f'observer:ERROR:{type(exc).__name__}')
++        self.excl_faults = f
++
++    def _continuous_since(self, cfg, t):
++        """the current single writer was present at time t and no writer appeared after t (writers may disappear: lease of a killed participant)"""
++        hist = cfg['gids']; before = [h for h in hist if h[0] <= t]
++        if not before: return None
++        at_t = set(before[-1][1]); seen_after = set().union(*[set(h[1]) for h in hist if h[0] > t]) if any(h[0] > t for h in hist) else set()
++        cur = hist[-1][1]
++        if len(cur) != 1 or cur[0] not in at_t or (seen_after - at_t): return None
++        return cur
++
++    def act_verdict(self, a):
++        cfg = self.act[a]; cur = cfg['gids'][-1][1] if cfg['gids'] else ()
++        if not cur: return 'UNOBSERVED:no_writer', []
++        if len(cur) != 1: return 'UNOBSERVED:writers=%d' % len(cur), []
++        last = cfg['samples'][-1] if cfg['samples'] else None
++        active = [u for u, st in (last[1] if last else []) if st in (1, 2, 3)]
++        act_ev = [t for t, lab in cfg['events'] if lab == 'active']
++        if cfg['lifecycle'] and act_ev:
++            t_act = act_ev[-1]
++            writer_before = any(h[0] <= t_act - 0.05 and cur[0] in h[1] for h in cfg['gids'])
++            fresh_state = cfg['state'] == 'active' and cfg['state_t'] is not None and self._act_now() - cfg['state_t'] <= 1.0
++            if writer_before and self._continuous_since(cfg, t_act) == cur and fresh_state:
++                since = [smp for t, smp in cfg['samples'] if t >= t_act]
++                if not since or not any(st in (1, 2, 3) for _, st in since[-1]): return 'IDLE_PROVEN_EL', []
++                return 'ACTIVE_GOALS', active
++        if last is not None:
++            if self._continuous_since(cfg, last[0]) == cur:
++                return ('ACTIVE_GOALS', active) if active else ('IDLE_PROVEN_ES', [])
++            return 'UNOBSERVED:writer_changed_since_sample', []
++        return 'UNOBSERVED:no_event_no_sample', []
++
++    def nav_evidence_block(self):
++        servers = {}; active = []
++        for a, cfg in self.act.items():
++            v, act = self.act_verdict(a); active += act
++            servers[a] = dict(verdict=v, lifecycle_node=cfg['lifecycle'] or None, lifecycle_state=cfg['state'], writer_gid=(cfg['gids'][-1][1][0][:16] if cfg['gids'] and len(cfg['gids'][-1][1]) == 1 else None))
++        return dict(scope_version=1, observed=bool(self.act), all_idle_proven=bool(self.act) and all(s['verdict'].startswith('IDLE_PROVEN') for s in servers.values()),
++                    active_uuids=sorted(set(active))[:64], servers=servers)
++
+     def _write_epoch(self):
+         """r4: synchronous only at boot (no writer thread yet); afterwards hand the value to the writer thread (latest value wins)."""
+         if not self.epoch_file: return
+@@ -745,6 +869,7 @@
+         if self.fp_topic:                            # v4: footprint publisher heartbeat (the monitor keeps the last footprint, the provider is still required)
+             f += self.streams['footprint'].faults(t_now, self.fp_timeout, cs, max(ma, self.fp_timeout))
+         f += self.graph_faults
++        f += getattr(self, 'excl_faults', [])          # r7: foreign /cmd_vel publisher, duplicate Gate, multiple status writers
+         if self.shadow:
+             if self.mem_frame is not None and self.mem_frame != self.base_frame_for_shadow: f.append(f'shadow:UNSUPPORTED_FRAME:{self.mem_frame}')
+             elif self.shadow_bad >= self.shadow_n: f.append('collision_monitor:MEMORY_NOT_APPLIED_SHADOW')
+@@ -997,6 +1122,8 @@
+             'safety_chain': not chain_fault,
+             'fault_goal_ended': not blocked_goals,
+         }
++        if self.act_cfg:                               # r7: arming / auto-clear needs Gate-observed idle evidence for EVERY configured motion action server
++            checks['nav_action_idle_proven'] = self.nav_evidence_block()['all_idle_proven']
+         if self.epoch_file:                            # r6: the generation must be persisted before motion is possible again
+             pe = self.published_epoch(); checks['epoch_persisted'] = pe is not None and pe == self.fault_epoch
+         if self.nav_evidence:                          # v4: no time-only arming
+@@ -1007,7 +1134,13 @@
+                                else 'PUBLISHER_UNRESOLVED' if self.nav_pub_unresolved
+                                else 'PUBLISHER_QOS' if not self.nav_pub_ok else 'NO_SAMPLE' if not self.nav_seen else '')
+             self.nav_evidence_state = 'UNKNOWN' if self.nav_detail else 'OBSERVED'
+-            checks['nav_status_evidence'] = self.nav_evidence_state == 'OBSERVED'
++            # r7: real Nav2 publishes the status array only on change, so an idle server never produces a sample (Gazebo run
++            # runs/gate_r7_gazebo_20261116/run1: startup timeout). ONLY the NO_SAMPLE case may be satisfied by the stronger E-L evidence
++            # (ACTIVE transition observed by this Gate + continuous single writer + current state active + no active goal since);
++            # unexpected / unresolved / wrong-QoS publishers still block.
++            if self.nav_detail == 'NO_SAMPLE' and self.act_cfg and any(f'/{a}/_action/status' == self.legacy_nav_topic and self.act_verdict(a)[0] == 'IDLE_PROVEN_EL' for a in self.act):
++                self.nav_detail = ''; self.nav_evidence_state = 'OBSERVED_LIFECYCLE_EL'
++            checks['nav_status_evidence'] = self.nav_evidence_state in ('OBSERVED', 'OBSERVED_LIFECYCLE_EL')
+         elif self.boot_goals and self.block_fault_goals:   # v4.2: no boot-wait timeout either
+             checks['nav_status_seen'] = self.nav_seen
+ 
+@@ -1182,7 +1315,13 @@
+         state_changed = (self.state != self._prev_state)
+         if self._diag_tick % 5 == 0 or state_changed:
+             self._prev_state = self.state
++            self.status_seq += 1
++            safety_state = 'LATCHED' if self.fault_latched or self.state == STATE_STALL_LATCHED else ('NORMAL' if self.state in (STATE_NORMAL, STATE_STALL_PENDING) and not self.cmd_blocked else 'FAULT')
+             diag_obj = {
++                'contract_version': 'gate-status/1.2-sim', 'status_seq': self.status_seq, 'published_mono_ns': time.monotonic_ns(), 'host_boot_id': self.host_boot_id,
++                'safety_state': safety_state, 'trust': 'UNAUTHENTICATED_SIM_ONLY',
++                'nav_evidence': self.nav_evidence_block() if self.act_cfg else None,
++                'challenge_echo': [dict(nonce=c['nonce'], agent_boot_id=c['agent_boot_id']) for c in self.challenges.values()],
+                 'sim_time': round(t_now, 3),
+                 'state': STATE_NAMES.get(self.state, 'UNKNOWN'),
+                 'state_code': self.state,

@@ -1,0 +1,189 @@
+[
+ {
+  "name": "R1c_depth_low_obstacle_approach",
+  "variant": "fixed",
+  "verdict": "PASS",
+  "detail": "travelled 1.32 m before stopping (obstacle 1.5 m ahead, needs > 0.6), min gap +0.001 m, at rest at end: True",
+  "what": "Low obstacle seen only by Depth, 1.5 m ahead: the robot must approach normally, then stop without touching it",
+  "min_gap_m": 0.001,
+  "collision": false,
+  "final_pose": [
+   1.32,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7284,
+    "INITIALIZING",
+    [
+     "scan_slam:MISSING",
+     "memory_status:MISSING"
+    ]
+   ],
+   [
+    -6.9075,
+    "NORMAL",
+    []
+   ],
+   [
+    0.4334,
+    "STALL_PENDING",
+    []
+   ],
+   [
+    0.6321,
+    "NORMAL",
+    []
+   ],
+   [
+    10.5347,
+    "FAILSAFE_SENSOR_TIMEOUT",
+    [
+     "collision_monitor:NO_OUTPUT_WHILE_INPUT_LIVE"
+    ]
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 1187,
+  "n_cm_out": 50
+ },
+ {
+  "name": "R3_memory_node_killed",
+  "variant": "fixed",
+  "verdict": "PASS",
+  "detail": "robot at rest 0.603 s after the fault (limit 1.0), Gate command zero after 0.345 s, Gate states after fault ['FAILSAFE_SENSOR_TIMEOUT'], min gap +1.006 m",
+  "what": "obstacle_memory_node is SIGKILLed at t=2 s while driving towards a thin pole",
+  "min_gap_m": 1.006,
+  "collision": false,
+  "final_pose": [
+   0.321,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7164,
+    "INITIALIZING",
+    [
+     "scan_slam:MISSING",
+     "memory_status:MISSING"
+    ]
+   ],
+   [
+    -6.7945,
+    "NORMAL",
+    []
+   ],
+   [
+    0.425,
+    "STALL_PENDING",
+    []
+   ],
+   [
+    0.625,
+    "NORMAL",
+    []
+   ],
+   [
+    2.365,
+    "FAILSAFE_SENSOR_TIMEOUT",
+    [
+     "memory_status:NO_ARRIVAL"
+    ]
+   ]
+  ],
+  "injections": [
+   [
+    2.002,
+    "KILL obstacle_memory"
+   ]
+  ],
+  "n_gate_out": 1036,
+  "n_cm_out": 64
+ },
+ {
+  "name": "N1_open_space",
+  "variant": "fixed",
+  "verdict": "PASS",
+  "detail": "speed ratio 1.0 (>= 0.9), min gap +9.900 m, states ['STALL_PENDING', 'NORMAL']",
+  "what": "Free driving: full speed, no fault",
+  "min_gap_m": 9.9,
+  "collision": false,
+  "final_pose": [
+   1.442,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7119,
+    "INITIALIZING",
+    [
+     "scan_slam:MISSING",
+     "memory_status:MISSING"
+    ]
+   ],
+   [
+    -6.81,
+    "NORMAL",
+    []
+   ],
+   [
+    0.4105,
+    "STALL_PENDING",
+    []
+   ],
+   [
+    0.6097,
+    "NORMAL",
+    []
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 886,
+  "n_cm_out": 49
+ },
+ {
+  "name": "N6_ghost_removed_in_view",
+  "variant": "fixed",
+  "verdict": "PASS",
+  "detail": "travelled 1.485 m after the obstacle was removed (must continue, > 0.5 m)",
+  "what": "Pole removed while in view: memory must release it and driving must continue (clearing)",
+  "min_gap_m": 0.26,
+  "collision": false,
+  "final_pose": [
+   2.042,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.6996,
+    "INITIALIZING",
+    [
+     "scan_slam:MISSING",
+     "memory_status:MISSING"
+    ]
+   ],
+   [
+    -6.7942,
+    "NORMAL",
+    []
+   ],
+   [
+    0.4022,
+    "STALL_PENDING",
+    []
+   ],
+   [
+    0.6216,
+    "NORMAL",
+    []
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 1086,
+  "n_cm_out": 69
+ }
+]

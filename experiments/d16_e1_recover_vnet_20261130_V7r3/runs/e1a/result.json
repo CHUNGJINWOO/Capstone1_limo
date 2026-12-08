@@ -1,0 +1,54 @@
+{
+ "scenario": "e1",
+ "summary": {
+  "PASS": 4,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "recover_feature_enabled",
+   "status": "PASS",
+   "detail": "{'enabled': True, 'state': 'IDLE', 'recover_seq': 0, 'session': None, 'stable_probes': 11, 'stable_span_s': 5.39, 'need': {'n_ok': 20, 'ok_span_s': 10.0}, 'attempts': 0, 'limits': {'max_per_run': 3, 'window_s': 0.0, 'max_in_window': 0, 'max_consecutive_fail': 0, 'gap_s': 60.0}, 'consecutive_fail': 0, 'exhausted': None, 'rate_problem': None, 'counters': {'requests': 0, 'rejected': 0, 'started': 0, 'succeeded': 0, 'failed': 0, 'latches': 0, 'refault_after_recover': 0}, 'reject_codes': {}, 'fail_codes': {}, 'last_result': None}"
+  },
+  {
+   "name": "e1_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail'\", 23)"
+  },
+  {
+   "name": "fault_latched_with_recoverable_reason",
+   "status": "PASS",
+   "detail": "{'reason': 'EDGE_HEALTH_EXPIRED', 'after_s': 2.14}"
+  },
+  {
+   "name": "driver_completed",
+   "status": "FAIL",
+   "detail": "TypeError(\"'list' object is not a mapping\")"
+  }
+ ],
+ "results": {
+  "c_7b1928b4fd4d": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_CLOCK_SYNC:EDGE_HEALTH_EXPIRED"
+   ],
+   [
+    "CANCELED",
+    "EDGE_CLOCK_SYNC:EDGE_HEALTH_EXPIRED"
+   ]
+  ]
+ }
+}

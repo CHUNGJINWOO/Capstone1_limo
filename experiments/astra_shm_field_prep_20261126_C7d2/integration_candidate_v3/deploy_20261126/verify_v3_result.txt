@@ -1,0 +1,51 @@
+=== A. overlay 포함 셸의 패키지 선택
+  limo_base -> /home/ROBOT_USER/limo_base_r3_C7d2_20261126/install/limo_base
+  astra_camera -> /home/ROBOT_USER/astra_candidate_Q8v3_20261126/install/astra_camera
+  limo_capstone -> /home/ROBOT_USER/limo_lowload_profile_overlay_20261126
+  limo_depth_obstacles -> /home/ROBOT_USER/limo_filter_env_overlay_20261126
+  limo_msgs -> /home/ROBOT_USER/Capstone1_limo/robot_ws/install/limo_msgs
+  astra_camera_msgs -> /home/ROBOT_USER/Capstone1_limo/robot_ws/install/astra_camera_msgs
+=== B. overlay 없는 새 셸(운영 구성 복구 확인)
+  limo_base -> /home/ROBOT_USER/Capstone1_limo/robot_ws/install/limo_base
+  astra_camera -> /home/ROBOT_USER/Capstone1_limo/robot_ws/install/astra_camera
+  limo_capstone -> /home/ROBOT_USER/Capstone1_limo/mc_trial_ws/install/limo_capstone
+  limo_depth_obstacles -> /home/ROBOT_USER/Capstone1_limo/mc_trial_ws/install/limo_depth_obstacles
+  limo_msgs -> /home/ROBOT_USER/Capstone1_limo/robot_ws/install/limo_msgs
+  astra_camera_msgs -> /home/ROBOT_USER/Capstone1_limo/robot_ws/install/astra_camera_msgs
+=== C. 실행 파일·리소스 누락 점검
+  limo_depth_obstacles executables(overlay 선택본): 1줄
+  limo_capstone executables(overlay 선택본): 11줄
+  limo_base executables(overlay 선택본): 1줄
+  astra_camera executables(overlay 선택본): 1줄
+  실행 해석 limo_depth_obstacles/depth_obstacle_filter_node -> /home/ROBOT_USER/limo_filter_env_overlay_20261126/lib/limo_depth_obstacles/depth_obstacle_filter_node | 존재=True 실행권한=True
+  실행 해석 limo_base/limo_base -> /home/ROBOT_USER/limo_base_r3_C7d2_20261126/install/limo_base/lib/limo_base/limo_base | 존재=True 실행권한=True
+  실행 해석 limo_capstone/odom_tf_relay_node -> /home/ROBOT_USER/limo_lowload_profile_overlay_20261126/lib/limo_capstone/odom_tf_relay_node | 존재=True 실행권한=True
+  실행 해석 limo_capstone/stall_detector_node -> /home/ROBOT_USER/limo_lowload_profile_overlay_20261126/lib/limo_capstone/stall_detector_node | 존재=True 실행권한=True
+  실행 해석 limo_capstone/obstacle_memory_node -> /home/ROBOT_USER/limo_lowload_profile_overlay_20261126/lib/limo_capstone/obstacle_memory_node | 존재=True 실행권한=True
+  실행 해석 limo_capstone/scan_normalizer_node -> /home/ROBOT_USER/limo_lowload_profile_overlay_20261126/lib/limo_capstone/scan_normalizer_node | 존재=True 실행권한=True
+  실행 해석 limo_capstone/lidar_scan_matcher_odom_node -> /home/ROBOT_USER/limo_lowload_profile_overlay_20261126/lib/limo_capstone/lidar_scan_matcher_odom_node | 존재=True 실행권한=True
+  실행 해석 limo_robot_agent/motion_watchdog -> /home/ROBOT_USER/Capstone1_limo/mc_trial_ws/install/limo_robot_agent/lib/limo_robot_agent/motion_watchdog | 존재=True 실행권한=True
+  limo_capstone share: /home/ROBOT_USER/limo_lowload_profile_overlay_20261126/share/limo_capstone | launch: True | config 파일 수: 23 | 깨진 링크: []
+  선택된 프로파일 sha256: e6a8fb4036575890 (후보 e6a8fb40… / 원본 27916068…)
+  filter share: /home/ROBOT_USER/limo_filter_env_overlay_20261126/share/limo_depth_obstacles
+  래퍼 내용:
+#!/usr/bin/env bash
+# overlay 래퍼: 이 프로세스에만 BLAS/OpenMP 스레드를 1로 제한하고 원본 실행 파일을 exec 한다.
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+exec "/home/ROBOT_USER/Capstone1_limo/mc_trial_ws/install/limo_depth_obstacles/lib/limo_depth_obstacles/depth_obstacle_filter_node" "$@"
+=== D. plan-only(하드웨어·노드 기동 없음) — overlay 포함 / 운영 구성 비교
+  [overlay=1] launch rc=1 로그 1줄 ; process started 줄 수: 0
+  [overlay=0] launch rc=0 로그 4줄 ; process started 줄 수: 0
+[INFO] [launch.user]: Q13_DEPTH_PLAN {"allow_motor_drive": "false", "camera": {"camera_name": "camera", "color_fps": 15, "color_height": 480, "color_roi.height": 400, "color_roi.width": 640, "color_roi.x": 0, "color_roi.y": 0, "color_width": 640, "depth_align": true, "depth_fps": 15, "depth_height": 400, "depth_roi.height": -1, "depth_roi.width": -1, "depth_roi.x": -1, "depth_roi.y": -1, "depth_scale": 1, "depth_width": 640, "enable_color": true, "enable_depth": true, "enable_ir": false, "ir_fps": 30, "ir_height": 400, "ir_width": 640, "number_of_devices": 1, "publish_tf": true, "reconnect_tim
+[INFO] [launch.user]: Q13_C103_PLAN {"base_sha256": "074e0a8dff006e2ee9feb623565745faec2b1d4b1d2d0375d4b314a97432fdd3", "controller_desired_linear_vel": 0.15, "costmaps": {"global_costmap": {"global_frame": "map", "plugins": ["static_layer", "obstacle_layer", "memory_layer", "inflation_layer"]}, "local_costmap": {"global_frame": "odom", "plugins": ["obstacle_layer", "memory_layer", "inflation_layer"]}}, "memory_enabled": true, "memory_parameters": {"publish_in_base_frame": true, "scan_topic": "/scan_slam"}, "overlay_sha256": "95f321eea58564bc9f8317859a31dc3cc8c59021b24e2f6d314663d0eea4ea79", "
+  plan 로그 두 개 차이(overlay 1 vs 0):
+1c1,4
+< file 'limo_integrated_auto_mapping_real.launch.py' was not found in the share directory of package 'limo_capstone' which is at '/home/ROBOT_USER/limo_lowload_profile_overlay_20261126/share/limo_capstone'
+---
+> [INFO] [launch]: All log files can be found below /home/ROBOT_USER/.ros/log/2026-11-26-22-41-37-302958-ROBOT_USER-26170
+> [INFO] [launch]: Default logging verbosity is set to INFO
+> [INFO] [launch.user]: Q13_DEPTH_PLAN {"allow_motor_drive": "false", "camera": {"camera_name": "camera", "color_fps": 15, "color_height": 480, "color_roi.height": 400, "color_roi.width": 640, "color_roi.x": 0, "color_roi.y": 0, "color_width": 640, "depth_align": true, "depth_fps": 15, "depth_height": 400, "depth_roi.height": -1, "depth_roi.width": -1, "depth_roi.x": -1, "depth_roi.y": -1, "depth_scale": 1, "depth_width": 640, "enable_color": true, "enable_depth": true, "enable_ir": false, "ir_f
+> [INFO] [launch.user]: Q13_C103_PLAN {"base_sha256": "074e0a8dff006e2ee9feb623565745faec2b1d4b1d2d0375d4b314a97432fdd3", "controller_desired_linear_vel": 0.15, "costmaps": {"global_costmap": {"global_frame": "map", "plugins": ["static_layer", "obstacle_layer", "memory_layer", "inflation_layer"]}, "local_costmap": {"global_frame": "odom", "plugins": ["obstacle_layer", "memory_layer", "inflation_layer"]}}, "memory_enabled": true, "memory_parameters": {"publish_in_base_frame": true, "scan_topic": 
+=== E. plan 이후 프로세스·보드 상태
+0
+9bd7010c-f31b-46fa-8e16-48dbc266b3f0

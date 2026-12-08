@@ -1,0 +1,91 @@
+--- a/candidate/fleet_control/server/fleet_server/static/app.js
++++ b/candidate/fleet_control/server/fleet_server/static/app.js
+@@ -1510,6 +1510,8 @@
+       getServerBoot: () => data?.server?.boot_id || null,
+       // [D8] SAVE를 등록할 층·구역: 건물 화면에서 고른 값(맵핑·지도 저장 패널과 같은 선택).
+       getSelection: () => ({ floorId: registryState.selectedFloorId, areaId: registryState.selectedAreaId }),
++      // [D18] SAVE로 등록된 지도 버전이 층을 다시 고르지 않아도 목록에 보이게 한다.
++      onSaveSettled: () => fetchFloorMaps(registryState.selectedFloorId),
+     });
+   }
+   // Phase 4: robot readiness and services (admin actions are server- and supervisor-checked).
+--- a/candidate/fleet_control/server/fleet_server/static/distributed_ops_panel.js
++++ b/candidate/fleet_control/server/fleet_server/static/distributed_ops_panel.js
+@@ -322,9 +322,15 @@
+   }
+ 
+   /** 한 번 보내고 결과만 조회한다. request는 app.js의 api()와 같은 fetch 래퍼. 재전송 경로는 없다. */
+-  function createTracker({ request, now = () => Date.now(), onChange = () => {} }) {
++  function createTracker({ request, now = () => Date.now(), onChange = () => {}, onDone = () => {} }) {
+     const entries = new Map();          // op → {text, ok, done, commandId, robotId, since, bootId}
+-    const set = (op, patch) => { entries.set(op, Object.assign({}, entries.get(op), patch)); onChange(); };
++    // onDone은 한 요청의 결과가 정해지는 순간(대기 → 끝) 한 번만 부른다. 성공·실패·미확인 모두 '끝'이다.
++    const set = (op, patch) => {
++      const waiting = entries.get(op) && !entries.get(op).done;
++      entries.set(op, Object.assign({}, entries.get(op), patch));
++      if (waiting && patch.done) onDone(op);
++      onChange();
++    };
+     return {
+       entries,
+       pending() { return new Set([...entries].filter(([, e]) => !e.done).map(([op]) => op)); },
+@@ -366,7 +372,7 @@
+     return { body, note: `SAVE 뒤 층 ${floor}${selection.areaId ? ' · 구역 ' + selection.areaId : ''}에 UNVERIFIED로 등록(지도 이미지만 · pose graph·복구 자료 없음 · 주행에는 검증 필요)` };
+   }
+ 
+-  function mount(host, { request, getMe, getRobot, getMissions, isConnected, getServerBoot, confirmFn, getSelection }) {
++  function mount(host, { request, getMe, getRobot, getMissions, isConnected, getServerBoot, confirmFn, getSelection, onSaveSettled }) {
+     const doc = host.ownerDocument;
+     const el = (tag, text, cls) => { const n = doc.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
+     const title = el('h2', '분산 운영 (Central 게이트)');
+@@ -395,7 +401,8 @@
+     const stages = el('ul', null, 'small'); stages.id = 'distMapStages';
+     host.append(title, motion, rows, why, stopNotice, evidenceNote, evidenceList, mapping, row, name, saveNote, place, savedState, stages, savedRow, savedHelp, log);
+     let shownRobot = null;
+-    const tracker = createTracker({ request, onChange: () => render() });
++    // SAVE 결과가 정해지면(등록 실패·미확인 포함) 지도 목록을 다시 읽는다. 읽기만 하며 명령을 다시 보내지 않는다.
++    const tracker = createTracker({ request, onChange: () => render(), onDone: (op) => { if (op === 'save' && onSaveSettled) onSaveSettled(); } });
+ 
+     function render() {
+       const robot = getRobot(), connected = isConnected(), me = getMe();
+--- a/webtests/test_d18_ui.cjs
++++ b/webtests/test_d18_ui.cjs
+@@ -5,6 +5,7 @@
+ const dir = path.resolve(process.argv[2]);
+ const G = require(path.join(dir, 'guide_panel.js'));
+ const H = require(path.join(dir, 'state_helpers.js'));
++const D = require(path.join(dir, 'distributed_ops_panel.js'));
+ const tests = [];
+ const test = (name, fn) => tests.push([name, fn]);
+ const pick = { map_version_id: 'mv#1', x: 1.5, y: -2 };
+@@ -37,7 +38,26 @@
+   assert.ok(G.visitorMapText({ policy: 'verified', shown_map_version_id: null, destinations: 3 }).includes('보이는 지도 없음'));
+ });
+ 
+-let failed = 0;
+-for (const [name, fn] of tests) { try { fn(); console.log('ok', name); } catch (e) { failed++; console.log('FAIL', name, e.message); } }
+-console.log(`Ran ${tests.length}, failed ${failed}`);
+-process.exit(failed ? 1 : 0);
++test('SAVE 결과가 정해지면 한 번만 알린다(대기 중에는 알리지 않는다)', async () => {
++  const answers = [{ command_id: 'c1' }, { status: 'EXECUTING' }, { status: 'SUCCEEDED', detail: 'saved' }];
++  const done = [];
++  const t = D.createTracker({ request: async () => { const j = answers.shift(); return { ok: true, json: async () => j }; }, onDone: (op) => done.push(op) });
++  await t.send('limo-01', 'save', {}, 'b');
++  await t.poll(true, 'b');
++  assert.deepEqual(done, []);
++  await t.poll(true, 'b'); await t.poll(true, 'b');
++  assert.deepEqual(done, ['save']);
++});
++test('보내지 못했거나 거부돼도 끝으로 알린다', async () => {
++  const done = [];
++  const t = D.createTracker({ request: async () => { throw new Error('net'); }, onDone: (op) => done.push(op) });
++  await t.send('limo-01', 'save', {}, 'b');
++  assert.deepEqual(done, ['save']);
++});
++
++(async () => {
++  let failed = 0;
++  for (const [name, fn] of tests) { try { await fn(); console.log('ok', name); } catch (e) { failed++; console.log('FAIL', name, e.message); } }
++  console.log(`Ran ${tests.length}, failed ${failed}`);
++  process.exit(failed ? 1 : 0);
++})();

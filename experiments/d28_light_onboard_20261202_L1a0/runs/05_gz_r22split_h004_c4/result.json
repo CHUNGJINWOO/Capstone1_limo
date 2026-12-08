@@ -1,0 +1,111 @@
+{
+ "nav2": "nav2_r22split.yaml",
+ "goals": [
+  {
+   "goal": 4,
+   "world": [
+    2.05,
+    1.05
+   ],
+   "outcome": "SUCCEEDED",
+   "seconds": 7.8,
+   "low_collision_steps": 0,
+   "collision_steps": 0,
+   "low_gap_circle_rect": [
+    0.191,
+    0.201
+   ],
+   "wall_gap_circle_rect": [
+    9.0,
+    9.0
+   ],
+   "moved_m": 0.98,
+   "end_error_m": 0.132
+  },
+  {
+   "goal": 3,
+   "world": [
+    2.05,
+    2.2
+   ],
+   "outcome": "LATCHED:['stall']",
+   "seconds": 31.4,
+   "low_collision_steps": 108,
+   "collision_steps": 0,
+   "low_gap_circle_rect": [
+    -0.018,
+    -0.022
+   ],
+   "wall_gap_circle_rect": [
+    0.135,
+    0.157
+   ],
+   "moved_m": 2.81,
+   "end_error_m": 0.578
+  },
+  {
+   "goal": 6,
+   "world": [
+    1.75,
+    3.3
+   ],
+   "reset_before": [
+    "RESET_TO_INIT"
+   ],
+   "outcome": "LATCHED:['stall']",
+   "seconds": 1.8,
+   "low_collision_steps": 143,
+   "collision_steps": 0,
+   "low_gap_circle_rect": [
+    -0.018,
+    -0.022
+   ],
+   "wall_gap_circle_rect": [
+    9.0,
+    9.0
+   ],
+   "moved_m": 0.01,
+   "end_error_m": 1.599
+  },
+  {
+   "goal": 1,
+   "world": [
+    2.6,
+    1.9
+   ],
+   "reset_before": [
+    "RESET_TO_INIT"
+   ],
+   "outcome": "LATCHED:['stall']",
+   "seconds": 1.8,
+   "low_collision_steps": 143,
+   "collision_steps": 0,
+   "low_gap_circle_rect": [
+    -0.018,
+    -0.021
+   ],
+   "wall_gap_circle_rect": [
+    9.0,
+    9.0
+   ],
+   "moved_m": 0.0,
+   "end_error_m": 0.865
+  }
+ ],
+ "spawn_truth": [
+  "1.000",
+  "1.000",
+  "0.300"
+ ],
+ "monitor_stops": 0,
+ "progress_failures": 0,
+ "summary": {
+  "sent": 4,
+  "succeeded": 1,
+  "low_collision_goals": 3,
+  "wall_collision_goals": 0,
+  "min_low_gap_circle": -0.018,
+  "min_low_gap_rect": -0.022,
+  "moved_m": 3.8
+ }
+}

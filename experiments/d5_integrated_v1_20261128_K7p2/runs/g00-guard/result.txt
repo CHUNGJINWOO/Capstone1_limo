@@ -1,0 +1,7 @@
+normal rc=0 during=- leftover=0 PASS
+error rc=7 during=- leftover=0 PASS
+timeout rc=137 during=- leftover=0 PASS
+sigint rc=137 during=9 leftover=0 PASS
+sigterm rc=143 during=9 leftover=7 FAIL
+runner_kill rc=137 during=9 leftover=6 FAIL
+--- 전체 표식 잔류: 13

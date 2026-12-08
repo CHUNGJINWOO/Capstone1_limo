@@ -1,0 +1,131 @@
+{
+ "scenario": "restore_save",
+ "summary": {
+  "PASS": 10,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': None}"
+  },
+  {
+   "name": "save_mapping_start_running",
+   "status": "PASS",
+   "detail": "('RUNNING', [{'t_mono': 63136.425, 'type': 'authority', 'authorize': False, 'authorization_id': None, 'request_id': None, 'gate_seq': 1, 'gate_t_mono': 63136.425438, 'gate_t_wall': 1796024049.712444, 'gate_boot': 'a724ef2fe30f', 'binding': {'central_session': None, 'edge_boot': None, 'edge_session': None, 'edge_epoch': None, 'fault_epoch': None, 'arm_id': None, 'armed': False}}, {'t_mono': 63148.426, 'type': 'armed', 'arm_id': '75aa80faba28', 'code': 'OK', 'request_id': 'd90283dfa557', 'gate_seq': 2, 'gate_t_mono': 63148.425831, 'gate_t_wall': 1796024061.712837, 'gate_boot': 'a724ef2fe30f', 'b"
+  },
+  {
+   "name": "save_frontier_goal_succeeded",
+   "status": "PASS",
+   "detail": "{'REJECTED:FRONTIER_NO_SAFE_APPROACH': 4, 'SUCCEEDED:': 2, 'CANCELED:EDGE_SAFETY_BLOCKED:STALL_LATCHED': 1}"
+  },
+  {
+   "name": "save_map_grew_while_exploring",
+   "status": "PASS",
+   "detail": "{'known_start': 994, 'known_end': 11655, 'gt_distance_m': 2.52, 'latches': ['STALL_LATCHED:None', 'STALL_PENDING:None'], 'mapping': 'PAUSED'}"
+  },
+  {
+   "name": "save_paused_and_still",
+   "status": "PASS",
+   "detail": "('PAUSED', 0, 0.0)"
+  },
+  {
+   "name": "field_save_ok",
+   "status": "PASS",
+   "detail": "SAVE_OK dir=/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d11_integ_v6_20261130_K2r7/runs/r2_restore_field_20261130/save1 pose x=1.219 y=0.541 yaw=167.0deg hit=0.99"
+  },
+  {
+   "name": "save_checkpoint_confirmed",
+   "status": "PASS",
+   "detail": "{'confirmed_dirs': ['d3c6f2566b7449f5b4e072394f837d78/ckpt_000001', 'd3c6f2566b7449f5b4e072394f837d78/ckpt_000002', 'd3c6f2566b7449f5b4e072394f837d78/ckpt_000003', 'd3c6f2566b7449f5b4e072394f837d78/ckpt_000004', 'd3c6f2566b7449f5b4e072394f837d78/ckpt_000005'], 'consecutive_failures': 0, 'last_confirmed_dir': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d11_integ_v6_20261130_K2r7/runs/r2_restore_field_20261130/ckpt1/d3c6f2566b7449f5b4e072394f837d78/ckpt_000005'}"
+  },
+  {
+   "name": "save_stop_stopped",
+   "status": "PASS",
+   "detail": "STOPPED"
+  },
+  {
+   "name": "save_no_motion_after_stop",
+   "status": "PASS",
+   "detail": "(0, 0.0)"
+  }
+ ],
+ "results": {
+  "frontier-c5082cc779503cf0": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-4fe43ef2a21af3d5": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-a4a1d8a2970dd5a8": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-fd63af3b7e54fd85": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-d88927b4ffc19092": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-406408d4c1415029": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-a4166e02b05acf3d": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ],
+   [
+    "CANCELED",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ]
+  ]
+ }
+}

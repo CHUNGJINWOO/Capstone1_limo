@@ -1,0 +1,13 @@
+--- acl_patch/d5_central.launch.py.orig	2026-11-30 15:00:26.918364705 +0900
++++ candidate/launch/d5_central.launch.py	2026-11-30 15:00:26.931364860 +0900
+@@ -146,6 +146,10 @@
+     if get('plan_only') == 'true':
+         return actions
+     py = ['python3', '-s', '-B']
++    # [d12 ACL 1단계] Central의 rclpy 프로세스 각각에 ACL 수정 rmw 래퍼를 붙인다(환경변수가 있을 때만). Nav2·SLAM 등 C++ 노드는 그대로다.
++    import os as _os
++    if _os.environ.get('D5_ACL_RMW_WRAP'):
++        py = [_os.environ['D5_ACL_RMW_WRAP']] + py
+     # 분산 Motion Watchdog 감독 브리지(선택). 죽으면 LIMO에서 하트비트가 끊겨 정지하며, 아래 guards로 그래프도 닫는다.
+     bridge = ([ExecuteProcess(cmd=py + [str(CAND / 'gate/watchdog_bridge.py')], output='screen')]
+               if supervision else [])

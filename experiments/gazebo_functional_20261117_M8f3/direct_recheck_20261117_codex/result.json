@@ -1,0 +1,84 @@
+{
+ "checks": [
+  {
+   "id": "Z1_gate_normal_with_real_nav2",
+   "verdict": "PASS",
+   "state": "NORMAL",
+   "not_ready": [],
+   "reasons": [],
+   "nav": {
+    "navigate_to_pose": {
+     "verdict": "IDLE_PROVEN_EL",
+     "lifecycle_node": "bt_navigator",
+     "lifecycle_state": "active",
+     "writer_gid": "010f7f019520f104"
+    },
+    "navigate_through_poses": {
+     "verdict": "IDLE_PROVEN_EL",
+     "lifecycle_node": "bt_navigator",
+     "lifecycle_state": "active",
+     "writer_gid": "010f7f019520f104"
+    },
+    "follow_path": {
+     "verdict": "IDLE_PROVEN_EL",
+     "lifecycle_node": "controller_server",
+     "lifecycle_state": "active",
+     "writer_gid": "010f7f017f20dcf7"
+    },
+    "spin": {
+     "verdict": "IDLE_PROVEN_EL",
+     "lifecycle_node": "behavior_server",
+     "lifecycle_state": "active",
+     "writer_gid": "010f7f01852001f8"
+    },
+    "backup": {
+     "verdict": "IDLE_PROVEN_EL",
+     "lifecycle_node": "behavior_server",
+     "lifecycle_state": "active",
+     "writer_gid": "010f7f01852001f8"
+    }
+   }
+  },
+  {
+   "id": "Z2_gate_is_only_cmd_vel_publisher",
+   "verdict": "PASS",
+   "publishers": [
+    "//stall_detector_node"
+   ]
+  },
+  {
+   "id": "direct_goal_accepted",
+   "verdict": "PASS",
+   "uuid": "226048113a7f4652b30aa30dd884f331"
+  },
+  {
+   "id": "nav2_terminal_succeeded",
+   "verdict": "PASS",
+   "status": 4,
+   "gt_path": 0.907
+  },
+  {
+   "id": "gazebo_gt_movement",
+   "verdict": "PASS",
+   "gt_path": 0.907,
+   "gt": [
+    10.997098134969294,
+    -7.002837169489773,
+    0.03937203578153523,
+    0.153382454087827,
+    0.08625924757035981
+   ]
+  },
+  {
+   "id": "fleet_path",
+   "verdict": "SKIP",
+   "reason": "direct test action; no Fleet mission"
+  }
+ ],
+ "counts": {
+  "PASS": 5,
+  "FAIL": 0,
+  "BLOCKED": 0,
+  "SKIP": 1
+ }
+}

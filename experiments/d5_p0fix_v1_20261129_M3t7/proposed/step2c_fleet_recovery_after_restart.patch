@@ -1,0 +1,47 @@
+--- a/tests/vnet/fleet_scenario.py
++++ b/tests/vnet/fleet_scenario.py
+@@ -128,14 +128,16 @@
+     if not d.check('arm_rejected_while_edge_latched', r.get('status') != 'SUCCEEDED' and 'LATCHED_RESET_REQUIRED' in json.dumps(r)
+                    and not (d.gate or {}).get('armed') and not d.nonzero(since=t0), r):
+         return False
++    def replies():
++        try:
++            return [json.loads(x) for x in open(os.path.join(f.out, 'local_reset.log')) if x.startswith('{')]
++        except (OSError, ValueError):
++            return []
++    seen = len(replies())
+     tr = time.time()
+     d.ctl('local_reset')
+     d.spin(10.0)
+-    rows = []
+-    try:
+-        rows = [json.loads(x) for x in open(os.path.join(f.out, 'local_reset.log')) if x.startswith('{')]
+-    except (OSError, ValueError):
+-        pass
++    rows = replies()[seen:]                      # 이번 요청의 응답만(앞 해제의 성공을 다시 세지 않는다)
+     if not d.check('edge_operator_reset_accepted', bool(rows) and rows[-1].get('success') is True, rows[-1:]):
+         return False
+     status = f.status(old_mid).get('status')
+@@ -289,6 +291,22 @@
+                 and not d.nonzero(since=t1), (old.get('status'), old.get('detail'), len(d.nonzero(since=t1))))
+         st, r = f.mission(0.6, 0.0, lease, 'after-restart')
+         d.check('new_mission_after_restart_reports_state', st in (201, 409), (st, r.get('status') or r))
++        # 재시작 뒤 복구: 래치 해제만으로는 움직이지 않고, 새 Lease·arm·임무로만 이동한다.
++        st, lease = f.api('POST', '/robots/limo/lock', 'admin', {'action': 'acquire', 'ttl_s': 120})
++        lease = lease.get('lease', lease)
++        if not local_reset_after_latch(d, f, lease, mid):
++            return
++        if not d.wait_armed(f, lease):
++            return
++        d.spin(2.0)
++        d.check('no_motion_before_new_mission_after_restart', not d.nonzero(since=time.time() - 2.0), '')
++        tx, ty = d.other_end()
++        t0 = time.time()
++        st, m = f.mission(tx, ty, lease, 'recovery-1')
++        if not d.check('new_mission_after_restart_moves', bool(f.wait(lambda: len(d.nonzero(since=t0)) > 8, 25)), (st, m)):
++            return
++        f.api('POST', f"/missions/{m.get('mission_id')}/cancel", 'admin', {})
++        f.terminal(m.get('mission_id'), 20)
+         st, r = f.op('disarm')
+         d.check('web_disarm', st == 202 and r.get('status') == 'SUCCEEDED', (st, r))
+         t2 = time.time()

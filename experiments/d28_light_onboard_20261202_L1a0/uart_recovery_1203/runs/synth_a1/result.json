@@ -1,0 +1,631 @@
+{
+ "table": [
+  {
+   "phase": "정지",
+   "truth_move_m": 0.0,
+   "truth_yaw_rad": 0.0,
+   "base": {
+    "pos_err_m": 0.0,
+    "yaw_err_rad": 0.0006,
+    "last_vx": 0.0,
+    "last_wz": -0.0003,
+    "truth_end": [
+     0.0,
+     0.0
+    ],
+    "max_vx": 0.0,
+    "min_vx": 0.0,
+    "settle_s": 0.0,
+    "samples": 120
+   },
+   "noaccel": {
+    "pos_err_m": 0.0,
+    "yaw_err_rad": 0.0007,
+    "last_vx": 0.0,
+    "last_wz": -0.0003,
+    "truth_end": [
+     0.0,
+     0.0
+    ],
+    "max_vx": 0.0,
+    "min_vx": 0.0,
+    "settle_s": 0.0,
+    "samples": 118
+   }
+  },
+  {
+   "phase": "급가속 0→0.15",
+   "truth_move_m": 0.45,
+   "truth_yaw_rad": 0.0,
+   "base": {
+    "pos_err_m": 0.0044,
+    "yaw_err_rad": 0.0005,
+    "last_vx": 0.1511,
+    "last_wz": -0.0012,
+    "truth_end": [
+     0.15,
+     0.0
+    ],
+    "max_vx": 0.1574,
+    "min_vx": 0.0779,
+    "settle_s": 0.01,
+    "samples": 90
+   },
+   "noaccel": {
+    "pos_err_m": 0.005,
+    "yaw_err_rad": 0.0005,
+    "last_vx": 0.1507,
+    "last_wz": -0.0012,
+    "truth_end": [
+     0.15,
+     0.0
+    ],
+    "max_vx": 0.1586,
+    "min_vx": 0.0766,
+    "settle_s": 0.04,
+    "samples": 90
+   }
+  },
+  {
+   "phase": "직진",
+   "truth_move_m": 0.9,
+   "truth_yaw_rad": 0.0,
+   "base": {
+    "pos_err_m": 0.0001,
+    "yaw_err_rad": 0.0,
+    "last_vx": 0.1524,
+    "last_wz": -0.0015,
+    "truth_end": [
+     0.15,
+     0.0
+    ],
+    "max_vx": 0.1593,
+    "min_vx": 0.1417,
+    "settle_s": 0.0,
+    "samples": 180
+   },
+   "noaccel": {
+    "pos_err_m": 0.0001,
+    "yaw_err_rad": 0.0,
+    "last_vx": 0.1523,
+    "last_wz": -0.0015,
+    "truth_end": [
+     0.15,
+     0.0
+    ],
+    "max_vx": 0.159,
+    "min_vx": 0.1419,
+    "settle_s": 0.0,
+    "samples": 180
+   }
+  },
+  {
+   "phase": "급감속 0.15→0",
+   "truth_move_m": 0.0,
+   "truth_yaw_rad": 0.0,
+   "base": {
+    "pos_err_m": 0.003,
+    "yaw_err_rad": 0.0012,
+    "last_vx": -0.0002,
+    "last_wz": 0.0022,
+    "truth_end": [
+     0.0,
+     0.0
+    ],
+    "max_vx": 0.0713,
+    "min_vx": -0.0023,
+    "settle_s": 0.05,
+    "samples": 120
+   },
+   "noaccel": {
+    "pos_err_m": 0.0037,
+    "yaw_err_rad": 0.0012,
+    "last_vx": 0.0,
+    "last_wz": 0.0022,
+    "truth_end": [
+     0.0,
+     0.0
+    ],
+    "max_vx": 0.0727,
+    "min_vx": 0.0,
+    "settle_s": 0.04,
+    "samples": 120
+   }
+  },
+  {
+   "phase": "완만가속",
+   "truth_move_m": 0.224,
+   "truth_yaw_rad": 0.0,
+   "base": {
+    "pos_err_m": 0.0052,
+    "yaw_err_rad": 0.0003,
+    "last_vx": 0.1515,
+    "last_wz": 0.0016,
+    "truth_end": [
+     0.148,
+     0.0
+    ],
+    "max_vx": 0.1515,
+    "min_vx": -0.0002,
+    "settle_s": 0.0,
+    "samples": 90
+   },
+   "noaccel": {
+    "pos_err_m": 0.006,
+    "yaw_err_rad": 0.0003,
+    "last_vx": 0.1503,
+    "last_wz": 0.0016,
+    "truth_end": [
+     0.148,
+     0.0
+    ],
+    "max_vx": 0.1503,
+    "min_vx": 0.0,
+    "settle_s": 0.0,
+    "samples": 90
+   }
+  },
+  {
+   "phase": "직진2",
+   "truth_move_m": 0.45,
+   "truth_yaw_rad": 0.0,
+   "base": {
+    "pos_err_m": 0.0003,
+    "yaw_err_rad": 0.0005,
+    "last_vx": 0.1554,
+    "last_wz": 0.0007,
+    "truth_end": [
+     0.15,
+     0.0
+    ],
+    "max_vx": 0.1567,
+    "min_vx": 0.1428,
+    "settle_s": 0.0,
+    "samples": 90
+   },
+   "noaccel": {
+    "pos_err_m": 0.0003,
+    "yaw_err_rad": 0.0005,
+    "last_vx": 0.1552,
+    "last_wz": 0.0007,
+    "truth_end": [
+     0.15,
+     0.0
+    ],
+    "max_vx": 0.1559,
+    "min_vx": 0.1427,
+    "settle_s": 0.0,
+    "samples": 90
+   }
+  },
+  {
+   "phase": "급정지2",
+   "truth_move_m": 0.0,
+   "truth_yaw_rad": 0.0,
+   "base": {
+    "pos_err_m": 0.003,
+    "yaw_err_rad": 0.0,
+    "last_vx": -0.0004,
+    "last_wz": -0.0013,
+    "truth_end": [
+     0.0,
+     0.0
+    ],
+    "max_vx": 0.0727,
+    "min_vx": -0.0022,
+    "settle_s": 0.05,
+    "samples": 90
+   },
+   "noaccel": {
+    "pos_err_m": 0.0038,
+    "yaw_err_rad": 0.0,
+    "last_vx": 0.0,
+    "last_wz": -0.0013,
+    "truth_end": [
+     0.0,
+     0.0
+    ],
+    "max_vx": 0.0738,
+    "min_vx": 0.0,
+    "settle_s": 0.04,
+    "samples": 90
+   }
+  },
+  {
+   "phase": "제자리 회전 0.5",
+   "truth_move_m": 0.0,
+   "truth_yaw_rad": 3.0,
+   "base": {
+    "pos_err_m": 0.0,
+    "yaw_err_rad": 0.0162,
+    "last_vx": -0.0,
+    "last_wz": 0.4995,
+    "truth_end": [
+     0.0,
+     0.5
+    ],
+    "max_vx": -0.0,
+    "min_vx": -0.0004,
+    "settle_s": 0.01,
+    "samples": 180
+   },
+   "noaccel": {
+    "pos_err_m": 0.0,
+    "yaw_err_rad": 0.0162,
+    "last_vx": 0.0,
+    "last_wz": 0.4995,
+    "truth_end": [
+     0.0,
+     0.5
+    ],
+    "max_vx": 0.0,
+    "min_vx": 0.0,
+    "settle_s": 0.01,
+    "samples": 180
+   }
+  },
+  {
+   "phase": "회전 급정지",
+   "truth_move_m": 0.0,
+   "truth_yaw_rad": 0.0,
+   "base": {
+    "pos_err_m": 0.0,
+    "yaw_err_rad": 0.0149,
+    "last_vx": -0.0,
+    "last_wz": 0.001,
+    "truth_end": [
+     0.0,
+     0.0
+    ],
+    "max_vx": -0.0,
+    "min_vx": -0.0,
+    "settle_s": 0.01,
+    "samples": 90
+   },
+   "noaccel": {
+    "pos_err_m": 0.0,
+    "yaw_err_rad": 0.0149,
+    "last_vx": 0.0,
+    "last_wz": 0.001,
+    "truth_end": [
+     0.0,
+     0.0
+    ],
+    "max_vx": 0.0,
+    "min_vx": 0.0,
+    "settle_s": 0.01,
+    "samples": 90
+   }
+  },
+  {
+   "phase": "곡선",
+   "truth_move_m": 0.595,
+   "truth_yaw_rad": -2.1,
+   "base": {
+    "pos_err_m": 0.0047,
+    "yaw_err_rad": 0.0096,
+    "last_vx": 0.1227,
+    "last_wz": -0.351,
+    "truth_end": [
+     0.12,
+     -0.35
+    ],
+    "max_vx": 0.1282,
+    "min_vx": 0.0656,
+    "settle_s": 0.01,
+    "samples": 180
+   },
+   "noaccel": {
+    "pos_err_m": 0.0046,
+    "yaw_err_rad": 0.0096,
+    "last_vx": 0.1226,
+    "last_wz": -0.351,
+    "truth_end": [
+     0.12,
+     -0.35
+    ],
+    "max_vx": 0.1279,
+    "min_vx": 0.0645,
+    "settle_s": 0.04,
+    "samples": 180
+   }
+  },
+  {
+   "phase": "곡선 뒤 정지",
+   "truth_move_m": 0.0,
+   "truth_yaw_rad": 0.0,
+   "base": {
+    "pos_err_m": 0.0025,
+    "yaw_err_rad": 0.0103,
+    "last_vx": -0.0003,
+    "last_wz": -0.0027,
+    "truth_end": [
+     0.0,
+     0.0
+    ],
+    "max_vx": 0.0578,
+    "min_vx": -0.0018,
+    "settle_s": 0.01,
+    "samples": 90
+   },
+   "noaccel": {
+    "pos_err_m": 0.003,
+    "yaw_err_rad": 0.0103,
+    "last_vx": 0.0,
+    "last_wz": -0.0027,
+    "truth_end": [
+     0.0,
+     0.0
+    ],
+    "max_vx": 0.0588,
+    "min_vx": 0.0,
+    "settle_s": 0.04,
+    "samples": 90
+   }
+  },
+  {
+   "phase": "한계 밖 급가속 0.5",
+   "truth_move_m": 1.5,
+   "truth_yaw_rad": 0.0,
+   "base": {
+    "pos_err_m": 0.0103,
+    "yaw_err_rad": 0.0007,
+    "last_vx": 0.5045,
+    "last_wz": 0.0008,
+    "truth_end": [
+     0.5,
+     0.0
+    ],
+    "max_vx": 0.5136,
+    "min_vx": 0.2638,
+    "settle_s": 0.08,
+    "samples": 90
+   },
+   "noaccel": {
+    "pos_err_m": 0.0127,
+    "yaw_err_rad": 0.0007,
+    "last_vx": 0.5031,
+    "last_wz": 0.0008,
+    "truth_end": [
+     0.5,
+     0.0
+    ],
+    "max_vx": 0.5066,
+    "min_vx": 0.2595,
+    "settle_s": 0.07,
+    "samples": 90
+   }
+  },
+  {
+   "phase": "한계 밖 급감속",
+   "truth_move_m": 0.0,
+   "truth_yaw_rad": 0.0,
+   "base": {
+    "pos_err_m": 0.01,
+    "yaw_err_rad": 0.0009,
+    "last_vx": -0.0006,
+    "last_wz": 0.0022,
+    "truth_end": [
+     0.0,
+     0.0
+    ],
+    "max_vx": 0.2386,
+    "min_vx": -0.0067,
+    "settle_s": 0.08,
+    "samples": 120
+   },
+   "noaccel": {
+    "pos_err_m": 0.0125,
+    "yaw_err_rad": 0.0009,
+    "last_vx": 0.0,
+    "last_wz": 0.0022,
+    "truth_end": [
+     0.0,
+     0.0
+    ],
+    "max_vx": 0.2419,
+    "min_vx": 0.0,
+    "settle_s": 0.07,
+    "samples": 120
+   }
+  },
+  {
+   "phase": "주행 중 공백 전 직진",
+   "truth_move_m": 0.6,
+   "truth_yaw_rad": 0.0,
+   "base": {
+    "pos_err_m": 0.003,
+    "yaw_err_rad": 0.0005,
+    "last_vx": 0.1514,
+    "last_wz": 0.0037,
+    "truth_end": [
+     0.15,
+     0.0
+    ],
+    "max_vx": 0.1575,
+    "min_vx": 0.0774,
+    "settle_s": 0.05,
+    "samples": 120
+   },
+   "noaccel": {
+    "pos_err_m": 0.0037,
+    "yaw_err_rad": 0.0005,
+    "last_vx": 0.1512,
+    "last_wz": 0.0037,
+    "truth_end": [
+     0.15,
+     0.0
+    ],
+    "max_vx": 0.1568,
+    "min_vx": 0.0766,
+    "settle_s": 0.04,
+    "samples": 120
+   }
+  },
+  {
+   "phase": "공백(실제 로봇은 정지)",
+   "truth_move_m": 0.0,
+   "truth_yaw_rad": 0.0,
+   "base": {
+    "pos_err_m": 1.9955,
+    "yaw_err_rad": 0.036,
+    "last_vx": 0.2463,
+    "last_wz": -0.0036,
+    "truth_end": [
+     0.0,
+     0.0
+    ],
+    "max_vx": 0.2463,
+    "min_vx": 0.1553,
+    "settle_s": null,
+    "samples": 84
+   },
+   "noaccel": {
+    "pos_err_m": 1.5457,
+    "yaw_err_rad": 0.0361,
+    "last_vx": 0.155,
+    "last_wz": -0.0036,
+    "truth_end": [
+     0.0,
+     0.0
+    ],
+    "max_vx": 0.155,
+    "min_vx": 0.155,
+    "settle_s": null,
+    "samples": 84
+   }
+  },
+  {
+   "phase": "공백 뒤 정지",
+   "truth_move_m": 0.0,
+   "truth_yaw_rad": 0.0,
+   "base": {
+    "pos_err_m": 1.1525,
+    "yaw_err_rad": 0.0201,
+    "last_vx": -0.0,
+    "last_wz": 0.0035,
+    "truth_end": [
+     0.0,
+     0.0
+    ],
+    "max_vx": -0.0,
+    "min_vx": -0.0006,
+    "settle_s": 0.0,
+    "samples": 120
+   },
+   "noaccel": {
+    "pos_err_m": 0.758,
+    "yaw_err_rad": 0.0202,
+    "last_vx": 0.0,
+    "last_wz": 0.0035,
+    "truth_end": [
+     0.0,
+     0.0
+    ],
+    "max_vx": 0.0006,
+    "min_vx": 0.0,
+    "settle_s": 0.0,
+    "samples": 120
+   }
+  },
+  {
+   "phase": "감속 중 공백 전",
+   "truth_move_m": 0.171,
+   "truth_yaw_rad": 0.0,
+   "base": {
+    "pos_err_m": 0.0219,
+    "yaw_err_rad": 0.0007,
+    "last_vx": 0.021,
+    "last_wz": 0.0043,
+    "truth_end": [
+     0.022,
+     0.0
+    ],
+    "max_vx": 0.1485,
+    "min_vx": 0.0203,
+    "settle_s": 0.01,
+    "samples": 60
+   },
+   "noaccel": {
+    "pos_err_m": 0.0006,
+    "yaw_err_rad": 0.0007,
+    "last_vx": 0.0216,
+    "last_wz": 0.0043,
+    "truth_end": [
+     0.022,
+     0.0
+    ],
+    "max_vx": 0.1461,
+    "min_vx": 0.0188,
+    "settle_s": 0.04,
+    "samples": 60
+   }
+  },
+  {
+   "phase": "감속 중 공백(실제 정지)",
+   "truth_move_m": 0.0,
+   "truth_yaw_rad": 0.0,
+   "base": {
+    "pos_err_m": 0.6334,
+    "yaw_err_rad": 0.0116,
+    "last_vx": -0.152,
+    "last_wz": -0.0012,
+    "truth_end": [
+     0.0,
+     0.0
+    ],
+    "max_vx": 0.0243,
+    "min_vx": -0.152,
+    "settle_s": null,
+    "samples": 84
+   },
+   "noaccel": {
+    "pos_err_m": 0.2456,
+    "yaw_err_rad": 0.0115,
+    "last_vx": 0.0248,
+    "last_wz": -0.0012,
+    "truth_end": [
+     0.0,
+     0.0
+    ],
+    "max_vx": 0.0248,
+    "min_vx": 0.0248,
+    "settle_s": null,
+    "samples": 84
+   }
+  },
+  {
+   "phase": "마지막 정지",
+   "truth_move_m": 0.0,
+   "truth_yaw_rad": 0.0,
+   "base": {
+    "pos_err_m": 0.6401,
+    "yaw_err_rad": 0.0169,
+    "last_vx": 0.0,
+    "last_wz": -0.0009,
+    "truth_end": [
+     0.0,
+     0.0
+    ],
+    "max_vx": 0.0,
+    "min_vx": -0.0,
+    "settle_s": 0.0,
+    "samples": 90
+   },
+   "noaccel": {
+    "pos_err_m": 0.1196,
+    "yaw_err_rad": 0.0168,
+    "last_vx": 0.0,
+    "last_wz": -0.0009,
+    "truth_end": [
+     0.0,
+     0.0
+    ],
+    "max_vx": 0.0001,
+    "min_vx": 0.0,
+    "settle_s": 0.0,
+    "samples": 90
+   }
+  }
+ ]
+}

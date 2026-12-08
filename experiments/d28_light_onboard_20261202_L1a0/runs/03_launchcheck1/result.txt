@@ -1,0 +1,18 @@
+== unguarded
+PASS default: locked output, authority required, no base
+PASS default: limo_base not included
+PASS motor drive without start_base refused
+PASS motor drive without approval note refused
+PASS unpatched installed limo_base refused: 설치된 limo_base에 guarded_motion이 없습니다: /home/USER_NAME/school/2026-2/Capstone1_limo/capstone_ws/
+ALL_PASS
+rc=0
+== guarded
+PASS default: locked output, authority required, no base
+PASS default: limo_base not included
+PASS motor drive without start_base refused
+PASS motor drive without approval note refused
+PASS guarded overlay: guarded_motion=true, pub_odom_tf=false passed {'pub_odom_tf': 'false', 'guarded_motion': 'true', 'port_name': 'ttylimo'}
+PASS start_base alone keeps output locked (mapping approval != drive approval)
+PASS both approvals: armed output
+ALL_PASS
+rc=0

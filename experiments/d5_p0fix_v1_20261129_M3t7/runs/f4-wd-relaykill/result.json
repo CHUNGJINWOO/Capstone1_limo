@@ -1,0 +1,79 @@
+{
+ "scenario": "wd_relaykill",
+ "summary": {
+  "PASS": 10,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "fleet_distributed_view_online",
+   "status": "PASS",
+   "detail": "['CENTRAL_BLOCKED:WAIT_EDGE_SESSION', 'LOCALIZATION_INVALID:NO_MAP_TF', 'MAP_UNAVAILABLE', 'COSTMAP_UNAVAILABLE', 'NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:edge_boot,edge_session,edge_epoch,map_id,map_version,arm_id']"
+  },
+  {
+   "name": "chain_ready_watchdog_authorized",
+   "status": "PASS",
+   "detail": "{'wd': {'t': 1795925106.3185146, 'kind': 'wd', 'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'last_fault': None, 'heartbeat_age_s': 0.045, 'agent_boot_id': 'ff74a664c2604aec9746f520dcb205da:f6d3f4921658', 'nav_active': None, 'forwarded': 60}, 'safety': {'t': 1795925106.306501, 'kind': 'gate', 'state': 'NORMAL', 'cmd_blocked': False, 'fault_latched': False, 'fault_reasons': []}, 'relay': {'t': 1795925105.484136, 'kind': 'relay', 'accepted': 66, 'stale_token': 0, 'replayed': 0, 'no_agent': 0, 'bad': 0, 'cancel_timeout': 3}, 'gate': ['NOT_ARMED']}"
+  },
+  {
+   "name": "arm_succeeded",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_da39c0057216', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 986d780ba6f9'})"
+  },
+  {
+   "name": "no_motion_before_mission",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "final_output_moving_through_full_chain",
+   "status": "PASS",
+   "detail": "{'mission': (201, 'EXECUTING'), 'final_nonzero': 24, 'raw_nonzero': 25}"
+  },
+  {
+   "name": "single_expected_writers",
+   "status": "PASS",
+   "detail": "{'/fleet/nav_cmd_vel': ['edge_command_gate'], '/cmd_vel_raw': ['fleet_motion_watchdog'], '/cmd_vel_locked': ['stall_detector_node'], '/fleet/agent_heartbeat': ['d5_edge_supervision']}"
+  },
+  {
+   "name": "relaykill_final_output_stops_within_limit",
+   "status": "PASS",
+   "detail": "{'last_nonzero_ms': 378, 'limit_ms': 800, 'basis': '같음', 'watchdog_first_non_authorized': (394, 'FAILSAFE', 'AGENT_HEARTBEAT_LOST'), 'safety': {'t': 1795925117.705363, 'kind': 'gate', 'state': 'NORMAL', 'cmd_blocked': False, 'fault_latched': False, 'fault_reasons': []}, 'edge': 'LINK_LOST'}"
+  },
+  {
+   "name": "relaykill_timeline_recorded",
+   "status": "PASS",
+   "detail": "{'last_heartbeat_ms': 48, 'last_edge_gate_nonzero_ms': 383, 'last_watchdog_nonzero_ms': 384, 'last_safety_gate_nonzero_ms': 378, 'last_wheel_nonzero_ms': 378, 'watchdog_first_block_ms': 394, 'safety_first_block_ms': None}"
+  },
+  {
+   "name": "relaykill_stays_zero",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "relaykill_no_resume_without_new_request",
+   "status": "PASS",
+   "detail": "{'final_nonzero_after_recovery': 0, 'watchdog_state': ['FAILSAFE'], 'mission': 'CANCELED'}"
+  }
+ ],
+ "results": {
+  "c_a943594255c1": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "GENERATION_CHANGED"
+   ],
+   [
+    "CANCELED",
+    "GENERATION_CHANGED"
+   ]
+  ]
+ }
+}

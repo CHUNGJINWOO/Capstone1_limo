@@ -1,0 +1,93 @@
+[
+ {
+  "name": "clean",
+  "gate": null,
+  "before_n": 83,
+  "before_finite": 83,
+  "after_n": 93,
+  "after_finite": 93,
+  "last_vx": "0.1",
+  "last_x": "0.6456145957999998",
+  "last_cov_vx": "0.00477885694955052",
+  "ekf_alive": true,
+  "verdict": "FINITE"
+ },
+ {
+  "name": "nan_value",
+  "gate": null,
+  "before_n": 85,
+  "before_finite": 85,
+  "after_n": 99,
+  "after_finite": 99,
+  "last_vx": "0.1",
+  "last_x": "0.6452086163",
+  "last_cov_vx": "0.0031353994834823875",
+  "ekf_alive": true,
+  "verdict": "FINITE"
+ },
+ {
+  "name": "nan_cov_vx",
+  "gate": null,
+  "before_n": 90,
+  "before_finite": 90,
+  "after_n": 94,
+  "after_finite": 0,
+  "last_vx": "nan",
+  "last_x": "nan",
+  "last_cov_vx": "nan",
+  "ekf_alive": true,
+  "verdict": "NON_FINITE_PERSISTS"
+ },
+ {
+  "name": "inf_cov_vx",
+  "gate": null,
+  "before_n": 90,
+  "before_finite": 90,
+  "after_n": 97,
+  "after_finite": 0,
+  "last_vx": "nan",
+  "last_x": "nan",
+  "last_cov_vx": "nan",
+  "ekf_alive": true,
+  "verdict": "NON_FINITE_PERSISTS"
+ },
+ {
+  "name": "nan_cov_unused_vz",
+  "gate": null,
+  "before_n": 90,
+  "before_finite": 90,
+  "after_n": 97,
+  "after_finite": 0,
+  "last_vx": "nan",
+  "last_x": "nan",
+  "last_cov_vx": "nan",
+  "ekf_alive": true,
+  "verdict": "NON_FINITE_PERSISTS"
+ },
+ {
+  "name": "nan_cov_vx_gate5",
+  "gate": 5.0,
+  "before_n": 91,
+  "before_finite": 91,
+  "after_n": 99,
+  "after_finite": 0,
+  "last_vx": "nan",
+  "last_x": "nan",
+  "last_cov_vx": "nan",
+  "ekf_alive": true,
+  "verdict": "NON_FINITE_PERSISTS"
+ },
+ {
+  "name": "neg_cov_vx",
+  "gate": null,
+  "before_n": 90,
+  "before_finite": 90,
+  "after_n": 100,
+  "after_finite": 100,
+  "last_vx": "0.1",
+  "last_x": "0.6501596691",
+  "last_cov_vx": "0.004552314612950995",
+  "ekf_alive": true,
+  "verdict": "FINITE"
+ }
+]

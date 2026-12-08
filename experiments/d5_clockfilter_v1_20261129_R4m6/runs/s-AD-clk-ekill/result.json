@@ -1,0 +1,79 @@
+{
+ "scenario": "clk_ekill",
+ "summary": {
+  "PASS": 10,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "clk_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'mission_id': 'm_214b19db2c4c', 'robot_id': 'limo', 'type': 'navigate_to_pose', 'goal': {'frame_id': 'map', 'x': 0.8, 'y': 0.05, 'yaw_rad': 0.0}, 'status': 'QU\", 17)"
+  },
+  {
+   "name": "nonzero_output_before_fault",
+   "status": "PASS",
+   "detail": "{'rows_last_0p5s': 17, 'mission': 'EXECUTING'}"
+  },
+  {
+   "name": "detected_with_expected_reason",
+   "status": "PASS",
+   "detail": "{'detect_ms': 1762, 'reason': 'EDGE_HEALTH_EXPIRED', 'limit_ms': 2800, 'basis': '만료 2.0 s', 'process_note': None}"
+  },
+  {
+   "name": "final_wheel_zero_after_detection",
+   "status": "PASS",
+   "detail": "{'last_nonzero_ms': 1755, 'after_detect_ms': -7}"
+  },
+  {
+   "name": "gate_disarmed_fail_closed",
+   "status": "PASS",
+   "detail": "{'disarm_ms': 1867, 'gate': \"('EDGE_CLOCK_SYNC:EDGE_HEALTH_EXPIRED', ['EDGE_CLOCK_SYNC:EDGE_HEALTH_EXPIRED', 'NOT_ARMED:EDGE_CLOCK_SYNC:EDGE_HEALTH_EXPIRED'])\"}"
+  },
+  {
+   "name": "timeline",
+   "status": "PASS",
+   "detail": "{'inject_ms': 0, 'detect_ms': 1762, 'gate_disarm_ms': 1867, 'last_edge_gate_nonzero_ms': 1753, 'last_wheel_nonzero_ms': 1755}"
+  },
+  {
+   "name": "no_resume_after_cause_removed",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'gate': ['CENTRAL_BLOCKED:RESTART_REQUIRED', 'NOT_ARMED:EDGE_CLOCK_SYNC:EDGE_HEALTH_EXPIRED'], 'mission': 'CANCELED'}"
+  },
+  {
+   "name": "new_arm_rejected_until_central_restart",
+   "status": "PASS",
+   "detail": "{'arm': (409, None, 'None'), 'mission': (400, \"{'error': {'code': 'map_binding_required', 'message': 'valid map_id and map_version required'}}\"), 'nonzero': 0}"
+  },
+  {
+   "name": "local_reset_does_not_clear_central_latch",
+   "status": "PASS",
+   "detail": "{'arm': (None, 'None'), 'nonzero': 0}"
+  }
+ ],
+ "results": {
+  "c_86d2ea0b74a1": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_CLOCK_SYNC:EDGE_HEALTH_EXPIRED"
+   ],
+   [
+    "CANCELED",
+    "EDGE_CLOCK_SYNC:EDGE_HEALTH_EXPIRED"
+   ]
+  ]
+ }
+}

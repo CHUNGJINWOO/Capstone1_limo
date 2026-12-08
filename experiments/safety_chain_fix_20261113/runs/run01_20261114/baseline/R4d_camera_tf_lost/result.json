@@ -1,0 +1,34 @@
+{
+ "name": "R4d_camera_tf_lost",
+ "variant": "baseline",
+ "verdict": "PASS",
+ "detail": "robot at rest 0.0 s after the fault (limit 2.5), Gate command zero after 0.0 s, Gate states after fault ['FAILSAFE_SENSOR_TIMEOUT'], min gap +1.311 m",
+ "what": "Only the camera TF stops at t=2 s (depth filter tf_use_latest allows a TF up to 2.0 s old, so the limit is 2.0 s + stop budget); a Depth-only obstacle is ahead",
+ "min_gap_m": 1.311,
+ "collision": false,
+ "final_pose": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.7255,
+   "INITIALIZING",
+   null
+  ],
+  [
+   -7.1243,
+   "NORMAL",
+   null
+  ],
+  [
+   4.0766,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   null
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 1037,
+ "n_cm_out": 5
+}

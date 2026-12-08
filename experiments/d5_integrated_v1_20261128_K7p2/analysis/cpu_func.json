@@ -1,0 +1,125 @@
+{
+ "run": "p01-cpu-func",
+ "processes": {
+  "mock_edge.py": {
+   "procs": 1,
+   "cpu_core": 0.454,
+   "rss_max_mib": 84
+  },
+  "central_ingress.py": {
+   "procs": 1,
+   "cpu_core": 0.227,
+   "rss_max_mib": 147
+  },
+  "central_net.py": {
+   "procs": 1,
+   "cpu_core": 0.222,
+   "rss_max_mib": 64
+  },
+  "goal_gate_node.py": {
+   "procs": 1,
+   "cpu_core": 0.163,
+   "rss_max_mib": 131
+  },
+  "central_local.py": {
+   "procs": 1,
+   "cpu_core": 0.161,
+   "rss_max_mib": 127
+  },
+  "depth_codec": {
+   "procs": 2,
+   "cpu_core": 0.107,
+   "rss_max_mib": 120
+  },
+  "depth_delivery.py": {
+   "procs": 1,
+   "cpu_core": 0.072,
+   "rss_max_mib": 135
+  },
+  "bt_navigator": {
+   "procs": 1,
+   "cpu_core": 0.054,
+   "rss_max_mib": 107
+  },
+  "driver.py": {
+   "procs": 2,
+   "cpu_core": 0.05,
+   "rss_max_mib": 130
+  },
+  "edge_command_gate": {
+   "procs": 1,
+   "cpu_core": 0.048,
+   "rss_max_mib": 29
+  },
+  "controller_server": {
+   "procs": 1,
+   "cpu_core": 0.048,
+   "rss_max_mib": 100
+  },
+  "lifecycle_manager_navigation": {
+   "procs": 1,
+   "cpu_core": 0.042,
+   "rss_max_mib": 91
+  },
+  "planner_server": {
+   "procs": 1,
+   "cpu_core": 0.041,
+   "rss_max_mib": 99
+  },
+  "behavior_server": {
+   "procs": 1,
+   "cpu_core": 0.039,
+   "rss_max_mib": 97
+  },
+  "smoother_server": {
+   "procs": 1,
+   "cpu_core": 0.036,
+   "rss_max_mib": 93
+  },
+  "tf_audit": {
+   "procs": 1,
+   "cpu_core": 0.027,
+   "rss_max_mib": 87
+  },
+  "velocity_smoother": {
+   "procs": 1,
+   "cpu_core": 0.026,
+   "rss_max_mib": 89
+  },
+  "waypoint_follower": {
+   "procs": 1,
+   "cpu_core": 0.025,
+   "rss_max_mib": 92
+  },
+  "slam_toolbox": {
+   "procs": 1,
+   "cpu_core": 0.021,
+   "rss_max_mib": 105
+  },
+  "pcap_lite.py": {
+   "procs": 2,
+   "cpu_core": 0.018,
+   "rss_max_mib": 11
+  },
+  "edge_clock_reporter.py": {
+   "procs": 1,
+   "cpu_core": 0.015,
+   "rss_max_mib": 58
+  },
+  "d5_central.launch.py": {
+   "procs": 1,
+   "cpu_core": 0.002,
+   "rss_max_mib": 43
+  },
+  "sleep": {
+   "procs": 1,
+   "cpu_core": 0.0,
+   "rss_max_mib": 1
+  },
+  "tee": {
+   "procs": 1,
+   "cpu_core": 0.0,
+   "rss_max_mib": 1
+  }
+ }
+}

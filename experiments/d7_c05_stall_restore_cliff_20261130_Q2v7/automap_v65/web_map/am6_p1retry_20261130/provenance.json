@@ -1,0 +1,57 @@
+{
+ "source": "GAZEBO_SIMULATION",
+ "real_site": false,
+ "note": "시뮬레이션(Ignition office world) 지도. 실차 지도가 아니며 실측·현장 승인 근거로 쓰지 않는다.",
+ "run_id": "am6_p1retry_20261130",
+ "run_dir": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/automap_v65/runs/am6_p1retry_20261130",
+ "baseline": "d15 v6_source_65 (사본 automap_v65)",
+ "world": "experiments/office_limo_sim_20261113/office_limo.world",
+ "spawn_world_xyyaw": [
+  10.09,
+  -6.98,
+  0.0
+ ],
+ "map_frame_origin": "맵핑 시작 때 로봇 스폰 위치 = map (0,0,0)",
+ "resolution_m": 0.05,
+ "width": 335,
+ "height": 217,
+ "origin": [
+  -4.25,
+  -5.02,
+  0
+ ],
+ "size_m": [
+  16.75,
+  10.85
+ ],
+ "cells": {
+  "free": 28782,
+  "occupied": 2093,
+  "unknown": 41820
+ },
+ "sha256": {
+  "map.pgm": "96456808e5cfc55c084afb38cb1c46f25029bff57d7e832318cd30f820acd657",
+  "map.yaml": "30008c91f83f50d26a436c7e0918bba47612b138c5d7de27f7014d85bc78a687",
+  "source_pgm": "96456808e5cfc55c084afb38cb1c46f25029bff57d7e832318cd30f820acd657",
+  "source_yaml": "6c314473267ef9889e6a5dd44756393d451463527fdc038d9b6596d26ec70afe"
+ },
+ "run_checks": {
+  "PASS": 14,
+  "FAIL": 0
+ },
+ "failed_checks": [],
+ "slam_pose_error": {
+  "max_m": 0.335,
+  "p95_m": 0.191,
+  "end_m": 0.028,
+  "samples": 2292,
+  "note": "Gazebo 참값 대비 SLAM 자세. 지도 형상 정확도의 간접 지표(격자 대조가 아니다)"
+ },
+ "mapping": {
+  "mapping_seconds": 443.6,
+  "gt_distance_m": 36.78,
+  "frontier_succeeded": 5,
+  "known_area_m2": 77.2,
+  "end_reason": "TIME"
+ }
+}

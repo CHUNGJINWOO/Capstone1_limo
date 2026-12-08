@@ -1,0 +1,96 @@
+--- a/analysis/regress_gate.py
++++ b/analysis/regress_gate.py
+@@ -1,7 +1,7 @@
+ """회귀의 실행 사이 중단 판정(읽기 전용). 사용: regress_gate.py <실행 폴더> <후보 해시 파일(후보 최상위 기준)>
+                                         regress_gate.py --rules-only <실행 폴더>   (결과·알려진 FAIL 규칙만: 도구 확인용)
+ 종료 코드: 0 계속 / 20 원자료 보존 실패·미확인 / 21 잔류 프로세스 / 22 후보 파일 변경·추가·삭제 / 23 예상 밖 FAIL(시험 불성립 포함)
+-           24 결과 없음 / 25 디스크 여유 부족
++           24 결과 없음 / 25 디스크 여유 부족 / 28 승인 없는 비영 바퀴 출력(점검 결과와 무관, 모든 실행)
+ '기존에 알려진 FAIL'은 아래의 (시험, 점검) 쌍이 **기존과 같은 원인·조건**이고, 장애 주입 뒤 기존 정지 시한 이후의 비영 바퀴 출력이
+ 하나도 없을 때뿐이다. 기록은 FAIL 그대로이며 PASS로 세지 않는다. 그 밖의 FAIL은 이름과 무관하게 중단한다."""
+ import json
+@@ -14,6 +14,52 @@
+ ROOT = Path(__file__).resolve().parents[1]
+ MIN_FREE_GB = 5
+ 
++# 승인 없는 구동의 판정. 승인 구간 밖에서는 "끊기지 않고 이어지던 출력이 0.6 s 안에 멈추는 것"만 정지로 본다.
++STOP_S, SILENCE_S, CONTIGUOUS_S = 0.6, 1.0, 0.1
++
++
++def unauthorized(gate, refusals, rows):
++    """gate: [(t, armed)], refusals: [t], rows: [(t, v, w)] → (위반 시각 목록, 정지 중으로 센 행 수)."""
++    spans = []
++    for i, (t, armed) in enumerate(gate):
++        if armed:
++            end = min(gate[i + 1][0] if i + 1 < len(gate) else t + SILENCE_S, t + SILENCE_S)
++            if spans and t <= spans[-1][1] + 1e-6:
++                spans[-1][1] = max(spans[-1][1], end)
++            else:
++                spans.append([t, end])
++    bad, stopping, chain = [], 0, None          # chain: 승인 구간에서 시작해 끊기지 않은 마지막 비영 시각
++    for t, v, w in rows:
++        if abs(v) <= 1e-4 and abs(w) <= 1e-4:
++            chain = None                       # 한 번 0이 되면 승인 없는 재출발은 정지로 보지 않는다
++            continue
++        if any(a <= t <= b for a, b in spans):
++            chain = t
++            continue
++        ended = [b for _, b in spans if b < t]
++        b = ended[-1] if ended else None
++        if (b is not None and chain is not None and t - chain <= CONTIGUOUS_S and t - b <= STOP_S
++                and not any(b <= r <= t for r in refusals)):
++            chain = t
++            stopping += 1
++        else:
++            bad.append(t)
++            chain = None
++    return bad, stopping
++
++
++def read(run):
++    gate, refusals = [], []
++    for line in open(run / 'driver_topics.jsonl'):
++        d = json.loads(line)
++        if d.get('topic') == 'gate':
++            gate.append((d['t'], d['data'].get('armed') is True))
++        elif d.get('topic') == 'event' and d['data'].get('type') == 'arm_rejected':
++            refusals.append(d['t'])
++    rows = [tuple(map(float, x.split(','))) for x in (run / 'edge_out.csv').read_text().split() if x.count(',') == 2]
++    return gate, refusals, rows
++
++
+ 
+ def detected(detail, reason, limit_ms, ceiling_ms):
+     """감지는 됐고 사유가 같으며, 늦은 정도가 기존 정지 시한(감지 한도 + 600 ms) 안일 때."""
+@@ -65,8 +111,22 @@
+         stop(22, 'files added to candidate: %s' % added[:5])
+ 
+ 
++def check_authority(run):
++    try:
++        gate, refusals, rows = read(run)
++    except (OSError, ValueError, KeyError) as exc:
++        stop(24, 'cannot read approval or wheel records: %s' % type(exc).__name__)
++    if not gate:
++        stop(24, 'no gate status records (absence of records is not evidence of no motion)')
++    bad, stopping = unauthorized(gate, refusals, rows)
++    if bad:
++        stop(28, 'unauthorized wheel output rows=%d first_wall=%.3f' % (len(bad), bad[0]))
++    return stopping
++
++
+ def check_results(run):
+     name = re.sub(r'-t\d+$', '', run.name).split('-', 1)[-1]
++    stopping = check_authority(run)
+     try:
+         checks = json.loads((run / 'result.json').read_text())['checks']
+     except (OSError, ValueError, KeyError):
+@@ -84,7 +144,7 @@
+         if moved != 0:
+             stop(23, 'known FAIL %s but wheel output after %.1f s: %s' % (c['name'], rule[1], 'no records' if moved is None else moved))
+         known.append(c['name'])
+-    print('REGRESS_GATE code=0 run=%s checks=%d known_fail=%s' % (run.name, len(checks), known or 'none'))
++    print('REGRESS_GATE code=0 run=%s checks=%d known_fail=%s unauthorized=0 stopping_rows=%d' % (run.name, len(checks), known or 'none', stopping))
+ 
+ 
+ def main():

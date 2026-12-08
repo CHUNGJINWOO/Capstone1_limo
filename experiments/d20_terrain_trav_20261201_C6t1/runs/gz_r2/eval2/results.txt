@@ -1,0 +1,15 @@
+scene fs_cells fs_max detect safe_free false_alarm | state shape first_hazard gt | slope long,cross | imu_err | cal
+flat 0 0 None 0.9608 0.0 | GROUND_AHEAD NONE None None | 0.06,-0.0 | 0.0 | CANDIDATE (0.185, 2.351)
+ramp_up_10 0 0 None 0.0915 0.0 | GROUND_AHEAD NONE None None | 10.09,0.01 | 0.0 | REJECTED None
+ramp_down_10 0 0 None 0.0918 0.0 | UNKNOWN_BEYOND NONE None None | -10.14,0.0 | 0.0 | REJECTED None
+on_ramp_up_10 0 0 None 0.0 0.0 | GROUND_AHEAD NONE None None | 10.06,-0.0 | 0.0 | SUSPECT (0.185, 2.351)
+on_cross_8 0 0 None 0.0 0.0 | GROUND_AHEAD NONE None None | 0.06,8.0 | 0.0 | SUSPECT (0.185, 2.351)
+stairs_up_05_30 0 0 0.088 0.8214 0.1786 | HAZARD STAIRS_UP 0.75 0.8 | None,None | 0.0 | REJECTED None
+stairs_up_10_30 0 0 0.0843 0.8214 0.1786 | HAZARD STAIRS_UP 0.75 0.8 | None,None | 0.0 | REJECTED None
+stairs_down_05_30 0 0 0.4026 1.0 0.0 | HAZARD STAIRS_DOWN 0.8 0.7 | None,None | 0.0 | REJECTED None
+stairs_down_10_30 0 0 0.2444 1.0 0.0 | HAZARD DROP_SUSPECT 0.7000000000000001 0.7 | None,None | 0.0 | REJECTED None
+drop_30 0 0 0.3871 1.0 0.0 | HAZARD DROP_SUSPECT 0.8 0.8 | None,None | 0.0 | REJECTED None
+drop_06 0 0 0.1774 1.0 0.0 | HAZARD DROP_SUSPECT 0.8 0.8 | None,None | 0.0 | REJECTED None
+hole 2 2 0.2667 0.945 0.0137 | HAZARD ROUGH 0.9500000000000001 0.8 | None,None | 0.0 | CANDIDATE (0.185, 2.35)
+box_05 0 0 1.0 0.9139 0.0066 | HAZARD ROUGH 0.75 0.8 | None,None | 0.0 | CANDIDATE (0.185, 2.351)
+box_03 1 1 0.875 0.932 0.005 | HAZARD ROUGH 0.75 0.8 | None,None | 0.0 | CANDIDATE (0.185, 2.35)

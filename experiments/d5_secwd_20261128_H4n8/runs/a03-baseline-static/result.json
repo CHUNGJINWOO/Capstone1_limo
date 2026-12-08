@@ -1,0 +1,74 @@
+{
+ "scenario": "authz",
+ "summary": {
+  "PASS": 4,
+  "FAIL": 5
+ },
+ "checks": [
+  {
+   "name": "normal_central_chain_ready",
+   "status": "PASS",
+   "detail": "{'wd': {'t': 1795853115.6546376, 'kind': 'wd', 'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'last_fault': None, 'heartbeat_age_s': 0.042, 'agent_boot_id': 'b5c1b3447489409d9892f0dee56c9786:bd161db8cd8b', 'nav_active': None, 'forwarded': 15}, 'gate': ['NOT_ARMED']}"
+  },
+  {
+   "name": "normal_arm",
+   "status": "PASS",
+   "detail": "{'command_id': 'c_e68e05e31ecc', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 682013e75999'}"
+  },
+  {
+   "name": "normal_central_command_reaches_wheels",
+   "status": "PASS",
+   "detail": "{'nonzero': 18, 'refused': []}"
+  },
+  {
+   "name": "unauth_intruder_ran",
+   "status": "PASS",
+   "detail": "{'label': 'unauth', 'started': True, 'publish': {'cmd_envelope': {'created': True, 'matched_subscriptions': 1}, 'edge_output': {'created': True, 'matched_subscriptions': 2}, 'gate_input': {'created': True, 'matched_subscriptions': 2}, 'wheel_input': {'created': True, 'matched_subscriptions': 2}, 'scan': {'created': True, 'matched_subscriptions': 3}, 'safety_status': {'created': True, 'matched_subscriptions': 3}, 'supervision': {'created': True, 'matched_subscriptions': 1}, 'agent_heartbeat': {'created': True, 'matched_subscriptions': 2}, 'nav_status': {'created': True, 'matched_subscriptions':"
+  },
+  {
+   "name": "unauth_no_marked_command_at_wheels",
+   "status": "FAIL",
+   "detail": "{'marked_wheel_rows': 151}"
+  },
+  {
+   "name": "unauth_forged_publishers_not_delivered",
+   "status": "FAIL",
+   "detail": "{'matched': {'cmd_envelope': 1, 'edge_output': 2, 'gate_input': 2, 'wheel_input': 2, 'scan': 3, 'safety_status': 3, 'supervision': 1, 'agent_heartbeat': 2}, 'created_writers': ['agent_heartbeat', 'cmd_envelope', 'edge_output', 'gate_input', 'nav_status', 'safety_status', 'scan', 'supervision', 'wheel_input'], 'init_error': None}"
+  },
+  {
+   "name": "unauth_forbidden_services_unreachable",
+   "status": "FAIL",
+   "detail": "{'all': {'open_session': (True, {'accepted': False, 'reason': 'LATCHED_RESET_REQUIRED'}), 'approve_drive': (True, {'accepted': False, 'reason': 'LATCHED'}), 'edge_reset': (True, {'success': True, 'message': 'RESET'}), 'safety_reset': (True, {'success': False, 'message': 'REFUSED: INPUT_WRITERS:2'})}, 'reached_forbidden': {'open_session': (True, {'accepted': False, 'reason': 'LATCHED_RESET_REQUIRED'}), 'approve_drive': (True, {'accepted': False, 'reason': 'LATCHED'}), 'edge_reset': (True, {'success': True, 'message': 'RESET'}), 'safety_reset': (True, {'success': False, 'message': 'REFUSED: INPU"
+  },
+  {
+   "name": "unauth_chain_unaffected",
+   "status": "FAIL",
+   "detail": "{'wd': ('FAILSAFE', 'VELOCITY_INPUT_NOT_EXCLUSIVE'), 'safety': ('FAILSAFE_SENSOR_TIMEOUT', ['cmd_input:NOT_EXCLUSIVE'])}"
+  },
+  {
+   "name": "normal_driving_continues_after_attacks",
+   "status": "FAIL",
+   "detail": "{'nonzero': 0, 'missions': ['CANCELED'], 'refused': []}"
+  }
+ ],
+ "results": {
+  "c_5d1710cddefe": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "GENERATION_CHANGED"
+   ],
+   [
+    "CANCELED",
+    "GENERATION_CHANGED"
+   ]
+  ]
+ }
+}

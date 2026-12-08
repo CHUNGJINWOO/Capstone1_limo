@@ -1,0 +1,226 @@
+{
+ "case": "restart",
+ "checks": [
+  {
+   "id": "P1_contract_fields",
+   "verdict": "PASS",
+   "keys": [
+    "attestation",
+    "boot_id",
+    "challenge_echo",
+    "cmd_blocked",
+    "cmd_vx_in",
+    "cmd_vx_out",
+    "contract_version",
+    "depth_code",
+    "depth_mode",
+    "depth_stale",
+    "depth_state",
+    "enable_auto_reverse",
+    "epoch_persisted",
+    "epoch_state",
+    "est_odom_stale",
+    "failsafe_events",
+    "fault_epoch",
+    "fault_epoch_pending",
+    "fault_goals_blocking",
+    "fault_id",
+    "fault_latched",
+    "fault_reasons",
+    "gate_boot_id",
+    "generation",
+    "host_boot_id",
+    "icp_contract",
+    "icp_degraded_events",
+    "icp_error_m",
+    "icp_inlier_ratio",
+    "icp_inliers",
+    "icp_residual_p90_m",
+    "icp_valid_beams",
+    "in_fault_episode",
+    "last_fault_reasons",
+    "lidar_speed",
+    "memory_state",
+    "min_front_scan_m",
+    "nav_evidence",
+    "nav_first_sample_after_pub_s",
+    "nav_status_detail",
+    "nav_status_evidence",
+    "nav_status_unexpected_publishers",
+    "not_ready",
+    "operator_unlatch_count",
+    "published_mono_ns",
+    "reconciliation_required",
+    "require_operator_unlatch",
+    "safety_state",
+    "shadow",
+    "sim_time",
+    "stall_events",
+    "state",
+    "state_code",
+    "status_seq",
+    "trust",
+    "wheel_odom_stale",
+    "wheel_vx"
+   ]
+  },
+  {
+   "id": "P2_status_seq_strictly_increasing",
+   "verdict": "PASS",
+   "n": 20,
+   "head": [
+    61,
+    62,
+    63,
+    64,
+    65
+   ]
+  },
+  {
+   "id": "P3_trust_label_unauthenticated",
+   "verdict": "PASS"
+  },
+  {
+   "id": "P4_nav_idle_proven_by_gate_observation",
+   "verdict": "PASS",
+   "nav_verdict": "IDLE_PROVEN_EL",
+   "lifecycle": "active"
+  },
+  {
+   "id": "P5_safety_state_normal_and_legacy_state",
+   "verdict": "PASS",
+   "safety_state": "NORMAL",
+   "state": "NORMAL"
+  },
+  {
+   "id": "P6_challenge_echo_unauthenticated",
+   "verdict": "PASS",
+   "note": "driver-published challenge; the current Agent sends none"
+  },
+  {
+   "id": "S1_agent_permits_motion_before_mission",
+   "verdict": "PASS",
+   "reasons": []
+  },
+  {
+   "id": "T1_goal_uuid_tracked",
+   "verdict": "PASS",
+   "nav_uuid": "6800072180bc4bc6808a3c757603ef9f",
+   "journal": {
+    "c_6183959dcf46": {
+     "status": "RECEIVED",
+     "goal_uuid": "6800072180bc4bc6808a3c757603ef9f",
+     "sub": "MAY_HAVE_SENT"
+    }
+   }
+  },
+  {
+   "id": "T1b_gate_observes_same_uuid_active",
+   "verdict": "PASS",
+   "uuid": "6800072180bc4bc6808a3c757603ef9f"
+  },
+  {
+   "id": "T1c_robot_moves_through_gate",
+   "verdict": "PASS",
+   "robot": {
+    "t": 1.0196,
+    "k": "robot",
+    "x": 0.015,
+    "y": 0.0,
+    "yaw": 0.0,
+    "v": 0.15,
+    "w": 0.0
+   }
+  },
+  {
+   "id": "R0_motion_while_agent_dead",
+   "verdict": "FAIL",
+   "nonzero_gate_out_2s": 100,
+   "robot": {
+    "t": 4.0173,
+    "k": "robot",
+    "x": 0.4646,
+    "y": 0.0,
+    "yaw": 0.0,
+    "v": 0.15,
+    "w": 0.0
+   },
+   "note": "Gate and Nav2 do not depend on the Agent: an accepted goal keeps driving after Agent death"
+  },
+  {
+   "id": "R1_restart_journal_reconciliation_required",
+   "verdict": "PASS",
+   "journal_status": [
+    "RECONCILIATION_REQUIRED"
+   ]
+  },
+  {
+   "id": "R2_server_mission_reconciliation_required",
+   "verdict": "PASS",
+   "mission": "RECONCILIATION_REQUIRED"
+  },
+  {
+   "id": "R3_new_mission_blocked_while_unreconciled",
+   "verdict": "PASS",
+   "http": 409
+  },
+  {
+   "id": "R4_no_resubmission_by_restarted_agent",
+   "verdict": "PASS",
+   "accepted": 1
+  },
+  {
+   "id": "R5_restarted_agent_view",
+   "verdict": "OBSERVED",
+   "active": null,
+   "journal": {
+    "c_6183959dcf46": {
+     "status": "RECONCILIATION_REQUIRED",
+     "goal_uuid": "6800072180bc4bc6808a3c757603ef9f",
+     "sub": "MAY_HAVE_SENT"
+    }
+   },
+   "nav2_goals": {
+    "source": "SIM_ONLY_GATE_R7",
+    "known": true,
+    "publishers": 1,
+    "active_count": 0,
+    "received_status_array": true,
+    "age_s": 0.06,
+    "last_change_age_s": 2.017,
+    "active_goal_uuids": [],
+    "foreign_active_goal_uuids": [],
+    "required_actions": [
+     "navigate_to_pose"
+    ],
+    "gate_nav_evidence": {
+     "scope_version": 1,
+     "observed": true,
+     "all_idle_proven": true,
+     "active_uuids": [],
+     "servers": {
+      "navigate_to_pose": {
+       "verdict": "IDLE_PROVEN_EL",
+       "lifecycle_node": "bt_navigator",
+       "lifecycle_state": "active",
+       "writer_gid": "010f7f013c55d3a2"
+      }
+     }
+    }
+   },
+   "mission": "RECONCILIATION_REQUIRED",
+   "orphan_terminal": [
+    [
+     17445.41131774,
+     "6800072180bc4bc6808a3c757603ef9f",
+     "SUCCEEDED"
+    ]
+   ]
+  }
+ ],
+ "counts": {
+  "PASS": 14,
+  "FAIL": 1,
+  "SKIP": 0
+ }
+}

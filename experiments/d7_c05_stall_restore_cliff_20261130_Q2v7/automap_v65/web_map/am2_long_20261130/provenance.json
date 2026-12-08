@@ -1,0 +1,52 @@
+{
+ "source": "GAZEBO_SIMULATION",
+ "real_site": false,
+ "note": "시뮬레이션(Ignition office world) 지도. 실차 지도가 아니며 실측·현장 승인 근거로 쓰지 않는다.",
+ "run_id": "am2_long_20261130",
+ "run_dir": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/automap_v65/runs/am2_long_20261130",
+ "baseline": "d15 v6_source_65 (사본 automap_v65)",
+ "world": "experiments/office_limo_sim_20261113/office_limo.world",
+ "spawn_world_xyyaw": [
+  10.09,
+  -6.98,
+  0.0
+ ],
+ "map_frame_origin": "맵핑 시작 때 로봇 스폰 위치 = map (0,0,0)",
+ "resolution_m": 0.05,
+ "width": 299,
+ "height": 216,
+ "origin": [
+  -4.38,
+  -5.02,
+  0
+ ],
+ "size_m": [
+  14.95,
+  10.8
+ ],
+ "cells": {
+  "free": 24226,
+  "occupied": 1630,
+  "unknown": 38728
+ },
+ "sha256": {
+  "map.pgm": "1d9ff4cd2f073800b2b49733a2ba9e85603011097588d56f4c1ba0e102c73175",
+  "map.yaml": "335e672c27ce4a62acb5bd5f409c1b2ab6d1315e7f8eeed27a6a017cfbcf7f10",
+  "source_pgm": "1d9ff4cd2f073800b2b49733a2ba9e85603011097588d56f4c1ba0e102c73175",
+  "source_yaml": "06b6bc9beb62db9e977e8bfd8caf1762ebe3687d469a46d4a74485cc6878dd18"
+ },
+ "run_checks": {
+  "PASS": 13,
+  "FAIL": 1
+ },
+ "failed_checks": [
+  "driven_path_clear_of_mapped_obstacles"
+ ],
+ "mapping": {
+  "mapping_seconds": 352.2,
+  "gt_distance_m": 18.23,
+  "frontier_succeeded": 5,
+  "known_area_m2": 64.6,
+  "end_reason": "NO_ACTIVITY"
+ }
+}

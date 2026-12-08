@@ -1168,3 +1168,31 @@ FollowPath의 이전 목표 terminal 상태가 다음 목표의 종료 증거로
 | `robot_originals_copy_20261122.py` 경로 수정 (저장소 적용) | `py_compile`, `git diff --check`; 새 원격 경로 4개 실존 확인(읽기 전용, 889+22+1+4 파일, 이전 위치 부재); 마커 미러 fixture(`robot_originals_20261122`의 완료 마커 36개 복사본)로 `--dry-run` → **36 SKIP + 10 DRY_RUN**(마커 없는 항목은 새 경로 manifest 수집 성공: 4개 run 56개 파일·`maps_h107` 4개 파일 해시가 LIMO 해시 목록과 일치); 마커 없는 격리 fixture로 `--only` 3개 항목 `--dry-run` → 새 경로에서 DRY_RUN 성공; 미패치 스크립트는 같은 조건에서 `ssh ls failed`(음성 대조) | 컴파일·fixture dry-run OK, 항목 키·완료 마커 이름 호환, 실제 마커·원본 미수정 | **실제 복사(`--dry-run` 없이)는 미실행**, SKIP은 마커 호환만 보인다(경로 정상 동작은 마커 없는 fixture 항목으로 확인) |
 | **미검증** | | | 역방향 이동 실행, Google Drive 업로드·복원, `limo_locked_stack`·`limo_video_kit`·개별 스크립트의 소유 확인, 이동 후 전체 스택 기동(노드 실행 금지) |
 역방향 복구 목록(`move_reverse.sh`, `move2_reverse.sh`)과 검증 도구(`verify_moved_checksums.sh`)는 노트북 `local_data/raw_results/limo_cleanup_20261124/`에 보존했다. 이 정리는 실차 안전 검증이 아니며 `REAL_MOTION_READY`: BLOCKED 유지.
+
+## 2026-12-02 Campus display candidate
+
+Loopback Chrome exercised SVG building selection, an entry with no indoor
+map, the existing 2D/3D/SLAM viewer, return to the overview, and mobile zoom.
+The browser emitted read requests during campus and floor transitions.
+The floorplan HTTP suite also exercises the optional image checksum,
+visitor image opt-in, and rejection of write access. The fixture has no
+production or robot connection.
+
+## 2026-12-03 · Integrated 3D display
+
+Isolated backend regression passed 69 of 69 tests with ROS Humble loaded.
+The selection covers the floorplan APIs, Map Registry HTTP E2E and integrity,
+static dashboard, visitor guide, and automatic mapping. The Node mapping
+panel and dashboard helper tests passed. The mapping panel test now covers
+the existing RECONCILE policy for UNKNOWN and the Lease requirement.
+The synthetic generator and offline registration were exercised end to end.
+The visitor checks cover unauthenticated access, hidden floor and model flags,
+bridge endpoint visibility, and corrupted aggregate members.
+
+A separate localhost Chrome run used a private copy of the display catalog.
+Twenty display models and PNGs passed hash validation. The run exercised the
+campus entry, layered and integrated 3D, connection-only filtering, exploded
+layers, detail selection, SLAM switching, and touch drag in a mobile viewport.
+All six linked SLAM bundle hashes passed. The display patch requires a separate
+port to the field bundle because its HTTP and web entry points have diverged.
+No field robot participated.

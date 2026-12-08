@@ -1,0 +1,27 @@
+# [EKF 후보 2026-12-01] Central의 robot_localization EKF. publish_tf:false — odom→base_footprint TF의 발행자는 계속 d3_ingress 하나다
+# (ingress가 /d5/ekf/odom을 검사해 /odom_nav2·TF로 낸다). 입력은 ekf_input_adapter.py가 축·공분산을 정한 /d5/ekf/in/*.
+# use_sim_time은 launch가 준다. 값은 후보이며 실차 폐루프에서 확인하지 않았다.
+ekf_filter_node:
+  ros__parameters:
+    frequency: 30.0
+    sensor_timeout: 0.15
+    two_d_mode: true
+    publish_tf: false
+    transform_time_offset: 0.0
+    transform_timeout: 0.0
+    smooth_lagged_data: true      # LiDAR ICP는 스캔 시각 기준으로 약 0.11 s 늦게 온다
+    history_length: 1.0
+    odom_frame: odom
+    base_link_frame: base_footprint
+    world_frame: odom
+    use_control: false
+
+    odom0: /d5/ekf/in/wheel         # 바퀴: vx, vy(구속)
+    odom0_config: [false, false, false, false, false, false, true, true, false, false, false, false, false, false, false]
+    odom0_queue_size: 20
+    odom1: /d5/ekf/in/icp           # LiDAR ICP: 속도만(vx, z 각속도). 위치는 같은 정보라 넣지 않는다
+    odom1_config: [false, false, false, false, false, false, true, false, false, false, false, true, false, false, false]
+    odom1_queue_size: 20
+    imu0: /d5/ekf/in/imu            # IMU: z 각속도만
+    imu0_config: [false, false, false, false, false, false, false, false, false, false, false, true, false, false, false]
+    imu0_queue_size: 50

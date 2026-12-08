@@ -1,0 +1,58 @@
+{
+ "name": "R6a_monitor_killed",
+ "variant": "fixed",
+ "verdict": "PASS",
+ "detail": "Gate command zero 0.039 s after the kill (watchdog 0.25 s + loop), robot at rest after 0.202 s",
+ "what": "collision_monitor is SIGKILLed at t=3 s: the Gate final command is measured",
+ "min_gap_m": 9.9,
+ "collision": false,
+ "final_pose": [
+  0.426,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.7015,
+   "INITIALIZING",
+   [
+    "scan_slam:MISSING",
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -6.7812,
+   "NORMAL",
+   []
+  ],
+  [
+   0.3993,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   0.6201,
+   "NORMAL",
+   []
+  ],
+  [
+   3.3211,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "collision_monitor:NO_OUTPUT_WHILE_INPUT_LIVE"
+   ]
+  ]
+ ],
+ "injections": [
+  [
+   3.0035,
+   "KILL collision_monitor"
+  ],
+  [
+   3.0035,
+   "KILL lifecycle_manager"
+  ]
+ ],
+ "n_gate_out": 786,
+ "n_cm_out": 14
+}

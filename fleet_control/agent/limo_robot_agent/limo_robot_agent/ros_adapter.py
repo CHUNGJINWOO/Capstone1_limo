@@ -21,6 +21,7 @@ from tf2_ros import Buffer, TransformListener
 
 from .pngmap import grid_png, grid_stats
 from .motor_policy import motor_path_allowed
+from .edge_link import TOPIC as EDGE_LINK_TOPIC, EdgeLinkView  # 2026-11-26 분산 Edge 상태(표시 전용, 모터 경로 무관)
 from .safety_protocol import (
     GateObservationTracker,
     check_active_goal_safety,
@@ -156,6 +157,8 @@ class RosRobot(Node):
         self.create_timer(0.1, self._publish_heartbeat, clock=_steady)
         self.motion_watchdog = None
         self.create_subscription(String, '/fleet/motion_watchdog/status', self._on_watchdog_status, 10)
+        self.edge_link = EdgeLinkView()  # 분산 구성이 아니면 토픽이 없어 state['edge'].status='NOT_CONFIGURED'
+        self.create_subscription(String, EDGE_LINK_TOPIC, lambda m: self.edge_link.on_message(m.data), 10)
 
     # ------------------------------------------------------------ subscriptions
     def _stamp(self, key): self.t[key] = time.monotonic()
@@ -516,6 +519,7 @@ class RosRobot(Node):
             'depth_camera': depth,
             'safety_gate': gate,
             'motion_watchdog': self.watchdog_report(),
+            'edge': self.edge_link.report(),
             'operation_mode': op_ctx.get('operation_mode', 'UNKNOWN'),
             'operation_revision': op_ctx.get('operation_revision'),
             'map_epoch': map_ctx.get('map_epoch'),

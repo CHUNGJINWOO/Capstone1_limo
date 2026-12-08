@@ -1,0 +1,161 @@
+{
+ "checks": [
+  {
+   "name": "boot_unapproved",
+   "ok": true,
+   "detail": "state=0 approved=False boot_id=7814512009015830166"
+  },
+  {
+   "name": "no_session_no_output",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "open_and_arm",
+   "ok": true,
+   "detail": "state=2"
+  },
+  {
+   "name": "armed_but_unapproved_no_output",
+   "ok": true,
+   "detail": "nonzero 0 expected before ApproveDrive"
+  },
+  {
+   "name": "unregistered_issuer_rejected",
+   "ok": true,
+   "detail": "ISSUER_NOT_ALLOWED"
+  },
+  {
+   "name": "registered_issuer_accepted",
+   "ok": true,
+   "detail": "APPROVED"
+  },
+  {
+   "name": "approved_drives",
+   "ok": true,
+   "detail": "nonzero_out=151"
+  },
+  {
+   "name": "older_approval_epoch_rejected",
+   "ok": true,
+   "detail": "APPROVAL_REPLAY"
+  },
+  {
+   "name": "wrong_boot_id_rejected",
+   "ok": true,
+   "detail": "BOOT_MISMATCH"
+  },
+  {
+   "name": "wrong_fault_epoch_rejected",
+   "ok": true,
+   "detail": "STALE_FAULT_EPOCH"
+  },
+  {
+   "name": "each_stale_injection_has_gate_rejection_reason",
+   "ok": true,
+   "detail": "{'old_session': 'OLD_SESSION', 'old_generation': 'OLD_SESSION', 'duplicate_or_old_seq': 'STALE_SEQ', 'stale_token': 'STALE_TOKEN'}"
+  },
+  {
+   "name": "outage2s_edge_stops_within_1s",
+   "ok": true,
+   "detail": "19 ms"
+  },
+  {
+   "name": "outage2s_no_auto_resume_same_session",
+   "ok": true,
+   "detail": "state=5 reason='LINK_LOST' nonzero_after_up=0"
+  },
+  {
+   "name": "after_outage2s_new_session_and_approval_resumes",
+   "ok": true,
+   "detail": "open=SESSION_OPENED approve=APPROVED"
+  },
+  {
+   "name": "outage8s_latched",
+   "ok": true,
+   "detail": "state=5 reason='LINK_LOST' cause=1"
+  },
+  {
+   "name": "outage8s_open_session_rejected_until_local_reset",
+   "ok": true,
+   "detail": "LATCHED_RESET_REQUIRED"
+  },
+  {
+   "name": "outage8s_no_motion_after_recovery",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "after_local_reset_and_approval_resumes",
+   "ok": true,
+   "detail": "open=SESSION_OPENED approve=APPROVED"
+  },
+  {
+   "name": "central_kill_edge_stops",
+   "ok": true,
+   "detail": "4 ms (kill → first zero output)"
+  },
+  {
+   "name": "central_kill_no_motion_afterwards",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "precondition_session_armed_and_approved_before_sensor_stop",
+   "ok": true,
+   "detail": "state=3 approved=True (하트비트가 승인 직후 한 주기 늦을 수 있어 1 s 주행 뒤에 판정; run02 에서는 이 판정 시점이 승인 직후라 FAIL 로 기록됨 — 시험 설계 오류, 기록 보존)"
+  },
+  {
+   "name": "sensor_stop_edge_stops",
+   "ok": true,
+   "detail": "369 ms state=4 reason='LOCAL_INPUT_STALE'"
+  },
+  {
+   "name": "sensor_stop_revokes_approval",
+   "ok": true,
+   "detail": "approved=False"
+  },
+  {
+   "name": "sensor_recovery_does_not_restore_motion",
+   "ok": true,
+   "detail": "sensors back, no new approval → no motion"
+  },
+  {
+   "name": "edge_restart_new_boot_id",
+   "ok": true,
+   "detail": "7814512009015830166 -> 1076735773132436014"
+  },
+  {
+   "name": "edge_restart_old_session_commands_rejected",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "edge_restart_old_boot_approval_rejected",
+   "ok": true,
+   "detail": "BOOT_MISMATCH"
+  },
+  {
+   "name": "edge_restart_new_session_approval_resumes",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "timings": {
+  "cmd_to_out_ms": 8.1,
+  "same_epoch_response": [
+   true,
+   "ALREADY_APPROVED"
+  ],
+  "injection_decisions": {
+   "old_session": "OLD_SESSION",
+   "old_generation": "OLD_SESSION",
+   "duplicate_or_old_seq": "STALE_SEQ",
+   "stale_token": "STALE_TOKEN"
+  },
+  "down_t": 1795836574.4655209,
+  "stop_after_down_ms": 19,
+  "central_kill_stop_ms": 4,
+  "sensor_stop_ms": 369
+ }
+}

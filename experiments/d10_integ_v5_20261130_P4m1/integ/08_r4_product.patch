@@ -1,0 +1,158 @@
+--- a/candidate/fleet_control/server/fleet_server/distributed_gate.py
++++ b/candidate/fleet_control/server/fleet_server/distributed_gate.py
+@@ -30,7 +30,7 @@
+ # MAP_INVALID: 지도 자체를 주행에 쓸 수 없다고 확인된 상태. 진행 임무를 취소하고, 승인(arm)이 남아 있으면 disarm도 요청한다.
+ MAP_INVALID_STATES = ('SELECTION_RECORD_INVALID', 'SELECTION_REQUIRED', 'REGISTRY_UNAVAILABLE', 'REGISTRY_MAP_INTEGRITY_FAILED',
+                       'REGISTRY_MAP_QUARANTINED', 'REGISTRY_MAP_REVOKED', 'MAP_UNVERIFIED', 'REGISTRY_MAP_CHANGED',
+-                      'MAP_VERIFICATION_NOT_FIELD', 'CONTENT_MISMATCH')
++                      'MAP_VERIFICATION_NOT_REAL_SITE', 'CONTENT_MISMATCH')
+ # 적용이 어긋난 상태는 진행 임무만 취소한다. 보고가 잠깐 없는 LIVE_MAP_UNCONFIRMED는 새 승인만 막는다(게이트가 자체 판정).
+ MAP_WRONG_STATES = MAP_INVALID_STATES + ('SELECTED_NOT_APPLIED', 'APPLIED_MODE_UNCONFIRMED')
+ SAVE_NAME_RE = re.compile(r'[A-Za-z0-9_-]{1,64}')
+--- a/candidate/fleet_control/server/fleet_server/map_apply.py
++++ b/candidate/fleet_control/server/fleet_server/map_apply.py
+@@ -14,7 +14,7 @@
+ import zlib
+ 
+ from .distributed import runtime_view
+-from .safety import FIELD_SCOPE, NON_REAL_PROFILES
++from .safety import NON_REAL_PROFILES
+ from .map_identity import differences, from_pgm, identity_digest
+ from .map_registry import parse_pgm_p5, parse_ros_map_yaml
+ 
+@@ -167,8 +167,8 @@
+                 return 'MAP_UNVERIFIED'
+             if row['pgm_sha256'][:16] != rec.get('central_map_version'):
+                 return 'REGISTRY_MAP_CHANGED'
+-            if self.map_environment(robot_id) == 'real' and self._map_verification_scope(mvid) != FIELD_SCOPE:
+-                return 'MAP_VERIFICATION_NOT_FIELD'
++            if self.map_environment(robot_id) == 'real':
++                return 'MAP_VERIFICATION_NOT_REAL_SITE'
+             return None
+         except Exception as e:                                     # noqa: BLE001
+             self._guide_warn('map_invalid_reason', 'map validity lookup failed: %s' % type(e).__name__)
+@@ -216,8 +216,8 @@
+             return state('MAP_UNVERIFIED')                 # UNVERIFIED는 등록·조회·표시만: 선택 기록이 남아 있어도 쓰지 않는다
+         if row['pgm_sha256'][:16] != rec.get('central_map_version'):
+             return state('REGISTRY_MAP_CHANGED')
+-        if self.map_environment(robot_id) == 'real' and self._map_verification_scope(mvid) != FIELD_SCOPE:
+-            return state('MAP_VERIFICATION_NOT_FIELD')
++        if self.map_environment(robot_id) == 'real':
++            return state('MAP_VERIFICATION_NOT_REAL_SITE')
+         if (view.get('map_id'), view.get('map_version')) != (rec['central_map_id'], rec['central_map_version']):
+             return state('SELECTED_NOT_APPLIED')
+         if view.get('slam') != 'SAVED_MAP':
+@@ -347,7 +347,7 @@
+                 raise ApiError(409, 'map_unreadable', type(e).__name__)
+             problem = self.saved_map_driving_problem(mvid, self.map_environment(robot_id) != 'sim')
+             if problem:      # [D8] UNVERIFIED는 등록·조회·표시만. 위치추정 시험용 선택도 열지 않는다
+-                code = 'map_verification_not_field' if problem == 'MAP_VERIFICATION_NOT_FIELD' else 'map_not_verified'
++                code = 'map_verification_not_real_site' if problem == 'MAP_VERIFICATION_NOT_REAL_SITE' else 'map_not_verified'
+                 raise ApiError(409, code, f'저장 지도 선택 거부({problem})')
+             row = self._map_row(mvid)
+             rec = {'map_version_id': mvid, 'central_map_id': mvid, 'central_map_version': row['pgm_sha256'][:16], 'expected': expected,
+--- a/candidate/fleet_control/server/fleet_server/navigation.py
++++ b/candidate/fleet_control/server/fleet_server/navigation.py
+@@ -5,7 +5,8 @@
+    initial_pose: {x, y, yaw, seq} | None, loaded_by, epoch}
+ * LOAD needs the current Lease, operating mode NAVIGATION (ACTIVE), a registered, non-quarantined version whose bundle
+   passes `verify_bundle_integrity` on disk. Only VERIFIED versions may be loaded (2026-11-30: UNVERIFIED maps are
+-  register / view / display only; a real robot additionally needs field-scope verification evidence). Nothing is promoted here.
++  register / view / display only). A real or unconfirmed environment stays refused until REAL_SITE evidence can be checked
++  against site, robot, policy and map identity. Nothing is promoted here.
+ * INITIAL_POSE must lie on a free cell with footprint clearance on the loaded raster.
+ * Goals (mission creation and the read-only goal check) are validated on the same raster: inside the map, FREE (not
+   OCCUPIED, not UNKNOWN) with GOAL_CLEARANCE_M clearance, and the Agent must report localization CONFIRMED on this
+@@ -14,8 +15,6 @@
+   stopped); leaving NAVIGATION clears it, so re-entering requires a new LOAD and initial pose.
+ """
+ import base64, json, math, time
+-
+-from .safety import single_config_is_real
+ 
+ GOAL_CLEARANCE_M = 0.20          # local costmap robot_radius 0.18 m (integrated_nav2_lidar_only_slow_params.yaml) + 2 cm
+ RECORD = 'navigation:'
+@@ -200,7 +199,7 @@
+         if not integrity.get('ok'):
+             self.db.event('navigation_load_refused', f'{mvid}: bundle integrity failed', robot_id, level='warning', data=integrity)
+             raise ApiError(409, 'map_integrity_failed', f"bundle integrity check failed: {integrity.get('reason')}")
+-        problem = self.saved_map_driving_problem(mvid, single_config_is_real(self.robots.get(robot_id)))
++        problem = self.saved_map_driving_problem(mvid, self.single_config_is_real(self.robots.get(robot_id)))
+         if problem:      # [D8] UNVERIFIED 지도는 등록·조회·표시만 한다. 위치추정 시험을 위한 불러오기도 열지 않는다.
+             self.db.event('navigation_load_refused', f'{mvid}: {problem}', robot_id, level='warning')
+             raise ApiError(409, 'map_not_verified', f'저장 지도 불러오기 거부({problem}): 검증(VERIFIED)된 버전만 사용할 수 있습니다')
+--- a/candidate/fleet_control/server/fleet_server/safety.py
++++ b/candidate/fleet_control/server/fleet_server/safety.py
+@@ -7,16 +7,15 @@
+ import time
+ 
+ NON_REAL_PROFILES = ('gazebo', 'mock', 'development')   # 게이트 안전 프로파일 중 실차가 아닌 것. 모르는 값·없음은 실차로 본다
+-FIELD_SCOPE = 'field'                                   # 실차에서 쓸 수 있는 검증 근거의 scope. 시험·시뮬 자료는 이 값을 쓰지 않는다
+-
+-
+-def single_config_is_real(robot):
+-    """단일 구성에서 모의·시뮬레이션이라고 Agent가 밝히지 않으면 실차로 본다."""
+-    agent = (robot or {}).get('agent') or {}
+-    return not (agent.get('simulated') is True and agent.get('mode') in ('mock', 'sim'))
+ 
+ 
+ class SafetyMixin:
++    def single_config_is_real(self, robot):
++        """[D8] 단일 구성에는 서버가 시뮬레이션이라고 확인할 근거가 없다(Agent의 자기 보고는 근거가 아니다). 항상 실차로 본다.
++
++        설정값·환경변수로 바꾸는 길은 두지 않는다. 시험은 시험 파일 안에서만 이 판정을 바꾼다."""
++        return True
++
+     def saved_map_driving_problem(self, mvid, real):
+         """[D8] 이 등록 지도 버전으로 주행해도 되는지. None 또는 거부 사유. 확인할 수 없으면 거부한다."""
+         if self.map_registry is None:
+@@ -31,16 +30,13 @@
+                 return 'MAP_QUARANTINED_OR_UNKNOWN'
+             if not self._map_integrity_ok(mvid):
+                 return 'MAP_INTEGRITY_FAILED'
+-            if real and self._map_verification_scope(mvid) != FIELD_SCOPE:
+-                return 'MAP_VERIFICATION_NOT_FIELD'
++            # [D8] 실차 적용 근거(scope REAL_SITE)는 장소·로봇·정책·지도 신원까지 대조해야 하며 scope 값만으로 승인하지 않는다.
++            # 그 판정(승인 설계 M1)이 생기기 전에는 실차(또는 확인할 수 없는 환경)의 저장 지도 주행을 열지 않는다.
++            if real:
++                return 'MAP_VERIFICATION_NOT_REAL_SITE'
+         except Exception:                                  # noqa: BLE001 — 조회 실패는 통과가 아니다
+             return 'MAP_STATUS_UNKNOWN'
+         return None
+-
+-    def _map_verification_scope(self, mvid):
+-        row = self.map_registry.one('SELECT verification_evidence_json FROM map_versions WHERE map_version_id=?', (mvid,))
+-        evidence = json.loads(row['verification_evidence_json'])
+-        return evidence.get('scope') if isinstance(evidence, dict) else None
+ 
+     def loaded_map_problem(self, robot_id, mvid):
+         """[D8] 로봇이 불러온 지도가 지금 Registry의 그 버전과 같은 파일인지(서버가 기록한 불러오기 요청의 PGM 해시)."""
+@@ -117,7 +113,7 @@
+         # [D8] 저장 지도 주행은 지금의 Registry와 로봇이 불러온 지도 해시로만 연다(저장소 없음·확인 불가는 거부).
+         # 종료 검토(operator_terminal_review)는 주행을 열지 않으므로 지도 때문에 불확실 상태에 갇히지 않게 이 조건을 보지 않는다.
+         if not operator_terminal_review:
+-            problem = (self.saved_map_driving_problem(mv, single_config_is_real(r)) or self.loaded_map_problem(robot_id, mv))
++            problem = (self.saved_map_driving_problem(mv, self.single_config_is_real(r)) or self.loaded_map_problem(robot_id, mv))
+             if problem:
+                 return self._sc_fail(robot_id, problem)
+         execution = state.get('execution')
+--- a/candidate/fleet_control/server/fleet_server/static/distributed_ops_panel.js
++++ b/candidate/fleet_control/server/fleet_server/static/distributed_ops_panel.js
+@@ -45,7 +45,7 @@
+     APPLIED_MODE_UNCONFIRMED: '선택한 지도 이름 일치 · 저장 지도 모드 보고 없음(이동 차단)',
+     REGISTRY_UNAVAILABLE: '지도 등록 정보를 조회할 수 없음(이동 차단)',
+     MAP_UNVERIFIED: '검증되지 않은 지도(이동 차단) · 등록·조회·표시만 가능',
+-    MAP_VERIFICATION_NOT_FIELD: '실차에서 쓸 수 없는 검증 근거(시험·시뮬 자료) · 이동 차단',
++    MAP_VERIFICATION_NOT_REAL_SITE: '실차(또는 환경 미확인)용 검증을 확인할 수 없음 · 이동 차단',
+     REGISTRY_MAP_CHANGED: '선택한 지도와 등록 파일 해시가 다름(이동 차단) · 다시 선택 필요',
+     REGISTRY_MAP_REVOKED: '검증이 폐기·거부된 지도(이동 차단)',
+   };
+@@ -89,7 +89,7 @@
+     ['CENTRAL_STALE', 'Central 보고가 낡았습니다'], ['CENTRAL_OFFLINE', 'Central과 연결되지 않았습니다'],
+     ['EDGE_STALE', 'LIMO 보고가 낡았습니다'], ['EDGE_OFFLINE', 'LIMO와 연결되지 않았습니다'],
+     ['SAVED_MAP_MAP_UNVERIFIED', '검증되지 않은 지도입니다 · 등록·조회·표시만 가능하며 주행은 검증(VERIFIED) 뒤에만 엽니다'],
+-    ['SAVED_MAP_MAP_VERIFICATION_NOT_FIELD', '시험·시뮬 검증 자료는 실차 주행에 쓸 수 없습니다'],
++    ['SAVED_MAP_MAP_VERIFICATION_NOT_REAL_SITE', '실차의 저장 지도 주행은 장소·로봇·지도까지 확인하는 검증이 아직 없어 열지 않습니다'],
+     ['SAVED_MAP_REGISTRY_MAP_REVOKED', '검증이 폐기·거부된 지도입니다 · 다른 지도를 선택해야 합니다'],
+     ['SAVED_MAP_SELECTION_REQUIRED', 'Central이 저장 지도 모드인데 등록 지도 선택 기록이 없습니다 · 지도를 선택하세요'],
+     ['SAVED_MAP_LIVE_MAP_UNCONFIRMED', '실시간 지도라는 Central 보고가 확인되지 않았습니다'],

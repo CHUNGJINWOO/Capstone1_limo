@@ -1,0 +1,43 @@
+--- a/security/static_peer_xml.py
++++ b/security/static_peer_xml.py
+@@ -43,6 +43,13 @@
+ shm_use = '<transport_id>shm</transport_id>' if shm else ''
+ # SHM은 전송(transport)이다. data-sharing(writer 이력 공유 메모리)과 다르며 DDS 보안과 함께 쓸 수 없으므로 명시적으로 끈다.
+ nodata = '<qos><data_sharing><kind>OFF</kind></data_sharing></qos>'
++# [실험] LINK_ANNOUNCE_MS: 이 프로파일 참가자의 SPDP 주기 공지 간격[ms]. 0·미지정이면 Fast DDS 기본(3000 ms).
++# 원인 확인용이며 운용값이 아니다. 너무 짧거나 긴 값은 거부한다.
++announce = int(os.environ.get('LINK_ANNOUNCE_MS', '0') or 0)
++if announce and not 100 <= announce <= 10000:
++    sys.exit('LINK_ANNOUNCE_MS out of range 100..10000')
++disc = ('<discovery_config><leaseAnnouncement><sec>%d</sec><nanosec>%d</nanosec></leaseAnnouncement></discovery_config>'
++        % (announce // 1000, (announce % 1000) * 1000000)) if announce else ''
+ Path(out).write_text('''<?xml version="1.0" encoding="UTF-8"?>
+ <profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+   <transport_descriptors><transport_descriptor><transport_id>udp</transport_id><type>UDPv4</type>%s
+@@ -50,10 +57,10 @@
+     <maxInitialPeersRange>20</maxInitialPeersRange></transport_descriptor>%s</transport_descriptors>
+   <participant profile_name="d5_static_peers" is_default_profile="true"><rtps>
+     <userTransports><transport_id>udp</transport_id>%s</userTransports><useBuiltinTransports>false</useBuiltinTransports>
+-    <builtin><initialPeersList>%s</initialPeersList></builtin>%s
++    <builtin>%s<initialPeersList>%s</initialPeersList></builtin>%s
+   </rtps></participant>
+   <data_writer profile_name="d2_writer" is_default_profile="true">%s%s%s</data_writer>%s
+   <data_reader profile_name="d2_reader" is_default_profile="true">%s%s</data_reader>
+ </profiles>
+-''' % (size, shm_desc, shm_use, locators, prop(part_max), nodata, times, prop(writer_max), named, nodata, rtimes))
++''' % (size, shm_desc, shm_use, disc, locators, prop(part_max), nodata, times, prop(writer_max), named, nodata, rtimes))
+ print('wrote', out, 'writer_max', writer_max, 'transport_max', transport_max, 'participant_max', part_max, 'shm', shm, 'peers', peers)
+--- a/tests/vnet/run_vnet.sh
++++ b/tests/vnet/run_vnet.sh
+@@ -83,6 +83,11 @@
+ fi
+ # 중계 링크를 넘는 central_net은 항상 UDP 전용 프로파일을 쓴다. D5_SHM=1이면 Edge 쪽 참가자만 UDP + SHM 전송(data-sharing은 OFF).
+ NET_LINK_ENV=("${LINK_ENV[@]}")
++# [실험] D5_NET_ANNOUNCE_MS: central_net 참가자만 SPDP 주기 공지 간격을 바꾼다. 생성한 XML은 실행 폴더에 남아 근거가 된다.
++if [ -n "${D5_NET_ANNOUNCE_MS:-}" ] && [ "$LINKMODE" = static ]; then
++  LINK_ANNOUNCE_MS="$D5_NET_ANNOUNCE_MS" LINK_UNLIMITED=/mock_cam/depth/image_raw,/camera/depth/points python3 -I "$EXP/security/static_peer_xml.py" "$OUT/link_static_peers_net.xml" 1200 0 10.77.0.1 10.77.0.2 > /dev/null || { echo "net announce profile failed"; exit 2; }
++  NET_LINK_ENV=(ROS_DOMAIN_ID=220 ROS_LOCALHOST_ONLY=0 RMW_IMPLEMENTATION=rmw_fastrtps_cpp FASTRTPS_DEFAULT_PROFILES_FILE="$OUT/link_static_peers_net.xml")
++fi
+ if [ -n "${D5_SHM:-}" ] && [ "$LINKMODE" = static ]; then
+   LINK_SHM=1 LINK_UNLIMITED=/mock_cam/depth/image_raw,/camera/depth/points python3 -I "$EXP/security/static_peer_xml.py" "$OUT/link_static_peers_edge_shm.xml" 1200 0 10.77.0.1 10.77.0.2 > /dev/null
+   LINK_ENV=(ROS_DOMAIN_ID=220 ROS_LOCALHOST_ONLY=0 RMW_IMPLEMENTATION=rmw_fastrtps_cpp FASTRTPS_DEFAULT_PROFILES_FILE="$OUT/link_static_peers_edge_shm.xml")

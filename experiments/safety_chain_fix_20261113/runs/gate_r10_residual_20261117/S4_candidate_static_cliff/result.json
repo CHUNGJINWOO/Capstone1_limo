@@ -1,0 +1,180 @@
+{
+ "checks": [
+  {
+   "id": "Z0_startup_latch_operator_reset",
+   "verdict": "OBSERVED",
+   "state": "FAILSAFE_SENSOR_TIMEOUT",
+   "not_ready": [
+    "safety_chain"
+   ],
+   "reasons": [
+    "cliff:CLIFF_CANDIDATE:drop_x=0.902"
+   ]
+  },
+  {
+   "id": "Z1_gate_normal_before_goal",
+   "verdict": "FAIL",
+   "state": "INITIALIZING",
+   "not_ready": [
+    "safety_chain"
+   ],
+   "reasons": [
+    "cliff:CLIFF_CANDIDATE:drop_x=0.902"
+   ],
+   "cliff": {
+    "contract": "gate-cliff/0-sim",
+    "state": "CLIFF_CANDIDATE",
+    "reason": "observed_lower_surface_after_ground",
+    "fresh": true,
+    "rx_age_s": 0.044,
+    "source_age_s": 0.11,
+    "nearest_drop_x_m": 0.9020924520492554,
+    "forward_veto": true,
+    "counts": {
+     "UNKNOWN": 20,
+     "CLIFF_CANDIDATE": 1347
+    },
+    "graph_faults": [],
+    "last_fault": {
+     "t": 134.71,
+     "mono_ns": 10451558493939,
+     "reasons": [
+      "cliff:CLIFF_CANDIDATE:drop_x=0.902"
+     ],
+     "cmd_vx": 0.0,
+     "state": "CLIFF_CANDIDATE",
+     "reason": "observed_lower_surface_after_ground"
+    },
+    "ttl_s": 0.5
+   },
+   "observer_state": "CLIFF_CANDIDATE",
+   "gt": [
+    10.09,
+    -6.98,
+    0.125
+   ]
+  },
+  {
+   "id": "Z2_gate_is_only_cmd_vel_publisher",
+   "verdict": "PASS",
+   "publishers": [
+    "//stall_detector_node"
+   ]
+  },
+  {
+   "id": "cliff_stop_before_support_loss_live",
+   "verdict": "PASS",
+   "scene": "small_step",
+   "mode": "cliff",
+   "goal_uuid": "6577de81c520433d9b87aed222cd2d66",
+   "goal_status": 2,
+   "moved": false,
+   "perceive_after_s": 0.026,
+   "perceive_state": "CLIFF_CANDIDATE",
+   "perceive_reason": "observed_lower_surface_after_ground",
+   "perceive_drop_x": 0.9020924520492554,
+   "perceive_edge_margin_m": 0.55,
+   "gate_block_after_s": 0.059,
+   "gate_reasons": [
+    "cliff:CLIFF_CANDIDATE:drop_x=0.902"
+   ],
+   "gate_cliff": {
+    "contract": "gate-cliff/0-sim",
+    "state": "CLIFF_CANDIDATE",
+    "reason": "observed_lower_surface_after_ground",
+    "fresh": true,
+    "rx_age_s": 0.033,
+    "source_age_s": 0.1,
+    "nearest_drop_x_m": 0.9020924520492554,
+    "forward_veto": true,
+    "counts": {
+     "UNKNOWN": 20,
+     "CLIFF_CANDIDATE": 1348
+    },
+    "graph_faults": [],
+    "last_fault": {
+     "t": 134.8,
+     "mono_ns": 10451657883761,
+     "reasons": [
+      "cliff:CLIFF_CANDIDATE:drop_x=0.902"
+     ],
+     "cmd_vx": 0.0,
+     "state": "CLIFF_CANDIDATE",
+     "reason": "observed_lower_surface_after_ground"
+    },
+    "ttl_s": 0.5
+   },
+   "first_held_zero_after_s": 0.019,
+   "zero_after_gate_s": -0.04,
+   "gt_stop_after_s": 0.068,
+   "gt_stop_after_gate_s": 0.009,
+   "travel_gate_to_stop_m": 0.0,
+   "travel_perceive_to_stop_m": 0.0,
+   "speed_at_gate": 0.0,
+   "wheel_edge_margin_at_stop_m": 0.55,
+   "min_wheel_edge_margin_m": 0.55,
+   "fell": false,
+   "z0": 0.125,
+   "zmin": 0.124,
+   "nav2_nonzero_after_gate": 1341,
+   "cliff_states_during_motion": {
+    "GROUND_OBSERVED": 0,
+    "UNKNOWN": 0,
+    "CLIFF_CANDIDATE": 0
+   }
+  },
+  {
+   "id": "H1_no_motion_while_latched",
+   "verdict": "PASS",
+   "moved_8s": 0.0,
+   "gate": "LATCHED",
+   "goal_status": 2
+  },
+  {
+   "id": "H2_after_terminal_and_reset_no_auto_restart",
+   "verdict": "PASS",
+   "goal_terminal": 5,
+   "rearmed": false,
+   "state": "INITIALIZING",
+   "not_ready": [
+    "safety_chain"
+   ],
+   "reasons": [
+    "cliff:CLIFF_CANDIDATE:drop_x=0.902"
+   ],
+   "cliff": {
+    "contract": "gate-cliff/0-sim",
+    "state": "CLIFF_CANDIDATE",
+    "reason": "observed_lower_surface_after_ground",
+    "fresh": true,
+    "rx_age_s": 0.087,
+    "source_age_s": 0.15,
+    "nearest_drop_x_m": 0.9020924520492554,
+    "forward_veto": true,
+    "counts": {
+     "UNKNOWN": 20,
+     "CLIFF_CANDIDATE": 2575
+    },
+    "graph_faults": [],
+    "last_fault": {
+     "t": 257.55,
+     "mono_ns": 10585757330677,
+     "reasons": [
+      "cliff:CLIFF_CANDIDATE:drop_x=0.902"
+     ],
+     "cmd_vx": 0.0,
+     "state": "CLIFF_CANDIDATE",
+     "reason": "observed_lower_surface_after_ground"
+    },
+    "ttl_s": 0.5
+   },
+   "moved_8s": 0.0
+  }
+ ],
+ "counts": {
+  "PASS": 4,
+  "FAIL": 1,
+  "SKIP": 0,
+  "OBSERVED": 1
+ }
+}

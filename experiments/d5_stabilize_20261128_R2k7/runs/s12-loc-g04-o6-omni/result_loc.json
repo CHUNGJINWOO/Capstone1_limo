@@ -1,0 +1,143 @@
+{
+ "scenario": "loc",
+ "summary": {
+  "PASS": 16,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "saved_map_loaded",
+   "status": "PASS",
+   "detail": "{'map_id': 'd5gz-map', 'map_version': 'r9a02ada54f9dab3d', 'live': False, 'content_hash': '1aedbb613341dfc4'}"
+  },
+  {
+   "name": "localization_unconfirmed_before_initial_pose",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'NO_MAP_TF', 'age_s': 1000000000.0, 'pose': None}"
+  },
+  {
+   "name": "goal_rejected_without_localization",
+   "status": "PASS",
+   "detail": "('REJECTED', 'LOCALIZATION_INVALID:NO_MAP_TF')"
+  },
+  {
+   "name": "initial_pose_gives_unconfirmed_state",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'UNCONFIRMED', 'age_s': 0.05, 'pose': [-0.0042, -0.0026, -0.007]}"
+  },
+  {
+   "name": "localization_confirmed",
+   "status": "PASS",
+   "detail": "{'ok': True, 'reason': 'OK', 'age_s': 0.05, 'pose': [-0.0042, -0.0026, -0.007]}"
+  },
+  {
+   "name": "stage1_stationary_localization_ok",
+   "status": "PASS",
+   "detail": "{'ok': True, 'reason': 'OK', 'age_s': 0.05, 'pose': [-0.0042, -0.0026, -0.007]}"
+  },
+  {
+   "name": "stage1_stationary_error_within_xy_tolerance",
+   "status": "PASS",
+   "detail": "{'xy_m': 0.005, 'yaw_deg': -0.4, 'est': [-0.004, -0.003, -0.007], 'ref': [0.0, 0.0, 0.0]}"
+  },
+  {
+   "name": "stage1_no_motion",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "stage2_ahead_goal_succeeded",
+   "status": "PASS",
+   "detail": "{'dist': 0.6, 'outcome': ('SUCCEEDED', ''), 'gt_travel_m': 0.51, 'error_after': {'xy_m': 0.016, 'yaw_deg': 1.2, 'est': [0.496, -0.006, -0.01], 'ref': [0.506, 0.005, -0.032]}, 'latches': ['STALL_PENDING:None']}"
+  },
+  {
+   "name": "stage2_ahead_error_within_xy_tolerance",
+   "status": "PASS",
+   "detail": "{'xy_m': 0.016, 'yaw_deg': 1.2, 'est': [0.496, -0.006, -0.01], 'ref': [0.506, 0.005, -0.032]}"
+  },
+  {
+   "name": "stage2_behind_goal_succeeded",
+   "status": "PASS",
+   "detail": "{'target': (0.0, 0.0), 'outcome': ('SUCCEEDED', ''), 'gt_travel_m': 0.98, 'seconds': 24.5, 'error_after': {'xy_m': 0.039, 'yaw_deg': 2.4, 'est': [0.031, -0.082, 2.296], 'ref': [0.028, -0.043, 2.255]}, 'localization': {'ok': True, 'reason': 'OK', 'age_s': 0.05, 'pose': [0.0311, -0.0821, 2.2958]}, 'latches': [], 'invalidation': None}"
+  },
+  {
+   "name": "stage2_behind_goal_localization_error_within_xy_tolerance",
+   "status": "PASS",
+   "detail": "{'xy_m': 0.039, 'yaw_deg': 2.4, 'est': [0.031, -0.082, 2.296], 'ref': [0.028, -0.043, 2.255]}"
+  },
+  {
+   "name": "stage3_robot_was_moving_at_cancel",
+   "status": "PASS",
+   "detail": "(('VALIDATING', ''), 0.05)"
+  },
+  {
+   "name": "stage3_cancel_confirmed",
+   "status": "PASS",
+   "detail": "('CANCELED', 'USER_CANCEL')"
+  },
+  {
+   "name": "stage3_command_zero_within_600ms",
+   "status": "PASS",
+   "detail": "33 ms"
+  },
+  {
+   "name": "stage3_gt_stationary_after_1s",
+   "status": "PASS",
+   "detail": "0.0"
+  }
+ ],
+ "results": {
+  "ea2c0c08df83": [
+   [
+    "REJECTED",
+    "LOCALIZATION_INVALID:NO_MAP_TF"
+   ]
+  ],
+  "fac504495bef": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "5deb93640cfa": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "eec3e5ada21a": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL"
+   ]
+  ]
+ }
+}

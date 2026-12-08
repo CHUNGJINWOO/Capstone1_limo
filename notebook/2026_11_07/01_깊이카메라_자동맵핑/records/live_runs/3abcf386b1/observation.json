@@ -1,0 +1,13 @@
+{
+  "physical_camera": false,
+  "nav2_costmap": true,
+  "checks": [
+    "real filter + Nav2 camera voxel marked obstacle; server ready",
+    "valid further return cleared former obstacle and marked new one",
+    "invalid depth did not clear obstacle; mapping ready false",
+    "depth dropout blocks mapping health check"
+  ],
+  "published_grid_topics": [
+    "/costmap/costmap"
+  ]
+}

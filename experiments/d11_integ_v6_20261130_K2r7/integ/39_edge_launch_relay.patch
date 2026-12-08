@@ -1,0 +1,229 @@
+--- a/candidate/launch/d5_edge_real.launch.py
++++ b/candidate/launch/d5_edge_real.launch.py
+@@ -35,7 +35,8 @@
+ HERE = Path(__file__).resolve().parent
+ CAND = HERE.parent
+ # 역할 이름은 security/link_roles.py의 enclave와 같아야 한다. edge_sensors·limo_base는 실차용 신규 역할이다.
+-ROLES = ('edge_gate', 'relay', 'watchdog', 'safety_gate', 'edge_clock', 'codec', 'edge_sensors', 'limo_base')
++# edge_launch: ros2 launch 프로세스 자체도 Node·컨테이너 적재를 쓰면 ROS 참가자(launch_ros_<pid>)를 만들므로 신원이 필요하다.
++ROLES = ('edge_launch', 'edge_gate', 'relay', 'watchdog', 'safety_gate', 'edge_clock', 'codec', 'edge_sensors', 'limo_base')
+ ENCLAVE_FILES = ('cert.pem', 'key.pem', 'identity_ca.cert.pem', 'permissions_ca.cert.pem', 'governance.p7s', 'permissions.p7s')
+ DRIVE_PROCESSES = ('limo_base', 'limo_base_node', 'stall_detector_node', 'watchdog_distributed', 'fleet_motion_watchdog',
+                    'edge_command_gate', 'edge_watchdog_relay')
+@@ -95,6 +96,8 @@
+                if not (keystore / ('enclaves%s/%s' % (prefix, r)) / f).is_file()]
+     if missing:
+         refuse('enclave 파일 없음 %s%s' % (missing[:4], ' …' if len(missing) > 4 else ''))
++    if environ.get('ROS_SECURITY_ENCLAVE_OVERRIDE') != prefix + '/edge_launch':
++        refuse('launch를 띄우는 셸의 ROS_SECURITY_ENCLAVE_OVERRIDE는 %s/edge_launch여야 합니다' % prefix)
+     xml = environ.get('FASTRTPS_DEFAULT_PROFILES_FILE')
+     if not xml or not Path(xml).is_file():
+         refuse('FASTRTPS_DEFAULT_PROFILES_FILE(정적 피어 XML)이 필요합니다')
+--- a/integ/tests_ros/test_edge_real_launch.py
++++ b/integ/tests_ros/test_edge_real_launch.py
+@@ -37,7 +37,7 @@
+         (self.d / 'site/limo_robot_agent').mkdir(parents=True)
+         (self.d / 'site/limo_robot_agent/motion_watchdog.py').touch()
+         self.env = {'ROS_SECURITY_ENABLE': 'true', 'ROS_SECURITY_STRATEGY': 'Enforce', 'ROS_SECURITY_KEYSTORE': str(ks),
+-                    'FASTRTPS_DEFAULT_PROFILES_FILE': str(self.d / 'peers.xml')}
++                    'ROS_SECURITY_ENCLAVE_OVERRIDE': '/d5/edge_launch', 'FASTRTPS_DEFAULT_PROFILES_FILE': str(self.d / 'peers.xml')}
+         self.args = {a.name: perform_substitutions(LaunchContext(), a.default_value)
+                      for a in M.generate_launch_description().entities if hasattr(a, 'default_value')}
+         self.args.update(run_dir=str(self.d / 'run'), gate_executable=str(self.d / 'gate'), codec_executable=str(self.d / 'codec'),
+@@ -75,7 +75,7 @@
+         for drop in ('ROS_SECURITY_ENABLE', 'ROS_SECURITY_STRATEGY', 'ROS_SECURITY_KEYSTORE', 'FASTRTPS_DEFAULT_PROFILES_FILE'):
+             with self.assertRaises(RuntimeError, msg=drop):
+                 self.check(env={k: v for k, v in self.env.items() if k != drop})
+-        for extra in ({'ROS_DISCOVERY_SERVER': 'x'}, {'ROS_LOCALHOST_ONLY': '1'}, {'ROS_SECURITY_STRATEGY': 'Permissive'}):
++        for extra in ({'ROS_SECURITY_ENCLAVE_OVERRIDE': '/d5/edge_gate'}, {'ROS_SECURITY_ENCLAVE_OVERRIDE': ''}, {'ROS_DISCOVERY_SERVER': 'x'}, {'ROS_LOCALHOST_ONLY': '1'}, {'ROS_SECURITY_STRATEGY': 'Permissive'}):
+             with self.assertRaises(RuntimeError, msg=str(extra)):
+                 self.check(env=dict(self.env, **extra))
+         with self.assertRaisesRegex(RuntimeError, '실행 중'):
+--- a/integ/field/uds_relay.py
++++ b/integ/field/uds_relay.py
+@@ -0,0 +1,95 @@
++#!/usr/bin/env python3
++"""[V6] 격리 namespace 안의 Fleet Agent와 호스트의 웹 서버를 잇는 unix 소켓 중계. 실차에서 실행한 적 없다.
++
++왜 필요한가: Central 그래프는 loopback만 있는 별도 네트워크 namespace에서 돈다(ROS 그래프 격리). Agent는 게이트 토픽 때문에 그 안에
++있어야 하고, 웹 서버는 브라우저가 닿는 호스트에 있어야 한다. 네트워크 namespace가 달라도 파일 시스템의 unix 소켓은 함께 보이므로,
++  (namespace 안) Agent → 127.0.0.1:<포트> ──inside──▶ unix 소켓 ──outside──▶ 127.0.0.1:<포트> (호스트의 웹 서버)
++로 TCP 바이트만 그대로 옮긴다. 내용(HTTP·토큰)은 읽거나 기록하지 않는다. 인증은 웹 서버가 그대로 한다.
++
++범위 제한: TCP 쪽 주소는 127.0.0.1만 받는다(범용 프록시가 되지 않게). unix 소켓은 권한 0600이며, 이미 있는 경로는 덮어쓰지 않는다.
++사용
++  호스트:          uds_relay.py outside --uds <소켓 경로> --port 8080
++  namespace 안:    uds_relay.py inside  --uds <소켓 경로> --port 8080
++단위: 시간 [s].
++"""
++import argparse
++import asyncio
++import os
++import signal
++import sys
++
++HOST = '127.0.0.1'          # TCP 쪽은 항상 loopback
++CHUNK = 65536
++MAX_SOCKET_PATH = 100       # AF_UNIX 경로 한도(107)보다 여유를 둔다
++
++
++async def pipe(reader, writer):
++    try:
++        while True:
++            data = await reader.read(CHUNK)
++            if not data:
++                break
++            writer.write(data)
++            await writer.drain()
++    except (ConnectionError, OSError):
++        pass
++    finally:
++        try:
++            writer.close()
++        except (ConnectionError, OSError):
++            pass
++
++
++async def bridge(client_reader, client_writer, connect):
++    try:
++        server_reader, server_writer = await connect()
++    except (ConnectionError, OSError) as exc:
++        # 상대가 없으면 연결을 바로 닫는다. 요청을 쌓아 두었다가 나중에 보내지 않는다(오래된 요청의 지연 전달 방지).
++        print('uds_relay: upstream unavailable (%s)' % type(exc).__name__, file=sys.stderr, flush=True)
++        client_writer.close()
++        return
++    await asyncio.gather(pipe(client_reader, server_writer), pipe(server_reader, client_writer))
++
++
++async def serve(mode, uds, port, ready=None):
++    if mode == 'outside':
++        if os.path.lexists(uds):
++            raise FileExistsError('uds_relay: socket path already exists (not overwriting): %s' % uds)
++        old = os.umask(0o177)
++        try:
++            server = await asyncio.start_unix_server(
++                lambda r, w: bridge(r, w, lambda: asyncio.open_connection(HOST, port)), path=uds)
++        finally:
++            os.umask(old)
++    else:
++        server = await asyncio.start_server(
++            lambda r, w: bridge(r, w, lambda: asyncio.open_unix_connection(uds)), host=HOST, port=port)
++    print('uds_relay: %s ready uds=%s port=%d' % (mode, uds, port), flush=True)
++    if ready is not None:
++        ready.set_result(server)
++    stop = asyncio.get_running_loop().create_future()
++    for sig in (signal.SIGINT, signal.SIGTERM):
++        try:
++            asyncio.get_running_loop().add_signal_handler(sig, lambda: stop.done() or stop.set_result(None))
++        except (NotImplementedError, RuntimeError, ValueError):
++            pass
++    async with server:
++        await stop
++
++
++def parse(argv):
++    ap = argparse.ArgumentParser()
++    ap.add_argument('mode', choices=('inside', 'outside'))
++    ap.add_argument('--uds', required=True)
++    ap.add_argument('--port', type=int, default=8080)
++    a = ap.parse_args(argv)
++    if not os.path.isabs(a.uds) or len(a.uds.encode()) > MAX_SOCKET_PATH:
++        ap.error('--uds는 %d바이트 이하의 절대 경로' % MAX_SOCKET_PATH)
++    if not 1024 <= a.port <= 65535:
++        ap.error('--port는 1024..65535')
++    return a
++
++
++if __name__ == '__main__':
++    args = parse(sys.argv[1:])
++    asyncio.run(serve(args.mode, args.uds, args.port))
+--- a/integ/tests/test_uds_relay.py
++++ b/integ/tests/test_uds_relay.py
+@@ -0,0 +1,87 @@
++"""[V6] unix 소켓 중계: 왕복 전달, 상대 없음이면 닫기, 인자 제한, 소켓 권한·덮어쓰기 금지. 사용: test_uds_relay.py <V6 루트>
++
++격리 namespace(loopback만)에서 한 프로세스의 asyncio로 돌린다. 실제 웹 서버·Agent·namespace 간 전달은 NOT_RUN.
++"""
++import asyncio
++import contextlib
++import importlib.util
++import io
++import os
++import stat
++import sys
++import tempfile
++import unittest
++from pathlib import Path
++
++TREE = Path(sys.argv.pop(1)).resolve()
++spec = importlib.util.spec_from_file_location('uds_relay', TREE / 'integ/field/uds_relay.py')
++R = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(R)
++
++
++class Relay(unittest.TestCase):
++    def run_async(self, coro):
++        return asyncio.run(asyncio.wait_for(coro, 10))
++
++    def test_round_trip_and_socket_mode(self):
++        async def body(uds):
++            async def echo(r, w):
++                data = await r.read(1 << 20)
++                w.write(b'OK:' + data)
++                await w.drain()
++                w.close()
++            web = await asyncio.start_server(echo, '127.0.0.1', 18080)
++            loop = asyncio.get_running_loop()
++            ready = [loop.create_future(), loop.create_future()]
++            tasks = [asyncio.create_task(R.serve('outside', uds, 18080, ready[0]))]
++            await ready[0]
++            tasks.append(asyncio.create_task(R.serve('inside', uds, 18081, ready[1])))
++            await ready[1]
++            mode = stat.S_IMODE(os.stat(uds).st_mode)
++            r, w = await asyncio.open_connection('127.0.0.1', 18081)
++            payload = b'x' * 200000
++            w.write(payload)
++            await w.drain()
++            got = b''
++            while len(got) < 3:
++                got += await r.read(1 << 20)
++            w.close()
++            for t in tasks:
++                t.cancel()
++            web.close()
++            return mode, got[:3]
++        with tempfile.TemporaryDirectory() as d:
++            mode, head = self.run_async(body(d + '/s'))
++        self.assertEqual((mode, head), (0o600, b'OK:'))
++
++    def test_upstream_down_closes_connection(self):
++        async def body(uds):
++            ready = asyncio.get_running_loop().create_future()
++            t = asyncio.create_task(R.serve('inside', uds, 18082, ready))
++            await ready
++            r, w = await asyncio.open_connection('127.0.0.1', 18082)
++            data = await r.read(10)
++            w.close()
++            t.cancel()
++            return data
++        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()):
++            self.assertEqual(self.run_async(body(d + '/missing')), b'')
++
++    def test_existing_path_is_not_overwritten(self):
++        with tempfile.TemporaryDirectory() as d:
++            p = Path(d) / 's'
++            p.write_text('keep')
++            with self.assertRaises(FileExistsError):
++                self.run_async(R.serve('outside', str(p), 18083))
++            self.assertEqual(p.read_text(), 'keep')
++
++    def test_argument_limits(self):
++        for argv in (['inside', '--uds', 'relative'], ['inside', '--uds', '/' + 'a' * 120],
++                     ['inside', '--uds', '/tmp/s', '--port', '80']):
++            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit, msg=str(argv)):
++                R.parse(argv)
++        self.assertEqual(R.HOST, '127.0.0.1')
++
++
++if __name__ == '__main__':
++    unittest.main()

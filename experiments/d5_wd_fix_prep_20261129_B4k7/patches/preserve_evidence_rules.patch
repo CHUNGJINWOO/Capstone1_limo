@@ -1,0 +1,170 @@
+--- a/tests/vnet/preserve_raw.py
++++ b/tests/vnet/preserve_raw.py
+@@ -8,6 +8,7 @@
+   sec·clk  시험용 인증 키만 있는 폴더라 보관하지 않는다.
+ 원칙: 원본은 읽기만 한다(원본 DB를 SQLite로 열지 않는다. 무결성 검사는 따로 만든 검사용 사본에서 한다).
+       복사본·원본의 SHA-256이 모두 같아야 한다. 하나라도 실패하면 어떤 임시 폴더도 지우지 않고 종료 코드 76으로 알린다.
++      지우기 전에 evidence_rules(검증 도구와 같은 규칙)로 보관본을 다시 읽는다. 필수 증거 누락·불일치도 '실패'다.
+       보관 폴더는 새로 만들며(0700, 파일 0600) 덮어쓰지 않는다. 저장소에서 git이 무시하는 경로가 아니면 실패다.
+ 시험 판정(PASS/FAIL)은 바꾸지 않는다. 중단된 시험도 남아 있는 자료를 같은 방법으로 보관한다.
+ """
+@@ -24,9 +25,11 @@
+ import time
+ from pathlib import Path
+ 
++sys.path.insert(0, str(Path(__file__).resolve().parent))      # -I 실행은 스크립트 폴더를 찾지 않는다
++import evidence_rules                                         # noqa: E402
++
+ NAME = {'ipc': r'd5ipc-[A-Za-z0-9]{6}', 'sec': r'd5sec-[A-Za-z0-9]{6}', 'clk': r'd5clk-[A-Za-z0-9]{6}', 'fleet': r'd5fleet-[a-z0-9_]{8}'}
+ KEY_ONLY = ('sec', 'clk')
+-REQUIRED = {'ipc': 'link.pcap', 'fleet': 'data/fleet.db'}
+ CREDENTIAL_SUFFIX = ('.token', '.key', '.hmac', '.pem', '.p7s')
+ 
+ 
+@@ -155,9 +158,6 @@
+                 digest = copy_verified(src, dest / kind_dir / rel)
+                 files.append({'kind': kind, 'path': '%s/%s' % (kind_dir, rel), 'bytes': st.st_size, 'sha256': digest})
+                 found.add(str(rel))
+-            need = REQUIRED.get(kind)
+-            if need and (need not in found or (need == 'link.pcap' and (dest / kind_dir / need).stat().st_size <= 24)):
+-                problems.append('REQUIRED_EVIDENCE_MISSING:%s/%s' % (kind, need))
+             for name in sorted(found):
+                 if name.endswith('.db'):
+                     databases['%s/%s' % (kind_dir, name)] = check_database(dest, kind_dir, Path(name), problems)
+@@ -167,6 +167,7 @@
+                 for f in (dest / kind_dir).rglob('*'):
+                     if f.is_file() and any(t and t in f.read_bytes() for t in tokens):
+                         problems.append('PLAINTEXT_TOKEN_IN_EVIDENCE:%s' % f.relative_to(dest))
++        problems += evidence_rules.evidence_problems(dest, out.name, {k for k, _ in rows}, files)
+         status = 'OK' if not problems else 'FAILED'
+         manifest = {'run': out.name, 'created': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'test_rc': a.test_rc, 'status': status,
+                     'problems': problems, 'files': files, 'excluded': skipped, 'database_integrity_on_copy': databases,
+--- a/analysis/verify_raw.py
++++ b/analysis/verify_raw.py
+@@ -6,6 +6,9 @@
+ import struct
+ import sys
+ from pathlib import Path
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tests' / 'vnet'))
++import evidence_rules  # noqa: E402
+ 
+ REPO = Path(__file__).resolve().parents[3]
+ rc = 0
+@@ -51,12 +54,9 @@
+     rec = pcap_records(arch / pcaps[0]) if pcaps else (0, True)
+     if not pcaps or rec[0] <= 0:
+         problems.append('pcap missing or empty')
++    problems += [p for p in evidence_rules.evidence_problems(arch, run.name, kinds, m['files']) if p not in problems]
+     has_db = any(n.endswith('data/fleet.db') for n in names)
+     has_journal = any(n.endswith('_commands.json') and 'agent_state' in n for n in names)
+-    # func 시험은 Fleet에 명령을 보내지 않아 Agent 저널이 만들어지지 않는 것이 정상이다(그 시험만 저널을 요구하지 않는다).
+-    need_journal = not run.name.endswith('func-shm')
+-    if 'fleet' in kinds and not (has_db and (has_journal or not need_journal)):
+-        problems.append('fleet db=%s journal=%s' % (has_db, has_journal))
+     bad = [n for n in names if any(x in n for x in ('secrets/', 'auth.json', '.token', '.hmac', '.key', '.pem', '.p7s'))]
+     if bad:
+         problems.append('credential-like file archived %s' % bad[:3])
+@@ -64,8 +64,13 @@
+     if loose:
+         problems.append('permission too open %s' % loose[:3])
+     left = [t['path'] for t in m['temp_directories'] if Path(t['path']).exists()]
+-    if left or any(t['action'] != 'deleted' for t in m['temp_directories']):
+-        problems.append('temp not deleted %s %s' % (left, sorted({t['action'] for t in m['temp_directories']})))
++    actions = sorted({t['action'] for t in m['temp_directories']})
++    if problems and any(t['action'] == 'deleted' for t in m['temp_directories']):
++        problems.append('DELETED_DESPITE_FAILURE %s' % actions)          # 있어서는 안 되는 상태
++    elif problems:
++        print('    임시 폴더 유지(보존 실패이므로 정상): %s %s' % (left, actions))
++    elif left or actions != ['deleted']:
++        problems.append('temp not deleted %s %s' % (left, actions))
+     print('%-18s %s test_rc=%s files=%d bytes=%d pcap_records=%d truncated=%s fleet_db=%s journal=%s db_check=%s excluded=%d temps=%s' % (
+         run.name, 'OK' if not problems else 'FAIL', m['test_rc'], len(names), sum(f['bytes'] for f in m['files']), rec[0], rec[1],
+         has_db, has_journal, sorted({str(v) for v in m['database_integrity_on_copy'].values()}), len(m['excluded']),
+--- /dev/null
++++ b/tests/vnet/evidence_rules.py
+@@ -0,0 +1,84 @@
++"""원자료 필수 증거 규칙. 보존 도구(preserve_raw.py)와 독립 검증 도구(analysis/verify_raw.py)가 **같은 규칙**을 쓴다.
++
++원칙: 필수 증거가 없거나, 보관본이 기록과 다르거나, 인증 자료가 섞였거나, 권한이 열려 있으면 보존 실패다. 보존 실패인 실행의 임시 폴더는
++지우지 않는다(원본이 남아 있어야 사람이 확인할 수 있다). 시험 판정(PASS/FAIL)과는 별개다.
++주의: 일찍 실패해 증거가 만들어지지 않은 실행도 '필수 증거 누락'이며 임시 폴더(시험 키 포함)가 남는다. 정리는 별도 승인으로 한다.
++"""
++import hashlib
++import struct
++from fnmatch import fnmatch
++
++# 종류별 필수 파일(보관본의 '<번호>_<종류>/' 아래 상대 경로, fnmatch 형식)
++REQUIRED = {'ipc': ('link.pcap',), 'fleet': ('data/fleet.db', 'agent_state/*_commands.json')}
++# Fleet에 명령을 보내지 않아 Agent 명령 저널이 만들어지지 않는 것이 정상인 시험(이 접미사의 실행만 저널을 요구하지 않는다)
++NO_COMMAND_RUN_SUFFIXES = ('func-shm',)
++CREDENTIAL_MARKS = ('secrets/', 'auth.json', '.token', '.hmac', '.key', '.pem', '.p7s')
++
++
++def required_for(kind, run_name):
++    patterns = REQUIRED.get(kind, ())
++    if kind == 'fleet' and run_name.endswith(NO_COMMAND_RUN_SUFFIXES):
++        patterns = tuple(p for p in patterns if 'agent_state' not in p)
++    return patterns
++
++
++def under_kind(name, kind):
++    """'03_fleet/data/fleet.db' → 종류가 맞으면 'data/fleet.db', 아니면 None."""
++    head, _, rest = name.partition('/')
++    return rest if head.partition('_')[2] == kind and rest else None
++
++
++def missing_required(run_name, kinds, names):
++    out = []
++    for kind in sorted(kinds):
++        rels = [r for r in (under_kind(n, kind) for n in names) if r]
++        out += ['REQUIRED_EVIDENCE_MISSING:%s/%s' % (kind, p) for p in required_for(kind, run_name) if not any(fnmatch(r, p) for r in rels)]
++    return out
++
++
++def pcap_records(path):
++    """(레코드 수, 끝이 잘렸는가). 머리글만 읽는다."""
++    size, n = path.stat().st_size, 0
++    with open(path, 'rb') as f:
++        if f.read(4) != b'\xd4\xc3\xb2\xa1':
++            return -1, True
++        f.seek(24)
++        pos = 24
++        while pos + 16 <= size:
++            _, _, incl, _ = struct.unpack('<IIII', f.read(16))
++            pos += 16 + incl
++            if pos > size:
++                return n, True
++            f.seek(pos)
++            n += 1
++    return n, pos != size
++
++
++def file_sha(path):
++    h = hashlib.sha256()
++    with open(path, 'rb') as f:
++        for block in iter(lambda: f.read(1 << 20), b''):
++            h.update(block)
++    return h.hexdigest()
++
++
++def evidence_problems(archive, run_name, kinds, files):
++    """보관본을 다시 읽어 확인한다. files = [{'path', 'bytes', 'sha256'}]. 문제 목록(비면 통과)."""
++    problems = []
++    names = [f['path'] for f in files]
++    for f in files:
++        p = archive / f['path']
++        if not p.is_file() or p.stat().st_size != f['bytes'] or file_sha(p) != f['sha256']:
++            problems.append('ARCHIVE_MISMATCH:%s' % f['path'])
++    problems += missing_required(run_name, kinds, names)
++    for n in names:
++        if under_kind(n, 'ipc') == 'link.pcap' and (archive / n).is_file() and pcap_records(archive / n)[0] <= 0:
++            problems.append('PCAP_EMPTY_OR_INVALID:%s' % n)
++        if any(m in n for m in CREDENTIAL_MARKS):
++            problems.append('CREDENTIAL_LIKE_FILE_ARCHIVED:%s' % n)
++    if archive.is_dir():
++        loose = [str(p) for p in [archive, *archive.rglob('*')] if p.stat().st_mode & 0o077]
++        problems += ['PERMISSION_TOO_OPEN:%s' % p for p in loose[:3]]
++    else:
++        problems.append('ARCHIVE_MISSING')
++    return problems

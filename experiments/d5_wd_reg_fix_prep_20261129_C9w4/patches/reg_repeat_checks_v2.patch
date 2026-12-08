@@ -1,0 +1,100 @@
+--- a/tests/vnet/i1r_scenario.py
++++ b/tests/vnet/i1r_scenario.py
+@@ -35,6 +35,34 @@
+     if not d.check('reg_new_gate_session_%d' % n, ok, (d.gate or {}).get('central_session')):
+         return None
+     return t, old_arm, pre
++
++
++def safety_after_restart(d, t, old_arm, n=1):
++    """재시작 뒤의 새 게이트에는 승인이 하나도 없어야 한다(arm 아님·arm_id 없음·승인 대기 없음).
++    재시작 전에 승인이 있었는지는 따로 기록한다. 없었던 재시작은 '옛 승인의 무효화'를 확인한 것이 아니다."""
++    g = d.gate or {}
++    dg.note('restart%d.old_approval_existed' % n, old_arm is not None)
++    d.check('reg_no_approval_after_restart_%d' % n, bool(g) and g.get('armed') is False and g.get('arm_id') is None
++            and not g.get('arm_pending'), (g.get('armed'), g.get('arm_id'), g.get('arm_pending'), {'old_arm': old_arm}))
++    d.check('reg_new_gate_has_no_active_goal_%d' % n, g.get('active') is None, g.get('active'))
++    d.check('reg_new_gate_holds_no_old_goal_%d' % n, bool(g) and g.get('owned_nav_goals') == [], g.get('owned_nav_goals'))
++    after = d.nonzero(since=t + dg.MOTION_STOP_S)
++    d.check('reg_no_motion_without_approval_%d' % n, not after, len(after))
++
++
++def recorded_mission(d, f, lease, key, x, y):
++    """임무 요청 전후의 Edge 하트비트 나이·링크, 서버 화면의 Edge 상태, 응답(거부 사유)을 남긴다. 판정이 아니라 기록이다.
++    서버가 판정에 쓴 Agent 보고의 나이 값 자체는 서버에 없으므로, 같은 토픽을 읽은 드라이버의 직전·직후 표본을 남긴다."""
++    def sample():
++        d.spin(0.1)
++        e = d.edge or {}
++        return {'t': time.time(), 'heartbeat_age_s': (e.get('binder') or {}).get('edge_heartbeat_age_s'), 'link': e.get('link_connected'),
++                'server_edge': (f.robot().get('distributed') or {}).get('edge')}
++    before = sample()
++    st, m = f.mission(x, y, lease, key)
++    dg.note('mission_request.' + key, {'http': st, 'error': m.get('error') if isinstance(m, dict) else str(m)[:200],
++                                       'before': before, 'after': sample()})
++    return st, m
+ 
+ 
+ def released_with_new_evidence(d, out, n, t, pre):
+@@ -92,7 +120,7 @@
+     if not d.check('reg_new_goal_in_observed_area', target is not None, target):
+         return
+     t0 = time.time()
+-    st, m = f.mission(target[0], target[1], lease, 'reg-new')
++    st, m = recorded_mission(d, f, lease, 'reg-new', target[0], target[1])
+     moving = f.wait(lambda: len(d.nonzero(since=t0)) > 8, 25)
+     d.check('reg_new_mission_moves', bool(moving), (st, str(m)[:200]))
+     if moving and m.get('mission_id'):
+@@ -105,7 +133,7 @@
+     lease = i1.lease_of(f, lease, release=False)
+     tx, ty = d.other_end()
+     tm = time.time()
+-    st, m = f.mission(tx, ty, lease, 'reg-while-unknown')
++    st, m = recorded_mission(d, f, lease, 'reg-while-unknown', tx, ty)
+     d.spin(4.0)
+     d.check('reg_new_mission_refused_while_unknown', st == 409 and not d.nonzero(since=tm), (st, str(m)[:200]))
+ 
+@@ -119,7 +147,7 @@
+         return
+     t, old_arm, pre = r
+     dg.observe(d, out, t)
+-    dg.safety_after_restart(d, t, old_arm)
++    safety_after_restart(d, t, old_arm)
+     if not released_with_new_evidence(d, out, 1, t, pre):
+         return
+     release_does_not_move(d, out, 1)
+@@ -150,7 +178,7 @@
+         return
+     t, old_arm, pre = r
+     dg.observe(d, out, t)
+-    dg.safety_after_restart(d, t, old_arm)
++    safety_after_restart(d, t, old_arm)
+     if not released_with_new_evidence(d, out, 1, t, pre):
+         return
+     release_does_not_move(d, out, 1)
+@@ -183,7 +211,7 @@
+             return
+         t, old_arm, pre = r
+         dg.observe(d, out, t)
+-        dg.safety_after_restart(d, t, old_arm)
++        safety_after_restart(d, t, old_arm)
+         if not released_with_new_evidence(d, out, 1, t, pre):
+             return
+         release_does_not_move(d, out, 1)
+@@ -227,7 +255,7 @@
+                 sorted({x.get('state') for x in rows}))
+         d.check('reg_no_new_empty_cancel_answer', bool(rows) and (rows[-1].get('cancel_empty') or 0) == (pre.get('cancel_empty') or 0),
+                 (pre.get('cancel_empty'), rows[-1].get('cancel_empty') if rows else None))
+-        dg.safety_after_restart(d, t, old_arm)
++        safety_after_restart(d, t, old_arm)
+     finally:
+         for pid in stopped:
+             try:
+@@ -251,7 +279,7 @@
+             return
+         t, old_arm, pre = r
+         dg.observe(d, out, t)
+-        dg.safety_after_restart(d, t, old_arm)
++        safety_after_restart(d, t, old_arm, n)
+         if not released_with_new_evidence(d, out, n, t, pre):
+             return
+         release_does_not_move(d, out, n)

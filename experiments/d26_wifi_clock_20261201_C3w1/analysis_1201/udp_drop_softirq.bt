@@ -1,0 +1,10 @@
+#!/usr/bin/env bpftrace
+/* [12-01 읽기 전용 계측, 미실행] 노트북에서 UDP 수신 버퍼 넘침이 어느 포트에서 나는지, NET_RX softirq 지연을 60 s 센다.
+   실행(사용자, root): sudo timeout 65 bpftrace udp_drop_softirq.bt > udp_drop_<시각>.log
+   tracepoint 부착만 한다(패킷·설정을 바꾸지 않음). 끝나면 자동 해제. 포트→프로세스: 같은 시각의 `ss -uanp`.
+   bpftrace 0.14에서 문법을 실행해 확인하지 못했다. */
+tracepoint:udp:udp_fail_queue_rcv_skb { @rcvbuf_drop_by_port[args->lport] = count(); }
+tracepoint:irq:softirq_entry /args->vec == 3/ { @s[cpu] = nsecs; }
+tracepoint:irq:softirq_exit /args->vec == 3 && @s[cpu]/ { @net_rx_softirq_us = hist((nsecs - @s[cpu]) / 1000); delete(@s[cpu]); }
+interval:s:60 { exit(); }
+END { clear(@s); }

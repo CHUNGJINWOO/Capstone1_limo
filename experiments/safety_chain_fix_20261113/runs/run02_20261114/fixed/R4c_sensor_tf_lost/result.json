@@ -1,0 +1,49 @@
+{
+ "name": "R4c_sensor_tf_lost",
+ "variant": "fixed",
+ "verdict": "PASS",
+ "detail": "robot at rest 1.003 s after the fault (limit 1.3), Gate command zero after 0.756 s, Gate states after fault ['FAILSAFE_SENSOR_TIMEOUT'], min gap +0.943 m",
+ "what": "base_link -> laser_link and the camera TF stop being published at t=2 s (tf2 keeps old samples; lookups at new stamps fail)",
+ "min_gap_m": 0.943,
+ "collision": false,
+ "final_pose": [
+  0.384,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.7049,
+   "INITIALIZING",
+   [
+    "scan_slam:MISSING",
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -6.8225,
+   "NORMAL",
+   []
+  ],
+  [
+   0.3763,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   0.6164,
+   "NORMAL",
+   []
+  ],
+  [
+   2.7766,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "memory:BLOCKING:SCAN_NOT_PROCESSED (stream stale, stamp not advancing or TF missing at the scan "
+   ]
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 1036,
+ "n_cm_out": 16
+}

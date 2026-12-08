@@ -1,0 +1,88 @@
+{
+ "edge_alive_s": 49.6,
+ "gate_open_share": 0.0302,
+ "gate_longest_s": 1.4,
+ "probes": 99,
+ "probe_over_20ms_share": 0.303,
+ "probe_bound_ms_p50_p90": [
+  7.7,
+  49.5
+ ],
+ "shadow_ok_share": 0.97,
+ "shadow_latch_count": 0,
+ "top_reasons": [
+  [
+   "CLOCK_REPROVING:CLOCK_OFFSET_EXCEEDS_LIMIT",
+   341
+  ],
+  [
+   "CLOCK_OFFSET_EXCEEDS_LIMIT",
+   141
+  ],
+  [
+   "OK",
+   15
+  ]
+ ],
+ "ping_lan_ms_p50_p90_p99": [
+  8.9,
+  103.5,
+  321.6
+ ],
+ "ping_over_40ms_share": 0.246,
+ "ping_n": 130,
+ "topics": {
+  "/scan": {
+   "hz": 9.4,
+   "n": 608,
+   "age_ms_p50_p99_max": [
+    107.0,
+    302.0,
+    408.0
+   ],
+   "max_gap_s": 0.6
+  },
+  "/tf": {
+   "hz": 28.2,
+   "n": 1822,
+   "age_ms_p50_p99_max": [
+    30.0,
+    881.0,
+    1462.0
+   ],
+   "max_gap_s": 0.76
+  },
+  "/odom_nav2": {
+   "hz": 10.0,
+   "n": 600,
+   "age_ms_p50_p99_max": [
+    122.0,
+    814.0,
+    1210.0
+   ],
+   "max_gap_s": 1.15
+  },
+  "/camera/depth/camera_info": {
+   "hz": 27.9,
+   "n": 1613,
+   "age_ms_p50_p99_max": [
+    5.0,
+    167.0,
+    423.0
+   ],
+   "max_gap_s": 0.43
+  },
+  "/camera/depth/ldc": {
+   "hz": 4.8,
+   "n": 255,
+   "age_ms_p50_p99_max": [
+    19.0,
+    144.0,
+    148.0
+   ],
+   "max_gap_s": 0.42
+  }
+ },
+ "laptop_udp_rcvbuf_errors_delta_whole_window": 6795,
+ "limo_tx_mbit_s_over_alive": 7.2
+}

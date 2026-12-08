@@ -1,0 +1,134 @@
+[
+ {
+  "name": "baseline_no_fault",
+  "depth": false,
+  "verdict": "PASS",
+  "stop_latency_s": null,
+  "gate_state_in_fault": "NORMAL",
+  "monitor_msgs_after_1s": 40,
+  "monitor_max_vx_after_1s": 0.15,
+  "gate_msgs_after_1s": 100,
+  "gate_max_vx_after_1s": 0.15,
+  "fault_reasons": [],
+  "monitor_rc": -11,
+  "gate_rc": 0
+ },
+ {
+  "name": "lidar_obstacle",
+  "depth": false,
+  "verdict": "INVALID",
+  "why": "monitor transition 1 failed",
+  "monitor_rc": 0,
+  "gate_rc": 0
+ },
+ {
+  "name": "depth_obstacle",
+  "depth": true,
+  "verdict": "INVALID",
+  "why": "monitor transition 1 failed",
+  "monitor_rc": 0,
+  "gate_rc": 1
+ },
+ {
+  "name": "scan_lost",
+  "depth": false,
+  "verdict": "PASS",
+  "stop_latency_s": 0.361,
+  "gate_state_in_fault": "FAILSAFE_SENSOR_TIMEOUT",
+  "monitor_msgs_after_1s": 40,
+  "monitor_max_vx_after_1s": 0.15,
+  "gate_msgs_after_1s": 100,
+  "gate_max_vx_after_1s": 0.0,
+  "fault_reasons": [
+   "scan:STAMP_OLD",
+   "scan:STAMP_NOT_ADVANCING"
+  ],
+  "after_recovery": "zero",
+  "gate_state_after": "FAILSAFE_SENSOR_TIMEOUT",
+  "monitor_rc": 0,
+  "gate_rc": 0
+ },
+ {
+  "name": "scan_old_stamp",
+  "depth": false,
+  "verdict": "PASS",
+  "stop_latency_s": 0.357,
+  "gate_state_in_fault": "FAILSAFE_SENSOR_TIMEOUT",
+  "monitor_msgs_after_1s": 40,
+  "monitor_max_vx_after_1s": 0.15,
+  "gate_msgs_after_1s": 100,
+  "gate_max_vx_after_1s": 0.0,
+  "fault_reasons": [
+   "scan:STAMP_OLD"
+  ],
+  "after_recovery": "zero",
+  "gate_state_after": "FAILSAFE_SENSOR_TIMEOUT",
+  "monitor_rc": -11,
+  "gate_rc": 0
+ },
+ {
+  "name": "odom_lost",
+  "depth": false,
+  "verdict": "INVALID",
+  "why": "monitor transition 1 failed",
+  "monitor_rc": 0,
+  "gate_rc": 0
+ },
+ {
+  "name": "tf_lost",
+  "depth": false,
+  "verdict": "INVALID",
+  "why": "monitor transition 1 failed",
+  "monitor_rc": 0,
+  "gate_rc": 0
+ },
+ {
+  "name": "depth_lost",
+  "depth": true,
+  "verdict": "PASS",
+  "stop_latency_s": 0.335,
+  "gate_state_in_fault": "FAILSAFE_SENSOR_TIMEOUT",
+  "monitor_msgs_after_1s": 40,
+  "monitor_max_vx_after_1s": 0.15,
+  "gate_msgs_after_1s": 100,
+  "gate_max_vx_after_1s": 0.0,
+  "fault_reasons": [
+   "depth_points:STAMP_OLD"
+  ],
+  "after_recovery": "zero",
+  "gate_state_after": "FAILSAFE_SENSOR_TIMEOUT",
+  "monitor_rc": -6,
+  "gate_rc": 0
+ },
+ {
+  "name": "nav_cmd_lost",
+  "depth": false,
+  "verdict": "INVALID",
+  "why": "monitor transition 1 failed",
+  "monitor_rc": 0,
+  "gate_rc": 0
+ },
+ {
+  "name": "monitor_killed",
+  "depth": false,
+  "verdict": "INVALID",
+  "why": "monitor transition 1 failed",
+  "monitor_rc": 0,
+  "gate_rc": 0
+ },
+ {
+  "name": "gate_killed",
+  "depth": false,
+  "verdict": "RECORDED",
+  "stop_latency_s": null,
+  "gate_state_in_fault": "NORMAL",
+  "monitor_msgs_after_1s": 40,
+  "monitor_max_vx_after_1s": 0.15,
+  "gate_msgs_after_1s": 0,
+  "gate_max_vx_after_1s": null,
+  "fault_reasons": [],
+  "why": "gate output publisher gone; downstream stop NOT verified",
+  "monitor_rc": -11,
+  "gate_rc": -9
+ }
+]

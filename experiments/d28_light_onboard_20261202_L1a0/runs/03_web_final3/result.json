@@ -1,0 +1,161 @@
+{
+ "checks": [
+  [
+   "token_roles_without_admin",
+   true,
+   "['viewer', 'operator', 'agent']"
+  ],
+  [
+   "nav_lifecycle_active",
+   true,
+   "{'controller_server': 'active', 'planner_server': 'active', 'behavior_server': 'active', 'bt_navigator': 'active', 'velocity_smoother': 'active', 'collision_monitor': 'active'}"
+  ],
+  [
+   "agent_ready",
+   true,
+   "{'profile': 'onboard', 'motor': {'output': 'LOCKED', 'problem': None, 'allow_motion': False, 'base_guarded': None, 'cmd_vel_subscribers': 0, 'authority': False}, 'safety': {'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_ou"
+  ],
+  [
+   "operator_registers_floor",
+   true,
+   "[(201, None), (201, None), (201, None)]"
+  ],
+  [
+   "start_mapping_real_explore",
+   true,
+   "((202, (None, None), 'MAPPING', 'onboard SLAM map and explorer observed'), [374])"
+  ],
+  [
+   "robot_model_moves_via_nav2_and_safety",
+   true,
+   "(0.331, 157)"
+  ],
+  [
+   "web_map_updates",
+   true,
+   "(1, 2)"
+  ],
+  [
+   "still_mapping",
+   true,
+   "('MAPPING', 'MAPPING', 'onboard SLAM map and explorer observed', {'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': True, 'origin_fresh': True, 'motor_output': 'LOCKED', 'age_s': 0.03})"
+  ],
+  [
+   "pause_stops_output",
+   true,
+   "({'last_nonzero_s': 0.02, 'observed_s': 10, 'still_publishing': True, 'quiet_tail': True}, 'PAUSED', 'owned goal and controller terminal or never accepted')"
+  ],
+  [
+   "save_registered_real_slam",
+   true,
+   "('PAUSED', 'COMPLETED', {'map_version_id': 'web_4d729b8b8325_85540d#71d923656bc1', 'area_id': None, 'command_id': '85540d5d8ccb4cb096d16d65fb05ed3c'}, 'raster and posegraph saved independently; registered web_4d729b8b8325_85540d#71d923656bc1 (UNVERIFIED)')"
+  ],
+  [
+   "resume_moves_again",
+   true,
+   "((202, (None, None), 'MAPPING', 'onboard SLAM map and explorer observed'), 0.068, 49)"
+  ],
+  [
+   "estop_stops_output",
+   true,
+   "(202, {'last_nonzero_s': 0.09, 'observed_s': 10, 'still_publishing': True, 'quiet_tail': True}, [], {'state': 'LATCHED', 'latched': True, 'reason': 'estop', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.04})"
+  ],
+  [
+   "estop_session_unknown",
+   true,
+   "('UNKNOWN', 'Worker, lease, or command evidence expired. Reconciliation required.')"
+  ],
+  [
+   "reconcile_real_nav2",
+   true,
+   "(202, (None, None), 'STOPPED', 'explorer stopped, no active goal')"
+  ],
+  [
+   "local_reset",
+   true,
+   "std_srvs.srv.Trigger_Response(success=True, message='RESET_TO_INIT')"
+  ],
+  [
+   "second_session_starts",
+   true,
+   "(202, (None, None), 'MAPPING', 'onboard SLAM map and explorer observed')"
+  ],
+  [
+   "stop_ends_explorer",
+   true,
+   "((202, (None, None), 'STOPPED', 'owned goal and controller terminal or never accepted'), {'last_nonzero_s': 0.02, 'observed_s': 6, 'still_publishing': True, 'quiet_tail': True}, [])"
+  ],
+  [
+   "freeze_session_starts",
+   true,
+   "(202, (None, None), 'MAPPING', 'onboard SLAM map and explorer observed')"
+  ],
+  [
+   "authority_report_true",
+   true,
+   "{'profile': 'onboard', 'motor': {'output': 'LOCKED', 'problem': None, 'allow_motion': False, 'base_guarded': None, 'cmd_vel_subscribers': 0, 'authority': True}, 'safety': {'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': True, 'origin_fresh': True, 'motor_outpu"
+  ],
+  [
+   "agent_freeze_zero_output",
+   true,
+   "{'last_nonzero_s': 0.74, 'observed_s': 6, 'still_publishing': True, 'quiet_tail': True}"
+  ],
+  [
+   "agent_freeze_latched_unknown",
+   true,
+   "({'state': 'LATCHED', 'latched': True, 'reason': 'authority:LOST', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.03}, 'UNKNOWN')"
+  ],
+  [
+   "freeze_reconcile",
+   true,
+   "(202, (None, None), 'STOPPED', 'explorer stopped, no active goal')"
+  ],
+  [
+   "freeze_reset",
+   true,
+   "std_srvs.srv.Trigger_Response(success=True, message='RESET_TO_INIT')"
+  ],
+  [
+   "third_session_starts",
+   true,
+   "(202, (None, None), 'MAPPING', 'onboard SLAM map and explorer observed')"
+  ],
+  [
+   "revoke_stops_mapping_and_access",
+   true,
+   "({'explorer_gone_s': 4.24}, {'last_nonzero_s': 0.0, 'observed_s': 10, 'still_publishing': True, 'quiet_tail': True}, 401)"
+  ],
+  [
+   "no_collision_in_model",
+   true,
+   "{'pause_last_nonzero_s': 0.02, 'estop_last_nonzero_s': 0.09, 'second_session_moving_samples': 49, 'agent_freeze_last_nonzero_s': 0.74, 'moving_before_revoke': False, 'revoke': {'explorer_gone_s': 4.24, 'last_nonzero_s': 0.0}, 'collisions': 0, 'low_collisions': 0, 'total_travel_m': 0.676}"
+  ],
+  [
+   "no_motor_topic_publisher",
+   true,
+   "0"
+  ],
+  [
+   "end_no_explorer_left",
+   true,
+   "[]"
+  ]
+ ],
+ "fail": 0,
+ "info": {
+  "pause_last_nonzero_s": 0.02,
+  "estop_last_nonzero_s": 0.09,
+  "second_session_moving_samples": 49,
+  "agent_freeze_last_nonzero_s": 0.74,
+  "moving_before_revoke": false,
+  "revoke": {
+   "explorer_gone_s": 4.24,
+   "last_nonzero_s": 0.0
+  },
+  "collisions": 0,
+  "low_collisions": 0,
+  "total_travel_m": 0.676
+ },
+ "stack": "real light_mapping launch + real explore_lite + bundle server/agent + 2D mock world",
+ "real_robot": false
+}

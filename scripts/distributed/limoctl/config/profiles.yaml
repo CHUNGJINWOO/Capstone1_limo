@@ -1,0 +1,82 @@
+# 실행 프로파일 7종 — schema limo.profile/1. (EXECUTION_PROFILE_CONTRACT.md §3의 이름·구조를 그대로 사용)
+# 프로파일은 "모터 경로 능력(motor_path) · 실행 위치(compute.mode) · 시간원(clock)"만 고정한다. 나머지는 영역 설정의 조합이다.
+#   motor_path: none(실제 모터 경로 없음) | locked(드라이버는 돌 수 있으나 출력은 /cmd_vel_locked) | drive(구동 가능 — 승인은 별개)
+#   status: available(이 노트북에서 실행 가능) | plan_only(정적 계획·preflight만; 실행은 해당 장비에서) | blocked(실행 거부 + blocked_by)
+#   fixed: 이 프로파일에서 어떤 override로도 바꿀 수 없는 키(값 고정). profile_defaults: 기본값(override 가능, 단 안전 floor 규칙 적용)
+schema: limo.profile/1
+profiles:
+  mock:
+    description: 실제 Edge Command Gate 노드 + 합성 센서. 드라이버·장치 없음. 승인·세션 규칙 시험용
+    status: available
+    motor_path: none
+    clock: wall
+    runner: mock_edge
+    domain_pool: claude01_netns
+    fixed: {compute.mode: single_host, transport.netns_isolation: true, transport.fastdds_shm: false, transport.boundary: none}
+    profile_defaults: {safety.approval_issuer: 9101, algorithm.slam: none, algorithm.map_publisher: none, sensor.imu.enabled: true}
+  replay:
+    description: 기존 Central SLAM 재생 도구(run_replay.sh)로 rosbag을 재생 — 원본 bag은 읽기 전용, /clock은 bag 재생기 하나
+    status: available
+    motor_path: none
+    clock: sim
+    runner: replay_central
+    domain_pool: claude01_netns
+    fixed: {compute.mode: single_host, transport.netns_isolation: true, transport.fastdds_shm: false, transport.boundary: none}
+    profile_defaults: {sensor.imu.enabled: false, algorithm.odometry: f4, algorithm.slam: slam_toolbox, algorithm.map_publisher: slam_toolbox}
+  simulation:
+    description: 기존 Gazebo(ign) 시뮬레이션. single_host는 limo_integrated_auto_mapping_sim_diff.launch.py, distributed는 claude-02 run_dist_sim.sh에 위임
+    status: available
+    motor_path: none
+    clock: sim
+    runner: simulation
+    domain_pool: claude01_netns
+    fixed: {transport.netns_isolation: true, transport.fastdds_shm: false}
+    profile_defaults: {sensor.imu.enabled: false, algorithm.odometry: f4, algorithm.slam: slam_toolbox, algorithm.map_publisher: slam_toolbox,
+                       safety.approval_issuer: 9192}   # registry issuers.simulation_claude02 — 분산 sim 위임 시 Edge·Adapter 공통
+  real_onboard_locked:
+    description: 기존 실차 launch(allow_motor_drive:=false) — 이 노트북에서는 정적 계획·preflight만. 실행은 LIMO의 기존 supervisor로
+    status: plan_only
+    motor_path: locked
+    clock: wall
+    runner: real_onboard
+    domain_pool: real_onboard
+    fixed: {compute.mode: onboard, transport.netns_isolation: false, transport.boundary: none}
+    profile_defaults: {safety.watchdog_in_loop: true, safety.watchdog_status_topic: /fleet/motion_watchdog/status}
+  real_onboard_drive:
+    description: 기존 실차 launch(allow_motor_drive:=true). 프로파일 선택은 주행 승인이 아니다
+    status: blocked
+    blocked_by:
+      - "D-02: 전원 돌발 차단·실차 재부팅 사고(11-25 libastra segfault 후 재부팅) 원인 미규명"
+      - "물리 E-Stop·STM32 명령 타임아웃·제동거리 미검증(REAL_MOTION_READY: BLOCKED)"
+      - "현장 사용자 입회·단계 승인 필요(이 도구로 대신할 수 없음)"
+    motor_path: drive
+    clock: wall
+    runner: real_onboard
+    domain_pool: real_onboard
+    fixed: {compute.mode: onboard, transport.netns_isolation: false, transport.boundary: none}
+    profile_defaults: {safety.watchdog_in_loop: true, safety.watchdog_status_topic: /fleet/motion_watchdog/status}
+  real_distributed_locked:
+    description: Edge=LIMO(드라이버·Edge Gate·Watchdog·Safety Gate), Central=노트북. 정적 계획·preflight만
+    status: plan_only
+    motor_path: locked
+    clock: wall
+    runner: real_distributed
+    domain_pool: real_distributed
+    fixed: {compute.mode: distributed, transport.netns_isolation: false, transport.boundary: zenoh}
+    profile_defaults: {safety.watchdog_in_loop: true, safety.watchdog_status_topic: /fleet/motion_watchdog/status, algorithm.nav2.enabled: true}
+  real_distributed_drive:
+    description: 분산 구동. BLOCKED 유지
+    status: blocked
+    blocked_by:
+      - "승인 철회 펜싱 결함: revoke 전에 준비된 더 높은 승인 번호 요청이 revoke 뒤 수락됨(codex-02 독립 재검증, 미수정)"
+      - "R-7 Fleet Mission Admission·Lease와 승인 결속 미구현"
+      - "R-8 승인·reset·상태 발행 호출자 인증·접근 제어 없음"
+      - "R-9 ROS↔Zenoh 어댑터·최종 전송 미결정"
+      - "D-02 실차 재부팅 사고·물리 E-Stop·STM32 타임아웃 미검증"
+      - "Central 도메인 미할당(사용자 결정 필요)"
+    motor_path: drive
+    clock: wall
+    runner: real_distributed
+    domain_pool: real_distributed
+    fixed: {compute.mode: distributed, transport.netns_isolation: false, transport.boundary: zenoh}
+    profile_defaults: {safety.watchdog_in_loop: true, safety.watchdog_status_topic: /fleet/motion_watchdog/status, algorithm.nav2.enabled: true}

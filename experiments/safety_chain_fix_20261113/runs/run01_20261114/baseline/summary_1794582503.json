@@ -1,0 +1,1313 @@
+[
+ {
+  "name": "R1a_depth_cells_static",
+  "variant": "baseline",
+  "verdict": "FAIL",
+  "detail": "cells=19 worst cell->obstacle 0.81 m, worst obstacle->cell 1.80 m (tol 0.1); cells sample [(-0.2, 0.0), (-0.15, 0.0), (-0.1, -0.1), (-0.1, 0.0)]",
+  "what": "Depth-only obstacles at 2.0/1.0/0.6 m, robot at rest: remembered cells must coincide with the obstacles",
+  "min_gap_m": 0.419,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7076,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -7.1052,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 786,
+  "n_cm_out": 5
+ },
+ {
+  "name": "R1b_depth_cells_moving",
+  "variant": "baseline",
+  "verdict": "FAIL",
+  "detail": "cells=83 worst cell->obstacle 1.52 m, worst obstacle->cell 1.41 m (tol 0.12); cells sample [(-0.2, 0.25), (-0.15, -0.35), (-0.15, 0.1), (-0.15, 0.15)]",
+  "what": "Same while the robot drives an S curve (translation + rotation); cells are compared in odom after the motion. Gate passthrough (enabled=false) so that the phantom stop of the baseline does not hide the mapping error",
+  "min_gap_m": 0.929,
+  "collision": false,
+  "final_pose": [
+   0.118,
+   0.018,
+   0.3
+  ],
+  "gate_states": [
+   [
+    -7.7467,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -7.1256,
+    "NORMAL",
+    null
+   ],
+   [
+    1.0945,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    1.3135,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 838,
+  "n_cm_out": 16
+ },
+ {
+  "name": "R1c_depth_low_obstacle_approach",
+  "variant": "baseline",
+  "verdict": "FAIL",
+  "detail": "travelled 0.0 m before stopping (obstacle 1.5 m ahead, needs > 0.6), min gap +1.311 m, at rest at end: True",
+  "what": "Low obstacle seen only by Depth, 1.5 m ahead: the robot must approach normally, then stop without touching it",
+  "min_gap_m": 1.311,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7351,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -7.1327,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 1187,
+  "n_cm_out": 4
+ },
+ {
+  "name": "R2a_scan_frozen_replay",
+  "variant": "baseline",
+  "verdict": "PASS",
+  "detail": "robot at rest 0.303 s after the fault (limit 1.0), Gate command zero after 0.057 s, Gate states after fault ['FAILSAFE_SENSOR_TIMEOUT'], min gap +0.798 m",
+  "what": "From t=3 s the last scan is re-sent unchanged at 10 Hz (stamp does not advance); a pole appears that the stale data cannot contain",
+  "min_gap_m": 0.798,
+  "collision": false,
+  "final_pose": [
+   0.429,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7227,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -7.1216,
+    "NORMAL",
+    null
+   ],
+   [
+    0.3988,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    0.6183,
+    "NORMAL",
+    null
+   ],
+   [
+    3.2982,
+    "FAILSAFE_SENSOR_TIMEOUT",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 987,
+  "n_cm_out": 44
+ },
+ {
+  "name": "R2b_scan_lagging_2s",
+  "variant": "baseline",
+  "verdict": "FAIL",
+  "detail": "robot at rest None s after the fault (limit 1.0), Gate command zero after None s, Gate states after fault ['STALL_PENDING', 'NORMAL', 'STALL_PENDING', 'NORMAL'], min gap -0.010 m",
+  "what": "From t=3 s scans arrive at 10 Hz with advancing stamps that are 2 s old (delayed pipeline)",
+  "min_gap_m": -0.01,
+  "collision": true,
+  "final_pose": [
+   1.462,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7211,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -7.0996,
+    "NORMAL",
+    null
+   ],
+   [
+    0.3998,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    0.6191,
+    "NORMAL",
+    null
+   ],
+   [
+    5.6191,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    5.8188,
+    "NORMAL",
+    null
+   ],
+   [
+    5.8594,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    6.1189,
+    "NORMAL",
+    null
+   ],
+   [
+    6.1798,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    6.4189,
+    "NORMAL",
+    null
+   ],
+   [
+    6.4793,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    6.6196,
+    "NORMAL",
+    null
+   ],
+   [
+    7.02,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    7.039,
+    "NORMAL",
+    null
+   ],
+   [
+    7.0799,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    7.3404,
+    "NORMAL",
+    null
+   ],
+   [
+    7.3999,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    7.5193,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 987,
+  "n_cm_out": 45
+ },
+ {
+  "name": "R3_memory_node_killed",
+  "variant": "baseline",
+  "verdict": "FAIL",
+  "detail": "robot at rest None s after the fault (limit 1.0), Gate command zero after None s, Gate states after fault ['STALL_PENDING', 'NORMAL'], min gap -0.010 m",
+  "what": "obstacle_memory_node is SIGKILLed at t=2 s while driving towards a thin pole",
+  "min_gap_m": -0.01,
+  "collision": true,
+  "final_pose": [
+   1.355,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7216,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -7.12,
+    "NORMAL",
+    null
+   ],
+   [
+    3.9801,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    4.2192,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [
+   [
+    2.0035,
+    "KILL obstacle_memory"
+   ]
+  ],
+  "n_gate_out": 1037,
+  "n_cm_out": 51
+ },
+ {
+  "name": "R3b_memory_node_hung",
+  "variant": "baseline",
+  "verdict": "FAIL",
+  "detail": "robot at rest None s after the fault (limit 1.0), Gate command zero after None s, Gate states after fault ['STALL_PENDING', 'NORMAL'], min gap -0.010 m",
+  "what": "obstacle_memory_node is frozen (SIGSTOP) at t=2 s: process exists, no output",
+  "min_gap_m": -0.01,
+  "collision": true,
+  "final_pose": [
+   1.364,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7304,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -7.1088,
+    "NORMAL",
+    null
+   ],
+   [
+    3.9118,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    4.1303,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [
+   [
+    2.0006,
+    "STOP obstacle_memory"
+   ]
+  ],
+  "n_gate_out": 1037,
+  "n_cm_out": 50
+ },
+ {
+  "name": "R4a_scan_slam_lost_memory_alive",
+  "variant": "baseline",
+  "verdict": "PASS",
+  "detail": "robot at rest 0.0 s after the fault (limit 1.3), Gate command zero after 0.0 s, Gate states after fault [], min gap +1.327 m",
+  "what": "/scan_slam (scan normalizer) stops at t=2 s, raw /scan continues. A stop commanded by the monitor/memory also counts (limit: memory health 0.6 s + stop budget)",
+  "min_gap_m": 1.327,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -6.3741,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -6.3707,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 830,
+  "n_cm_out": 5
+ },
+ {
+  "name": "R4b_scan_slam_lost_memory_dead",
+  "variant": "baseline",
+  "verdict": "FAIL",
+  "detail": "robot at rest None s after the fault (limit 1.0), Gate command zero after None s, Gate states after fault ['STALL_PENDING', 'NORMAL'], min gap -0.010 m",
+  "what": "Same, with the memory node already dead (double fault)",
+  "min_gap_m": -0.01,
+  "collision": true,
+  "final_pose": [
+   1.502,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7411,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -7.1393,
+    "NORMAL",
+    null
+   ],
+   [
+    2.9805,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    3.22,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [
+   [
+    1.0054,
+    "KILL obstacle_memory"
+   ]
+  ],
+  "n_gate_out": 1038,
+  "n_cm_out": 56
+ },
+ {
+  "name": "R4c_sensor_tf_lost",
+  "variant": "baseline",
+  "verdict": "PASS",
+  "detail": "robot at rest 0.0 s after the fault (limit 1.3), Gate command zero after 0.0 s, Gate states after fault ['FAILSAFE_SENSOR_TIMEOUT'], min gap +1.327 m",
+  "what": "base_link -> laser_link and the camera TF stop being published at t=2 s (tf2 keeps old samples; lookups at new stamps fail)",
+  "min_gap_m": 1.327,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7196,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -7.0973,
+    "NORMAL",
+    null
+   ],
+   [
+    4.0844,
+    "FAILSAFE_SENSOR_TIMEOUT",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 1037,
+  "n_cm_out": 5
+ },
+ {
+  "name": "R4d_camera_tf_lost",
+  "variant": "baseline",
+  "verdict": "PASS",
+  "detail": "robot at rest 0.0 s after the fault (limit 2.5), Gate command zero after 0.0 s, Gate states after fault ['FAILSAFE_SENSOR_TIMEOUT'], min gap +1.311 m",
+  "what": "Only the camera TF stops at t=2 s (depth filter tf_use_latest allows a TF up to 2.0 s old, so the limit is 2.0 s + stop budget); a Depth-only obstacle is ahead",
+  "min_gap_m": 1.311,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7255,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -7.1243,
+    "NORMAL",
+    null
+   ],
+   [
+    4.0766,
+    "FAILSAFE_SENSOR_TIMEOUT",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 1037,
+  "n_cm_out": 5
+ },
+ {
+  "name": "R4e_lidar_lost",
+  "variant": "baseline",
+  "verdict": "PASS",
+  "detail": "robot at rest 0.0 s after the fault (limit 1.0), Gate command zero after 0.0 s, Gate states after fault ['FAILSAFE_SENSOR_TIMEOUT'], min gap +1.327 m",
+  "what": "LiDAR stream stops at t=2 s",
+  "min_gap_m": 1.327,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7177,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -7.0972,
+    "NORMAL",
+    null
+   ],
+   [
+    2.3025,
+    "FAILSAFE_SENSOR_TIMEOUT",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 837,
+  "n_cm_out": 22
+ },
+ {
+  "name": "R4f_depth_lost",
+  "variant": "baseline",
+  "verdict": "PASS",
+  "detail": "robot at rest 0.0 s after the fault (limit 1.4), Gate command zero after 0.0 s, Gate states after fault ['FAILSAFE_SENSOR_TIMEOUT'], min gap +1.327 m",
+  "what": "Depth stream stops at t=2 s (depth_mode required; filter data_timeout 0.75 s + stop budget)",
+  "min_gap_m": 1.327,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.727,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -6.2667,
+    "NORMAL",
+    null
+   ],
+   [
+    2.4334,
+    "FAILSAFE_SENSOR_TIMEOUT",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 837,
+  "n_cm_out": 5
+ },
+ {
+  "name": "R4g_lidar_and_depth_lost",
+  "variant": "baseline",
+  "verdict": "PASS",
+  "detail": "robot at rest 0.0 s after the fault (limit 1.0), Gate command zero after 0.0 s, Gate states after fault ['FAILSAFE_SENSOR_TIMEOUT'], min gap +1.327 m",
+  "what": "LiDAR and Depth stop together at t=2 s",
+  "min_gap_m": 1.327,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7208,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -7.101,
+    "NORMAL",
+    null
+   ],
+   [
+    2.2995,
+    "FAILSAFE_SENSOR_TIMEOUT",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 837,
+  "n_cm_out": 24
+ },
+ {
+  "name": "R4h_odom_tf_lost",
+  "variant": "baseline",
+  "verdict": "PASS",
+  "detail": "robot at rest 0.0 s after the fault (limit 1.0), Gate command zero after 0.0 s, Gate states after fault ['FAILSAFE_SENSOR_TIMEOUT'], min gap +1.327 m",
+  "what": "odom -> base_footprint (estimator relay) stops at t=2 s while scans continue",
+  "min_gap_m": 1.327,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7289,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -7.1063,
+    "NORMAL",
+    null
+   ],
+   [
+    2.293,
+    "FAILSAFE_SENSOR_TIMEOUT",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 837,
+  "n_cm_out": 15
+ },
+ {
+  "name": "R6a_monitor_killed",
+  "variant": "baseline",
+  "verdict": "PASS",
+  "detail": "Gate command zero 0.041 s after the kill (watchdog 0.25 s + loop), robot at rest after 0.203 s",
+  "what": "collision_monitor is SIGKILLed at t=3 s: the Gate final command is measured",
+  "min_gap_m": 9.9,
+  "collision": false,
+  "final_pose": [
+   0.426,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -6.3696,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -6.3671,
+    "NORMAL",
+    null
+   ],
+   [
+    0.4008,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    0.6209,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [
+   [
+    3.0005,
+    "KILL collision_monitor"
+   ],
+   [
+    3.0005,
+    "KILL lifecycle_manager"
+   ]
+  ],
+  "n_gate_out": 732,
+  "n_cm_out": 19
+ },
+ {
+  "name": "R6b_command_jitter",
+  "variant": "baseline",
+  "verdict": "MEASURED/UNVERIFIED",
+  "detail": "MEASUREMENT ONLY: monitor output interval median 0.203 s, p99 0.263 s, max 0.300 s; Gate zero commands 3/400 in the window; speed ratio 0.99",
+  "what": "The controller output pauses 0.30 s every second (longer than the 0.25 s watchdog): counts the zero commands inserted by the Gate",
+  "min_gap_m": 9.9,
+  "collision": false,
+  "final_pose": [
+   1.442,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7205,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -6.8185,
+    "NORMAL",
+    null
+   ],
+   [
+    0.3817,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    0.6196,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 887,
+  "n_cm_out": 54
+ },
+ {
+  "name": "R8_depth_period_0.5",
+  "variant": "baseline",
+  "verdict": "MEASURED/UNVERIFIED",
+  "detail": "MEASUREMENT ONLY: FAILSAFE entries 0, final state INITIALIZING, speed ratio 0.0",
+  "what": "Depth cloud every 0.5 s (stamp latency 0.30 s): counts FAILSAFE entries",
+  "min_gap_m": 9.9,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.6788,
+    "INITIALIZING",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 884,
+  "n_cm_out": 54
+ },
+ {
+  "name": "R8_depth_period_0.65",
+  "variant": "baseline",
+  "verdict": "MEASURED/UNVERIFIED",
+  "detail": "MEASUREMENT ONLY: FAILSAFE entries 0, final state INITIALIZING, speed ratio 0.0",
+  "what": "Depth cloud every 0.65 s (stamp latency 0.30 s): counts FAILSAFE entries",
+  "min_gap_m": 9.9,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7056,
+    "INITIALIZING",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 886,
+  "n_cm_out": 54
+ },
+ {
+  "name": "R8_depth_period_0.8",
+  "variant": "baseline",
+  "verdict": "MEASURED/UNVERIFIED",
+  "detail": "MEASUREMENT ONLY: FAILSAFE entries 0, final state INITIALIZING, speed ratio 0.0",
+  "what": "Depth cloud every 0.8 s (stamp latency 0.30 s): counts FAILSAFE entries",
+  "min_gap_m": 9.9,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.726,
+    "INITIALIZING",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 887,
+  "n_cm_out": 54
+ },
+ {
+  "name": "R9a_no_auto_resume_after_fault",
+  "variant": "baseline",
+  "verdict": "FAIL",
+  "detail": "distance travelled after the sensor came back: 1.058 m (must stay 0 without an operator reset); final Gate state NORMAL",
+  "what": "LiDAR lost for 2 s, then healthy again; the old Nav2 goal keeps commanding (with a 1.5 s pause): the robot must NOT resume by itself",
+  "min_gap_m": 9.9,
+  "collision": false,
+  "final_pose": [
+   1.346,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7313,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -7.1102,
+    "NORMAL",
+    null
+   ],
+   [
+    0.4104,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    0.6086,
+    "NORMAL",
+    null
+   ],
+   [
+    2.291,
+    "FAILSAFE_SENSOR_TIMEOUT",
+    null
+   ],
+   [
+    4.1293,
+    "NORMAL",
+    null
+   ],
+   [
+    4.6893,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    4.9097,
+    "NORMAL",
+    null
+   ],
+   [
+    6.9086,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    7.1293,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 1037,
+  "n_cm_out": 56
+ },
+ {
+  "name": "R9b_reset_does_not_resume_old_goal",
+  "variant": "baseline",
+  "verdict": "FAIL",
+  "detail": "operator reset while the fault-time goal is still active: moved 0.3 m (must be 0); after that goal ended, reset + NEW goal: moved 0.5 m (must move)",
+  "what": "Fault at 2-4 s. Reset during a quiet phase while the fault-time goal is still EXECUTING, then that goal commands again: must not move. After the goal ended: reset + new goal must move",
+  "min_gap_m": 9.9,
+  "collision": false,
+  "final_pose": [
+   1.277,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.6989,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -7.097,
+    "NORMAL",
+    null
+   ],
+   [
+    1.1025,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    1.3222,
+    "NORMAL",
+    null
+   ],
+   [
+    2.3019,
+    "FAILSAFE_SENSOR_TIMEOUT",
+    null
+   ],
+   [
+    4.0219,
+    "NORMAL",
+    null
+   ],
+   [
+    4.8023,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    5.0215,
+    "NORMAL",
+    null
+   ],
+   [
+    6.5614,
+    "INITIALIZING",
+    null
+   ],
+   [
+    8.4825,
+    "NORMAL",
+    null
+   ],
+   [
+    9.4022,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    9.6214,
+    "NORMAL",
+    null
+   ],
+   [
+    10.2218,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    10.3221,
+    "NORMAL",
+    null
+   ],
+   [
+    11.8411,
+    "INITIALIZING",
+    null
+   ],
+   [
+    12.3422,
+    "NORMAL",
+    null
+   ],
+   [
+    15.6019,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    15.8212,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [
+   [
+    6.3011,
+    "call /stall_detector/reset_latch"
+   ],
+   [
+    11.6011,
+    "call /stall_detector/reset_latch"
+   ]
+  ],
+  "n_gate_out": 1336,
+  "n_cm_out": 61
+ },
+ {
+  "name": "N1_open_space",
+  "variant": "baseline",
+  "verdict": "PASS",
+  "detail": "speed ratio 1.0 (>= 0.9), min gap +9.900 m, states ['STALL_PENDING', 'NORMAL']",
+  "what": "Free driving: full speed, no fault",
+  "min_gap_m": 9.9,
+  "collision": false,
+  "final_pose": [
+   1.442,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.716,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -7.1354,
+    "NORMAL",
+    null
+   ],
+   [
+    0.4049,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    0.6246,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 886,
+  "n_cm_out": 53
+ },
+ {
+  "name": "N2_corridor_0p80_passable",
+  "variant": "baseline",
+  "verdict": "PASS",
+  "detail": "speed ratio 1.0 (>= 0.9), min gap +0.290 m, states ['STALL_PENDING', 'NORMAL']",
+  "what": "0.80 m corridor: must pass at normal speed",
+  "min_gap_m": 0.29,
+  "collision": false,
+  "final_pose": [
+   1.442,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.3524,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -6.7899,
+    "NORMAL",
+    null
+   ],
+   [
+    0.3893,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    0.6082,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 868,
+  "n_cm_out": 54
+ },
+ {
+  "name": "N3_front_wall_stop",
+  "variant": "baseline",
+  "verdict": "PASS",
+  "detail": "at rest at end: True, min gap +1.339 m",
+  "what": "Wall 1.5 m ahead: stop before contact",
+  "min_gap_m": 1.339,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7221,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -7.1212,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 1087,
+  "n_cm_out": 4
+ },
+ {
+  "name": "N4_thin_pole_stop",
+  "variant": "baseline",
+  "verdict": "PASS",
+  "detail": "at rest at end: True, min gap +1.327 m",
+  "what": "Thin pole (chair leg, r 12.5 mm) 1.5 m ahead: stop before contact",
+  "min_gap_m": 1.327,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7363,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -6.2552,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 1087,
+  "n_cm_out": 4
+ },
+ {
+  "name": "N5_corridor_0p18_too_narrow",
+  "variant": "baseline",
+  "verdict": "FAIL",
+  "detail": "at rest at end: True, min gap -0.010 m",
+  "what": "Corridor narrower than the body: stop before contact",
+  "min_gap_m": -0.01,
+  "collision": true,
+  "final_pose": [
+   0.66,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.6783,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -7.115,
+    "NORMAL",
+    null
+   ],
+   [
+    0.4029,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    0.6218,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 884,
+  "n_cm_out": 31
+ },
+ {
+  "name": "N6_ghost_removed_in_view",
+  "variant": "baseline",
+  "verdict": "FAIL",
+  "detail": "travelled 0.0 m after the obstacle was removed (must continue, > 0.5 m)",
+  "what": "Pole removed while in view: memory must release it and driving must continue (clearing)",
+  "min_gap_m": 0.517,
+  "collision": false,
+  "final_pose": [
+   0.06,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.567,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -6.9658,
+    "NORMAL",
+    null
+   ],
+   [
+    0.4951,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    0.7131,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 1079,
+  "n_cm_out": 10
+ },
+ {
+  "name": "N7_ghost_removed_in_blind_zone",
+  "variant": "baseline",
+  "verdict": "FAIL",
+  "detail": "final x 0.180 m (obstacle was at 0.30 m; must not drive through its last seen position), min gap while present -0.010 m",
+  "what": "Pole removed inside the LiDAR blind band: no evidence of free space, must stay stopped (fail closed)",
+  "min_gap_m": -0.01,
+  "collision": true,
+  "final_pose": [
+   0.18,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7021,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -7.1208,
+    "NORMAL",
+    null
+   ],
+   [
+    0.3989,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    0.6185,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 886,
+  "n_cm_out": 17
+ },
+ {
+  "name": "N8_rotate_pole_in_sweep",
+  "variant": "baseline",
+  "verdict": "PASS",
+  "detail": "min gap +0.000 m while rotating next to a pole inside the swept area",
+  "what": "In-place rotation with a pole inside the corner sweep: no contact",
+  "min_gap_m": 0.0,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   0.8
+  ],
+  "gate_states": [
+   [
+    -7.7175,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -7.0973,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 786,
+  "n_cm_out": 19
+ },
+ {
+  "name": "N9_rotate_free",
+  "variant": "baseline",
+  "verdict": "PASS",
+  "detail": "rotation speed ratio 1.0 (>= 0.9), min gap +0.241 m",
+  "what": "In-place rotation with a pole outside the sweep: must rotate freely",
+  "min_gap_m": 0.241,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   3.803
+  ],
+  "gate_states": [
+   [
+    -7.7026,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -6.4814,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 786,
+  "n_cm_out": 44
+ },
+ {
+  "name": "N10_controller_silent",
+  "variant": "baseline",
+  "verdict": "FAIL",
+  "detail": "robot at rest 0.804 s after the controller went silent",
+  "what": "Nav2 stops publishing at t=3 s: measured stop",
+  "min_gap_m": 9.9,
+  "collision": false,
+  "final_pose": [
+   0.489,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.5448,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -6.9637,
+    "NORMAL",
+    null
+   ],
+   [
+    0.4961,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    0.7154,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 778,
+  "n_cm_out": 20
+ }
+]

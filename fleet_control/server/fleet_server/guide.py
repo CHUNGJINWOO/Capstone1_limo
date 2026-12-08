@@ -306,11 +306,11 @@ class GuideMixin:
             out.append(self.destination_view(d, internal))
         return out
 
-    def visitor_catalog(self):
-        """Facility / building / floor / area tree restricted to places that have enabled destinations."""
+    def visitor_catalog(self, display_floors=()):
+        """List enabled destinations and explicitly visitor-visible display floors."""
         self._ensure_guide_schema()
         reg = self.map_registry; dests = self.db.q('SELECT floor_id, area_id FROM guide_destinations WHERE enabled=1')
-        floors = sorted({d['floor_id'] for d in dests})
+        floors = sorted({d['floor_id'] for d in dests}.union(display_floors))
         tree = []
         for fid in floors:
             f = reg.one('SELECT f.floor_id, f.level_name, b.building_id, b.name AS building, c.facility_id, c.name AS facility FROM floors f '

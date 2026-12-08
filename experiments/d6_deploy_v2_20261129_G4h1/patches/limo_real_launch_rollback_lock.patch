@@ -1,0 +1,21 @@
+--- a/capstone_ws/src/limo_capstone/launch/limo_integrated_auto_mapping_real.launch.py
++++ b/capstone_ws/src/limo_capstone/launch/limo_integrated_auto_mapping_real.launch.py
+@@ -384,6 +384,18 @@
+         profile = speed_profile.perform(context)
+         if profile not in ('normal', 'slow'):
+             raise RuntimeError('speed_profile must be normal or slow')
++        # D6 v2 독립 패치 제안: rollback_lock.json 이 잠겨 있으면 allow_motor_drive:=true 를 거부한다.
++        lock_path = os.environ.get('D6_ROLLBACK_LOCK_FILE', '/home/ROBOT_USER/d6_state/rollback_lock.json')
++        if allow_motor_drive.perform(context) == 'true' and os.path.isfile(lock_path):
++            import json as _json
++            try:
++                _lock_data = _json.load(open(lock_path, encoding='utf-8'))
++            except Exception as _exc:
++                raise RuntimeError(f'Corrupt D6 rollback lock prevents motor drive: {_exc}')
++            if _lock_data.get('post_rollback_locked', False):
++                raise RuntimeError(
++                    f'POST_ROLLBACK_LOCKED ({lock_path}): separate operator unlock required before allow_motor_drive:=true'
++                )
+         if profile == 'slow' and use_depth_camera.perform(context) == 'true':
+             path = locked_depth_slow.perform(context)
+             if (allow_motor_drive.perform(context) != 'false'

@@ -1,0 +1,89 @@
+{
+ "scenario": "a3fault",
+ "frontier_all": {
+  "requests": 5,
+  "succeeded": 0,
+  "success_rate": 0.0,
+  "final_codes": {
+   "REJECTED:FRONTIER_NO_SAFE_APPROACH": 4,
+   "CANCELED:EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT": 1
+  }
+ },
+ "serialization": {
+  "active_spans": 1,
+  "overlaps": 0,
+  "pending_or_preempted": 0,
+  "reactivated": 0,
+  "nav2_max_concurrent_goals": 1
+ },
+ "motion_vs_gate": {
+  "nonzero_samples": 190,
+  "outside_gate_goal": 0,
+  "first_outside": [],
+  "goal_spans": 1,
+  "tail_s": 0.8
+ },
+ "known_area_end": {
+  "known_cells": 2798,
+  "free": 2667,
+  "occupied": 131,
+  "known_m2": 7.0
+ },
+ "invalidations": [
+  [
+   1795938412.6717744,
+   "EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT"
+  ]
+ ],
+ "plans_published": 5,
+ "fault": {
+  "last_nonzero_ms": 336,
+  "invalidation": "EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT",
+  "safety_state_during_fault": {
+   "state": "FAILSAFE_SENSOR_TIMEOUT",
+   "fault_latched": false,
+   "fault_reason": null
+  },
+  "edge_state_during_fault": "TIMEOUT_STOPPED",
+  "safety_states_seen": [
+   "FAILSAFE_SENSOR_TIMEOUT:None"
+  ],
+  "safety_latched_after_restore": true,
+  "edge_latched_after_restore": false,
+  "safety_after_restore": {
+   "state": "FAILSAFE_SENSOR_TIMEOUT",
+   "fault_latched": false,
+   "fault_epoch": 1,
+   "reset_readiness": {
+    "enforced": true,
+    "ready": true,
+    "blockers": []
+   }
+  },
+  "resets_ok": true
+ },
+ "after_recovery": {
+  "recovered": false
+ },
+ "area_before_fault": {
+  "known_cells": 2798,
+  "free": 2667,
+  "occupied": 131,
+  "known_m2": 7.0
+ },
+ "mismatch_whole": {
+  "episodes_over_1s": [],
+  "episodes_all": 0,
+  "explorer_status_sequence": [
+   [
+    -5.4,
+    "exploration_paused"
+   ],
+   [
+    0.0,
+    "exploration_in_progress"
+   ]
+  ]
+ },
+ "total_s": 138.1
+}

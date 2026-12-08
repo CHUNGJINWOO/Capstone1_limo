@@ -1,0 +1,467 @@
+--- before/fleet_control/agent/limo_robot_agent/limo_robot_agent/safety_protocol.py
++++ after/fleet_control/agent/limo_robot_agent/limo_robot_agent/safety_protocol.py
+@@ -4,6 +4,8 @@
+ Does NOT fabricate unimplemented Gate/Operation/Map/Localization producers.
+ """
+ import math
++import copy
++from pathlib import Path
+ import time
+ 
+ SAFETY_CONTRACT_VERSION = 1
+@@ -101,6 +103,12 @@
+         self.epoch_regressed = False
+         self.last_boot_id = None
+         self.boot_changed = False
++        self.max_status_seq = None
++        self.r7_invalid = False
++        try:
++            self.host_boot_id = Path('/proc/sys/kernel/random/boot_id').read_text().strip().replace('-', '')
++        except OSError:
++            self.host_boot_id = None
+ 
+     def on_message(self, msg_dict, now_mono=None):
+         """Record a received /stall_detector/status_json message without forging missing fields."""
+@@ -110,7 +118,21 @@
+             self.last_msg = None
+             self.parse_ok = False
+             return
+-        self.last_msg = dict(msg_dict)
++        # Once an r7 publisher has been observed, downgrade/replay cannot
++        # restore permission. This latch deliberately requires reconciliation.
++        if msg_dict.get('contract_version') == 'gate-status/1.2-sim' or self.max_status_seq is not None:
++            seq = msg_dict.get('status_seq')
++            mono = msg_dict.get('published_mono_ns')
++            if (msg_dict.get('contract_version') != 'gate-status/1.2-sim'
++                    or type(seq) is not int or not 0 < seq < 2**64
++                    or (self.max_status_seq is not None and seq <= self.max_status_seq)
++                    or type(mono) is not int or not 0 < mono < 2**64
++                    or msg_dict.get('boot_id') != msg_dict.get('gate_boot_id')
++                    or not self.host_boot_id or msg_dict.get('host_boot_id') != self.host_boot_id):
++                self.r7_invalid = True
++            elif self.last_boot_id in (None, msg_dict.get('boot_id')):
++                self.max_status_seq = seq
++        self.last_msg = copy.deepcopy(msg_dict)
+         self.parse_ok = True
+         sim_t = msg_dict.get('sim_time')
+         if _is_finite_num(sim_t):
+@@ -156,6 +178,10 @@
+             source_fresh = True
+ 
+         g = self.last_msg if (self.parse_ok and isinstance(self.last_msg, dict)) else {}
++        if g.get('contract_version') == 'gate-status/1.2-sim':
++            mono = g.get('published_mono_ns')
++            source_fresh = (source_fresh and not self.r7_invalid and type(mono) is int
++                            and 0 <= now_m - mono / 1e9 <= max_rx_age_s)
+         raw_state = g.get('state')
+         if self.rx_mono is None or not self.parse_ok:
+             status = 'NO_DATA'
+@@ -223,6 +249,11 @@
+                 if k in g
+             },
+         }
++        if g.get('contract_version') == 'gate-status/1.2-sim' or self.max_status_seq is not None:
++            result.update({k: copy.deepcopy(g.get(k)) for k in
++                           ('contract_version', 'status_seq', 'safety_state', 'trust', 'nav_evidence')})
++            result['r7_invalid'] = self.r7_invalid
++            result['contract_met'] = result['contract_met'] and not self.r7_invalid and source_fresh
+         if 'fault_epoch_pending' in g:
+             result['fault_epoch_pending'] = g['fault_epoch_pending']
+         return result
+@@ -255,6 +286,8 @@
+         reasons.append('GATE_RX_STALE_OR_MISSING')
+     if g.get('source_fresh') is not True:
+         reasons.append('GATE_SOURCE_STALE')
++    if g.get('r7_invalid') is True or ('safety_state' in g and g['safety_state'] != 'NORMAL'):
++        reasons.append('GATE_R7_STATE_INVALID')
+     if g.get('status') != 'NORMAL':
+         reasons.append(f"GATE_NOT_NORMAL:{g.get('status', 'UNKNOWN')}")
+     if g.get('fault_latched') is not False:
+@@ -291,7 +324,7 @@
+     ng_age = ng.get('age_s')
+     if (
+         ng.get('known') is not True
+-        or ng.get('received_status_array') is not True
++        or (ng.get('received_status_array') is not True and ng.get('source') != 'SIM_ONLY_GATE_R7')
+         or not _is_nonneg_int(ng.get('active_count'))
+         or not _is_finite_num(ng_age)
+         or ng_age < 0
+@@ -456,6 +489,8 @@
+     g = gate_eval if isinstance(gate_eval, dict) else {}
+     if g.get('rx_fresh') is not True or g.get('source_fresh') is not True:
+         return 'GATE_STALE_OR_MISSING'
++    if g.get('r7_invalid') is True or ('safety_state' in g and g['safety_state'] != 'NORMAL'):
++        return 'GATE_R7_STATE_INVALID'
+     if g.get('status') not in ('NORMAL', 'STALL_PENDING'):
+         return f"GATE_FAULT:{g.get('status')}"
+     if g.get('fault_latched') is not False or g.get('cmd_blocked') is not False:
+@@ -505,3 +540,49 @@
+         return 'SAFETY_CONTEXT_EXPIRED'
+ 
+     return None
++
++
++def sim_r7_nav_evidence(gate, required_actions, direct, owned_uuid=None):
++    """SIM_ONLY observation alternative; never fabricates a GoalStatusArray.
++
++    Requires a configured observation scope. Active UUIDs without established
++    ownership remain foreign, including subordinate Nav2 actions.
++    """
++    if (not required_actions or not isinstance(gate, dict)
++            or gate.get('contract_version') != 'gate-status/1.2-sim'
++            or gate.get('trust') != 'UNAUTHENTICATED_SIM_ONLY'
++            or gate.get('single_publisher_graph') is not True
++            or gate.get('contract_met') is not True
++            or gate.get('rx_fresh') is not True or gate.get('source_fresh') is not True
++            or gate.get('safety_state') != 'NORMAL'):
++        return None
++    ev = gate.get('nav_evidence')
++    if not isinstance(ev, dict) or type(ev.get('scope_version')) is not int or ev['scope_version'] != 1 or ev.get('observed') is not True:
++        return None
++    servers, ids = ev.get('servers'), ev.get('active_uuids')
++    if (not isinstance(servers, dict) or not set(required_actions).issubset(servers)
++            or not isinstance(ids, list) or len(ids) > 64
++            or any(not isinstance(u, str) or len(u) != 32 or any(c not in '0123456789abcdef' for c in u) for u in ids)
++            or len(set(ids)) != len(ids)):
++        return None
++    verdicts = []
++    for name, record in servers.items():
++        if (not _is_nonempty_str(name) or not isinstance(record, dict)
++                or not _is_nonempty_str(record.get('writer_gid'))
++                or len(record['writer_gid']) != 16 or any(c not in '0123456789abcdef' for c in record['writer_gid'])
++                or record.get('verdict') not in ('IDLE_PROVEN_EL', 'IDLE_PROVEN_ES', 'ACTIVE_GOALS')):
++            return None
++        verdicts.append(record['verdict'])
++    idle = all(v != 'ACTIVE_GOALS' for v in verdicts)
++    if type(ev.get('all_idle_proven')) is not bool or ev['all_idle_proven'] != idle or bool(ids) == idle:
++        return None
++    # A sample that contradicts Gate evidence must not be silently discarded.
++    direct_ids = direct.get('active_goal_uuids', [])
++    if direct.get('received_status_array') and (not isinstance(direct_ids, list) or not set(direct_ids).issubset(ids)):
++        return None
++    if type(direct.get('publishers')) is not int or direct['publishers'] != 1:
++        return None
++    return dict(direct, source='SIM_ONLY_GATE_R7', known=True, age_s=gate['age_s'],
++                active_count=len(ids), active_goal_uuids=list(ids),
++                foreign_active_goal_uuids=[u for u in ids if u != owned_uuid],
++                required_actions=list(required_actions), gate_nav_evidence=copy.deepcopy(ev))
+--- before/fleet_control/agent/limo_robot_agent/limo_robot_agent/ros_adapter.py
++++ after/fleet_control/agent/limo_robot_agent/limo_robot_agent/ros_adapter.py
+@@ -25,6 +25,7 @@
+     check_active_goal_safety,
+     compute_movement_permitted,
+     verify_navigation_execution,
++    sim_r7_nav_evidence,
+ )
+ 
+ try:
+@@ -72,10 +73,12 @@
+         cancel_result_timeout_s=5.0,
+         disconnect_cancel_after_s=3.0,
+         goal_response_timeout_s=5.0,
++        sim_nav_evidence_actions=(),
+     ):
+         super().__init__('fleet_robot_agent')
+         self.allow_missions = allow_missions
+         self.mode, self.simulated, self.allow_sim_safety_gate = mode, simulated, allow_sim_safety_gate
++        self.sim_nav_evidence_actions = tuple(sim_nav_evidence_actions)
+         self.robot_id = robot_id
+         self.agent_boot_id = agent_boot_id or 'local-boot'
+         self.cancel_result_timeout_s = float(cancel_result_timeout_s)
+@@ -95,7 +98,7 @@
+         self.tfb = Buffer(); self.tfl = TransformListener(self.tfb, self)
+         self.create_subscription(LaserScan, '/scan', self._on_scan, qos_profile_sensor_data)
+         self.create_subscription(Odometry, '/odom', self._on_odom, 10)
+-        self.create_subscription(String, '/stall_detector/status_json', lambda m: self._set('gate', m), 10)
++        self.create_subscription(String, '/stall_detector/status_json', self._on_gate_message, 10)
+         self.create_subscription(String, '/auto_mapping/depth_status', lambda m: self._set('depth', m), 10)
+         self.create_subscription(OccupancyGrid, '/map', self._on_map, QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL, reliability=ReliabilityPolicy.RELIABLE))
+         if LimoStatus is not None: self.create_subscription(LimoStatus, '/limo_status', self._on_limo, 10)
+@@ -139,9 +142,26 @@
+             age_s = None if st is None else round(max(0.0, time.monotonic() - st['t']), 3)
+             active_count = (st['active'] if st else 0) if pubs >= 1 else None
+         foreign_uuids = [u for u in active_uuids if u != owned_uuid]
+-        return {'source': 'navigate_to_pose/_action/status', 'known': pubs >= 1, 'publishers': pubs, 'active_count': active_count,
++        direct = {'source': 'navigate_to_pose/_action/status', 'known': pubs >= 1, 'publishers': pubs, 'active_count': active_count,
+                 'received_status_array': st is not None, 'age_s': age_s, 'last_change_age_s': age_s,
+                 'active_goal_uuids': active_uuids, 'foreign_active_goal_uuids': foreign_uuids}
++        if (self.mode == 'sim' and self.simulated is True and self.allow_sim_safety_gate is True
++                and self._use_sim_time() and getattr(self, 'sim_nav_evidence_actions', ())):
++            evidence = sim_r7_nav_evidence(
++                self._gate_evaluation(), self.sim_nav_evidence_actions, direct, owned_uuid)
++            if evidence is not None:
++                # Check every reported action graph, not just NavigateToPose.
++                # This is a graph consistency check, not DDS authentication.
++                for action, observed in evidence['gate_nav_evidence']['servers'].items():
++                    pubs = self.get_publishers_info_by_topic('/' + action.strip('/') + '/_action/status')
++                    if (len(pubs) != 1 or bytes(getattr(pubs[0], 'endpoint_gid', [])).hex()[:16] != observed['writer_gid']):
++                        evidence = None
++                        break
++                if evidence is not None:
++                    return evidence
++            # No silent legacy fallback after opting into the r7 scope.
++            direct['known'] = False
++        return direct
+ 
+     def _on_odom(self, m):
+         with self.lock:
+@@ -162,6 +182,33 @@
+                 self._safety_seq += 1
+             else:
+                 self.depth = v
++
++    def _on_gate_message(self, m):
++        # Humble executor discards MessageInfo. Graph continuity is NOT a
++        # per-message source binding and is accepted only for SIM_ONLY evidence.
++        with self.lock:
++            pubs = self.get_publishers_info_by_topic('/stall_detector/status_json')
++            gid = bytes(getattr(pubs[0], 'endpoint_gid', [])).hex() if len(pubs) == 1 else ''
++            prior = getattr(self, '_gate_publisher_gid', None)
++            if not gid or (prior is not None and prior != gid):
++                self.gate_tracker.r7_invalid = True
++            self._gate_publisher_gid = gid
++            self._set('gate', m)
++
++    def _gate_evaluation(self):
++        g = self.gate_tracker.evaluate(expect_source_clock=self._use_sim_time())
++        if g.get('contract_version') == 'gate-status/1.2-sim':
++            pubs = self.get_publishers_info_by_topic('/stall_detector/status_json')
++            expected = getattr(self, '_gate_publisher_gid', None)
++            valid = (len(pubs) == 1 and bool(expected)
++                     and bytes(getattr(pubs[0], 'endpoint_gid', [])).hex() == expected)
++            g['single_publisher_graph'] = valid
++            if not valid:
++                self.gate_tracker.r7_invalid = True
++                g['r7_invalid'] = True
++                g['source_fresh'] = False
++                g['contract_met'] = False
++        return g
+ 
+     def _on_map(self, m):
+         a, st, h = grid_stats(m)
+@@ -212,7 +259,7 @@
+         op_ctx, map_ctx, loc_ctx = self._producer_contexts()
+         session_ctx = self._session_context()
+         with self.lock:
+-            gate_eval = self.gate_tracker.evaluate(expect_source_clock=self._use_sim_time())
++            gate_eval = self._gate_evaluation()
+             nav2_goals = self._nav2_goals()
+             mis = dict(self.last_mission) if self.last_mission else {}
+             a = self.active
+@@ -363,7 +410,7 @@
+         op_ctx, map_ctx, loc_ctx = self._producer_contexts()
+         session_ctx = self._session_context()
+         with self.lock:
+-            gate_eval = self.gate_tracker.evaluate(expect_source_clock=self._use_sim_time())
++            gate_eval = self._gate_evaluation()
+             nav2_goals = self._nav2_goals()
+             active_rec = self.active
+         result = verify_navigation_execution(
+@@ -494,7 +541,7 @@
+                 a['reconciliation_required'] = True
+                 timeout_notify = (a, 'Nav2 goal response timeout; terminal state unconfirmed', list(a.get('cancel_acks', [])))
+             elif not a.get('cancel_requested'):
+-                gate_eval = self.gate_tracker.evaluate(expect_source_clock=self._use_sim_time())
++                gate_eval = self._gate_evaluation()
+                 fault = check_active_goal_safety(
+                     a,
+                     allow_missions=self.allow_missions,
+--- before/fleet_control/agent/limo_robot_agent/limo_robot_agent/core.py
++++ after/fleet_control/agent/limo_robot_agent/limo_robot_agent/core.py
+@@ -294,6 +294,18 @@
+                 self._flush_acks()
+                 self.seq += 1
+                 st = self.snapshot_fn(); st['agent_seq'] = self.seq
++                # Actual durable result records, not cancel-service ACKs. Bounded
++                # telemetry for explicit operator recovery in SIM_ONLY tests.
++                with self.lock:
++                    if self.journal_ok and isinstance(st.get('execution'), dict):
++                        st['execution']['journal_terminals'] = [
++                            dict(command_id=cid, **{k: rec.get(k) for k in
++                                 ('mission_id', 'goal_uuid', 'terminal_status', 'terminal_source',
++                                  'terminal_agent_boot_id', 'safety_context', 'status')})
++                            for cid, rec in list(self.seen.items())[-20:]
++                            if rec.get('terminal_source') == 'nav2_action_result'
++                            and rec.get('status') in ('SUCCEEDED', 'CANCELED', 'FAILED')]
++
+                 st['communication'] = {'connected': self.connected, 'last_success': self.last_success, 'failures': self.stats['failures'], 'reconnects': self.stats['reconnects'], 'retry_delay_s': self.retry_delay}
+                 resp = self.http.post('/agent/state', {'robot_id': self.robot_id, 'agent_boot_id': self.boot_id, 'seq': self.seq, 'state': st}); self.stats['state_posts'] += 1
+                 self.last_success = time.time()
+--- before/fleet_control/server/fleet_server/safety.py
++++ after/fleet_control/server/fleet_server/safety.py
+@@ -7,12 +7,12 @@
+ import time
+ 
+ class SafetyMixin:
+-    def safety_context(self, robot_id):
++    def safety_context(self, robot_id, *, operator_terminal_review=False):
+         r = self.robots.get(robot_id) or {}
+         state = r.get('state') or {}
+         gate = state.get('safety_gate')
+         gate = gate if isinstance(gate, dict) else {}
+-        if not r.get('online') or not r.get('reconciled') or r.get('reconciliation_required'):
++        if not r.get('online') or not r.get('reconciled') or (r.get('reconciliation_required') and not operator_terminal_review):
+             return None
+         if self.db.one("SELECT 1 FROM missions WHERE robot_id=? AND status='RECONCILIATION_REQUIRED'", (robot_id,)) or self.db.one('SELECT 1 FROM meta WHERE k=?', ('reconciliation_block:'+robot_id,)):
+             return None
+@@ -35,6 +35,8 @@
+             return None
+         if 'fault_epoch_pending' in gate and (type(gate['fault_epoch_pending']) is not int or gate['fault_epoch_pending'] != 0):
+             return None
++        if 'safety_state' in gate and gate['safety_state'] != 'NORMAL': return None
++        if gate.get('r7_invalid') is True: return None
+         epoch = gate.get('fault_epoch')
+         gate_boot = gate.get('boot_id')
+         revision = state.get('operation_revision')
+@@ -51,7 +53,9 @@
+             return None
+         goals=execution['nav2_goals']
+         goal_age = goals.get('age_s')
+-        if goals.get('known') is not True or goals.get('received_status_array') is not True or type(goals.get('active_count')) is not int or goals['active_count'] < 0:
++        sim_proof = sim_r7_report_valid(agent, gate, goals, getattr(self.cfg, 'sim_nav_evidence_actions', ()))
++        if goals.get('source') == 'SIM_ONLY_GATE_R7' and not sim_proof: return None
++        if goals.get('known') is not True or (goals.get('received_status_array') is not True and not sim_proof) or type(goals.get('active_count')) is not int or goals['active_count'] < 0:
+             return None
+         if not finite_number(goal_age) or goal_age < 0 or goal_age + (time.time()-ts) > 2.0:
+             return None
+@@ -110,3 +114,39 @@
+ def finite_number(value):
+     try: return type(value) in (int, float) and math.isfinite(value)
+     except OverflowError: return False
++
++
++def sim_r7_report_valid(agent, gate, goals, required_actions):
++    """Explicit server-local SIM_ONLY opt-in; never usable by real Agent reports."""
++    if (not required_actions or agent.get('mode') != 'sim' or agent.get('simulated') is not True
++            or goals.get('source') != 'SIM_ONLY_GATE_R7'
++            or gate.get('contract_version') != 'gate-status/1.2-sim'
++            or gate.get('trust') != 'UNAUTHENTICATED_SIM_ONLY'
++            or gate.get('single_publisher_graph') is not True
++            or gate.get('contract_met') is not True or gate.get('rx_fresh') is not True
++            or gate.get('source_fresh') is not True or gate.get('boot_changed') is not False
++            or gate.get('r7_invalid') is not False or gate.get('safety_state') != 'NORMAL'
++            or type(gate.get('status_seq')) is not int or not 0 < gate['status_seq'] < 2**64):
++        return False
++    ev = gate.get('nav_evidence')
++    if not isinstance(ev, dict) or ev != goals.get('gate_nav_evidence'):
++        return False
++    servers, ids = ev.get('servers'), ev.get('active_uuids')
++    if (type(ev.get('scope_version')) is not int or ev['scope_version'] != 1 or ev.get('observed') is not True
++            or not isinstance(servers, dict) or not set(required_actions).issubset(servers)
++            or not isinstance(ids, list) or len(ids) > 64
++            or any(not isinstance(u, str) or len(u) != 32 or any(c not in '0123456789abcdef' for c in u) for u in ids)
++            or len(ids) != len(set(ids))):
++        return False
++    verdicts = []
++    for name, rec in servers.items():
++        if (not valid_id(name) or not isinstance(rec, dict) or not valid_id(rec.get('writer_gid'))
++                or len(rec['writer_gid']) != 16 or any(c not in '0123456789abcdef' for c in rec['writer_gid'])
++                or rec.get('verdict') not in ('IDLE_PROVEN_EL', 'IDLE_PROVEN_ES', 'ACTIVE_GOALS')):
++            return False
++        verdicts.append(rec['verdict'])
++    idle = all(v != 'ACTIVE_GOALS' for v in verdicts)
++    return (type(ev.get('all_idle_proven')) is bool and ev['all_idle_proven'] == idle
++            and bool(ids) != idle and type(goals.get('active_count')) is int
++            and goals['active_count'] == len(ids) and goals.get('active_goal_uuids') == ids
++            and type(goals.get('publishers')) is int and goals['publishers'] == 1 and not goals.get('foreign_active_goal_uuids'))
+--- before/fleet_control/server/fleet_server/ownership.py
++++ after/fleet_control/server/fleet_server/ownership.py
+@@ -78,6 +78,12 @@
+         ex = (r.get('state') or {}).get('execution') or {}
+         if not isinstance(ex, dict) or 'active' not in ex: return False, 'no_evidence', {}
+         g = ex.get('nav2_goals')
++        # Narrow recovery of a stale in-memory latch after same-session,
++        # journaled terminal results. Explicit operator request only; no real
++        # Gate attestation exists, so this path is SIM_ONLY and defaults OFF.
++        if self._sim_terminal_recovery_ready(robot_id, ex):
++            return True, 'sim_owned_terminals_confirmed', {
++                'SIM_ONLY': True, 'terminals': ex['journal_terminals'], 'observed_at': r['state_ts']}
+         ev = {'state_age_s': round(age, 1), 'agent_active': ex.get('active'), 'nav2_goals': g, 'observed_at': r['state_ts']}
+         if not isinstance(g, dict) or g.get('known') is not True or g.get('received_status_array') is not True or type(g.get('active_count')) is not int or g['active_count'] < 0: return False, 'no_evidence', ev
+         goal_age = g.get('age_s')
+@@ -123,7 +129,7 @@
+         if len(note) < 10: raise ApiError(400, 'note_required', 'note (>= 10 characters) must say what the operator verified')
+         with self.lock:
+             if robot_id not in self.robots: raise ApiError(404, 'unknown_robot', 'no such robot')
+-            if not self.db.one('SELECT 1 FROM meta WHERE k=?', (f'reconciliation_block:{robot_id}',)): raise ApiError(409, 'not_recoverable', 'robot has no reconciliation block')
++            if not self.robots[robot_id].get('reconciliation_required') and not self.db.one('SELECT 1 FROM meta WHERE k=?', (f'reconciliation_block:{robot_id}',)): raise ApiError(409, 'not_recoverable', 'robot has no reconciliation block')
+             ok, why, ev = self.recovery_evidence(robot_id)
+             if not ok:
+                 with self.db.transaction():
+@@ -132,8 +138,55 @@
+             with self.state_transaction():
+                 self.invalidate_movement(robot_id, 'recovery invalidates earlier movement')
+                 self.db.x('DELETE FROM meta WHERE k=?', (f'reconciliation_block:{robot_id}',)); self._refresh_block(robot_id)
++                # Adopt only the explicitly reviewed current generation after
++                # invalidating old queued work. Otherwise the next state packet
++                # compares against the pre-fault context and kills a NEW mission.
++                if ev.get('SIM_ONLY') is True:
++                    context = self.safety_context(robot_id)
++                    if context is None:
++                        raise ApiError(409, 'safety_changed_during_recovery', 'current safety context is not ready')
++                    self.db.x('INSERT OR REPLACE INTO meta(k,v) VALUES(?,?)',
++                              ('safety_context:'+robot_id, json.dumps(context)))
+                 self.db.event('robot_block_recovered', f'{principal.name} cleared the reconciliation block: {note[:100]}', robot_id, level='warning', data={'evidence': ev})
+                 return self.robot_view(self.robots[robot_id])
++
++    def _sim_terminal_recovery_ready(self, robot_id, execution):
++        from .safety import sim_r7_report_valid
++        r = self.robots[robot_id]; state = r.get('state') or {}
++        required = getattr(self.cfg, 'sim_nav_evidence_actions', ())
++        gate = state.get('safety_gate') or {}; goals = execution.get('nav2_goals') or {}
++        if (execution.get('active') is not None or not isinstance(goals, dict)
++                or goals.get('active_count') != 0
++                or not sim_r7_report_valid(r.get('agent') or {}, gate, goals, required)
++                or self.safety_context(robot_id, operator_terminal_review=True) is None):
++            return False
++        records = execution.get('journal_terminals')
++        if not isinstance(records, list) or not records or len(records) > 20: return False
++        pending = self.db.one("SELECT 1 FROM commands WHERE robot_id=? AND status NOT IN ('SUCCEEDED','FAILED','CANCELED','REJECTED','EXPIRED')", (robot_id,))
++        if pending: return False
++        reviewed = set()
++        for record in records:
++            if not isinstance(record, dict): return False
++            cid = record.get('command_id'); uid = record.get('goal_uuid'); context = record.get('safety_context')
++            if (not isinstance(cid, str) or cid in reviewed or not isinstance(uid, str) or len(uid) != 32
++                    or any(c not in '0123456789abcdef' for c in uid)
++                    or not isinstance(context, dict) or context.get('gate_boot_id') != gate.get('boot_id')
++                    or context.get('agent_boot_id') != r['agent']['boot_id']
++                    or record.get('terminal_agent_boot_id') != r['agent']['boot_id']
++                    or record.get('terminal_source') != 'nav2_action_result'
++                    or record.get('terminal_status') not in ('SUCCEEDED','CANCELED','FAILED')
++                    or record.get('terminal_status') != record.get('status')): return False
++            c = self.db.one('SELECT * FROM commands WHERE command_id=? AND robot_id=?', (cid, robot_id))
++            if (not c or c['type'] != 'navigate_to_pose' or c['owner_boot_id'] != r['agent']['boot_id']
++                    or c['mission_id'] != record.get('mission_id') or c['status'] != record['terminal_status']
++                    or json.loads(c['payload_json']).get('safety_context') != context): return False
++            observed = self.db.one('SELECT v FROM meta WHERE k=?', ('observed_goal_uuid:'+cid,))
++            if not observed or observed['v'] != uid: return False
++            reviewed.add(cid)
++        # Every delivered goal of the current session must have its result;
++        # missing/older journals never grant recovery from an unknown goal.
++        delivered = self.db.q("SELECT command_id FROM commands WHERE robot_id=? AND type='navigate_to_pose' AND attempts>0 AND owner_boot_id=?",(robot_id,r['agent']['boot_id']))
++        return bool(delivered) and all(c['command_id'] in reviewed for c in delivered)
+ 
+     def _refresh_block(self, robot_id):
+         blocked = bool(self.db.one('SELECT 1 FROM meta WHERE k=?', (f'reconciliation_block:{robot_id}',))) or bool(
+--- before/fleet_control/server/fleet_server/recovery.py
++++ after/fleet_control/server/fleet_server/recovery.py
+@@ -81,6 +81,18 @@
+         if active:
+             owned = self.db.one('SELECT * FROM commands WHERE command_id=? AND robot_id=? AND mission_id=?',
+                                 (active.get('command_id'), robot_id, active.get('mission_id')))
++            if owned and owned['owner_boot_id'] == self.robots[robot_id]['agent'].get('boot_id'):
++                uid = active.get('goal_uuid')
++                if isinstance(uid, str) and len(uid) == 32 and all(c in '0123456789abcdef' for c in uid):
++                    key = 'observed_goal_uuid:' + owned['command_id']
++                    before = self.db.one('SELECT v FROM meta WHERE k=?', (key,))
++                    if before and before['v'] != uid:
++                        self.robots[robot_id]['reconciliation_required'] = True
++                        self.db.x('INSERT OR REPLACE INTO meta(k,v) VALUES(?,?)',
++                                  (f'reconciliation_block:{robot_id}', 'command goal UUID changed'))
++                        self.require_reconciliation(owned, 'command goal UUID changed')
++                    elif before is None:
++                        self.db.x('INSERT INTO meta(k,v) VALUES(?,?)', (key, uid))
+             if not owned:
+                 self.robots[robot_id]['reconciliation_required'] = True
+                 self.db.x('INSERT OR REPLACE INTO meta(k,v) VALUES(?,?)', (f'reconciliation_block:{robot_id}', 'unknown active mission ownership'))

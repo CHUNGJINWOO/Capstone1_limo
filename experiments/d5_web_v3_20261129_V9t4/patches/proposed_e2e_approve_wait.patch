@@ -1,0 +1,14 @@
+--- a/webtests/e2e_v2_browser.cjs
++++ b/webtests/e2e_v2_browser.cjs
+@@ -430,7 +430,10 @@
+   // ---- V21–V24: V18 수정의 재확인(기존 단계의 판정은 바꾸지 않고 뒤에 더한다) ----
+   const approveGuide = async () => {
+     await openControl(); await lease();
+-    order({ gate: { armed: true, arm_id: 'arm-guide-' + Date.now(), state: 'IDLE' } });
++    const armId = 'arm-guide-' + Date.now();
++    order({ gate: { armed: true, arm_id: armId, state: 'IDLE' } });
++    // 서버가 새 승인 번호를 받은 뒤에 서비스를 연다. 화면은 이전 승인으로도 '접수 가능'일 수 있다.
++    await until(async () => (await robot()).distributed.goal_gate.arm_id === armId, 'new arm reported', 12000);
+     await until(async () => (await motion()) === '임무 접수 가능', 'admissible', 12000);
+     await card('[data-gp="open"]'); await page.click('[data-gp="open"]');
+     await until(async () => (await guideSvc()) === 'true', 'service effective');

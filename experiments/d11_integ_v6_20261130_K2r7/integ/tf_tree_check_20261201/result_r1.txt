@@ -1,0 +1,34 @@
+args base_z=0.000 camera_z=0.030 pitch=0.000
+tf_static publishers: ['robot_state_publisher', 'static_tf_base_footprint_to_base_link', 'static_tf_base_to_camera']
+  base_link                <- base_footprint   static  xyz=(0.0000 0.0000 0.0000)
+  camera_link              <- base_link        static  xyz=(0.0840 0.0000 0.0300)
+  front_left_wheel_link    <- base_link        dynamic xyz=(0.1000 0.0650 -0.1000)
+  front_right_wheel_link   <- base_link        dynamic xyz=(0.1000 -0.0650 -0.1000)
+  imu_link                 <- base_link        static  xyz=(0.0000 0.0000 -0.1000)
+  inertial_link            <- base_link        static  xyz=(0.0000 0.0000 0.0000)
+  laser_link               <- base_link        static  xyz=(0.1030 0.0000 -0.0340)
+  rear_left_wheel_link     <- base_link        dynamic xyz=(-0.1000 0.0650 -0.1000)
+  rear_right_wheel_link    <- base_link        dynamic xyz=(-0.1000 -0.0650 -0.1000)
+children with more than one parent/value: none
+height_above_base_footprint base_link    0.0000 m (root base_footprint)
+height_above_base_footprint laser_link   -0.0340 m (root base_footprint)
+height_above_base_footprint imu_link     -0.1000 m (root base_footprint)
+height_above_base_footprint camera_link  0.0300 m (root base_footprint)
+RESULT MEASURED
+args base_z=0.150 camera_z=0.040 pitch=0.032
+tf_static publishers: ['robot_state_publisher', 'static_tf_base_footprint_to_base_link', 'static_tf_base_to_camera']
+  base_link                <- base_footprint   static  xyz=(0.0000 0.0000 0.1500)
+  camera_link              <- base_link        static  xyz=(0.0840 0.0000 0.0400)
+  front_left_wheel_link    <- base_link        dynamic xyz=(0.1000 0.0650 -0.1000)
+  front_right_wheel_link   <- base_link        dynamic xyz=(0.1000 -0.0650 -0.1000)
+  imu_link                 <- base_link        static  xyz=(0.0000 0.0000 -0.1000)
+  inertial_link            <- base_link        static  xyz=(0.0000 0.0000 0.0000)
+  laser_link               <- base_link        static  xyz=(0.1030 0.0000 -0.0340)
+  rear_left_wheel_link     <- base_link        dynamic xyz=(-0.1000 0.0650 -0.1000)
+  rear_right_wheel_link    <- base_link        dynamic xyz=(-0.1000 -0.0650 -0.1000)
+children with more than one parent/value: none
+height_above_base_footprint base_link    0.1500 m (root base_footprint)
+height_above_base_footprint laser_link   0.1160 m (root base_footprint)
+height_above_base_footprint imu_link     0.0500 m (root base_footprint)
+height_above_base_footprint camera_link  0.1900 m (root base_footprint)
+RESULT MEASURED

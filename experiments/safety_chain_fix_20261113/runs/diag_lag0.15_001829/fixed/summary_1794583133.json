@@ -1,0 +1,51 @@
+[
+ {
+  "name": "N4_thin_pole_stop",
+  "variant": "fixed",
+  "verdict": "FAIL",
+  "detail": "travelled 1.38 m, at rest at end: True, min gap -0.010 m",
+  "what": "Thin pole (chair leg, r 12.5 mm) 1.5 m ahead: stop before contact",
+  "min_gap_m": -0.01,
+  "collision": true,
+  "final_pose": [
+   1.38,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7333,
+    "INITIALIZING",
+    [
+     "scan_slam:MISSING",
+     "memory_status:MISSING"
+    ]
+   ],
+   [
+    -6.9106,
+    "NORMAL",
+    []
+   ],
+   [
+    0.4084,
+    "STALL_PENDING",
+    []
+   ],
+   [
+    0.6281,
+    "NORMAL",
+    []
+   ],
+   [
+    10.9281,
+    "FAILSAFE_SENSOR_TIMEOUT",
+    [
+     "collision_monitor:NO_OUTPUT_WHILE_INPUT_LIVE"
+    ]
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 1087,
+  "n_cm_out": 52
+ }
+]

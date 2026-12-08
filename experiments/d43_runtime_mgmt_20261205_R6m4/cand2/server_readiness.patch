@@ -1,0 +1,36 @@
+--- ../d31_final_integration_20261204_F1n0/app/fleet_control/server/fleet_server/readiness.py	2026-12-02 20:04:11.000000000 +0900
++++ cand2/server/fleet_server/readiness.py	2026-12-05 01:22:38.907771668 +0900
+@@ -11,6 +11,9 @@
+   - admin only; stop / restart are refused while the robot is in MANUAL / MAPPING / NAVIGATION, while a transition is running,
+     or while a mission is in flight (stop the work first); start / retry of a STOPPED / FAILED service are always allowed;
+   - each request and each result is an event.
++[d43 후보 2] Agent 가 죽어 유휴 증거를 낼 수 없을 때의 정지: 감독 프로세스의 새 보고가 'agent' / 'agent-*' 서비스를 모두
++STOPPED·FAILED(프로세스 없음)로 보이면 stop 만 허용한다. restart·시작 규칙은 그대로이고, 임무·조정(reconciliation) 기록은
++건드리지 않으며 경고 이벤트를 남긴다. Agent 프로세스가 살아 있는데 보고만 끊긴 경우(BACKOFF·RUNNING·READY)는 계속 거부한다.
+ """
+ import math, time, uuid
+ 
+@@ -254,6 +257,12 @@
+             return 'robot_busy', f"the velocity arbiter has an active source ({arb.get('source')})"
+         return None
+ 
++    def _agent_process_down(self, sup):
++        """감독 프로세스가 직접 소유한 Agent 서비스가 하나 이상 있고 전부 프로세스가 없을 때만 True."""
++        agents = [s for s in sup.get('services', []) if s.get('name') == 'agent' or str(s.get('name')).startswith('agent-')]
++        return bool(agents) and all(s.get('state') in ('STOPPED', 'FAILED') and s.get('pid') is None
++                                    and 'orphan' not in str(s.get('detail')) for s in agents)
++
+     def request_service_action(self, robot_id, principal, body):
+         """Admin-only, lease-bound request for one named service action of the robot's own supervisor configuration.
+         start / retry : the service must be STOPPED / FAILED / BACKOFF (bringing a process up grants no motion).
+@@ -288,6 +297,10 @@
+                     raise ApiError(409, 'service_not_stopped', f"{body['service']} is {svc.get('state')}; start / retry only bring a STOPPED / FAILED service up")
+             else:
+                 blk = self._service_idle_block(robot_id)
++                if blk and body['action'] == 'stop' and blk[0] in ('agent_offline', 'agent_state_stale') and self._agent_process_down(sup):
++                    self.db.event('service_stop_without_agent', f"{principal.name} stops {robot_id}/{body['service']} with the Agent process down"
++                                  ' (no idle evidence; mission and reconciliation records are unchanged)', robot_id, level='warning')
++                    blk = None
+                 if blk:
+                     self.db.event('service_action_refused', f"{body['action']} {robot_id}/{body['service']}: {blk[0]}", robot_id, level='warning')
+                     raise ApiError(409, blk[0], blk[1])

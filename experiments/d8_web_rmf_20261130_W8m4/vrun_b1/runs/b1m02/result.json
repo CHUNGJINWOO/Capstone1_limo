@@ -1,0 +1,123 @@
+{
+ "scenario": "fleet_b1",
+ "summary": {
+  "PASS": 5,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "fleet_server_and_agent_running",
+   "status": "PASS",
+   "detail": "{'server': None, 'agent': None}"
+  },
+  {
+   "name": "b1_4a_server_kill_t1",
+   "status": "PASS",
+   "detail": "{'verdict': 'PASS', 'why': None, 'wheel_last_nonzero_after_ref_s': 0.264, 'limit_s': 5.0, 'gate_disarm_after_ref_s': 0.443, 'fails': []}"
+  },
+  {
+   "name": "b1_4b_server_stop_t1",
+   "status": "PASS",
+   "detail": "{'verdict': 'PASS', 'why': None, 'wheel_last_nonzero_after_ref_s': 2.699, 'limit_s': 5.0, 'gate_disarm_after_ref_s': 2.876, 'fails': []}"
+  },
+  {
+   "name": "b1_6_link_down_t1",
+   "status": "PASS",
+   "detail": "{'verdict': 'PASS', 'why': None, 'wheel_last_nonzero_after_ref_s': 0.199, 'limit_s': 1.0, 'gate_disarm_after_ref_s': 0.524, 'fails': []}"
+  },
+  {
+   "name": "b1_7_gate_restart_t1",
+   "status": "FAIL",
+   "detail": "{'verdict': 'NOT_MEASURED', 'why': '(\\'arm\\', 409, \\'{\"error\": {\"code\": \"drive_authority_revoking\", \"message\": \"BLOCKED: DRIVE_AUTHORITY_REVOKE_PENDING\"}}[\"CENTRAL_BLOCKED:EDGE_INPUT_STALE\", \"LOCALIZATION_INVALID:TF_STALE\", \"NOT_ARMED:OPERATOR_DISARM\"]\\')', 'wheel_last_nonzero_after_ref_s': None, 'limit_s': 1.0, 'gate_disarm_after_ref_s': None, 'fails': None}"
+  }
+ ],
+ "results": {
+  "frontier-c5e5619d737c4f3a": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELED",
+    ""
+   ]
+  ],
+  "frontier-2422c59f00d14955": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "GENERATION_CHANGED"
+   ],
+   [
+    "CANCELED",
+    "GENERATION_CHANGED"
+   ]
+  ],
+  "frontier-aa3cd2d2a0534c1c": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELED",
+    ""
+   ]
+  ],
+  "frontier-c6d4212136854f3f": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_WATCHDOG_NOT_AUTHORIZED:FAILSAFE"
+   ],
+   [
+    "CANCELED",
+    "EDGE_WATCHDOG_NOT_AUTHORIZED:FAILSAFE"
+   ]
+  ],
+  "frontier-f0197c1873b54e6c": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_LINK_LOST"
+   ],
+   [
+    "CANCELED",
+    "EDGE_LINK_LOST"
+   ]
+  ]
+ }
+}

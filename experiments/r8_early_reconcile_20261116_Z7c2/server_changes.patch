@@ -1,0 +1,54 @@
+--- before/fleet_control/server/fleet_server/safety.py
++++ after/fleet_control/server/fleet_server/safety.py
+@@ -7,7 +7,7 @@
+ import time
+ 
+ class SafetyMixin:
+-    def safety_context(self, robot_id, *, operator_terminal_review=False):
++    def safety_context(self, robot_id, *, operator_terminal_review=False, active_continuation=False):
+         r = self.robots.get(robot_id) or {}
+         state = r.get('state') or {}
+         gate = state.get('safety_gate')
+@@ -31,8 +31,12 @@
+         age = gate.get('age_s')
+         if not finite_number(age) or age < 0 or age + (time.time()-ts) > 2.0:
+             return None
+-        if gate.get('status') != 'NORMAL' or gate.get('fault_latched') is not False or gate.get('cmd_blocked') is not False or gate.get('movement_permitted') is not True:
+-            return None
++        pending_continuation = (active_continuation and gate.get('status') == 'STALL_PENDING'
++                                and gate.get('safety_state') == 'NORMAL'
++                                and gate.get('movement_block_reasons') == ['GATE_NOT_NORMAL:STALL_PENDING'])
++        if ((gate.get('status') != 'NORMAL' or gate.get('movement_permitted') is not True)
++                and not pending_continuation): return None
++        if gate.get('fault_latched') is not False or gate.get('cmd_blocked') is not False: return None
+         if 'fault_epoch_pending' in gate and (type(gate['fault_epoch_pending']) is not int or gate['fault_epoch_pending'] != 0):
+             return None
+         if 'safety_state' in gate and gate['safety_state'] != 'NORMAL': return None
+@@ -55,6 +59,16 @@
+         goal_age = goals.get('age_s')
+         sim_proof = sim_r7_report_valid(agent, gate, goals, getattr(self.cfg, 'sim_nav_evidence_actions', ()))
+         if goals.get('source') == 'SIM_ONLY_GATE_R7' and not sim_proof: return None
++        if pending_continuation:
++            active = execution.get('active')
++            if not sim_proof or not isinstance(active, dict) or active.get('goal_handle_available') is not True: return None
++            cmd = self.db.one('SELECT * FROM commands WHERE robot_id=? AND command_id=? AND mission_id=?',
++                              (robot_id, active.get('command_id'), active.get('mission_id')))
++            observed = self.db.one('SELECT v FROM meta WHERE k=?', ('observed_goal_uuid:' + str(active.get('command_id')),))
++            if (not cmd or cmd['type'] != 'navigate_to_pose' or cmd['status'] not in ('ACCEPTED', 'EXECUTING')
++                    or cmd['owner_boot_id'] != agent['boot_id'] or not observed
++                    or observed['v'] != active.get('goal_uuid')
++                    or goals.get('active_goal_uuids') != [observed['v']]): return None
+         if goals.get('known') is not True or (goals.get('received_status_array') is not True and not sim_proof) or type(goals.get('active_count')) is not int or goals['active_count'] < 0:
+             return None
+         if not finite_number(goal_age) or goal_age < 0 or goal_age + (time.time()-ts) > 2.0:
+--- before/fleet_control/server/fleet_server/service.py
++++ after/fleet_control/server/fleet_server/service.py
+@@ -127,6 +127,8 @@
+                 else:
+                     self.db.x('INSERT OR REPLACE INTO meta(k,v) VALUES(?,?)', ('safety_epoch_highwater:'+robot_id, json.dumps(candidate)))
+             current = self.safety_context(robot_id)
++            if current is None:
++                current = self.safety_context(robot_id, active_continuation=True)
+             previous = self.db.one('SELECT v FROM meta WHERE k=?', ('safety_context:'+robot_id,))
+             if current and previous:
+                 old = json.loads(previous['v'])

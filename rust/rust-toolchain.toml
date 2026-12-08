@@ -1,0 +1,6 @@
+# 프로젝트 Rust 툴체인 고정 (사용자 설치 확인값: rustc/cargo 1.100.0, 2026-11-26).
+# 모든 에이전트·worktree가 같은 컴파일러로 빌드하게 한다. 올릴 때는 시험 전체를 다시 돌린 뒤 이 파일만 바꾼다.
+[toolchain]
+channel = "1.100.0"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

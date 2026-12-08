@@ -1,0 +1,83 @@
+{
+ "depth_mode": "lz4",
+ "link_events": {},
+ "topics": {
+  "/scan": {
+   "error": "no samples"
+  },
+  "/imu": {
+   "error": "no samples"
+  },
+  "/odom": {
+   "error": "no samples"
+  },
+  "/ctrl": {
+   "error": "no samples"
+  },
+  "/depth": {
+   "error": "no samples"
+  }
+ },
+ "env": "RMW_CTL=cyclonedds RMW_DEPTH=cyclonedds NETEM=loss 0.5% DEPTH=lz4 DEPTH_QOS=be CORRUPT_PCT=0 POLICY=safe XML_OVERRIDE= CYCLONE_URI=",
+ "central_logs_tail": {},
+ "central_crashed": false,
+ "net_diag": {
+  "snmp_edge_delta": {
+   "Udp": {
+    "InDatagrams": 0,
+    "OutDatagrams": 0,
+    "InErrors": 0,
+    "RcvbufErrors": 0,
+    "SndbufErrors": 0,
+    "NoPorts": 0
+   },
+   "Ip": {
+    "InReceives": 0,
+    "OutRequests": 0,
+    "ReasmReqds": 0,
+    "ReasmOKs": 0,
+    "ReasmFails": 0,
+    "FragOKs": 0,
+    "FragFails": 0,
+    "FragCreates": 0
+   }
+  },
+  "snmp_central_delta": {
+   "Udp": {
+    "InDatagrams": 0,
+    "OutDatagrams": 0,
+    "InErrors": 0,
+    "RcvbufErrors": 0,
+    "SndbufErrors": 0,
+    "NoPorts": 0
+   },
+   "Ip": {
+    "InReceives": 0,
+    "OutRequests": 0,
+    "ReasmReqds": 0,
+    "ReasmOKs": 0,
+    "ReasmFails": 0,
+    "FragOKs": 0,
+    "FragFails": 0,
+    "FragCreates": 0
+   }
+  },
+  "qdisc_edge": {
+   "sent_pkts": 5,
+   "dropped": 0
+  },
+  "qdisc_central": {
+   "sent_pkts": 5,
+   "dropped": 0
+  },
+  "pcap_edge_veth": {
+   "udp_ip_packets": 0,
+   "ip_fragment_packets": 0,
+   "datagrams": 0,
+   "datagram_payload_bytes_p50": null,
+   "datagram_payload_bytes_max": null,
+   "datagrams_fragmented": 0,
+   "fragments_per_fragmented_datagram_p50": null
+  }
+ }
+}

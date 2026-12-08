@@ -1,0 +1,61 @@
+--- a/tests/vnet/run_vnet.sh
++++ b/tests/vnet/run_vnet.sh
+@@ -186,7 +186,7 @@
+ bg mock env "${LINK_ENV[@]}" $(secenv mock_sensors) ${MOCKWD[@]} "${SECX[@]}" python3 -s -u "$HERE/mock_edge.py" "$BAG"
+ start_gate() { env "${LINK_ENV[@]}" $(secenv edge_gate) "${SECX[@]}" "$GATE" --ros-args --params-file "$HERE/edge_gate_d5.yaml" "${GATEWD[@]}" >> "$OUT/gate.log" 2>&1 & echo $! > "$OUT/gate.pid"; PIDS+=($!); }
+ start_gate
+-start_relay() { env "${LINK_ENV[@]}" $(secenv relay) "${SECX[@]}" python3 -s -u "$EXP/candidate/edge_link/edge_watchdog_relay.py" >> "$OUT/relay.log" 2>&1 & echo $! > "$OUT/relay.pid"; PIDS+=($!); }
++start_relay() { env "${LINK_ENV[@]}" $(secenv relay) "${SECX[@]}" python3 -s -u "$EXP/candidate/edge_link/edge_watchdog_relay.py" --deploy-profile mock >> "$OUT/relay.log" 2>&1 & echo $! > "$OUT/relay.pid"; PIDS+=($!); }
+ start_wd() { env "${LINK_ENV[@]}" $(secenv watchdog) PYTHONPATH="$WD_SITE:$PYTHONPATH" "${SECX[@]}" python3 -s -u "$EXP/candidate/edge_link/watchdog_distributed.py" --ros-args \
+     -p input_publisher_nodes:="['edge_command_gate']" -p speed_clamp:=$SPEED_CLAMP -p mode_gate:=$MODE_GATE \
+     -p speed_limit_publisher_nodes:="['d5_edge_supervision']" -p speed_limit_state_path:="$OUT/wd_speed_limits.json" >> "$OUT/watchdog.log" 2>&1 & echo $! > "$OUT/wd.pid"; PIDS+=($!); }
+@@ -234,7 +234,7 @@
+ start_net() {
+   local pre=(nsenter -t $NETC -n --preserve-credentials env "${NET_LINK_ENV[@]}" D5_TEST_CLOCK_HANG_FILE="$OUT/clock_hang" $(secenv central_net))
+   local cpus=(); [ -n "${D5_CENTRAL_CPUS:-}" ] && cpus=(taskset -c "$D5_CENTRAL_CPUS")
+-  local net=(python3 -s -u "$EXP/candidate/edge_link/central_net.py" --ipc "$IPC" --issuer-id 77 --depth "${NETCLK[@]}" "${NETWD[@]}" --status-file "$OUT/net_status.jsonl")
++  local net=(python3 -s -u "$EXP/candidate/edge_link/central_net.py" --deploy-profile mock --ipc "$IPC" --issuer-id 77 --depth "${NETCLK[@]}" "${NETWD[@]}" --status-file "$OUT/net_status.jsonl")
+   if [ "$CLOCK" != 1 ]; then
+     "${pre[@]}" "${SECX[@]}" "${cpus[@]}" "${net[@]}" >> "$OUT/net.log" 2>&1 & echo $! > "$OUT/net.pid"; PIDS+=($!); return
+   fi
+--- a/tests/gazebo/run_gazebo.sh
++++ b/tests/gazebo/run_gazebo.sh
+@@ -55,7 +55,7 @@
+ edge_env setsid ros2 launch "$REPO/fleet_control/dist_sim/launch/edge_gazebo.launch.py" > "$OUT/edge.log" 2>&1 & PGS+=($!)
+ edge_env setsid python3 -s -u "$HERE/edge_observer.py" "$OUT" > "$OUT/observer.log" 2>&1 & PGS+=($!)
+ sleep 22                                   # Gazebo·센서·Safety Gate(12 s 지연 시작) 준비
+-edge_env setsid python3 -s -u "$EXP/candidate/edge_link/central_net.py" --ipc "$IPC" --issuer-id 9192 --sim-clock --safety-topic /stall_detector/status_json --status-file "$OUT/net_status.jsonl" > "$OUT/net.log" 2>&1 & PGS+=($!)
++edge_env setsid python3 -s -u "$EXP/candidate/edge_link/central_net.py" --deploy-profile gazebo --ipc "$IPC" --issuer-id 9192 --sim-clock --safety-topic /stall_detector/status_json --status-file "$OUT/net_status.jsonl" > "$OUT/net.log" 2>&1 & PGS+=($!)
+ local_run() { local rid="$1" scen="$2"; shift 2
+   set +e; D3_OVERLAY_SETUP="$REPO/capstone_ws/install/setup.bash" bash "$EXP/candidate/central/run_isolated.sh" "$rid" \
+     bash "$EXP/tests/vnet/local_side.sh" "$IPC" "$HERE/driver_gz.py" "$OUT" "$scen" "$@" "scan_core:=$SCAN_CORE" "capstone_config:=$CFG" "tf_audit_executable:=$D3EV/build/tf_audit"
+--- a/tests/gazebo/run_gazebo_secwd.sh
++++ b/tests/gazebo/run_gazebo_secwd.sh
+@@ -58,12 +58,12 @@
+ bg edge edge_env sim setsid ros2 launch "$HERE/edge_gazebo_secwd.launch.py"
+ bg observer edge_env sim setsid python3 -s -u "$HERE/edge_observer_secwd.py" "$OUT"
+ sleep 22                                   # Gazebo·센서·Safety Gate(12 s 지연 시작) 준비
+-start_relay() { edge_env relay setsid "$SECX" python3 -s -u "$EXP/candidate/edge_link/edge_watchdog_relay.py" >> "$OUT/relay.log" 2>&1 & PGS+=($!); echo $! > "$OUT/relay.pid"; }
++start_relay() { edge_env relay setsid "$SECX" python3 -s -u "$EXP/candidate/edge_link/edge_watchdog_relay.py" --deploy-profile gazebo >> "$OUT/relay.log" 2>&1 & PGS+=($!); echo $! > "$OUT/relay.pid"; }
+ start_wd() { edge_env watchdog setsid "$SECX" env PYTHONPATH_PREFIX="$WD_SITE" bash -c 'export PYTHONPATH="$PYTHONPATH_PREFIX:$PYTHONPATH"; exec "$@"' x python3 -s -u "$EXP/candidate/edge_link/watchdog_distributed.py" --ros-args \
+     -p input_publisher_nodes:="['edge_command_gate']" -p speed_clamp:=true -p mode_gate:=false \
+     -p speed_limit_publisher_nodes:="['d5_edge_supervision']" -p speed_limit_state_path:="$OUT/wd_speed_limits.json" >> "$OUT/watchdog.log" 2>&1 & PGS+=($!); echo $! > "$OUT/wd.pid"; }
+ start_relay; start_wd
+-bg net edge_env central_net setsid "$SECX" python3 -s -u "$EXP/candidate/edge_link/central_net.py" --ipc "$IPC" --issuer-id 9192 --sim-clock --supervision --safety-topic /stall_detector/status_json --status-file "$OUT/net_status.jsonl"
++bg net edge_env central_net setsid "$SECX" python3 -s -u "$EXP/candidate/edge_link/central_net.py" --deploy-profile gazebo --ipc "$IPC" --issuer-id 9192 --sim-clock --supervision --safety-topic /stall_detector/status_json --status-file "$OUT/net_status.jsonl"
+ ctl_poll() { local f; for f in "$OUT"/ctl/*.cmd; do [ -e "$f" ] || continue
+     case "$(basename "$f")" in
+       relay_kill.*) kill -KILL -- -"$(cat "$OUT/relay.pid")" 2>/dev/null || true;;
+--- a/tests/test_clock_link.py
++++ b/tests/test_clock_link.py
+@@ -357,8 +357,9 @@
+ 
+ class CentralNetModeTest(unittest.TestCase):
+     def run_net(self, *extra):
++        # D6-HOOK-1: 시험 기능 조합(--assume-synced 등)은 시험 프로파일을 명시해야 한다
+         return subprocess.run(['python3', '-s', '-B', str(CAND / 'edge_link/central_net.py'), '--ipc', '/nonexistent/s', '--issuer-id', '1',
+-                               *extra], capture_output=True, text=True, timeout=30)
++                               '--deploy-profile', 'mock', *extra], capture_output=True, text=True, timeout=30)
+ 
+     def test_refuses_clock_mode_without_ingest_channel(self):
+         """4C: 시계 감시 모드에는 수신부 채널이 필수(직접 구독으로 되돌아가지 않음), 다른 모드에는 쓰지 않는다."""

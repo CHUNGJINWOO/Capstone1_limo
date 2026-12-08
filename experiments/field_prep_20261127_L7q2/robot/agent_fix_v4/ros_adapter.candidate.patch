@@ -1,0 +1,91 @@
+--- /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/field_prep_20261127_L7q2/../overnight_integration_20261127_N9k3/offline_s0/candidates/ros_adapter.deployed.py	2026-11-27 02:48:35.074126785 +0900
++++ agent_fix_v4/ros_adapter.py	2026-11-27 07:09:57.924311253 +0900
+@@ -35,6 +35,9 @@
+ except Exception:                                                     # limo_msgs not installed: battery stays UNKNOWN
+     LimoStatus = None
+ 
++UNKNOWN_WRITER = '_NODE_NAME_UNKNOWN_'   # rmw 가 endpoint 는 알지만 노드 이름은 아직 모를 때 돌려주는 값
++UNKNOWN_WRITER_LATCH_S = 5.0             # 이름 미확인 모터 경로 발행자를 래치하기까지의 상한[s] — 2026-11-27 수정 후보
++
+ _MISSION_TERMINAL = {'SUCCEEDED', 'FAILED', 'CANCELED', 'REJECTED', 'EXPIRED'}
+ _MISSION_RANK = {
+     'DISPATCHED': 1,
+@@ -559,7 +562,14 @@
+         locked_motor = (getattr(self, 'real_nav_dry_run', False) is True and bool(getattr(self, 'require_motion_watchdog', False)) and motor_path_status == 'LOCKED')
+         return locked_mock or locked_motor
+ 
++    _motor_path_lock = threading.Lock()
++
+     def _motor_path_status(self):
++        # 서로 다른 스레드의 오래된 그래프 스냅숏이 미확인 발행자를 '사라짐'으로 오판하지 않도록 조회~판정을 직렬화한다.
++        with self._motor_path_lock:
++            return self._motor_path_status_locked()
++
++    def _motor_path_status_locked(self):
+         """LOCKED / SIM_GATED / ARMED / UNKNOWN. Writers on /cmd_vel or on the driver input /limo_driver/cmd_vel count.
+         A writer other than the Safety Gate is LATCHED (G2 2026-11-23): the status stays ARMED after it disappears until the Agent restarts or
+         clear_motor_path_latch() is called, because a command written directly to the driver input may already have been executed and
+@@ -575,6 +585,7 @@
+             mp = 'SIM_GATED'
+         foreign = sorted({i.node_name for i in (raw_pubs or []) if (getattr(i, 'node_namespace', '/') or '/', i.node_name) != self.GATE_WRITER})
+         latch = getattr(self, '_motor_path_latch', None)
++        foreign, mp = self._defer_unknown_writer(raw_pubs, foreign, mp, latch)
+         if foreign and mp != 'UNKNOWN' and not (mp == 'SIM_GATED'):
+             if latch is None:
+                 latch = self._motor_path_latch = {'first_seen_age_s0': time.monotonic(), 'names': foreign}
+@@ -594,6 +605,55 @@
+         }
+         return mp, info
+ 
++    def _defer_unknown_writer(self, raw_pubs, foreign, mp, latch):
++        """DDS 탐색 중이라 노드 이름을 아직 모르는 발행자를 곧바로 '외부 발행자'로 래치하지 않는다(2026-11-27 수정 후보).
++
++        문제: rmw 는 endpoint 를 노드 정보(ros_discovery_info)보다 먼저 알 수 있다. 기동 직후 Safety Gate 자신의 발행자가
++        잠깐 `_NODE_NAME_UNKNOWN_` 으로 보이면 Agent 재시작 전까지 실차 맵핑이 영구 차단됐다(시뮬 allow-motor 에서 관찰).
++
++        알고리즘: 발행자를 DDS GID(endpoint 고유값)로 추적한다. 유예는 '나중에 같은 GID 가 이름을 얻는 것'을 확인하기 위한
++        것이며, Gate 이름으로 확인된 경우에만 아무 기록 없이 끝난다.
++        - 유예 중: 상태를 UNKNOWN 으로 보고한다. 서버·맵핑 감시·Nav2 admission 은 모두 UNKNOWN 을 거부하므로 주행 허가가
++          넓어지지 않는다.
++        - 다른 이름으로 확인 → 기존 규칙대로 즉시 래치.
++        - 이름을 얻지 못한 채 사라짐 → 래치(무엇이었는지 알 수 없으므로 이미 명령을 보냈을 수 있다).
++        - UNKNOWN_WRITER_LATCH_S 넘게 미확인 → 래치.
++        - 이미 래치된 상태이거나 그래프 조회 실패면 유예하지 않는다. 래치는 해제하지 않는다."""
++        pending = getattr(self, '_unknown_writers', None)
++        if pending is None:
++            pending = self._unknown_writers = {}
++        if raw_pubs is None:
++            return foreign, mp
++        now = time.monotonic()
++        current = {bytes(getattr(i, 'endpoint_gid', b'') or b''): i for i in raw_pubs}
++        vanished = False
++        for gid in list(pending):
++            info = current.get(gid)
++            if info is None:
++                vanished = True
++                del pending[gid]
++            elif info.node_name != UNKNOWN_WRITER:
++                del pending[gid]                      # 이름 확인: Gate 면 foreign 에 없고, 아니면 아래 기존 규칙이 래치한다
++        deferring = overdue = False
++        for gid, info in current.items():
++            if info.node_name != UNKNOWN_WRITER:
++                continue
++            if not gid:                               # GID 를 모르면 추적할 수 없으므로 유예하지 않는다
++                overdue = True
++                continue
++            if now - pending.setdefault(gid, now) > UNKNOWN_WRITER_LATCH_S:
++                overdue = True
++            else:
++                deferring = True
++        if vanished:
++            foreign = sorted(set(foreign) | {UNKNOWN_WRITER})
++            if mp in ('LOCKED', 'UNKNOWN'):
++                mp = 'ARMED'                          # 발행자가 남아 있지 않아도 래치가 기록되도록 한다
++        if latch is not None or overdue or vanished or not deferring:
++            return foreign, mp
++        others = [n for n in foreign if n != UNKNOWN_WRITER]
++        return others, (mp if others else 'UNKNOWN')
++
+     def clear_motor_path_latch(self):
+         """Operator action (Agent restart does the same). Returns True if a latch existed."""
+         had = getattr(self, '_motor_path_latch', None) is not None

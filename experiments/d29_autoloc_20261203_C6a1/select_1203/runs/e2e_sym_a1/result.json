@@ -1,0 +1,120 @@
+{
+ "scenario": "SYM",
+ "results": [
+  [
+   "ready",
+   true,
+   "({'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.01}, 'VALID')"
+  ],
+  [
+   "S3_two_candidates_offered_not_auto_applied",
+   true,
+   "([{'id': 1, 'x': 1.517, 'y': 1.225, 'yaw': 0.297, 'ratio': 1.0, 'ray': 0.975}, {'id': 2, 'x': 4.503, 'y': 2.817, 'yaw': -2.827, 'ratio': 1.0, 'ray': 0.971}], {'status': 'WAIT_INITIAL_POSE', 'detail': 'map loaded; set the initial pose', 'ratio': None, 'source': None, 'refused': None, 'note': None, 's"
+  ],
+  [
+   "S3_mission_refused_before_choice",
+   true,
+   "(True, (409, ('localization_not_confirmed', 'localization on the loaded map is not CONFIRMED')))"
+  ],
+  [
+   "S3_nonexistent_candidate_refused",
+   true,
+   "(409, ('candidate_unknown', 'no such candidate in the current list'))"
+  ],
+  [
+   "S3_selection_accepted_as_request_only",
+   true,
+   "(202, ((None, None), 'b865ef3f-1'), {'status': 'WAIT_INITIAL_POSE', 'detail': 'map loaded; set the initial pose', 'ratio': None, 'source': None, 'refused': None, 'note': None, 'search': ('SELECT', 2), 'inputs': 'VALID', 'need': None, 'gate': ('VALID', ''), 'err': None})"
+  ],
+  [
+   "S6_duplicate_selection_refused",
+   true,
+   "(409, ('candidates_not_current', 'the candidate list changed or expired; look at the new one'))"
+  ],
+  [
+   "S3_selected_confirmed_after_reverification",
+   true,
+   "{'status': 'CONFIRMED', 'detail': 'AMCL pose + scan/map match + re-verification confirmed', 'ratio': 0.955, 'source': 'candidate', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'VALID', 'need': None, 'gate': ('VALID', ''), 'err': (0.02, 0.9)}"
+  ],
+  [
+   "S3_no_motion_without_mission",
+   true,
+   "0"
+  ],
+  [
+   "S4a_contradicting_pose_not_confirmed",
+   true,
+   "(202, {'status': 'CONVERGING', 'detail': 'converging: match 0.27, cov ok True', 'ratio': 0.266, 'source': 'manual', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'VALID', 'need': None, 'gate': ('VALID', ''), 'err': (1.71, 92.0)})"
+  ],
+  [
+   "S4b_no_motion_without_mission",
+   true,
+   "0"
+  ],
+  [
+   "S4c_input_loss_invalidates",
+   true,
+   "{'status': 'WAIT_INITIAL_POSE', 'detail': 'localization input lost; set the initial pose again', 'ratio': 0.783, 'source': None, 'refused': None, 'note': 'localization input lost; set the initial pose again', 'search': (None, 0), 'inputs': 'INVALID', 'need': 'NEW_INITIAL_POSE', 'gate': ('INVALID', '"
+  ],
+  [
+   "S4c_inputs_back_but_still_invalid",
+   true,
+   "{'status': 'WAIT_INITIAL_POSE', 'detail': 'localization input lost; set the initial pose again', 'ratio': 0.783, 'source': None, 'refused': None, 'note': 'localization input lost; set the initial pose again', 'search': (None, 0), 'inputs': 'INVALID', 'need': 'NEW_INITIAL_POSE', 'gate': ('INVALID', '"
+  ],
+  [
+   "S4c_wrong_twin_after_recovery_stays_invalid_without_eye_check",
+   true,
+   "{'status': 'UNCONFIRMED_AFTER_INPUT_LOSS', 'detail': '입력 단절 뒤 위치 미복구: OPERATOR_CHECK (AMCL 상태 CONFIRMED)', 'ratio': 1.0, 'source': 'candidate', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'INVALID', 'need': 'OPERATOR_CHECK', 'gate': ('INVALID', 'OPERATOR_CHECK'), 'err': (3.38, 179."
+  ],
+  [
+   "S4c_reset_refused",
+   true,
+   "(False, 'FAULT_PRESENT:localization:INVALID')"
+  ],
+  [
+   "S4c_mission_refused",
+   true,
+   "(True, (409, ('robot_not_ready', 'mission refused: SAFETY_LATCHED')))"
+  ],
+  [
+   "S4c_no_motion",
+   true,
+   "0"
+  ],
+  [
+   "no_collision_in_model",
+   true,
+   ""
+  ],
+  [
+   "no_motor_topic_publisher",
+   true,
+   "0"
+  ]
+ ],
+ "info": {
+  "S4b_wrong_twin_on_fresh_load": {
+   "confirmed": true,
+   "status": "CONFIRMED",
+   "detail": "AMCL pose + scan/map match + re-verification confirmed",
+   "ratio": 0.783,
+   "source": "candidate",
+   "refused": null,
+   "note": null,
+   "search": [
+    null,
+    0
+   ],
+   "inputs": "VALID",
+   "need": null,
+   "gate": [
+    "VALID",
+    ""
+   ],
+   "err": [
+    3.34,
+    179.7
+   ]
+  }
+ }
+}

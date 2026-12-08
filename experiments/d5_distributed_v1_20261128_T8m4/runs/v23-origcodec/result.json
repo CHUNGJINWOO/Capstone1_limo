@@ -1,0 +1,20 @@
+{
+ "scenario": "depthcheck",
+ "summary": {
+  "PASS": 0,
+  "FAIL": 2
+ },
+ "checks": [
+  {
+   "name": "depth_ready_seen",
+   "status": "FAIL",
+   "detail": "{'ready': False, 'reason': 'DEPTH_DELIVERY_STARTUP_TIMEOUT', 'last_stamp_ns': 0, 'drive_authority': False}"
+  },
+  {
+   "name": "central_graph_alive",
+   "status": "FAIL",
+   "detail": "['[python3-3] [ERROR] [1795842135.354244445] [d3_depth_delivery]: DEPTH_DELIVERY_STARTUP_TIMEOUT']"
+  }
+ ],
+ "results": {}
+}

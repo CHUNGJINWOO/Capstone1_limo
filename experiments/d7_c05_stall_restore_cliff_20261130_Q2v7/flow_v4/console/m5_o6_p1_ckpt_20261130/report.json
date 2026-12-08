@@ -1,0 +1,171 @@
+{
+ "run": "m5_o6_p1_ckpt_20261130",
+ "stages": {
+  "1_맵핑_시작": {
+   "status": "PASS",
+   "failed": [],
+   "missing_required": []
+  },
+  "2_탐색_이동": {
+   "status": "PASS",
+   "failed": [],
+   "missing_required": []
+  },
+  "3_정지_확인": {
+   "status": "PASS",
+   "failed": [],
+   "missing_required": []
+  },
+  "4_저장": {
+   "status": "PASS",
+   "failed": [],
+   "missing_required": []
+  }
+ },
+ "safety": {
+  "stop_windows": [
+   {
+    "state": "PAUSED",
+    "seconds": 4.6,
+    "cmd_samples": 227,
+    "nonzero_cmd": 0,
+    "gt_samples": 227,
+    "gt_max_move_m": 0.0,
+    "status": "STILL"
+   },
+   {
+    "state": "STOPPED",
+    "seconds": 6.7,
+    "cmd_samples": 335,
+    "nonzero_cmd": 0,
+    "gt_samples": 336,
+    "gt_max_move_m": 0.0,
+    "status": "STILL"
+   }
+  ],
+  "stall_latched_samples": 0,
+  "gate_state_samples": {
+   "NORMAL": 1713,
+   "STALL_PENDING": 18
+  },
+  "core_safety_issue": false
+ },
+ "problems": [],
+ "save": {
+  "final_map_cells": {
+   "occupied": 1185,
+   "free": 21418,
+   "total": 71355
+  },
+  "saved_map_json": true,
+  "checkpoint": {
+   "confirmed": 7,
+   "last_status": {
+    "status": "CONFIRMED",
+    "code": "CONSISTENT",
+    "dir": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d9_integ_v4_20261130_J3r8/runs/m5_o6_p1_ckpt_20261130/ckpt/7a56d2f65cc2432babcb867d7ef6462b/ckpt_000007",
+    "reason": "ON_STOP",
+    "bytes": 5708724,
+    "duration_s": 1.277,
+    "consecutive_failures": 0,
+    "last_confirmed_dir": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d9_integ_v4_20261130_J3r8/runs/m5_o6_p1_ckpt_20261130/ckpt/7a56d2f65cc2432babcb867d7ef6462b/ckpt_000007",
+    "t": 1796016304.4873388
+   },
+   "items": [
+    {
+     "dir": "ckpt_000001",
+     "bad": [],
+     "consistency": "UNKNOWN_MOTION",
+     "duration_s": 1.32,
+     "graph_available": true,
+     "graph_reason": "OK",
+     "yaml_origin_error_m": 0.0046
+    },
+    {
+     "dir": "ckpt_000002",
+     "bad": [],
+     "consistency": "TIME_SKEWED",
+     "duration_s": 1.319,
+     "graph_available": true,
+     "graph_reason": "OK",
+     "yaml_origin_error_m": 0.0046
+    },
+    {
+     "dir": "ckpt_000003",
+     "bad": [],
+     "consistency": "TIME_SKEWED",
+     "duration_s": 0.369,
+     "graph_available": true,
+     "graph_reason": "OK",
+     "yaml_origin_error_m": 0.00442
+    },
+    {
+     "dir": "ckpt_000004",
+     "bad": [],
+     "consistency": "TIME_SKEWED",
+     "duration_s": 1.272,
+     "graph_available": true,
+     "graph_reason": "OK",
+     "yaml_origin_error_m": 0.00442
+    },
+    {
+     "dir": "ckpt_000005",
+     "bad": [],
+     "consistency": "TIME_SKEWED",
+     "duration_s": 1.327,
+     "graph_available": true,
+     "graph_reason": "OK",
+     "yaml_origin_error_m": 0.00351
+    },
+    {
+     "dir": "ckpt_000006",
+     "bad": [],
+     "consistency": "CONSISTENT",
+     "duration_s": 1.331,
+     "graph_available": true,
+     "graph_reason": "OK",
+     "yaml_origin_error_m": 0.00351
+    },
+    {
+     "dir": "ckpt_000007",
+     "bad": [],
+     "consistency": "CONSISTENT",
+     "duration_s": 1.277,
+     "graph_available": true,
+     "graph_reason": "OK",
+     "yaml_origin_error_m": 0.00351
+    }
+   ],
+   "staging_left": [],
+   "bytes_total": 37759770
+  }
+ },
+ "overall": "PASS",
+ "exploration": {
+  "frontier_requests": 8,
+  "final_outcomes": {
+   "CANCELED:MAPPING_PAUSE": 1,
+   "CANCELED:MAPPING_STOP": 1,
+   "REJECTED:FRONTIER_NO_SAFE_APPROACH": 3,
+   "SUCCEEDED": 3
+  },
+  "known_cells_start": 3260,
+  "known_cells_end": 22528,
+  "gt_distance_m": 9.14
+ },
+ "resume": {
+  "status": "NO_ID_REUSE",
+  "reused": [],
+  "active_before_pause": 5,
+  "active_after_resume": 1,
+  "last_target_before": [
+   0.1939046251540013,
+   2.51850821989985
+  ],
+  "first_target_after": [
+   0.04390462291882713,
+   2.9685082266053726
+  ]
+ },
+ "stall_first": null
+}

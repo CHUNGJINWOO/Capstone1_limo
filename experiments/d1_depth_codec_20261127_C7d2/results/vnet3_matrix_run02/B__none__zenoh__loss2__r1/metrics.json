@@ -1,0 +1,114 @@
+{
+ "depth_mode": "none",
+ "link_events": {},
+ "topics": {
+  "/scan": {
+   "sent": 150,
+   "delivered": 150,
+   "loss_pct": 0.0,
+   "duplicates": 0,
+   "reordered": 0,
+   "content_or_integrity_fail": 0,
+   "budget_ms": 300,
+   "age_ms": {
+    "p50": 2.03,
+    "p95": 3.57,
+    "p99": 59.23,
+    "max": 158.62
+   },
+   "stale_over_budget": 0,
+   "jitter_ms": {
+    "p95": 13.11,
+    "p99": 99.39
+   },
+   "max_gap_ms": 256.5
+  },
+  "/imu": {
+   "sent": 1500,
+   "delivered": 1491,
+   "loss_pct": 0.6,
+   "duplicates": 0,
+   "reordered": 0,
+   "content_or_integrity_fail": 0,
+   "budget_ms": 100,
+   "age_ms": {
+    "p50": 1.7,
+    "p95": 3.05,
+    "p99": 22.52,
+    "max": 236.11
+   },
+   "stale_over_budget": 5,
+   "jitter_ms": {
+    "p95": 9.43,
+    "p99": 10.59
+   },
+   "max_gap_ms": 244.5
+  },
+  "/odom": {
+   "sent": 750,
+   "delivered": 750,
+   "loss_pct": 0.0,
+   "duplicates": 0,
+   "reordered": 0,
+   "content_or_integrity_fail": 0,
+   "budget_ms": 200,
+   "age_ms": {
+    "p50": 2.08,
+    "p95": 3.55,
+    "p99": 100.87,
+    "max": 236.7
+   },
+   "stale_over_budget": 2,
+   "jitter_ms": {
+    "p95": 10.54,
+    "p99": 19.6
+   },
+   "max_gap_ms": 254.4
+  },
+  "/ctrl": {
+   "sent": 341,
+   "delivered": 341,
+   "loss_pct": 0.0,
+   "duplicates": 0,
+   "reordered": 0,
+   "content_or_integrity_fail": 0,
+   "budget_ms": 200,
+   "age_ms": {
+    "p50": 1.66,
+    "p95": 2.28,
+    "p99": 112.39,
+    "max": 259.98
+   },
+   "stale_over_budget": 2,
+   "jitter_ms": {
+    "p95": 11.2,
+    "p99": 49.96
+   },
+   "max_gap_ms": 308.5
+  }
+ },
+ "bandwidth": {
+  "window_s": 21.96,
+  "edge_to_central_kbit_s": 538.5,
+  "central_to_edge_kbit_s": 46.3,
+  "total_kbit_s": 584.8
+ },
+ "resources": {
+  "edge": {
+   "cpu_mean": 35.8,
+   "cpu_max": 48.4,
+   "rss_max_mb": 148.1
+  },
+  "central": {
+   "cpu_mean": 47.6,
+   "cpu_max": 55.6,
+   "rss_max_mb": 148.5
+  },
+  "zenohd": {
+   "cpu_mean": 2.9,
+   "cpu_max": 6.9,
+   "rss_max_mb": 30.6
+  }
+ },
+ "central_depth_decode_ms_p50": 0.0
+}

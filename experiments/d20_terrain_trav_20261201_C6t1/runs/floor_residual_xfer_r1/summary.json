@@ -1,0 +1,110 @@
+{
+ "block_bootstrap": {
+  "flat_1127_a": {
+   "blocks": 292,
+   "pitch_std_deg": 0.046,
+   "roll_std_deg": 0.031
+  },
+  "flat_1127_b": {
+   "blocks": 294,
+   "pitch_std_deg": 0.046,
+   "roll_std_deg": 0.028
+  },
+  "chair_wardrobe_1127": {
+   "blocks": 243,
+   "pitch_std_deg": 0.131,
+   "roll_std_deg": 0.033
+  },
+  "f5depth_1130": {
+   "blocks": 175,
+   "pitch_std_deg": 0.036,
+   "roll_std_deg": 0.029
+  }
+ },
+ "transfer": {
+  "flat_1127_a<-flat_1127_b": {
+   "pixels": 51864,
+   "before": {
+    "pitch_spread_deg": 0.833,
+    "roll_spread_deg": 0.889,
+    "all_pitch_roll_h": [
+     2.735,
+     0.155,
+     0.184
+    ]
+   },
+   "after": {
+    "pitch_spread_deg": 0.062,
+    "roll_spread_deg": 0.024,
+    "all_pitch_roll_h": [
+     2.755,
+     0.147,
+     0.184
+    ]
+   }
+  },
+  "flat_1127_a<-chair_wardrobe_1127": {
+   "pixels": 37856,
+   "before": {
+    "pitch_spread_deg": 0.806,
+    "roll_spread_deg": 0.964,
+    "all_pitch_roll_h": [
+     2.546,
+     0.249,
+     0.182
+    ]
+   },
+   "after": {
+    "pitch_spread_deg": 1.932,
+    "roll_spread_deg": 0.561,
+    "all_pitch_roll_h": [
+     2.508,
+     0.263,
+     0.182
+    ]
+   }
+  },
+  "flat_1127_b<-chair_wardrobe_1127": {
+   "pixels": 38744,
+   "before": {
+    "pitch_spread_deg": 0.839,
+    "roll_spread_deg": 1.012,
+    "all_pitch_roll_h": [
+     2.563,
+     0.253,
+     0.182
+    ]
+   },
+   "after": {
+    "pitch_spread_deg": 1.991,
+    "roll_spread_deg": 0.607,
+    "all_pitch_roll_h": [
+     2.51,
+     0.268,
+     0.182
+    ]
+   }
+  },
+  "chair_wardrobe_1127<-flat_1127_a": {
+   "pixels": 37856,
+   "before": {
+    "pitch_spread_deg": 2.889,
+    "roll_spread_deg": 0.729,
+    "all_pitch_roll_h": [
+     6.422,
+     -0.226,
+     0.199
+    ]
+   },
+   "after": {
+    "pitch_spread_deg": 2.78,
+    "roll_spread_deg": 0.628,
+    "all_pitch_roll_h": [
+     6.485,
+     -0.265,
+     0.2
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "scenario": "clock",
+ "summary": {
+  "PASS": 2,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "clock_outside_limit_graph_not_ready",
+   "status": "PASS",
+   "detail": "{'offset_ms': '50', 'net_clock_args': '--clock-offset-ns 50000000 --clock-uncertainty-ns 2000000', 'adapter': {'connected': False, 'clock_basis': 'offset_known', 'clock_problem': 'CLOCK_OFFSET_EXCEEDS_LIMIT'}, 'central_block': ['OFFLINE_PROFILE_NO_MOTION', 'WAIT_EDGE_SESSION', 'SCAN_MISSING_OR_STALE', 'ODOM_MISSING_OR_STALE', 'TF_MISSING_OR_STALE', 'DEPTH_MISSING_OR_STALE'], 'first_rejections': {}, 'age_ms': {'scan': None, 'odom': None, 'tf': None, 'depth': None}, 'counts': {}, 'gate_block': ['CENTRAL_BLOCKED:WAIT_EDGE_SESSION', 'LOCALIZATION_INVALID:NO_MAP_TF', 'MAP_UNAVAILABLE', 'COSTMAP_UNA"
+  },
+  {
+   "name": "no_motion_in_clock_test",
+   "status": "PASS",
+   "detail": "0"
+  }
+ ],
+ "results": {}
+}

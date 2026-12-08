@@ -1,0 +1,49 @@
+{
+ "name": "N3_front_wall_stop",
+ "variant": "fixed",
+ "verdict": "PASS",
+ "detail": "travelled 1.269 m, at rest at end: True, min gap +0.070 m",
+ "what": "Wall 1.5 m ahead: stop before contact",
+ "min_gap_m": 0.07,
+ "collision": false,
+ "final_pose": [
+  1.269,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.6513,
+   "INITIALIZING",
+   [
+    "scan_slam:MISSING",
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -6.4726,
+   "NORMAL",
+   []
+  ],
+  [
+   0.4262,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   0.6259,
+   "NORMAL",
+   []
+  ],
+  [
+   10.9276,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "collision_monitor:NO_OUTPUT_WHILE_INPUT_LIVE"
+   ]
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 1083,
+ "n_cm_out": 52
+}

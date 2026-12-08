@@ -1,0 +1,45 @@
+{
+ "scenario": "D",
+ "summary": {
+  "PASS": 7,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "T8_low_disk_500mb_skips_without_files",
+   "status": "PASS",
+   "detail": "{'status': {'status': 'SKIPPED', 'code': 'LOW_DISK', 'detail': 'free 67108864 < required 524288000 bytes', 't': 1795944013.3571067}, 'made': [], 'free': 67104768}"
+  },
+  {
+   "name": "T8_during_raster_keeps_previous_good",
+   "status": "PASS",
+   "detail": "{'level': 'during_raster', 'good_sizes': {'yaml': 126, 'pgm': 155219, 'posegraph': 6349580, 'data': 1334148}, 'free_before': 73728, 'free_after': 0, 'node_result': ['[INFO] [1795944019.321580913] [d5_map_checkpoint]: checkpoint FAILED RASTER_FAILED /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d6_map_ckpt_20261129_P2c7/runs_ros/isoD-181905/disk_during_raster/ckpt/isoS1000000000000000000000000000/ckpt_000002.staging'], 'staging': [{'dir': 'ckpt_000002.staging', 'files': {'map.pgm': 69632, 'raster.log': 1508}, 'status': None}], 'confirmed_before': 1, 'confirmed_after': 1, 'previous_bad': [], 'slam_alive': True, 'node_alive': True, 'slam_log_tail': []}"
+  },
+  {
+   "name": "T8_during_raster_no_false_confirm",
+   "status": "PASS",
+   "detail": "{'new_confirmed': 0}"
+  },
+  {
+   "name": "T8_during_posegraph_keeps_previous_good",
+   "status": "PASS",
+   "detail": "{'level': 'during_posegraph', 'good_sizes': {'yaml': 126, 'pgm': 155219, 'posegraph': 6349580, 'data': 1334148}, 'free_before': 3330048, 'free_after': 0, 'node_result': ['[INFO] [1795944026.204434850] [d5_map_checkpoint]: checkpoint FAILED POSEGRAPH_FAILED /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d6_map_ckpt_20261129_P2c7/runs_ros/isoD-181905/disk_during_posegraph/ckpt/isoS1000000000000000000000000000/ckpt_000002.staging'], 'staging': [{'dir': 'ckpt_000002.staging', 'files': {'graph.posegraph': 3166208, 'map.yaml': 126, 'map.pgm': 155219, 'raster.log': 1460}, 'status': None}], 'confirmed_before': 1, 'confirmed_after': 1, 'previous_bad': [], 'slam_alive': True, 'node_alive': True, 'slam_log_tail': ['[ERROR] [1795944026.160296237] [slam_toolbox]: Failed to write file: Exception output stream error']}"
+  },
+  {
+   "name": "T8_during_posegraph_no_false_confirm",
+   "status": "PASS",
+   "detail": "{'new_confirmed': 0}"
+  },
+  {
+   "name": "T8_during_data_keeps_previous_good",
+   "status": "PASS",
+   "detail": "{'level': 'during_data', 'good_sizes': {'yaml': 126, 'pgm': 155219, 'posegraph': 6349580, 'data': 1334148}, 'free_before': 7168000, 'free_after': 0, 'node_result': ['[INFO] [1795944032.728690329] [d5_map_checkpoint]: checkpoint FAILED POSEGRAPH_FAILED /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d6_map_ckpt_20261129_P2c7/runs_ros/isoD-181905/disk_during_data/ckpt/isoS1000000000000000000000000000/ckpt_000002.staging'], 'staging': [{'dir': 'ckpt_000002.staging', 'files': {'graph.data': 651264, 'graph.posegraph': 6349580, 'map.yaml': 126, 'map.pgm': 155219, 'raster.log': 1445}, 'status': None}], 'confirmed_before': 1, 'confirmed_after': 1, 'previous_bad': [], 'slam_alive': True, 'node_alive': True, 'slam_log_tail': ['[ERROR] [1795944026.160296237] [slam_toolbox]: Failed to write file: Exception output stream error', '[ERROR] [1795944032.695169813] [slam_toolbox]: Failed to write fil"
+  },
+  {
+   "name": "T8_during_data_no_false_confirm",
+   "status": "PASS",
+   "detail": "{'new_confirmed': 0}"
+  }
+ ],
+ "source": null
+}

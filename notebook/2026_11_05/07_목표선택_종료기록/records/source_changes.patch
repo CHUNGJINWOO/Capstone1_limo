@@ -1,0 +1,909 @@
+--- baseline/limo_auto_mapping/config/explore.yaml
++++ updated/limo_auto_mapping/config/explore.yaml
+@@ -10,3 +10,9 @@
+     blacklist_radius: 0.20                      # 실패한 위치 주변을 제외하는 반경(m)
+     min_progress_distance: 0.05                 # 진행으로 인정할 목표 거리 감소량(m)
+     transform_tolerance: 0.6                    # 로봇 TF의 최대 허용 지연(s)
++    minimum_goal_distance: 0.30                 # 도착 공차(현재 0.25m) 안의 반복 목표 방지
++    heading_weight: 2.0                         # 뒤쪽 목표를 금지하지 않고 방향 전환에 가산점 부여
++    failure_weight: 3.0                         # 이미 실패한 주변 후보보다 대안을 먼저 평가
++    path_probe_timeout: 10.0                    # 주행 전 ComputePathToPose 응답·결과 대기 한도(s)
++    targets_per_frontier: 3                     # 같은 경계 그룹의 대체 free 목표 최대 개수
++    target_separation: 0.4                      # 대체 후보 사이 최소 거리(m)
+--- baseline/limo_auto_mapping/limo_auto_mapping/explorer.py
++++ updated/limo_auto_mapping/limo_auto_mapping/explorer.py
+@@ -5,7 +5,7 @@
+ 
+ import rclpy
+ from action_msgs.msg import GoalStatus
+-from nav2_msgs.action import NavigateToPose
++from nav2_msgs.action import NavigateToPose, ComputePathToPose
+ from nav_msgs.msg import OccupancyGrid
+ from rclpy.action import ActionClient
+ from rclpy.node import Node
+@@ -14,6 +14,7 @@
+ from tf2_ros import Buffer, TransformListener
+ 
+ from .frontier import RobotInInflationError, choose_frontiers
++from .selection import rank_candidates, checked_path
+ 
+ 
+ class FrontierExplorer(Node):
+@@ -26,7 +27,10 @@
+                     'min_frontier_size': 0.20, 'blacklist_radius': 0.20,
+                     'min_progress_distance': 0.05, 'transform_tolerance': 0.6,
+                     'inflation_timeout': 10.0, 'cooldown_sec': 10.0,
+-                    'max_goal_retries': 3}
++                    'max_goal_retries': 3, 'minimum_goal_distance': 0.30,
++                    'heading_weight': 2.0, 'failure_weight': 3.0,
++                    'targets_per_frontier': 3, 'target_separation': 0.4,
++                    'path_probe_timeout': 10.0}
+         for name, value in defaults.items():
+             self.declare_parameter(name, value)
+         self.grid = None
+@@ -47,17 +51,30 @@
+         self.finished = False
+         self.best_distance = float('inf')
+         self.last_progress = 0.0
++        self.robot_yaw = 0.0
++        self.probe_pending = False
++        self.probe_handle = None
++        self.probe_token = 0
++        self.probe_started = 0.0
++        self.servers_wait_started = time.monotonic()
+         self.tf = Buffer()
+         self.listener = TransformListener(self.tf, self)
+         self.nav = ActionClient(self, NavigateToPose, '/navigate_to_pose')
++        self.planner = ActionClient(self, ComputePathToPose, '/compute_path_to_pose')
+         transient = QoSProfile(depth=10, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+         # 회차마다 상태 토픽을 바꿔 이전 회차의 완료 알림과 섞이지 않게 한다.
+         self.status = self.create_publisher(String, 'explore/status', transient)
++        self.event_publisher = self.create_publisher(String, 'explore/events', 100)
+         self.subscription = self.create_subscription(
+             OccupancyGrid, self.param('costmap_topic'), self.on_grid, 1)
+         frequency = self.param('planner_frequency')
+         if not math.isfinite(frequency) or frequency <= 0:
+             raise ValueError('planner_frequency must be positive')
++        for name in ('minimum_goal_distance', 'path_probe_timeout', 'heading_weight', 'failure_weight'):
++            value = self.param(name)
++            if not math.isfinite(value) or value < 0 or (name in (
++                    'minimum_goal_distance', 'path_probe_timeout') and value == 0):
++                raise ValueError(name + ' must be finite and within its positive/nonnegative range')
+         self.next_search = 0.0
+         # TF·진행·취소는 0.2초마다, 경계 탐색은 planner_frequency 주기로 처리한다.
+         self.timer = self.create_timer(0.2, self.tick)
+@@ -71,14 +88,24 @@
+ 
+     def event(self, kind, **fields):
+         """목표 선택과 Nav2 결과를 연결하는 관측 기록. 성공 판정을 대신하지 않는다."""
+-        self.get_logger().info('EXPLORE_EVENT ' + json.dumps(
+-            {'event': kind, 'goal_id': self.token, **fields}, ensure_ascii=False, allow_nan=False))
+-
+-    def finish(self, status):
++        payload = json.dumps({'event': kind, 'goal_id': self.token,
++                              'elapsed_sec': time.monotonic()-self.started_at, **fields},
++                             ensure_ascii=False, allow_nan=False)
++        self.get_logger().info('EXPLORE_EVENT ' + payload)
++        if getattr(self, 'event_publisher', None) is not None:
++            self.event_publisher.publish(String(data=payload))
++
++    def finish(self, status, reason='', detail=''):
++        if self.finished:
++            return
+         self.event('exploration_finished', status=status,
++                   reason=reason or status, detail=detail,
+                    dispatched_goals=self.total_dispatched_goals)
+         self.finished = True
+-        self.status.publish(String(data=status))
++        self.status.publish(String(data=json.dumps(
++            {'status': status, 'reason': reason or status, 'detail': detail}, ensure_ascii=False)))
++        if self.probe_handle is not None:
++            self.probe_handle.cancel_goal_async()
+         self.timer.cancel()
+ 
+     def pose(self):
+@@ -88,6 +115,8 @@
+         age = self.get_clock().now().nanoseconds/1e9 - stamp.sec - stamp.nanosec/1e9
+         if age < -0.5 or age > self.param('transform_tolerance'):
+             raise ValueError('Robot TF is stale')
++        q = transform.transform.rotation
++        self.robot_yaw = math.atan2(2*(q.w*q.z+q.x*q.y), 1-2*(q.y*q.y+q.z*q.z))
+         return transform.transform.translation.x, transform.transform.translation.y
+ 
+     def is_goal_excluded(self, point, radius):
+@@ -107,10 +136,13 @@
+         
+         - is_failure=True: Nav2 주행 실패(ABORTED) 시 호출. 실패 횟수를 증가시키며,
+           max_goal_retries(기본 3회) 도달 시에만 이번 회차 제외(retry_limit_reached)로 전환.
+-        - is_failure=False: 제자리 성공(변위 미달) 시 호출. 실패 횟수를 증가시키지 않고
+-          지정된 쿨다운(예: 15초) 동안만 재평가를 유보함.
++        - is_failure=False: 명시적인 임시 제외. 제자리 성공은 실패 횟수에 포함한다.
+         """
+-        key = (round(point[0], 2), round(point[1], 2))
++        # 지도 갱신으로 목표가 조금 이동해도 주변 실패 이력을 이어받는다.
++        nearby = [p for p in self.goal_history if math.hypot(point[0]-p[0], point[1]-p[1])
++                  <= self.param('blacklist_radius')]
++        key = (min(nearby, key=lambda p: math.hypot(point[0]-p[0], point[1]-p[1])) if nearby
++               else (round(point[0], 2), round(point[1], 2)))
+         effective_cooldown = cooldown if cooldown is not None else self.param('cooldown_sec')
+         info = self.goal_history.setdefault(
+             key, {'fails': 0, 'last_event': 0.0, 'cooldown': effective_cooldown, 'retry_limit_reached': False}
+@@ -143,7 +175,7 @@
+         now = time.monotonic()
+         if now - self.received_at > 5.0:
+             self.get_logger().error('Global costmap stopped updating')
+-            self.finish('exploration_error')
++            self.finish('exploration_error', 'COSTMAP_STALE', 'Global costmap stopped updating')
+             return
+         try:
+             try:
+@@ -153,6 +185,12 @@
+                     return  # 새 프로세스의 TF 버퍼가 처음 채워지는 시간을 허용한다.
+                 raise
+             self.have_pose = True
++
++            if self.probe_pending:
++                if now-self.probe_started > self.param('path_probe_timeout'):
++                    self.finish('exploration_error', 'PATH_PROBE_TIMEOUT',
++                                'ComputePathToPose response/result timeout')
++                return
+ 
+             # 주행 중 또는 취소 진행 중인 경우 상태 감시
+             if self.target is not None:
+@@ -164,11 +202,11 @@
+                 if self.canceling:
+                     if now - self.cancel_started > 10.0:
+                         self.get_logger().error('Nav2 cancel/result timeout')
+-                        self.finish('exploration_error')
++                        self.finish('exploration_error', 'NAV2_CANCEL_TIMEOUT', 'Nav2 cancel/result timeout')
+                 elif now - self.last_progress > self.param('progress_timeout'):
+                     if self.nav_goal is None:
+                         self.get_logger().error('Nav2 did not acknowledge the goal')
+-                        self.finish('exploration_error')
++                        self.finish('exploration_error', 'NAV2_GOAL_TIMEOUT', 'Nav2 did not acknowledge the goal')
+                     else:
+                         # 취소가 끝나기 전에는 다음 목표를 보내지 않아 목표 충돌을 방지한다.
+                         self.canceling = True
+@@ -179,7 +217,13 @@
+                             lambda future, token=self.token: self.on_cancel(future, token))
+                 return
+ 
+-            if now < self.next_search or not self.nav.server_is_ready():
++            if not self.nav.server_is_ready() or not self.planner.server_is_ready():
++                if now-self.servers_wait_started > self.param('path_probe_timeout'):
++                    self.finish('exploration_error', 'NAV2_UNAVAILABLE',
++                                'NavigateToPose or ComputePathToPose server unavailable')
++                return
++            self.servers_wait_started = now
++            if now < self.next_search:
+                 return
+             self.next_search = now + 1.0/self.param('planner_frequency')
+ 
+@@ -187,7 +231,8 @@
+                 candidates = choose_frontiers(
+                     self.grid, robot, self.param('min_frontier_size'),
+                     self.param('potential_scale'), self.param('gain_scale'),
+-                    allow_fallback=True)
++                    allow_fallback=True, target_count=self.param('targets_per_frontier'),
++                    target_separation=self.param('target_separation'))
+                 # 정상적으로 경계를 계산했으므로 인플레이션 대기 상태를 초기화한다.
+                 self.inflation_started = 0.0
+             except RobotInInflationError as exc:
+@@ -204,7 +249,7 @@
+                     return
+                 else:
+                     self.get_logger().error(f'인플레이션 영역 대기 시간 초과 ({elapsed:.1f}s): {exc}')
+-                    self.finish('exploration_error')
++                    self.finish('exploration_error', 'START_IN_INSCRIBED', str(exc))
+                     return
+ 
+             if not candidates:
+@@ -244,27 +289,99 @@
+                 self.finish('frontiers_exhausted')
+                 return
+ 
+-            self.send(available[0].point, robot)
++            ranked = rank_candidates(
++                available, robot, self.robot_yaw, self.goal_history, self.param('blacklist_radius'),
++                self.param('minimum_goal_distance'), self.param('heading_weight'), self.param('failure_weight'))
++            self.event('candidate_ranking', robot_yaw=self.robot_yaw,
++                       candidates=[{'point': list(f.point), **info} for f, info in ranked],
++                       too_close=len(available)-len(ranked))
++            if not ranked:
++                self.finish('frontiers_exhausted', 'GOALS_TOO_CLOSE',
++                            'Remaining frontier targets are within minimum_goal_distance')
++                return
++            # 경로 검사가 실패하면 해당 목표를 제외하고 다음 tick에서 다른 후보를 평가한다.
++            self.probe(ranked[0][0].point, robot)
+         except Exception as exc:
+             # TF 오류를 탐색 완료로 처리하지 않는다. 상위 Action이 정지·마진 복원을 맡는다.
+             self.get_logger().error(str(exc))
+-            self.finish('exploration_error')
+-
+-    def send(self, point, robot):
++            self.finish('exploration_error', 'EXPLORER_EXCEPTION', f'{type(exc).__name__}: {exc}')
++
++    def probe(self, point, robot):
++        self.probe_pending = True
++        self.probe_started = time.monotonic()
++        self.probe_token += 1
++        token = self.probe_token
++        request = ComputePathToPose.Goal()
++        request.goal.header.frame_id = self.grid.header.frame_id
++        request.goal.header.stamp = self.get_clock().now().to_msg()
++        request.goal.pose.position.x, request.goal.pose.position.y = point
++        request.goal.pose.orientation.w = 1.0
++        request.planner_id = 'GridBased'
++        request.use_start = False
++        self.event('path_probe_started', target=list(point), probe_id=token)
++        self.planner.send_goal_async(request).add_done_callback(
++            lambda future: self.on_plan_goal(future, token, point, robot))
++
++    def on_plan_goal(self, future, token, point, robot):
++        try:
++            handle = future.result()
++            if self.finished or token != self.probe_token:
++                if handle.accepted:
++                    handle.cancel_goal_async()
++                return
++            if not handle.accepted:
++                self.plan_rejected(point, 'planner_rejected_goal')
++                return
++            self.probe_handle = handle
++            handle.get_result_async().add_done_callback(
++                lambda response: self.on_plan_result(response, token, point, robot))
++        except Exception as exc:
++            self.finish('exploration_error', 'PATH_PROBE_ERROR', str(exc))
++
++    def plan_rejected(self, point, reason):
++        self.event('path_probe_rejected', target=list(point), reason=reason)
++        self.exclude_goal(point, is_failure=True)
++        self.probe_pending = False
++        self.probe_handle = None
++        self.next_search = time.monotonic()  # 불가능한 후보 때문에 쿨다운 전체를 기다리지 않는다.
++
++    def on_plan_result(self, future, token, point, robot):
++        if self.finished or token != self.probe_token:
++            return
++        try:
++            response = future.result()
++            valid, yaw, reason = checked_path(response.result.path.poses, point, self.grid)
++            if response.result.path.header.frame_id != self.grid.header.frame_id:
++                valid, reason = False, 'path_frame_mismatch'
++            if response.status != GoalStatus.STATUS_SUCCEEDED or not valid:
++                self.plan_rejected(point, reason if not valid else 'planner_failed')
++                return
++            current = self.pose()  # 경로 계산을 기다리는 동안 위치가 바뀌었을 수 있다.
++            self.event('path_probe_succeeded', target=list(point), arrival_yaw=yaw,
++                       path_points=len(response.result.path.poses))
++            self.probe_pending = False
++            self.probe_handle = None
++            self.send(point, current, yaw)
++        except Exception as exc:
++            self.finish('exploration_error', 'PATH_PROBE_ERROR', f'{type(exc).__name__}: {exc}')
++
++    def send(self, point, robot, arrival_yaw=0.0):
+         self.token += 1
+         self.target = point
+         self.goal_start_robot = robot
+         self.total_dispatched_goals += 1
+         self.best_distance = math.hypot(point[0]-robot[0], point[1]-robot[1])
+         self.event('goal_sent', target=list(point), robot=list(robot),
+-                   initial_distance_m=self.best_distance)
++                   initial_distance_m=self.best_distance, arrival_yaw=arrival_yaw)
+         self.last_progress = time.monotonic()
+         self.canceling = False
+         request = NavigateToPose.Goal()
+         request.pose.header.frame_id = self.grid.header.frame_id
+         request.pose.header.stamp = self.get_clock().now().to_msg()
+         request.pose.pose.position.x, request.pose.pose.position.y = point
+-        request.pose.pose.orientation.w = 1.0  # 위치 도달과 자세 판정은 기존 Nav2 설정을 사용한다.
++        # 모든 목표를 지도 동쪽으로 향하게 하지 않고 검사한 경로 끝 방향에 맞춘다.
++        request.pose.pose.orientation.z = math.sin(arrival_yaw/2)
++        request.pose.pose.orientation.w = math.cos(arrival_yaw/2)
+         self.status.publish(String(data='exploration_in_progress'))
+         self.nav.send_goal_async(request).add_done_callback(self.on_goal)
+ 
+@@ -282,7 +399,7 @@
+                 handle.cancel_goal_async()  # 늦게 도착한 목표 수락도 취소해 남은 주행을 방지한다.
+         except Exception as exc:
+             self.get_logger().error(str(exc))
+-            self.finish('exploration_error')
++            self.finish('exploration_error', 'NAV2_GOAL_ERROR', f'{type(exc).__name__}: {exc}')
+ 
+     def on_cancel(self, future, token):
+         if token != self.token:
+@@ -295,7 +412,7 @@
+                 self.get_logger().warn('Nav2 목표 취소 요청이 거부되었거나 이미 완료 단계임')
+         except Exception as exc:
+             self.get_logger().error(str(exc))
+-            self.finish('exploration_error')
++            self.finish('exploration_error', 'NAV2_CANCEL_ERROR', f'{type(exc).__name__}: {exc}')
+ 
+     def on_result(self, future):
+         try:
+@@ -332,9 +449,9 @@
+                                        (pose_error or 'goal start pose missing'))
+                 if displacement < self.param('min_progress_distance'):
+                     self.get_logger().warn(
+-                        f'목표 도착 보고되었으나 시작점 대비 변위({displacement:.3f}m)가 임계값 미만: 제자리 성공으로 분류, 실패 횟수 증가 없이 15초 쿨다운 제외'
++                        f'목표 도착 보고되었으나 변위({displacement:.3f}m)가 임계값 미만: 실패 횟수에 포함'
+                     )
+-                    self.exclude_goal(self.target, is_failure=False, cooldown=15.0)
++                    self.exclude_goal(self.target, is_failure=True, cooldown=15.0)
+                 else:
+                     self.get_logger().info(f'목표 도달 성공 (시작점 대비 변위: {displacement:.3f}m)')
+                     key = (round(self.target[0], 2), round(self.target[1], 2))
+@@ -357,7 +474,7 @@
+             self.canceling = False
+         except Exception as exc:
+             self.get_logger().error(str(exc))
+-            self.finish('exploration_error')
++            self.finish('exploration_error', 'NAV2_RESULT_ERROR', f'{type(exc).__name__}: {exc}')
+ 
+ 
+ def main(args=None):
+--- baseline/limo_auto_mapping/limo_auto_mapping/frontier.py
++++ updated/limo_auto_mapping/limo_auto_mapping/frontier.py
+@@ -31,14 +31,35 @@
+                 yield (y+dy)*width+x+dx
+ 
+ 
+-def choose_frontiers(grid, robot, minimum_size=0.2, potential_scale=3.0, gain_scale=1.0, allow_fallback=False):
++def representative_points(points, robot, count, separation):
++    """중앙 대표점·가까운 점·떨어진 점을 제공하되 실제 경계 free 셀만 사용한다."""
++    cx = sum(x for x, _ in points)/len(points)
++    cy = sum(y for _, y in points)/len(points)
++    selected = [min(points, key=lambda p: ((p[0]-cx)**2+(p[1]-cy)**2, p))]
++    nearest = min(points, key=lambda p: (math.hypot(p[0]-robot[0], p[1]-robot[1]), p))
++    if count > 1 and min(math.dist(nearest, p) for p in selected) >= separation:
++        selected.append(nearest)
++    while len(selected) < count:
++        remaining = [p for p in points if p not in selected
++                     and min(math.dist(p, q) for q in selected) >= separation]
++        if not remaining:
++            break
++        selected.append(min(remaining, key=lambda p: (-min(math.dist(p, q) for q in selected), p)))
++    return selected
++
++
++def choose_frontiers(grid, robot, minimum_size=0.2, potential_scale=3.0, gain_scale=1.0,
++                     allow_fallback=False, target_count=1, target_separation=0.4):
+     """전체 global costmap에서 연결된 free 경계를 묶고 목표 후보를 정렬한다.
+     
+-    로봇이 inflation 영역(cost >= 99)에 있는 경우 치명적 장애물(100)이나 미탐색(-1)을
+-    건너지 않는 8방향 연결 BFS로 인접 0.35m 내 연결된 탈출 셀을 탐색한다.
++    중심 비용 >=99이면 시작점을 바꾸지 않고 예외로 중단한다.
++    target_count>1이면 같은 경계에서도 떨어진 free 목표를 제공한다.
+     """
+     if not valid_grid(grid):
+         raise ValueError('Invalid global costmap')
++    if not isinstance(target_count, int) or not 1 <= target_count <= 5 or not (
++            math.isfinite(target_separation) and target_separation > 0):
++        raise ValueError('Invalid frontier target count/separation')
+     start = index(grid, *robot)
+     if start is None:
+         raise ValueError('Robot outside known costmap bounds')
+@@ -103,13 +124,11 @@
+             subthreshold_groups.append(group)
+             continue
+         points = [world(grid, cell) for cell in group]
+-        cx = sum(x for x, _ in points)/len(points)
+-        cy = sum(y for _, y in points)/len(points)
+         # 평균 좌표 자체는 벽/unknown에 들어갈 수 있어 실제 free 셀 중 대표점을 고른다.
+-        target = min(points, key=lambda p: ((p[0]-cx)**2+(p[1]-cy)**2, p))
+-        distance = math.hypot(target[0]-robot[0], target[1]-robot[1])
+-        score = potential_scale*distance - gain_scale*len(group)*grid.info.resolution
+-        candidates.append(Frontier(target, len(group), score))
++        for target in representative_points(points, robot, target_count, target_separation):
++            distance = math.hypot(target[0]-robot[0], target[1]-robot[1])
++            score = potential_scale*distance - gain_scale*len(group)*grid.info.resolution
++            candidates.append(Frontier(target, len(group), score))
+ 
+     # 장애물이 많은 시작 위치에서 경계가 잘게 쪼개져 모든 그룹이 minimum_size 미만인 경우,
+     # allow_fallback=True이면 가장 큰 조각을 후보로 제공하여 즉시 탐색 종료를 방지한다.
+@@ -117,12 +136,10 @@
+         subthreshold_groups.sort(key=lambda g: len(g), reverse=True)
+         largest_group = subthreshold_groups[0]
+         points = [world(grid, cell) for cell in largest_group]
+-        cx = sum(x for x, _ in points)/len(points)
+-        cy = sum(y for _, y in points)/len(points)
+-        target = min(points, key=lambda p: ((p[0]-cx)**2+(p[1]-cy)**2, p))
+-        distance = math.hypot(target[0]-robot[0], target[1]-robot[1])
+-        score = potential_scale*distance - gain_scale*len(largest_group)*grid.info.resolution
+-        candidates.append(Frontier(target, len(largest_group), score))
++        for target in representative_points(points, robot, target_count, target_separation):
++            distance = math.hypot(target[0]-robot[0], target[1]-robot[1])
++            score = potential_scale*distance - gain_scale*len(largest_group)*grid.info.resolution
++            candidates.append(Frontier(target, len(largest_group), score))
+ 
+     return sorted(candidates, key=lambda candidate: (candidate.score, candidate.point))
+ 
+--- baseline/limo_auto_mapping/limo_auto_mapping/journal.py
++++ updated/limo_auto_mapping/limo_auto_mapping/journal.py
+@@ -0,0 +1,67 @@
++"""Action 한 회차의 사건·최종 요약을 지도와 같은 prefix로 보관한다."""
++from datetime import datetime, timezone
++import json
++import os
++from pathlib import Path
++import threading
++import time
++import uuid
++
++
++class SessionJournal:
++    def __init__(self, prefix):
++        self.prefix = str(prefix)
++        self.event_path = self.prefix + '.events.jsonl'
++        self.summary_path = self.prefix + '.session.json'
++        self.explorer_path = self.prefix + '.explorer.log'
++        self.lock = threading.Lock()  # 센서·Action·rosout 콜백의 동시 쓰기를 직렬화한다.
++        self.started = time.monotonic()
++        self.closed = False
++        self.finishing = False
++        Path(prefix).parent.mkdir(parents=True, exist_ok=True)
++        created = []
++        self.stream = None
++        try:
++            for path in (self.event_path, self.summary_path, self.explorer_path):
++                with open(path, 'x', encoding='utf-8'):
++                    pass  # 기존 지도뿐 아니라 기존 기록도 덮어쓰지 않는다.
++                created.append(path)
++            self.stream = open(self.event_path, 'a', encoding='utf-8')
++            Path(self.summary_path).write_text(json.dumps(
++                {'state': 'running', 'output_prefix': self.prefix,
++                 'note': '최종 요약이 없으면 강제 종료·전원 차단 등도 조사해야 함'},
++                ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
++        except Exception:
++            if self.stream is not None:
++                self.stream.close()
++            for path in created:
++                Path(path).unlink(missing_ok=True)
++            raise
++
++    def event(self, kind, **fields):
++        with self.lock:
++            if self.closed or self.finishing:
++                return
++            item = {'timestamp_utc': datetime.now(timezone.utc).isoformat(),
++                    'elapsed_sec': time.monotonic()-self.started, 'event': kind, **fields}
++            self.stream.write(json.dumps(item, ensure_ascii=False, allow_nan=False)+'\n')
++            self.stream.flush()  # 정상 종료 전이라도 지금까지의 사건을 읽을 수 있다.
++            if kind == 'session_finished':
++                self.finishing = True  # 늦게 도착한 rosout이 최종 사건 뒤에 끼어들지 않게 한다.
++
++    def finish(self, summary):
++        with self.lock:
++            temporary = Path(self.summary_path + '.' + uuid.uuid4().hex + '.tmp')
++            try:
++                self.stream.flush()
++                os.fsync(self.stream.fileno())
++                with temporary.open('x', encoding='utf-8') as stream:
++                    json.dump(summary, stream, ensure_ascii=False, indent=2, allow_nan=False)
++                    stream.write('\n')
++                    stream.flush()
++                    os.fsync(stream.fileno())
++                os.replace(temporary, self.summary_path)
++            finally:
++                temporary.unlink(missing_ok=True)
++                self.closed = True
++                self.stream.close()
+--- baseline/limo_auto_mapping/limo_auto_mapping/selection.py
++++ updated/limo_auto_mapping/limo_auto_mapping/selection.py
+@@ -0,0 +1,40 @@
++"""관측 경계의 기하 점수에 방향·실패 이력을 더한다. 주행 가능성 보장은 아니다."""
++import math
++from .policy import cost
++
++
++def rank_candidates(candidates, robot, yaw, history, radius, minimum_distance,
++                    heading_weight, failure_weight):
++    ranked = []
++    for candidate in candidates:
++        dx, dy = candidate.point[0]-robot[0], candidate.point[1]-robot[1]
++        distance = math.hypot(dx, dy)
++        if distance < minimum_distance:
++            continue  # Nav2 도착 공차 안의 가까운 점을 반복 목표로 보내지 않는다.
++        angle = abs(math.atan2(math.sin(math.atan2(dy, dx)-yaw),
++                               math.cos(math.atan2(dy, dx)-yaw)))
++        failures = max((info.get('fails', 0) for point, info in history.items()
++                        if math.hypot(candidate.point[0]-point[0],
++                                      candidate.point[1]-point[1]) <= radius), default=0)
++        score = candidate.score + heading_weight*angle + failure_weight*failures
++        ranked.append((candidate, {'score': score, 'base_score': candidate.score,
++                                  'heading_error_rad': angle, 'nearby_failures': failures,
++                                  'distance_m': distance}))
++    return sorted(ranked, key=lambda item: (item[1]['score'], item[0].point))
++
++
++def checked_path(poses, point, grid):
++    """경로 끝점·모든 점의 비용을 확인하고 마지막 유효 구간의 도착 방향을 반환한다."""
++    if not poses:
++        return False, None, 'empty_path'
++    xy = [(p.pose.position.x, p.pose.position.y) for p in poses]
++    if math.hypot(xy[-1][0]-point[0], xy[-1][1]-point[1]) > 1.5*grid.info.resolution:
++        return False, None, 'path_stops_short'
++    for position in xy:
++        value = cost(grid, position)
++        if value is None or not 0 <= value < 99:
++            return False, None, 'path_unknown_or_inscribed'
++    for before in reversed(xy[:-1]):
++        if math.hypot(xy[-1][0]-before[0], xy[-1][1]-before[1]) > 1e-6:
++            return True, math.atan2(xy[-1][1]-before[1], xy[-1][0]-before[0]), 'path_checked'
++    return False, None, 'path_has_no_direction'
+--- baseline/limo_auto_mapping/limo_auto_mapping/server.py
++++ updated/limo_auto_mapping/limo_auto_mapping/server.py
+@@ -3,6 +3,7 @@
+ 실제 경로 추종은 기존 Nav2가 맡고, 이 파일은 속도 명령을 직접 발행하지 않는다.
+ """
+ import math
++import json
+ import os
+ from pathlib import Path
+ import signal
+@@ -10,6 +11,7 @@
+ import threading
+ import time
+ import uuid
++import traceback
+ 
+ import rclpy
+ from action_msgs.msg import GoalStatus, GoalStatusArray
+@@ -21,6 +23,7 @@
+ from nav2_msgs.action import ComputePathToPose
+ from nav_msgs.msg import OccupancyGrid
+ from rcl_interfaces.srv import GetParameters, SetParametersAtomically
++from rcl_interfaces.msg import Log
+ from rclpy.action import ActionClient, ActionServer, CancelResponse, GoalResponse
+ from rclpy.callback_groups import ReentrantCallbackGroup
+ from rclpy.executors import MultiThreadedExecutor
+@@ -33,10 +36,17 @@
+ from tf2_ros import Buffer, TransformListener
+ 
+ from .policy import cost, frontiers, suppressed_candidates, validate_radii
++from .journal import SessionJournal
+ 
+ 
+ class SessionCancelled(Exception):
+     pass
++
++
++class MappingFailure(RuntimeError):
++    def __init__(self, reason, detail):
++        super().__init__(detail)
++        self.reason = reason
+ 
+ 
+ class MappingServer(Node):
+@@ -61,6 +71,10 @@
+         self.health_log_at = float('-inf')
+         self.nav_status = []
+         self.process = None
++        self.journal = None
++        self.recording_error = ''
++        self.last_phase = None
++        self.explorer_detail = {}
+         self.goal = None
+         self.deadline = float('inf')
+         self.localization_ready_at = float('-inf')
+@@ -103,6 +117,29 @@
+                                    goal_callback=self.accept,
+                                    cancel_callback=lambda _: CancelResponse.ACCEPT,
+                                    callback_group=self.group)
++        self.create_subscription(Log, '/rosout', self.on_rosout, 100, callback_group=self.group)
++
++    def record(self, kind, **fields):
++        journal = getattr(self, 'journal', None)
++        if journal is not None:
++            try:
++                journal.event(kind, **fields)
++            except Exception as exc:
++                if not self.recording_error:
++                    self.recording_error = f'{type(exc).__name__}: {exc}'
++                    self.get_logger().error('SESSION_LOG_FAILED: ' + self.recording_error)
++
++    def on_rosout(self, msg):
++        # 전용 맵핑 stack의 경고·오류만 수집한다. rosout 콜백에서 다시 로그를 출력하지 않는다.
++        names = ('auto_mapping_server', 'explore_node', 'controller_server', 'planner_server',
++                 'bt_navigator', 'behavior_server', 'slam_toolbox', 'async_slam_toolbox_node',
++                 'velocity_smoother', 'smoother_server', 'lifecycle_manager_navigation',
++                 'local_costmap', 'global_costmap')
++        # Humble의 byte 상수는 Python에서 bytes일 수 있지만 level 필드는 int다.
++        warning_level = Log.WARN[0] if isinstance(Log.WARN, bytes) else Log.WARN
++        if msg.level >= warning_level and any(msg.name == n or msg.name.startswith(n+'.') for n in names):
++            self.record('ros_warning_or_error', node=msg.name, level=msg.level, message=msg.msg,
++                        ros_stamp={'sec': msg.stamp.sec, 'nanosec': msg.stamp.nanosec})
+ 
+     def param(self, name):
+         return self.get_parameter(name).value
+@@ -140,18 +177,23 @@
+             if self.busy or self.stop_requested or not self.healthy or not valid or self.nav_busy():
+                 return GoalResponse.REJECT
+             if any(Path(str(prefix) + ext).exists()
+-                   for ext in ('.posegraph', '.data', '.yaml', '.pgm', '.png')):
++                   for ext in ('.posegraph', '.data', '.yaml', '.pgm', '.png',
++                               '.events.jsonl', '.session.json', '.explorer.log')):
+                 return GoalResponse.REJECT
+             self.busy = True
+             return GoalResponse.ACCEPT
+ 
+     def check(self):
+-        if self.stop_requested or (self.goal and self.goal.is_cancel_requested):
+-            raise SessionCancelled('Cancellation or server shutdown requested')
+-        if not rclpy.ok() or time.monotonic() >= self.deadline:
+-            raise RuntimeError('Session deadline reached or ROS shutting down')
++        if self.stop_requested or not rclpy.ok():
++            raise MappingFailure('NODE_SHUTDOWN', 'Mapping node shutdown requested')
++        if self.goal and self.goal.is_cancel_requested:
++            raise SessionCancelled('User requested Action cancellation')
++        if self.recording_error:
++            raise MappingFailure('LOG_WRITE_FAILED', self.recording_error)
++        if time.monotonic() >= self.deadline:
++            raise MappingFailure('SESSION_TIMEOUT', 'Session deadline reached')
+         if not MappingServer.localization_allowed(self):
+-            raise RuntimeError('Automatic localization supervisor heartbeat lost')
++            raise MappingFailure('LOCALIZATION_LOST', 'Automatic localization supervisor heartbeat lost')
+ 
+     def until(self, predicate, timeout, interrupt=True):
+         if interrupt:
+@@ -164,7 +206,7 @@
+                 # 준비 대기 실패는 서비스 응답 지연과 구분해 Action 결과에도 남긴다.
+                 if (getattr(predicate, '__self__', None) is self
+                         and getattr(predicate, '__name__', '') == 'ready'):
+-                    raise TimeoutError('Input readiness timeout: ' + self.last_health_issue)
++                    raise MappingFailure('INPUT_TIMEOUT', 'Input readiness timeout: ' + self.last_health_issue)
+                 raise TimeoutError('Timed out waiting for ROS operation')
+             time.sleep(0.05)
+ 
+@@ -179,6 +221,9 @@
+         return self.future(client.call_async(request), interrupt)
+ 
+     def feedback(self, phase, retries):
++        if phase != self.last_phase:
++            self.record('phase_changed', phase=phase, retries=retries)
++            self.last_phase = phase
+         msg = AutoMapping.Feedback()
+         msg.phase = phase
+         msg.elapsed_sec = time.monotonic() - self.started
+@@ -191,6 +236,7 @@
+         now = time.monotonic()
+         # 같은 원인의 대기 로그는 2초에 한 번만 출력한다. 최종 원인은 매번 갱신한다.
+         if code != self.health_log_code or now - self.health_log_at >= 2.0:
++            MappingServer.record(self, 'input_health_issue', code=code, detail=detail)
+             self.get_logger().warning(self.last_health_issue)
+             self.health_log_code = code
+             self.health_log_at = now
+@@ -282,34 +328,56 @@
+         token = uuid.uuid4().hex
+         status = []
+         topic = '/auto_mapping/session_' + token
+-        sub = self.create_subscription(String, topic, lambda m: status.append(m.data),
++        def receive_status(message):
++            try:
++                payload = json.loads(message.data)
++            except json.JSONDecodeError:
++                payload = {'status': message.data}  # 이전 시험 노드의 상태 형식도 읽는다.
++            if isinstance(payload, dict) and isinstance(payload.get('status'), str):
++                self.explorer_detail = payload
++                status.append(payload['status'])
++                self.record('explorer_status', **payload)
++
++        sub = self.create_subscription(String, topic, receive_status,
+                                        QoSProfile(depth=10,
+                                                   durability=DurabilityPolicy.TRANSIENT_LOCAL),
+                                        callback_group=self.group)
++        def receive_event(message):
++            try:
++                self.record('explorer_event', payload=json.loads(message.data))
++            except (ValueError, TypeError) as exc:
++                self.record('explorer_event_decode_error', detail=str(exc))
++        event_sub = self.create_subscription(String, topic+'/events', receive_event, 100,
++                                             callback_group=self.group)
+         config = Path(get_package_share_directory('limo_auto_mapping')) / 'config/explore.yaml'
+         command = ['ros2', 'run', 'limo_auto_mapping', 'frontier_explorer', '--ros-args',
+                    '--params-file', str(config), '-p',
+                    'use_sim_time:=' + str(self.get_parameter('use_sim_time').value).lower(),
+-                   '-r', 'explore/status:=' + topic]
++                   '-r', 'explore/status:=' + topic, '-r', 'explore/events:=' + topic+'/events']
+         try:
+-            self.process = subprocess.Popen(command, start_new_session=True)
++            self.record('explorer_started', retries=retries, command=command)
++            with open(self.journal.explorer_path, 'a', encoding='utf-8') as output:
++                self.process = subprocess.Popen(command, start_new_session=True,
++                                                stdout=output, stderr=subprocess.STDOUT)
+             while not any(s in ('exploration_complete', 'frontiers_exhausted', 'exploration_error') for s in status):
+                 self.check()
+                 if self.process.poll() is not None:
+-                    raise RuntimeError('Exploration process exited unexpectedly')
++                    raise MappingFailure('EXPLORER_EXITED', 'Exploration process exited unexpectedly')
+                 if not self.ready():
+-                    raise RuntimeError('Sensor/map/costmap/TF health lost; stopping exploration; '
+-                                       + self.last_health_issue)
++                    raise MappingFailure('HEALTH_LOST', 'Sensor/map/costmap/TF health lost; '
++                                         + self.last_health_issue)
+                 self.feedback('exploring_reduced' if retries else 'exploring', retries)
+                 time.sleep(0.25)
+             if status[-1] == 'exploration_error':
+-                raise RuntimeError('Python explorer reported an error; inspect explorer log')
++                raise MappingFailure('EXPLORER_ERROR', 'Python explorer error: '
++                                     + json.dumps(self.explorer_detail, ensure_ascii=False))
+             return status[-1]
+         finally:
+             try:
+                 self.stop_explorer()
+             finally:
+                 self.destroy_subscription(sub)
++                self.destroy_subscription(event_sub)
+ 
+     # 로봇 크기는 줄이지 않는다. inflation만 설정된 하한 안에서 변경할 수 있다.
+     def snapshot(self):
+@@ -436,44 +504,71 @@
+         if not Path(str(prefix) + '.yaml').is_file():
+             raise RuntimeError('Map YAML missing on this host')
+ 
+-    # 전체 Action의 흐름이다. finally에서 정리하므로 오류가 나도 복원을 시도한다.
++    # 정상·취소·오류 모두 같은 정리 경로를 거쳐 종료 사유와 파일 경로를 반환한다.
+     def execute(self, handle):
+         self.goal = handle
+         self.started = time.monotonic()
+-        # 0은 전체 세션 시간 제한 없음이다. 센서·통신·진행 감시 제한은 유지한다.
+         self.deadline = (float('inf') if handle.request.max_duration_sec == 0
+                          else self.started + handle.request.max_duration_sec)
+-        # 마진 변경 전 실제 값을 저장해 종료·취소·실패 시 같은 값으로 되돌린다.
+-        self.snapshots = {}
+-        self.changed = set()
++        self.snapshots, self.changed = {}, set()
++        self.journal = None
++        self.recording_error = ''
++        self.last_phase = None
++        self.explorer_detail = {}
+         result = AutoMapping.Result()
++        result.termination_reason = 'INTERNAL_ERROR'
+         cancelled = False
++        cleanup_errors = []
+         try:
++            try:
++                self.journal = SessionJournal(handle.request.output_prefix)
++            except Exception as exc:
++                raise MappingFailure('LOG_WRITE_FAILED', f'Cannot create session files: {exc}') from exc
++            self.record('session_started', output_prefix=handle.request.output_prefix,
++                        allow_margin_retry=handle.request.allow_margin_retry,
++                        max_duration_sec=handle.request.max_duration_sec)
+             self.feedback('waiting_for_inputs', 0)
+             self.until(self.ready, 30)
+             if self.nav_busy():
+-                raise RuntimeError('Nav2 already has a navigation goal')
++                raise MappingFailure('NAV2_BUSY', 'Nav2 already has a navigation goal')
+             reason = self.explore(0)
+             if handle.request.allow_margin_retry and self.retry_margin():
+                 result.margin_retried = True
++                self.record('margin_retry_started', reduced_radius=self.param('reduced_inflation_radius'))
+                 reason = self.explore(1)
+             self.restore()
+             self.until(self.ready, 10)
+             remaining = frontiers(self.samples['map'][0],
+                                   self.robot_pose(self.samples['map'][0].header.frame_id))
+             result.exploration_complete = reason == 'exploration_complete' and not remaining
++            result.termination_reason = ('EXPLORATION_COMPLETE' if result.exploration_complete
++                                         else 'FRONTIERS_EXHAUSTED')
+             self.feedback('saving', int(result.margin_retried))
+-            self.save(handle.request.output_prefix)
++            self.record('map_save_started')
++            try:
++                self.save(handle.request.output_prefix)
++            except SessionCancelled:
++                raise
++            except MappingFailure:
++                raise
++            except Exception as exc:
++                raise MappingFailure('SAVE_FAILED', str(exc)) from exc
+             result.posegraph_prefix = handle.request.output_prefix
++            self.record('map_saved', posegraph_prefix=result.posegraph_prefix)
+             result.success = result.exploration_complete
+             result.message = ('No reachable raw-map frontier remains; saved image and pose graph'
+-                              if result.success else 'Partial map saved; remaining or exhausted frontiers; coverage not complete')
++                              if result.success else
++                              'Partial map saved; remaining or exhausted frontiers; coverage not complete')
+         except SessionCancelled as exc:
+             cancelled = True
++            result.termination_reason = 'USER_CANCELLED'
+             result.message = str(exc) + '; automatic save skipped'
++            self.record('cancellation_observed', message=str(exc))
+         except Exception as exc:
++            result.termination_reason = getattr(exc, 'reason', 'INTERNAL_ERROR')
+             result.message = str(exc)
+-            # 예외가 Action 결과로만 전달되고 노드 로그에는 남지 않던 문제를 수정한다.
++            self.record('session_error', reason=result.termination_reason,
++                        message=str(exc), traceback=traceback.format_exc())
+             self.get_logger().error('AUTO_MAPPING_FAILED: ' + result.message)
+         finally:
+             for operation in (self.stop_explorer, self.restore):
+@@ -482,19 +577,69 @@
+                 except Exception as exc:
+                     self.healthy = False
+                     result.success = False
++                    cleanup_errors.append(str(exc))
+                     result.message += '; CLEANUP FAILED: ' + str(exc)
++                    self.record('cleanup_error', operation=operation.__name__, message=str(exc))
+             if handle.is_cancel_requested:
+                 cancelled = True
+                 result.success = False
+-                result.message += '; cancellation accepted during finalization'
++                if not cleanup_errors:
++                    result.termination_reason = 'USER_CANCELLED'
++                self.record('cancellation_observed', during='finalization')
++            if cleanup_errors:
++                result.termination_reason = 'CLEANUP_FAILED'
+             if not self.healthy:
+-                handle.abort()
+-            elif cancelled and handle.is_cancel_requested:
++                result.success = False
++                result.termination_reason = 'CLEANUP_FAILED'
++            if self.recording_error:
++                result.termination_reason = 'LOG_WRITE_FAILED'
++                result.success = False
++                result.message += '; LOG FAILED: ' + self.recording_error
++            state = ('CANCELED' if cancelled and handle.is_cancel_requested and self.healthy
++                     else 'SUCCEEDED' if result.success and self.healthy else 'ABORTED')
++            journal = self.journal
++            if journal is not None:
++                result.event_log_path = journal.event_path
++                result.summary_path = journal.summary_path
++                result.explorer_log_path = journal.explorer_path
++                summary = {
++                    'state': state, 'termination_reason': result.termination_reason,
++                    'message': result.message, 'success': result.success,
++                    'exploration_complete': result.exploration_complete,
++                    'margin_retried': result.margin_retried,
++                    'posegraph_prefix': result.posegraph_prefix,
++                    'output_prefix': handle.request.output_prefix,
++                    'elapsed_sec': time.monotonic()-self.started,
++                    'explorer_detail': self.explorer_detail,
++                    'last_health_issue': getattr(self, 'last_health_issue', ''),
++                    'cleanup_errors': cleanup_errors,
++                    'saved_files': {ext: Path(handle.request.output_prefix+ext).is_file()
++                                    for ext in ('.yaml', '.pgm', '.png', '.posegraph', '.data')},
++                    'event_log_path': result.event_log_path,
++                    'explorer_log_path': result.explorer_log_path}
++                self.record('session_finished', **summary)
++                if self.recording_error:
++                    result.success = False
++                    result.termination_reason = 'LOG_WRITE_FAILED'
++                    result.message += '; final event write failed: ' + self.recording_error
++                    state = 'CANCELED' if state == 'CANCELED' else 'ABORTED'
++                    summary.update(state=state, success=False, termination_reason=result.termination_reason,
++                                   message=result.message)
++                try:
++                    journal.finish(summary)
++                except Exception as exc:
++                    result.success = False
++                    result.termination_reason = 'LOG_WRITE_FAILED'
++                    result.message += '; final log write failed: ' + str(exc)
++                    state = 'CANCELED' if state == 'CANCELED' else 'ABORTED'
++                    self.get_logger().error(result.message)
++            if state == 'CANCELED':
+                 handle.canceled()
+-            elif result.success:
++            elif state == 'SUCCEEDED':
+                 handle.succeed()
+             else:
+                 handle.abort()
++            self.journal = None
+             self.goal = None
+             with self.lock:
+                 self.busy = False
+--- baseline/limo_mapping_interfaces/action/AutoMapping.action
++++ updated/limo_mapping_interfaces/action/AutoMapping.action
+@@ -9,6 +9,11 @@
+ bool margin_retried
+ string message
+ string posegraph_prefix
++# 기계 판독용 종료 사유. 상세 내용은 message와 session 요약을 참고한다.
++string termination_reason
++string event_log_path
++string summary_path
++string explorer_log_path
+ ---
+ string phase
+ float64 elapsed_sec

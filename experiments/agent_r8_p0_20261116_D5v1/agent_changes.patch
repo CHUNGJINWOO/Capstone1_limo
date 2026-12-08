@@ -1,0 +1,80 @@
+--- before/fleet_control/agent/limo_robot_agent/limo_robot_agent/ros_adapter.py
++++ after/fleet_control/agent/limo_robot_agent/limo_robot_agent/ros_adapter.py
+@@ -74,10 +74,14 @@
+         disconnect_cancel_after_s=3.0,
+         goal_response_timeout_s=5.0,
+         sim_nav_evidence_actions=(),
++        sim_r8_supervisor=False,
+     ):
+         super().__init__('fleet_robot_agent')
+         self.allow_missions = allow_missions
+         self.mode, self.simulated, self.allow_sim_safety_gate = mode, simulated, allow_sim_safety_gate
++        if sim_r8_supervisor and not (mode == 'sim' and simulated is True and allow_sim_safety_gate is True):
++            raise ValueError('r8 supervisor is SIM_ONLY')
++        self.sim_r8_supervisor = sim_r8_supervisor is True
+         self.sim_nav_evidence_actions = tuple(sim_nav_evidence_actions)
+         self.robot_id = robot_id
+         self.agent_boot_id = agent_boot_id or 'local-boot'
+@@ -106,6 +110,13 @@
+         # Evidence for operator recovery: which goals does the Nav2 action server itself consider active? (status topic is transient-local, published on change)
+         self.nav_status = None
+         self.create_subscription(GoalStatusArray, 'navigate_to_pose/_action/status', self._on_nav_status, QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL, reliability=ReliabilityPolicy.RELIABLE))
++        self._r8_started = False
++        self._r8_seq = 0
++        self._r8_challenge_seq = -1
++        self._r8_nonce_history = collections.deque(maxlen=256)
++        if self.sim_r8_supervisor:
++            self._r8_pub = self.create_publisher(String, '/stall_detector/supervisor_heartbeat', 10)
++            self.create_subscription(String, '/stall_detector/supervisor_challenge', self._on_r8_challenge, 10)
+         self.active = None                                             # dict(mission_id, command_id, handle, goal_uuid, ack, last_fb, ...)
+         self.last_mission = {}
+         self.tasks = collections.deque(); self.create_timer(0.05, self._run_tasks)
+@@ -209,6 +220,48 @@
+                 g['source_fresh'] = False
+                 g['contract_met'] = False
+         return g
++
++    def _on_r8_challenge(self, msg):
++        """Unauthenticated test protocol. Never enabled on the real robot."""
++        if not (self.sim_r8_supervisor and self.mode == 'sim' and self.simulated is True
++                and self.allow_sim_safety_gate is True and self._use_sim_time()):
++            return
++        try:
++            challenge = json.loads(msg.data)
++            nonce = challenge['nonce']; seq = challenge['challenge_seq']
++            issued = challenge['issued_mono_ns']; boot = challenge['gate_boot_id']
++            now = time.monotonic_ns()
++            if (challenge['contract'] != 'gate-supervisor-challenge/0-sim'
++                    or not isinstance(nonce, str) or len(nonce) != 32
++                    or any(c not in '0123456789abcdef' for c in nonce)
++                    or type(seq) is not int or seq < 0
++                    or type(issued) is not int or not 0 <= now - issued <= 500_000_000):
++                return
++            session = self._session_context()
++            lease = session.get('lease') or {}
++            permitted = (self.execution_allowed() is True and session.get('connected') is True
++                         and session.get('reconciliation_required') is False
++                         and type(lease.get('epoch')) is int and type(lease.get('expires_at')) in (int, float)
++                         and lease['expires_at'] > time.time())
++            with self.lock:
++                gate = self.gate_tracker.evaluate(expect_source_clock=True)
++                if (gate.get('boot_id') != boot or gate.get('boot_changed') is True
++                        or gate.get('r7_invalid') is True or seq <= self._r8_challenge_seq
++                        or nonce in self._r8_nonce_history):
++                    return
++                if not permitted and not self._r8_started:
++                    return
++                self._r8_started = True
++                self._r8_challenge_seq = seq; self._r8_nonce_history.append(nonce)
++                self._r8_seq += 1
++                owned = [self.active['goal_uuid']] if self.active and self.active.get('goal_uuid') else []
++                payload = dict(contract='agent-supervisor-heartbeat/0-sim', gate_boot_id=boot,
++                               nonce=nonce, agent_boot_id=self.agent_boot_id, agent_seq=self._r8_seq,
++                               execution_allowed=bool(permitted), lease_epoch=lease.get('epoch'),
++                               owned_goal_uuids=owned, sent_mono_ns=now)
++                self._r8_pub.publish(String(data=json.dumps(payload)))
++        except (KeyError, ValueError, TypeError, AttributeError):
++            return
+ 
+     def _on_map(self, m):
+         a, st, h = grid_stats(m)

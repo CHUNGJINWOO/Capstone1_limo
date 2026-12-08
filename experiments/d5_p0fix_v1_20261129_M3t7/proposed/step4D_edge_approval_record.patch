@@ -1,0 +1,75 @@
+--- a/security/link_roles.py
++++ b/security/link_roles.py
+@@ -51,7 +51,8 @@
+                   'sub': ['/mock_cam/depth/image_raw', '/mock_cam/depth/camera_info']},
+     '/d5/observer_wd': {'node': 'd5_wd_observer',
+                         'sub': ['/fleet/motion_watchdog/status', '/stall_detector/status_json', '/edge/supervision_status',
+-                                '/cmd_vel_raw', '/fleet/nav_cmd_vel', '/cmd_vel_locked', HB]},
++                                '/cmd_vel_raw', '/fleet/nav_cmd_vel', '/cmd_vel_locked', HB,
++                                '/edge/heartbeat']},                    # 시험 관측: Edge의 승인 상태(구독만)
+     # LIMO 앞 운영자(로컬 해제). 이 인증서는 Central에 두지 않는다.
+     '/d5/operator_local': {'node': 'd5_operator_local', 'call': ['/edge/reset_latch', '/stall_detector/reset_latch']},
+     # 시험용: Edge 쪽 명령 나이 측정기(구독만)
+--- a/tests/vnet/wd_observer.py
++++ b/tests/vnet/wd_observer.py
+@@ -6,8 +6,10 @@
+ 
+ import rclpy
+ from geometry_msgs.msg import Twist
++from limo_dist_msgs.msg import EdgeHeartbeat
+ from rclpy.executors import ExternalShutdownException
+ from rclpy.node import Node
++from rclpy.qos import QoSProfile, ReliabilityPolicy
+ from std_msgs.msg import String
+ 
+ OUT = sys.argv[1]
+@@ -43,6 +45,12 @@
+                               and rec(k, v=m.linear.x, w=m.angular.z), 50)
+     n.create_subscription(String, '/fleet/agent_heartbeat', lambda m: rec('hb'), 10)
+ 
++    # Edge Command Gate가 스스로 보고하는 승인 상태. Central 게이트가 죽어도 남는 기록이다(수신 시각 기준).
++    n.create_subscription(EdgeHeartbeat, '/edge/heartbeat',
++                          lambda m: rec('edge_auth', state=str(m.state), approved=bool(m.approved), approval_epoch=int(m.approval_epoch),
++                                        fault_epoch=int(m.fault_epoch), generation=int(m.generation)),
++                          QoSProfile(depth=50, reliability=ReliabilityPolicy.BEST_EFFORT))
++
+     def graph():
+         rec('graph', writers={t: sorted(i.node_name for i in n.get_publishers_info_by_topic(t))
+                               for t in ('/fleet/nav_cmd_vel', '/cmd_vel_raw', '/cmd_vel_locked', '/fleet/agent_heartbeat')})
+--- a/analysis/timeline_check.py
++++ b/analysis/timeline_check.py
+@@ -57,6 +57,20 @@
+     return count, first, worst
+ 
+ 
++def edge_view(run, refusals, rows):
++    """Edge 승인 기록(wd.jsonl의 edge_auth)에 같은 규칙을 적용한 참고 판정. 기록이 없으면 'edge=NO_RECORDS'."""
++    try:
++        edge = [(d['t'], d.get('approved') is True)
++                for d in map(json.loads, open(run / 'wd.jsonl')) if d.get('kind') == 'edge_auth']
++    except (OSError, ValueError, KeyError):
++        edge = []
++    if not edge:
++        return 'edge=NO_RECORDS'
++    c = classify(edge, refusals, rows)[0]
++    return 'edge=%s(uncertain=%d,violation=%d)' % (
++        'VIOLATION' if c['VIOLATION'] else 'UNCERTAIN' if c['UNCERTAIN'] else 'CLEAR', c['UNCERTAIN'], c['VIOLATION'])
++
++
+ def main():
+     total = {}
+     for arg in sys.argv[1:]:
+@@ -77,11 +91,12 @@
+             total['NO_RECORDS'] = total.get('NO_RECORDS', 0) + 1
+             continue
+         count, first, worst = classify(gate, refusals, rows)
++        edge = edge_view(run, refusals, rows)           # 별도 열. 아래 verdict(PASS 판단)는 바꾸지 않는다
+         verdict = 'VIOLATION' if count['VIOLATION'] else 'UNCERTAIN' if count['UNCERTAIN'] else 'CLEAR'
+         total[verdict] = total.get(verdict, 0) + 1
+         nz = [t for t, v, w in rows if abs(v) > 1e-4 or abs(w) > 1e-4]
+         base = nz[0] if nz else 0
+-        extra = ' '.join('%s@+%.2fs(%s)' % (k, t - base, why) for k, (t, why) in sorted(first.items()))
++        extra = ' '.join('%s@+%.2fs(%s)' % (k, t - base, why) for k, (t, why) in sorted(first.items())) + ' ' + edge
+         print('%-30s %-9s nonzero=%-5d approved=%-5d boundary=%-3d stopping=%-3d uncertain=%-4d violation=%-3d '
+               'stop_bound_max=%.2f status_gap_max=%.2f %s' % (
+                   run.name, verdict, len(nz), count['APPROVED'], count['BOUNDARY'], count['STOPPING'], count['UNCERTAIN'],

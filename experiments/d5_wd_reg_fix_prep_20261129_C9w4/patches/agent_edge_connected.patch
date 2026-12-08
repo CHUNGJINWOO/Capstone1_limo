@@ -1,0 +1,13 @@
+--- a/candidate/fleet_control/agent/limo_robot_agent/limo_robot_agent/distributed_adapter.py
++++ b/candidate/fleet_control/agent/limo_robot_agent/limo_robot_agent/distributed_adapter.py
+@@ -126,7 +126,9 @@
+             sensors = {name: {'age_s': ages[key] / 1000 + c_age} for name, key in (('lidar', 'scan'), ('depth', 'depth'))
+                        if isinstance(ages.get(key), (int, float))}
+             binder = e.get('binder') or {}
+-            bundle['edge'] = {'connected': e.get('link_connected') is True and (binder.get('edge_heartbeat_age_s') or 9) < 0.5,
++            # 게이트(goal_gate_node)의 판정식과 같게: 나이가 숫자이고 0.5 s 미만일 때만 연결. `or`로 기본값을 주면 가장 신선한 0.0이 '끊김'이 된다.
++            hb_age = binder.get('edge_heartbeat_age_s')
++            bundle['edge'] = {'connected': e.get('link_connected') is True and type(hb_age) in (int, float) and hb_age < 0.5,
+                               'report_age_s': round(max(e_age, c_age), 3), 'session_id': es[0], 'boot_id': c.get('edge_boot_id'),
+                               'epoch': es[1], 'safety_gate': (e.get('safety') or {}).get('state') or 'NOT_CONNECTED',
+                               'watchdog': 'NOT_CONNECTED',

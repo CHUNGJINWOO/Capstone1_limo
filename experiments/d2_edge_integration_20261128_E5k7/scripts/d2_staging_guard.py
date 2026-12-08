@@ -1,0 +1,120 @@
+"""D2 Central 수신 어댑터의 *판정 로직*(ROS 없음, 단위 시험 가능) — Edge 센서 스트림을 D3 staging(/d3/edge/*)에 넘기기 전의 관문.
+
+무엇: D3 의 `Fence`(central_core.py)는 /d3/edge/session JSON {session_id:str, epoch:int≥1, since_ns:int>0, connected:bool, boot_id:str}
+      과 스트림별 stamp 단조·나이·미래 검사만 한다. 같은 시간대의 *이전 세대 메시지*는 stamp 만으로 구별할 수 없다(D3 D2_D4_INTERFACE.md).
+      그래서 D2 가 넘기기 전에 아래를 책임진다.
+  1. 세대(epoch) 관리: Edge boot_id 가 바뀌거나, 하트비트가 gap_s 이상 끊겼다 복구되면 *새 센서 세대*를 시작한다(epoch+1, since_ns 갱신).
+     새 세대의 첫 backlog_hold_s 초 동안 들어온 표본은 버린다(재접속 직후 도착하는 오래된 큐 내용 = 재연결 backlog 차단).
+  2. 시계 근거: Central 과 Edge 는 서로 다른 호스트 시계다. 시계 오프셋 근거(chrony 등)가 없으면 connected=false 로 *차단*한다
+     (assume_synced=True 는 같은 호스트·가상망 시험 전용). 원본 stamp 는 절대 고치지 않는다.
+  3. CameraInfo 지문 고정: 세션(세대) 안에서 D/K/R/P·크기·ROI·binning·frame_id 가 바뀌면 차단(CAMERA_INFO_CHANGED).
+  4. LDC1 헤더 검증(픽셀 복원은 D3 디코더의 일): magic·버전·코덱 허용 목록·640×400 16UC1(raw_len=512000)·payload 길이 일치·헤더 CRC32.
+  5. TF: odom→base_footprint(Edge relay 가 유일한 writer)만 통과. 그 외 동적 TF·PointCloud 는 통과시키지 않는다(raw PointCloud 를 Tailscale 로 보내지 않음).
+  6. 센서 복구 ≠ 주행 권한: 이 어댑터는 *어떤 승인도 만들거나 복원하지 않는다*. 세대가 바뀌면 상태 JSON 의 motion_authority 를 항상 'NONE' 으로 둔다.
+단위: stamp·since_ns 는 ns(정수). 시간 now_mono 는 초(단조 시계).
+한계: boot_id 는 Edge 가 EdgeHeartbeat 로 알려주는 값만 신뢰한다(인증 아님). Edge 가 boot_id 없이 보내는 호환 입력은 'boot_id 누락'으로 표시(D5 연결 시험은 boot_id 필수).
+"""
+from __future__ import annotations
+import struct
+import zlib
+from dataclasses import dataclass, field
+from typing import Any, Dict, Optional
+
+LDC_HDR = struct.Struct('<4sBBBBIIIIIIII')            # 40 B: magic ver codec enc flags w h orig_step raw_len payload_len crc_pix reserved crc_hdr
+# depthcodec.CODECS = [raw, rvl, png1, png3, lz4, zstd1, zstd3, shuf_zstd1] 의 인덱스가 코덱 id. D2 프로파일은 C++ 코덱이 지원하는 Zstd3·Zstd1·RVL 만 허용(raw 는 Tailscale 구간 금지).
+LDC_CODEC_ALLOWED = {1: 'rvl', 5: 'zstd1', 6: 'zstd3'}
+ODOM_TF = ('odom', 'base_footprint')
+
+
+@dataclass
+class Config:
+    gap_s: float = 1.0               # 하트비트가 이만큼 끊기면 연결 상실로 보고 복구 시 새 세대
+    backlog_hold_s: float = 1.0      # 새 세대 직후 표본 폐기 구간(재연결 backlog)
+    assume_synced: bool = False      # 같은 호스트·가상망 시험에서만 True. False 이면 clock_offset_ns 가 있어야 connected
+    depth_w: int = 640; depth_h: int = 400; depth_raw_len: int = 640 * 400 * 2
+    codec_ids: Dict[int, str] = field(default_factory=lambda: dict(LDC_CODEC_ALLOWED))
+
+
+class StagingGuard:
+    def __init__(self, cfg: Optional[Config] = None):
+        self.cfg = cfg or Config()
+        self.boot_id: Optional[str] = None
+        self.epoch = 0
+        self.since_ns = 0
+        self.connected = False
+        self.last_hb = None
+        self.hold_until = 0.0
+        self.clock_offset_ns: Optional[int] = None
+        self.caminfo_fp: Optional[tuple] = None
+        self.block: Optional[str] = None            # 세대 안에서 확정된 차단 사유(복구하려면 새 세대 = 어댑터 재시작)
+        self.count: Dict[str, int] = {}
+        self.last_stamp: Dict[str, int] = {}
+
+    # ---- 입력: Edge 하트비트 ----
+    def on_heartbeat(self, now_mono: float, now_ns: int, boot_id: Optional[int], edge_state: int) -> None:
+        bid = None if boot_id is None else str(boot_id)
+        gap = self.last_hb is not None and (now_mono - self.last_hb) > self.cfg.gap_s
+        self.last_hb = now_mono
+        if self.boot_id is None or (bid != self.boot_id) or gap:
+            self._new_epoch(now_mono, now_ns, bid, 'FIRST' if self.boot_id is None else ('BOOT_CHANGED' if bid != self.boot_id else 'LINK_GAP'))
+        self.connected = self.block is None and (self.cfg.assume_synced or self.clock_offset_ns is not None)
+        self.edge_state = edge_state
+
+    def heartbeat_lost(self, now_mono: float) -> bool:
+        """주기 호출: 마지막 하트비트가 gap_s 보다 오래됐으면 연결 상실로 표시(복구 시 새 세대가 시작됨)."""
+        lost = self.last_hb is None or (now_mono - self.last_hb) > self.cfg.gap_s
+        if lost: self.connected = False
+        return lost
+
+    def _new_epoch(self, now_mono: float, now_ns: int, bid: Optional[str], why: str) -> None:
+        self.epoch += 1; self.boot_id = bid; self.since_ns = now_ns; self.hold_until = now_mono + self.cfg.backlog_hold_s
+        self.caminfo_fp = None; self.last_stamp = {}; self.block = None; self.count['epoch_start_' + why] = self.count.get('epoch_start_' + why, 0) + 1
+
+    # ---- 입력: 표본 ----
+    def accept(self, stream: str, now_mono: float, stamp_ns: int) -> Optional[str]:
+        """None 이면 통과, 문자열이면 폐기 사유."""
+        if self.block: return self._rej(stream, self.block)
+        if not self.connected: return self._rej(stream, 'NOT_CONNECTED' if self.last_hb is not None else 'NO_HEARTBEAT')
+        if now_mono < self.hold_until: return self._rej(stream, 'RECONNECT_BACKLOG_HOLD')
+        if stamp_ns < self.since_ns: return self._rej(stream, 'PRE_EPOCH')                 # 이 세대 시작보다 이른 stamp = 이전 세대 내용
+        if stamp_ns <= self.last_stamp.get(stream, 0): return self._rej(stream, 'NON_MONOTONIC')
+        self.last_stamp[stream] = stamp_ns; self.count[stream + '_ok'] = self.count.get(stream + '_ok', 0) + 1
+        return None
+
+    def check_camera_info(self, fp: tuple) -> Optional[str]:
+        """fp = (frame_id, width, height, tuple(D), tuple(K), tuple(R), tuple(P), roi, binning). 세대 안에서 첫 값에 고정."""
+        if self.caminfo_fp is None: self.caminfo_fp = fp; return None
+        if fp != self.caminfo_fp: self.block = 'CAMERA_INFO_CHANGED'; return self._rej('camera_info', self.block)
+        return None
+
+    def check_ldc_header(self, data: bytes) -> Optional[str]:
+        c = self.cfg
+        if len(data) < LDC_HDR.size: return self._rej('ldc', 'LDC_SHORT')
+        magic, ver, codec, enc, flags, w, h, step, raw_len, payload_len, crc_pix, reserved, crc_hdr = LDC_HDR.unpack_from(data)
+        if magic != b'LDC1' or ver != 1: return self._rej('ldc', 'LDC_MAGIC_VERSION')
+        if codec not in c.codec_ids: return self._rej('ldc', 'LDC_CODEC_NOT_ALLOWED')
+        if (w, h) != (c.depth_w, c.depth_h) or raw_len != c.depth_raw_len: return self._rej('ldc', 'LDC_SIZE_NOT_PROFILE')
+        if payload_len + LDC_HDR.size != len(data): return self._rej('ldc', 'LDC_LENGTH_MISMATCH')
+        if reserved != 0: return self._rej('ldc', 'LDC_RESERVED')
+        if zlib.crc32(data[:36]) & 0xffffffff != crc_hdr: return self._rej('ldc', 'LDC_HEADER_CRC')
+        return None
+
+    def tf_allowed(self, parent: str, child: str, is_static: bool) -> bool:
+        """동적 TF 는 Edge relay 의 odom→base_footprint 만. static 은 상위(인증·선택한 구성)가 정한 것만 — 여기서는 통과(내용 선별은 D5 점검)."""
+        ok = is_static or (parent, child) == ODOM_TF
+        if not ok: self.count['tf_rejected'] = self.count.get('tf_rejected', 0) + 1
+        return ok
+
+    def _rej(self, stream: str, why: str) -> str:
+        k = f'{stream}_rej_{why}'; self.count[k] = self.count.get(k, 0) + 1; return why
+
+    # ---- 출력: D3 /d3/edge/session JSON ----
+    def session_json(self) -> Optional[Dict[str, Any]]:
+        if self.epoch == 0 or self.since_ns <= 0: return None
+        d = {'session_id': f'edge-{self.boot_id or "noboot"}', 'epoch': self.epoch, 'since_ns': self.since_ns, 'connected': bool(self.connected and not self.block)}
+        if self.boot_id is not None: d['boot_id'] = self.boot_id
+        return d
+
+    def status(self) -> Dict[str, Any]:
+        return {'epoch': self.epoch, 'boot_id': self.boot_id, 'connected': self.connected, 'block': self.block, 'clock_basis': 'assumed_synced' if self.cfg.assume_synced else ('offset_known' if self.clock_offset_ns is not None else 'UNKNOWN'),
+                'motion_authority': 'NONE', 'counts': dict(self.count)}

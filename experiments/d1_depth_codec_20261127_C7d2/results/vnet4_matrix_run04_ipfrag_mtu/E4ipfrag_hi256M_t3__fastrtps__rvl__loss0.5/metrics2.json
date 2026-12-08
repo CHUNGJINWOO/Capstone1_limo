@@ -1,0 +1,199 @@
+{
+ "depth_mode": "rvl",
+ "link_events": {},
+ "topics": {
+  "/scan": {
+   "budget_ms": 300,
+   "windows": {
+    "STEADY": {
+     "expected": 140,
+     "delivered": 140,
+     "loss_pct": 0.0,
+     "stale_discarded": 0,
+     "usable_pct": 100.0,
+     "age_ms": {
+      "p50": 1.11,
+      "p95": 1.8,
+      "p99": 2.19,
+      "max": 2.46
+     },
+     "jitter_p99_ms": 1.18,
+     "max_gap_ms": 101.2,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/imu": {
+   "budget_ms": 100,
+   "windows": {
+    "STEADY": {
+     "expected": 1400,
+     "delivered": 1399,
+     "loss_pct": 0.07,
+     "stale_discarded": 0,
+     "usable_pct": 99.93,
+     "age_ms": {
+      "p50": 0.75,
+      "p95": 2.17,
+      "p99": 53.02,
+      "max": 91.03
+     },
+     "jitter_p99_ms": 9.81,
+     "max_gap_ms": 110.4,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/odom": {
+   "budget_ms": 200,
+   "windows": {
+    "STEADY": {
+     "expected": 700,
+     "delivered": 700,
+     "loss_pct": 0.0,
+     "stale_discarded": 40,
+     "usable_pct": 94.29,
+     "age_ms": {
+      "p50": 1.07,
+      "p95": 236.57,
+      "p99": 491.81,
+      "max": 551.9
+     },
+     "jitter_p99_ms": 19.83,
+     "max_gap_ms": 570.5,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/ctrl": {
+   "budget_ms": 200,
+   "windows": {
+    "STEADY": {
+     "expected": 321,
+     "delivered": 321,
+     "loss_pct": 0.0,
+     "stale_discarded": 0,
+     "usable_pct": 100.0,
+     "age_ms": {
+      "p50": 0.83,
+      "p95": 1.33,
+      "p99": 1.79,
+      "max": 61.46
+     },
+     "jitter_p99_ms": 1.27,
+     "max_gap_ms": 110.9,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/depth": {
+   "budget_ms": 380,
+   "windows": {
+    "STEADY": {
+     "expected": 210,
+     "delivered": 164,
+     "loss_pct": 21.9,
+     "stale_discarded": 0,
+     "usable_pct": 78.1,
+     "age_ms": {
+      "p50": 4.11,
+      "p95": 4.84,
+      "p99": 5.11,
+      "max": 5.92
+     },
+     "jitter_p99_ms": 133.74,
+     "max_gap_ms": 267.4,
+     "integrity_fail": 0
+    }
+   }
+  }
+ },
+ "env": "RMW_CTL=fastrtps RMW_DEPTH=fastrtps NETEM=loss 0.5% DEPTH=rvl DEPTH_QOS=be CORRUPT_PCT=0 POLICY=safe XML_OVERRIDE= CYCLONE_URI=",
+ "central_logs_tail": {
+  "central_all.txt": "CENTRAL_DONE rows=2575 ctrl_sent=341 depth_decode_ms_p50=3.02 p99=3.91 status={'OK': 176} died=None"
+ },
+ "central_crashed": false,
+ "fault_injection": {
+  "corrupted_frames": 0,
+  "by_mode_status": {},
+  "accepted_with_same_hash": 0,
+  "wrong_pixels_accepted": 0,
+  "clean_frames_rejected": 0,
+  "status_totals": {
+   "OK": 176
+  }
+ },
+ "net_diag": {
+  "snmp_edge_delta": {
+   "Tcp": {
+    "OutSegs": 0,
+    "InSegs": 0,
+    "RetransSegs": 0,
+    "InErrs": 0,
+    "OutRsts": 0
+   },
+   "Udp": {
+    "InDatagrams": 591,
+    "OutDatagrams": 3075,
+    "InErrors": 0,
+    "RcvbufErrors": 0,
+    "SndbufErrors": 0,
+    "NoPorts": 0
+   },
+   "Ip": {
+    "InReceives": 628,
+    "OutRequests": 3082,
+    "ReasmReqds": 7,
+    "ReasmOKs": 2,
+    "ReasmFails": 0,
+    "FragOKs": 450,
+    "FragFails": 0,
+    "FragCreates": 14134
+   }
+  },
+  "snmp_central_delta": {
+   "Tcp": {
+    "OutSegs": 0,
+    "InSegs": 0,
+    "RetransSegs": 0,
+    "InErrs": 0,
+    "OutRsts": 0
+   },
+   "Udp": {
+    "InDatagrams": 3022,
+    "OutDatagrams": 586,
+    "InErrors": 0,
+    "RcvbufErrors": 0,
+    "SndbufErrors": 0,
+    "NoPorts": 0
+   },
+   "Ip": {
+    "InReceives": 16707,
+    "OutRequests": 610,
+    "ReasmReqds": 14078,
+    "ReasmOKs": 399,
+    "ReasmFails": 51,
+    "FragOKs": 2,
+    "FragFails": 0,
+    "FragCreates": 7
+   }
+  },
+  "qdisc_edge": {
+   "sent_pkts": 16686,
+   "dropped": 71
+  },
+  "qdisc_central": {
+   "sent_pkts": 605,
+   "dropped": 3
+  },
+  "pcap_edge_veth": {
+   "udp_ip_packets": 17250,
+   "ip_fragment_packets": 14085,
+   "datagrams": 3617,
+   "datagram_payload_bytes_p50": 404,
+   "datagram_payload_bytes_max": 65476,
+   "datagrams_fragmented": 452,
+   "fragments_per_fragmented_datagram_p50": 19
+  }
+ }
+}

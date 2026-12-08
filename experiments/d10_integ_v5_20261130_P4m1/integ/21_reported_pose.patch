@@ -1,0 +1,140 @@
+--- a/candidate/fleet_control/server/fleet_server/static/map_view.js
++++ b/candidate/fleet_control/server/fleet_server/static/map_view.js
+@@ -283,6 +283,7 @@
+       const r = this.robot;
+       const cached = (!prev && r) ? this.cache[r.robot_id] : null;
+       const meta = prev ? prev.meta : (r ? this.liveMeta(r) : null);
++      let reportedNote = null;                       // 분산 구성의 참고용 위치 안내(아래 안내 상자에 표시)
+       const gridImg = prev ? prev.img : (cached ? cached.img : null);
+ 
+       c.save();
+@@ -416,6 +417,33 @@
+         const spatialPoseKnown = (r?.online && r.state_age_s != null && r.state_age_s <= 2 && st.localization_status === 'CONFIRMED' && st.map_verified === true && st.map_version_id && st.localization_map_version_id === st.map_version_id && pose?.status === 'OK');
+         const liveSlamPose = (this.layers.plan && !spatialPoseKnown && sens && sens.age_s <= 5 && sens.pose && Number.isFinite(sens.pose.x) && Number.isFinite(sens.pose.y)) ? sens.pose : null;
+         const drawPose = spatialPoseKnown ? pose : liveSlamPose;
++        // 분산 구성은 센서 전송이 없다. 위의 두 위치가 모두 없을 때만 Agent 상태 보고의 위치를 속이 빈 화살표로 그린다.
++        const reported = drawPose ? null : H.reportedPose(r, cached && cached.meta);
++        if (reported) {
++          reportedNote = reported.show
++            ? { text: `로봇 위치(참고) · Agent 보고값 · 나이 ${reported.age_s.toFixed(1)} s · 정확도 미확인`, color: '#f59e0b' }
++            : { text: `로봇 위치 표시 안 함 — ${reported.reason}`, color: '#ffcc00' };
++        }
++        if (reported && reported.show) {
++          c.save();
++          c.translate(reported.x, reported.y);
++          c.rotate(reported.yaw);
++          const size = 12 / v.zoom;
++          c.strokeStyle = '#f59e0b';
++          c.lineWidth = 2.4 / v.zoom;
++          c.beginPath();
++          c.moveTo(size * 1.2, 0);
++          c.lineTo(-size * 0.75, size * 0.7);
++          c.lineTo(-size * 0.4, 0);
++          c.lineTo(-size * 0.75, -size * 0.7);
++          c.closePath();
++          c.stroke();
++          c.setLineDash([3 / v.zoom, 3 / v.zoom]);
++          c.beginPath();
++          c.arc(0, 0, 17 / v.zoom, 0, Math.PI * 2);
++          c.stroke();
++          c.restore();
++        }
+         if (drawPose && Number.isFinite(drawPose.x) && Number.isFinite(drawPose.y)) {
+           c.save();
+           c.translate(drawPose.x, drawPose.y);
+@@ -494,6 +522,8 @@
+         }
+       }
+ 
++      if (reportedNote) msgs.push(reportedNote);
++
+       let curY = 12;
+       const maxW = Math.max(120, v.width - 28);
+       for (const item of msgs) {
+--- a/candidate/fleet_control/server/fleet_server/static/state_helpers.js
++++ b/candidate/fleet_control/server/fleet_server/static/state_helpers.js
+@@ -251,6 +251,25 @@
+     });
+   }
+ 
++  /** 분산 구성의 실시간 지도에 Agent 상태 보고의 위치(state.pose)를 참고용으로 그릴 수 있는지. meta는 화면에 그린 지도 그림의 것.
++   *  표시 여부만 정한다. 위치 정확도나 주행 허가의 근거가 아니다. 단일 구성·위치값 없음은 null(기존 표시 규칙 유지). */
++  const REPORTED_POSE_MAX_AGE_S = 2.0;
++  function reportedPose(robot, meta) {
++    const d = robot && robot.distributed, st = (robot && robot.state) || {}, p = st.pose;
++    if (!d || !p) return null;
++    const hide = (reason) => ({ show: false, reason });
++    if (!robot.online || d.central !== 'ONLINE') return hide('로봇·Central 보고 끊김 또는 오래됨');
++    if (p.frame_id !== 'map' || ![p.x, p.y, p.yaw].every(Number.isFinite)) return hide('위치값 형식 확인 불가');
++    if (d.localization !== 'CONFIRMED') return hide('Central 위치추정 미확정');
++    if (!meta || !d.map_id || meta.bound_map_id !== d.map_id || meta.bound_map_version !== d.map_version) return hide('표시 중인 지도와 위치의 지도가 같은지 확인 불가');
++    const central = (st.distributed || {}).central || {};
++    const ages = [p.age_s, central.report_age_s, robot.state_age_s];       // TF 나이 + Agent가 받은 표본 나이 + 서버 수신 뒤 경과
++    if (!ages.every((v) => Number.isFinite(v) && v >= 0)) return hide('위치 나이 확인 불가');
++    const age = ages[0] + ages[1] + ages[2];
++    if (age > REPORTED_POSE_MAX_AGE_S) return hide(`위치 오래됨(${age.toFixed(1)} s)`);
++    return { show: true, x: p.x, y: p.y, yaw: p.yaw, age_s: age };
++  }
++
+   // Map coordinate helpers (supports non-zero origin_yaw and view pan/zoom/rotation)
+   function gridOrigin(meta) {
+     return {
+@@ -323,6 +342,7 @@
+     classifyMissionSource,
+     classifyFleetOrigin,
+     filterMissions,
++    reportedPose,
+     gridOrigin,
+     gridToWorld,
+     worldToScreen,
+--- /dev/null
++++ b/webtests/test_d10_reported_pose.cjs
+@@ -0,0 +1,48 @@
++'use strict';
++/* 분산 구성의 참고용 로봇 위치 표시 판정(node, DOM·네트워크 없음). 사용: node webtests/test_d10_reported_pose.cjs <static 폴더> */
++const assert = require('node:assert/strict');
++const path = require('node:path');
++const H = require(path.join(path.resolve(process.argv[2]), 'state_helpers.js'));
++
++const meta = { bound_map_id: 'slam-c1', bound_map_version: 'live' };
++const robot = (over = {}, dist = {}, pose = {}, central = {}) => Object.assign({
++  robot_id: 'R', online: true, state_age_s: 0.4,
++  distributed: Object.assign({ central: 'ONLINE', localization: 'CONFIRMED', map_id: 'slam-c1', map_version: 'live' }, dist),
++  state: { pose: Object.assign({ x: -2.4, y: -5.5, yaw: 1.0, frame_id: 'map', age_s: 0.1 }, pose),
++    distributed: { central: Object.assign({ report_age_s: 0.2 }, central) } },
++}, over);
++
++const fresh = H.reportedPose(robot(), meta);
++assert.deepEqual([fresh.show, fresh.x, fresh.y, fresh.yaw], [true, -2.4, -5.5, 1.0]);
++assert.ok(Math.abs(fresh.age_s - 0.7) < 1e-9);
++
++const hidden = [
++  ['오래됨(서버 수신 뒤 경과)', robot({ state_age_s: 1.9 }), meta, '오래됨'],
++  ['오래됨(TF 나이)', robot({}, {}, { age_s: 5 }), meta, '오래됨'],
++  ['게이트의 위치 없음 표시값', robot({}, {}, { age_s: 1e9 }), meta, '오래됨'],
++  ['TF 나이 없음', robot({}, {}, { age_s: null }), meta, '나이 확인 불가'],
++  ['음수 나이', robot({}, {}, { age_s: -1 }), meta, '나이 확인 불가'],
++  ['Central 표본 나이 없음', robot({}, {}, {}, { report_age_s: undefined }), meta, '나이 확인 불가'],
++  ['서버 나이 없음', robot({ state_age_s: null }), meta, '나이 확인 불가'],
++  ['위치추정 미확정', robot({}, { localization: 'UNCONFIRMED' }), meta, '미확정'],
++  ['Central 오래됨', robot({}, { central: 'STALE' }), meta, '끊김'],
++  ['오프라인(서버 연결 끊김 때 화면이 만드는 값)', robot({ online: false }), meta, '끊김'],
++  ['다른 지도 그림', robot(), { bound_map_id: 'other', bound_map_version: 'live' }, '지도'],
++  ['다른 지도 버전', robot(), { bound_map_id: 'slam-c1', bound_map_version: 'v2' }, '지도'],
++  ['지도 결속 없는 그림', robot(), {}, '지도'],
++  ['그림 없음', robot(), null, '지도'],
++  ['map이 아닌 좌표계', robot({}, {}, { frame_id: 'odom' }), meta, '형식'],
++  ['숫자가 아닌 좌표', robot({}, {}, { x: '1' }), meta, '형식'],
++  ['방향 없음', robot({}, {}, { yaw: undefined }), meta, '형식'],
++];
++for (const [name, r, m, word] of hidden) {
++  const out = H.reportedPose(r, m);
++  assert.equal(out.show, false, name);
++  assert.ok(out.reason.includes(word), `${name}: ${out.reason}`);
++  assert.equal(out.x, undefined, name);
++}
++// 단일 구성과 위치값이 없는 보고는 기존 표시 규칙을 건드리지 않는다.
++assert.equal(H.reportedPose(robot({ distributed: null }), meta), null);
++assert.equal(H.reportedPose(Object.assign(robot(), { state: {} }), meta), null);
++assert.equal(H.reportedPose(null, meta), null);
++console.log(`Ran ${1 + hidden.length + 3}, failed 0`);

@@ -1,0 +1,54 @@
+{
+ "name": "R3_memory_node_killed",
+ "variant": "fixed",
+ "verdict": "PASS",
+ "detail": "robot at rest 0.603 s after the fault (limit 1.0), Gate command zero after 0.382 s, Gate states after fault ['FAILSAFE_SENSOR_TIMEOUT'], min gap +0.997 m",
+ "what": "obstacle_memory_node is SIGKILLed at t=2 s while driving towards a thin pole",
+ "min_gap_m": 0.997,
+ "collision": false,
+ "final_pose": [
+  0.33,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.6988,
+   "INITIALIZING",
+   [
+    "scan_slam:MISSING",
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -6.2181,
+   "NORMAL",
+   []
+  ],
+  [
+   0.4019,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   0.6221,
+   "NORMAL",
+   []
+  ],
+  [
+   2.4058,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "memory_status:NO_ARRIVAL"
+   ]
+  ]
+ ],
+ "injections": [
+  [
+   2.0008,
+   "KILL obstacle_memory"
+  ]
+ ],
+ "n_gate_out": 1036,
+ "n_cm_out": 64
+}

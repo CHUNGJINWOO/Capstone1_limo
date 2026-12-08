@@ -1,0 +1,51 @@
+"""링크(Edge) 도메인의 역할별 최소 권한 표. security/make_policy.py가 SROS2 정책 XML로 바꾼다(비밀 없음).
+
+원칙: 각 프로세스가 실제로 만드는 endpoint만 허용한다. 특히
+  - /edge/cmd_envelope 발행과 open_session·approve_drive·revoke_drive 호출은 central_net만.
+  - reset_latch(Edge·Safety Gate)는 LIMO 앞 운영자 역할(operator_local)만. central_net에는 없다(원격 해제 금지).
+  - 센서·안전 상태 발행은 그 생산자만. central_net과 관측자는 구독만.
+  - /cmd_vel_raw는 Watchdog만, /cmd_vel_locked는 Safety Gate만, /fleet/nav_cmd_vel은 Edge Gate만 발행한다.
+  - /edge/supervision은 central_net만 발행(위조된 '정상' 증거 방지), 하트비트·Nav2 상태·취소 서비스는 중계만 제공.
+"""
+HB = '/fleet/agent_heartbeat'
+NAV_STATUS = '/navigate_to_pose/_action/status'
+NAV_CANCEL = '/navigate_to_pose/_action/cancel_goal'
+SENSORS = ['/scan', '/odom', '/odom_nav2', '/tf', '/tf_static', '/imu']
+
+ROLES = {
+    '/d5/edge_gate': {'node': 'edge_command_gate',
+                      'sub': ['/edge/cmd_envelope', '/scan', '/odom', '/fleet/motion_watchdog/status', '/edge/heartbeat'],
+                      'pub': ['/fleet/nav_cmd_vel', '/edge/heartbeat', '/edge/status_json'],
+                      'serve': ['/edge/open_session', '/edge/approve_drive', '/edge/revoke_drive', '/edge/reset_latch']},
+    '/d5/central_net': {'node': 'd5_central_net',
+                        'pub': ['/edge/cmd_envelope', '/edge/supervision'],
+                        'sub': ['/edge/heartbeat', '/edge/status_json', '/stall_detector/status_json', '/camera/depth/ldc',
+                                '/camera/depth/camera_info', '/edge/supervision_token', '/edge/cancel_request'] + SENSORS,
+                        'call': ['/edge/open_session', '/edge/approve_drive', '/edge/revoke_drive']},
+    '/d5/relay': {'node': 'd5_edge_supervision',
+                  'pub': ['/edge/supervision_token', HB, NAV_STATUS, '/edge/cancel_request', '/edge/supervision_status'],
+                  'sub': ['/edge/supervision'], 'serve': [NAV_CANCEL]},
+    '/d5/watchdog': {'node': 'fleet_motion_watchdog',
+                     'pub': ['/cmd_vel_raw', '/fleet/motion_watchdog/status'],
+                     'sub': ['/fleet/nav_cmd_vel', HB, '/stall_detector/status_json', NAV_STATUS],
+                     'call': [NAV_CANCEL]},
+    '/d5/safety_gate': {'node': 'stall_detector_node',
+                        'pub': ['/cmd_vel_locked', '/stall_detector/status_json', '/stall_detector/virtual_bumper_cloud'],
+                        'sub': ['/cmd_vel_raw', '/odom', '/odometry/lidar_odom', '/scan', '/diagnostics/f4_latency', '/odom_nav2',
+                                '/auto_mapping/depth_status', '/depth_obstacles/points', '/fleet/motion_watchdog/status', NAV_STATUS],
+                        'serve': ['/stall_detector/reset_latch']},
+    '/d5/mock_sensors': {'node': 'd5_mock_edge',
+                         'pub': ['/scan', '/odom', '/odom_nav2', '/tf', '/tf_static', '/odometry/lidar_odom', '/diagnostics/f4_latency',
+                                 '/mock_cam/depth/image_raw', '/mock_cam/depth/camera_info', '/camera/depth/points'],
+                         'sub': ['/fleet/nav_cmd_vel', '/cmd_vel_locked']},
+    '/d5/codec': {'node': 'depth_codec',
+                  'pub': ['/camera/depth/ldc', '/camera/depth/camera_info', '/mock/codec_status'],
+                  'sub': ['/mock_cam/depth/image_raw', '/mock_cam/depth/camera_info']},
+    '/d5/observer_wd': {'node': 'd5_wd_observer',
+                        'sub': ['/fleet/motion_watchdog/status', '/stall_detector/status_json', '/edge/supervision_status',
+                                '/cmd_vel_raw', '/fleet/nav_cmd_vel', '/cmd_vel_locked', HB]},
+    # LIMO 앞 운영자(로컬 해제). 이 인증서는 Central에 두지 않는다.
+    '/d5/operator_local': {'node': 'd5_operator_local', 'call': ['/edge/reset_latch', '/stall_detector/reset_latch']},
+    # 시험용: 같은 CA의 유효한 인증서를 가졌지만 '관찰'만 허용된 참가자(인증됨 ≠ 권한 있음)
+    '/d5/monitor_only': {'node': 'd5_monitor', 'sub': ['/edge/heartbeat', '/edge/status_json']},
+}

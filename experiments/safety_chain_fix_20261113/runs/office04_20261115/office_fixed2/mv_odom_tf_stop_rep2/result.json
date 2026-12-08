@@ -1,0 +1,178 @@
+{
+ "variant": "fixed2",
+ "scenario": "mv_odom_tf_stop",
+ "rep": "2",
+ "supervisor": true,
+ "note": null,
+ "distance_gt_m": 3.135,
+ "final_pose_world": [
+  13.217,
+  -7.035,
+  0.332
+ ],
+ "final_dist_to_goal_m": 0.091,
+ "yaw_travel_rad": 0.75,
+ "goal_events": [
+  [
+   0.0008,
+   "8ae24a4e",
+   2
+  ],
+  [
+   2.9374,
+   "8ae24a4e",
+   3
+  ],
+  [
+   2.9619,
+   "8ae24a4e",
+   "CANCELED"
+  ],
+  [
+   22.6249,
+   "d53decbc",
+   2
+  ],
+  [
+   30.0048,
+   "d53decbc",
+   "SUCCEEDED"
+  ]
+ ],
+ "goal_terminal": {
+  "SUCCEEDED": 1,
+  "CANCELED": 1,
+  "ABORTED": 0
+ },
+ "time_to_first_success_s": 30.0048,
+ "min_body_gap_gt_m": {},
+ "geometric_overlap": null,
+ "physical_contact": "UNVERIFIED (no contact sensor in this test)",
+ "stop_episodes": [],
+ "gate_state_changes": [
+  [
+   0.147,
+   "STALL_PENDING",
+   [],
+   false
+  ],
+  [
+   0.2469,
+   "NORMAL",
+   [],
+   false
+  ],
+  [
+   2.9276,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "est_odom:STAMP_NOT_ADVANCING",
+    "est_odom:NO_ARRIVAL"
+   ],
+   true
+  ],
+  [
+   18.9665,
+   "INITIALIZING",
+   [
+    "est_odom:STAMP_NOT_ADVANCING",
+    "est_odom:NO_ARRIVAL"
+   ],
+   false
+  ],
+  [
+   19.4673,
+   "NORMAL",
+   [
+    "est_odom:STAMP_NOT_ADVANCING",
+    "est_odom:NO_ARRIVAL"
+   ],
+   false
+  ],
+  [
+   22.7877,
+   "STALL_PENDING",
+   [
+    "est_odom:STAMP_NOT_ADVANCING",
+    "est_odom:NO_ARRIVAL"
+   ],
+   false
+  ],
+  [
+   22.8671,
+   "NORMAL",
+   [
+    "est_odom:STAMP_NOT_ADVANCING",
+    "est_odom:NO_ARRIVAL"
+   ],
+   false
+  ]
+ ],
+ "mem_block_events": [],
+ "supervisor_events": [
+  [
+   3.2955,
+   "HOLD",
+   1,
+   0,
+   "cancel_all_goals"
+  ],
+  [
+   19.2956,
+   "REARMING",
+   2,
+   0,
+   "approved_rearming"
+  ],
+  [
+   19.7961,
+   "RUN",
+   2,
+   0,
+   "resumed_exploration_new_goal_only"
+  ]
+ ],
+ "injections": [
+  [
+   2.6259,
+   "SIGSTOP odom_tf_relay_node",
+   0.32
+  ],
+  [
+   7.6281,
+   "SIGCONT odom_tf_relay_node",
+   null
+  ],
+  [
+   17.6233,
+   "operator approval: /sim_supervisor/approve_restart",
+   null
+  ]
+ ],
+ "cm_gap_while_moving_s": {
+  "n": 52,
+  "median": 0.033,
+  "p99": 0.034,
+  "max": 0.034,
+  "over_watchdog_0p25": 0
+ },
+ "fault_while_moving": {
+  "injected_at_s": 2.626,
+  "gt_speed_at_injection_mps": 0.32,
+  "valid_moving_injection": true,
+  "gate_fault_detect_s": 0.302,
+  "gate_fault_reasons": [
+   "est_odom:STAMP_NOT_ADVANCING",
+   "est_odom:NO_ARRIVAL"
+  ],
+  "first_zero_command_s": 0.301,
+  "robot_at_rest_s": 0.493,
+  "gt_extra_distance_m": 0.0997,
+  "goal_cancel_s": 0.311,
+  "goal_cancel_status": "CANCELING",
+  "gt_distance_rest_to_approval_m": 0.0,
+  "gt_distance_approval_to_new_goal_m": 0.0,
+  "gt_distance_after_new_goal_m": 2.2261,
+  "new_goals_started_before_approval": []
+ }
+}

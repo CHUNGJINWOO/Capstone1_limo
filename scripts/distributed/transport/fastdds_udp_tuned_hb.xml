@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 시험용(가상망 비교 전용, 실차·기본 설정 아님): UDPv4 전용 + Reliable 재전송 반응 조정.
+     Fast DDS 기본 writer heartbeatPeriod는 3 s → 손실된 Reliable 샘플은 다음 heartbeat/NACK까지 기다려 늦게 도착한다
+     (v1 기준선: loss 2 %에서 /odom p99 773 ms). heartbeat를 100 ms로 줄여 손실 복구 대기를 줄이는지 확인한다.
+     대가: 제어 트래픽(heartbeat) 증가 — 대역폭으로 함께 측정한다. -->
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <transport_descriptors><transport_descriptor><transport_id>udp</transport_id><type>UDPv4</type></transport_descriptor></transport_descriptors>
+  <participant profile_name="udp_only_tuned" is_default_profile="true"><rtps>
+    <userTransports><transport_id>udp</transport_id></userTransports><useBuiltinTransports>false</useBuiltinTransports>
+  </rtps></participant>
+  <data_writer profile_name="tuned_writer" is_default_profile="true">
+    <times>
+      <heartbeatPeriod><sec>0</sec><nanosec>100000000</nanosec></heartbeatPeriod>
+      <nackResponseDelay><sec>0</sec><nanosec>5000000</nanosec></nackResponseDelay>
+    </times>
+  </data_writer>
+  <data_reader profile_name="tuned_reader" is_default_profile="true">
+    <times>
+      <heartbeatResponseDelay><sec>0</sec><nanosec>5000000</nanosec></heartbeatResponseDelay>
+    </times>
+  </data_reader>
+</profiles>

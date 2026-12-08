@@ -1,0 +1,50 @@
+{
+ "scenario": "vsave",
+ "summary": {
+  "PASS": 7,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "fleet_server_and_agent_running",
+   "status": "PASS",
+   "detail": "{'server': None, 'agent': None}"
+  },
+  {
+   "name": "fleet_distributed_view_online",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "building_and_floor_registered_by_api",
+   "status": "PASS",
+   "detail": "[(201, {'ok': True, 'facility': {'facility_id': 'fac', 'name': 'Test Campus', 'timezone': 'Asia/Seoul', 'description': '', 'created_at': 1796042836.038713, 'updated_at': 1796042836.038713}, 'idempotent_replay': False}), (201, {'ok': True, 'building': {'building_id': 'bld', 'facility_id': 'fac', 'name': 'Test Hall', 'description': '', 'created_at': 1796042836.0524578, 'updated_at': 1796042836.0524578}, 'idempotent_replay': False}), (201, {'ok': True, 'floor': {'floor_id': 'fl1', 'building_id': 'bld', 'level_name': 'L1', 'elevation_m': 0.0, 'rmf_map_name': 'L1', 'created_at': 1796042836.05549, '"
+  },
+  {
+   "name": "lease_acquired",
+   "status": "PASS",
+   "detail": "{'robot_id': 'limo', 'owner': 'admin', 'epoch': 1, 'lease_id': 'lease_1', 'acquired_at': 1796042836.0597317, 'expires_at': 1796042956.0597317, 'ttl_s': 120.0, 'note': '', 'remaining_s': 120.0}"
+  },
+  {
+   "name": "visitor_link_issued",
+   "status": "PASS",
+   "detail": "201"
+  },
+  {
+   "name": "gate_ready_for_save",
+   "status": "PASS",
+   "detail": "{'state': 'IDLE', 'mapping': 'IDLE', 'block_reasons': ['NOT_ARMED']}"
+  },
+  {
+   "name": "driver_completed",
+   "status": "FAIL",
+   "detail": "TypeError(\"Fleet.op() got multiple values for argument 'name'\")"
+  }
+ ],
+ "results": {}
+}

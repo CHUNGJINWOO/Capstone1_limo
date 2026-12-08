@@ -1,0 +1,146 @@
+{
+ "depth_mode": "none",
+ "link_events": {
+  "down": 1795770031.5972083,
+  "up": 1795770033.6092935
+ },
+ "topics": {
+  "/scan": {
+   "sent": 300,
+   "delivered": 287,
+   "loss_pct": 4.33,
+   "duplicates": 0,
+   "reordered": 0,
+   "content_or_integrity_fail": 0,
+   "budget_ms": 300,
+   "age_ms": {
+    "p50": 1.99,
+    "p95": 2.9,
+    "p99": 878.58,
+    "max": 2076.99
+   },
+   "stale_over_budget": 8,
+   "jitter_ms": {
+    "p95": 1.45,
+    "p99": 99.47
+   },
+   "max_gap_ms": 2175.3,
+   "outage": {
+    "first_fresh_ms": 92.1,
+    "backlog_stale_after_up": 8,
+    "backlog_flush_ms": 72.2,
+    "three_fresh_ms": 292.4,
+    "outage_lost": 13
+   }
+  },
+  "/imu": {
+   "sent": 3000,
+   "delivered": 2808,
+   "loss_pct": 6.4,
+   "duplicates": 0,
+   "reordered": 0,
+   "content_or_integrity_fail": 0,
+   "budget_ms": 100,
+   "age_ms": {
+    "p50": 1.7,
+    "p95": 2.11,
+    "p99": 2.79,
+    "max": 2056.58
+   },
+   "stale_over_budget": 16,
+   "jitter_ms": {
+    "p95": 0.65,
+    "p99": 1.49
+   },
+   "max_gap_ms": 2085.1,
+   "outage": {
+    "first_fresh_ms": 75.0,
+    "backlog_stale_after_up": 16,
+    "backlog_flush_ms": 74.7,
+    "three_fresh_ms": 92.2,
+    "outage_lost": 186
+   }
+  },
+  "/odom": {
+   "sent": 1500,
+   "delivered": 1451,
+   "loss_pct": 3.27,
+   "duplicates": 0,
+   "reordered": 0,
+   "content_or_integrity_fail": 0,
+   "budget_ms": 200,
+   "age_ms": {
+    "p50": 2.06,
+    "p95": 3.13,
+    "p99": 1104.12,
+    "max": 2077.51
+   },
+   "stale_over_budget": 55,
+   "jitter_ms": {
+    "p95": 1.36,
+    "p99": 19.84
+   },
+   "max_gap_ms": 2095.1,
+   "outage": {
+    "first_fresh_ms": 81.8,
+    "backlog_stale_after_up": 55,
+    "backlog_flush_ms": 81.6,
+    "three_fresh_ms": 112.8,
+    "outage_lost": 46
+   }
+  },
+  "/ctrl": {
+   "sent": 641,
+   "delivered": 616,
+   "loss_pct": 3.9,
+   "duplicates": 0,
+   "reordered": 0,
+   "content_or_integrity_fail": 0,
+   "budget_ms": 200,
+   "age_ms": {
+    "p50": 1.64,
+    "p95": 2.31,
+    "p99": 1678.43,
+    "max": 1976.43
+   },
+   "stale_over_budget": 13,
+   "jitter_ms": {
+    "p95": 0.7,
+    "p99": 49.73
+   },
+   "max_gap_ms": 2124.1,
+   "outage": {
+    "first_fresh_ms": 71.3,
+    "backlog_stale_after_up": 13,
+    "backlog_flush_ms": 70.8,
+    "three_fresh_ms": 71.8,
+    "outage_lost": 25
+   }
+  }
+ },
+ "rearm_delivery_ready_ms": 292.4,
+ "bandwidth": {
+  "window_s": 36.97,
+  "edge_to_central_kbit_s": 627.4,
+  "central_to_edge_kbit_s": 49.4,
+  "total_kbit_s": 676.8
+ },
+ "resources": {
+  "edge": {
+   "cpu_mean": 40.8,
+   "cpu_max": 49.7,
+   "rss_max_mb": 148.2
+  },
+  "central": {
+   "cpu_mean": 49.3,
+   "cpu_max": 55.6,
+   "rss_max_mb": 149.2
+  },
+  "zenohd": {
+   "cpu_mean": 3.6,
+   "cpu_max": 6.9,
+   "rss_max_mb": 30.5
+  }
+ },
+ "central_depth_decode_ms_p50": 0.0
+}

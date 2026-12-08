@@ -1,0 +1,199 @@
+{
+ "depth_mode": "zstd3",
+ "link_events": {},
+ "topics": {
+  "/scan": {
+   "budget_ms": 300,
+   "windows": {
+    "STEADY": {
+     "expected": 140,
+     "delivered": 133,
+     "loss_pct": 5.0,
+     "stale_discarded": 0,
+     "usable_pct": 95.0,
+     "age_ms": {
+      "p50": 19.97,
+      "p95": 25.35,
+      "p99": 25.93,
+      "max": 25.97
+     },
+     "jitter_p99_ms": 103.58,
+     "max_gap_ms": 403.0,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/imu": {
+   "budget_ms": 100,
+   "windows": {
+    "STEADY": {
+     "expected": 1400,
+     "delivered": 1395,
+     "loss_pct": 0.36,
+     "stale_discarded": 12,
+     "usable_pct": 98.79,
+     "age_ms": {
+      "p50": 22.24,
+      "p95": 71.48,
+      "p99": 99.1,
+      "max": 118.58
+     },
+     "jitter_p99_ms": 57.44,
+     "max_gap_ms": 117.5,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/odom": {
+   "budget_ms": 200,
+   "windows": {
+    "STEADY": {
+     "expected": 700,
+     "delivered": 700,
+     "loss_pct": 0.0,
+     "stale_discarded": 2,
+     "usable_pct": 99.71,
+     "age_ms": {
+      "p50": 22.56,
+      "p95": 103.28,
+      "p99": 184.76,
+      "max": 221.59
+     },
+     "jitter_p99_ms": 103.12,
+     "max_gap_ms": 198.3,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/ctrl": {
+   "budget_ms": 200,
+   "windows": {
+    "STEADY": {
+     "expected": 321,
+     "delivered": 321,
+     "loss_pct": 0.0,
+     "stale_discarded": 3,
+     "usable_pct": 99.07,
+     "age_ms": {
+      "p50": 21.44,
+      "p95": 112.04,
+      "p99": 165.76,
+      "max": 252.9
+     },
+     "jitter_p99_ms": 143.12,
+     "max_gap_ms": 278.4,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/depth": {
+   "budget_ms": 380,
+   "windows": {
+    "STEADY": {
+     "expected": 210,
+     "delivered": 78,
+     "loss_pct": 62.86,
+     "stale_discarded": 2,
+     "usable_pct": 36.19,
+     "age_ms": {
+      "p50": 133.97,
+      "p95": 156.34,
+      "p99": 428.8,
+      "max": 428.8
+     },
+     "jitter_p99_ms": 7028.5,
+     "max_gap_ms": 7095.2,
+     "integrity_fail": 0
+    }
+   }
+  }
+ },
+ "env": "RMW_CTL=cyclonedds RMW_DEPTH=cyclonedds NETEM=delay 20ms 5ms loss 5% DEPTH=zstd3 DEPTH_QOS=rel CORRUPT_PCT=0 POLICY=safe XML_OVERRIDE= CYCLONE_URI=",
+ "central_logs_tail": {
+  "central_all.txt": "CENTRAL_DONE rows=2480 ctrl_sent=341 depth_decode_ms_p50=1.86 p99=2.98 status={'OK': 91} died=None"
+ },
+ "central_crashed": false,
+ "fault_injection": {
+  "corrupted_frames": 0,
+  "by_mode_status": {},
+  "accepted_with_same_hash": 0,
+  "wrong_pixels_accepted": 0,
+  "clean_frames_rejected": 0,
+  "status_totals": {
+   "OK": 91
+  }
+ },
+ "net_diag": {
+  "snmp_edge_delta": {
+   "Tcp": {
+    "OutSegs": 0,
+    "InSegs": 0,
+    "RetransSegs": 0,
+    "InErrs": 0,
+    "OutRsts": 0
+   },
+   "Udp": {
+    "InDatagrams": 923,
+    "OutDatagrams": 7740,
+    "InErrors": 0,
+    "RcvbufErrors": 0,
+    "SndbufErrors": 0,
+    "NoPorts": 1
+   },
+   "Ip": {
+    "InReceives": 929,
+    "OutRequests": 7744,
+    "ReasmReqds": 0,
+    "ReasmOKs": 0,
+    "ReasmFails": 0,
+    "FragOKs": 1125,
+    "FragFails": 0,
+    "FragCreates": 10384
+   }
+  },
+  "snmp_central_delta": {
+   "Tcp": {
+    "OutSegs": 0,
+    "InSegs": 0,
+    "RetransSegs": 0,
+    "InErrs": 0,
+    "OutRsts": 0
+   },
+   "Udp": {
+    "InDatagrams": 6655,
+    "OutDatagrams": 969,
+    "InErrors": 0,
+    "RcvbufErrors": 0,
+    "SndbufErrors": 0,
+    "NoPorts": 0
+   },
+   "Ip": {
+    "InReceives": 16155,
+    "OutRequests": 971,
+    "ReasmReqds": 9890,
+    "ReasmOKs": 393,
+    "ReasmFails": 4394,
+    "FragOKs": 0,
+    "FragFails": 0,
+    "FragCreates": 0
+   }
+  },
+  "qdisc_edge": {
+   "sent_pkts": 16160,
+   "dropped": 850
+  },
+  "qdisc_central": {
+   "sent_pkts": 930,
+   "dropped": 50
+  },
+  "pcap_edge_veth": {
+   "udp_ip_packets": 17071,
+   "ip_fragment_packets": 9890,
+   "datagrams": 8306,
+   "datagram_payload_bytes_p50": 1424,
+   "datagram_payload_bytes_max": 13544,
+   "datagrams_fragmented": 1125,
+   "fragments_per_fragmented_datagram_p50": 9
+  }
+ }
+}

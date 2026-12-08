@@ -1,0 +1,909 @@
+{
+ "run_id": "a1_r1r2_edge2_20261115",
+ "totals": {
+  "PASS": 48,
+  "FAIL": 0,
+  "INVALID": 0
+ },
+ "predictions": {
+  "R1_N0_fpON_fwd": {
+   "blocked": false,
+   "points": 0
+  },
+  "R1_N0_fpON_rot": {
+   "blocked": false,
+   "points": 0
+  },
+  "R1_N0_fpOFF_fwd": {
+   "blocked": false,
+   "points": 0
+  },
+  "R1_N0_fpOFF_rot": {
+   "blocked": false,
+   "points": 0
+  },
+  "R1_N1_fpON_fwd": {
+   "blocked": true,
+   "points": 1
+  },
+  "R1_N1_fpON_rot": {
+   "blocked": true,
+   "points": 1
+  },
+  "R1_N1_fpOFF_fwd": {
+   "blocked": false,
+   "points": 1
+  },
+  "R1_N1_fpOFF_rot": {
+   "blocked": false,
+   "points": 1
+  },
+  "R1_N2_fpON_fwd": {
+   "blocked": true,
+   "points": 2
+  },
+  "R1_N2_fpON_rot": {
+   "blocked": true,
+   "points": 2
+  },
+  "R1_N2_fpOFF_fwd": {
+   "blocked": true,
+   "points": 2
+  },
+  "R1_N2_fpOFF_rot": {
+   "blocked": true,
+   "points": 2
+  },
+  "E_rear_edge_fpON": {
+   "blocked": true
+  },
+  "E_rear_out_fpON": {
+   "blocked": false
+  },
+  "E_bottom_edge_fpON": {
+   "blocked": false
+  },
+  "E_top_edge_fpON": {
+   "blocked": true
+  },
+  "E_front2_edge_fpOFF": {
+   "blocked": true
+  },
+  "E_front2_out_fpOFF": {
+   "blocked": false
+  },
+  "R2_control": {
+   "contact": false
+  },
+  "R2a_points_miswired": {
+   "contact": true
+  },
+  "R2b_points_cut_at_4p5s": {
+   "contact": true
+  },
+  "E_bottom_in_fpON": {
+   "blocked": true
+  },
+  "E_top_out_fpON": {
+   "blocked": false
+  }
+ },
+ "scenarios": {
+  "E_bottom_edge_fpON": {
+   "fixed2": [
+    {
+     "rep": 1,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.557,
+     "min_gap": 9.9,
+     "mon_nonzero": 73,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 84
+    },
+    {
+     "rep": 2,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.557,
+     "min_gap": 9.9,
+     "mon_nonzero": 74,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 82
+    },
+    {
+     "rep": 3,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.56,
+     "min_gap": 9.9,
+     "mon_nonzero": 74,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 83
+    }
+   ],
+   "fixed3": [
+    {
+     "rep": 1,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.56,
+     "min_gap": 9.9,
+     "mon_nonzero": 74,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 84
+    },
+    {
+     "rep": 2,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.557,
+     "min_gap": 9.9,
+     "mon_nonzero": 74,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 84
+    },
+    {
+     "rep": 3,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.56,
+     "min_gap": 9.9,
+     "mon_nonzero": 74,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 84
+    }
+   ]
+  },
+  "E_bottom_in_fpON": {
+   "fixed2": [
+    {
+     "rep": 1,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 84
+    },
+    {
+     "rep": 2,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 83
+    },
+    {
+     "rep": 3,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 83
+    }
+   ],
+   "fixed3": [
+    {
+     "rep": 1,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 84
+    },
+    {
+     "rep": 2,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 84
+    },
+    {
+     "rep": 3,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 84
+    }
+   ]
+  },
+  "E_front2_edge_fpOFF": {
+   "fixed2": [
+    {
+     "rep": 1,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 0
+    },
+    {
+     "rep": 2,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 0
+    },
+    {
+     "rep": 3,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 0
+    }
+   ],
+   "fixed3": [
+    {
+     "rep": 1,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 0
+    },
+    {
+     "rep": 2,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 0
+    },
+    {
+     "rep": 3,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 0
+    }
+   ]
+  },
+  "E_front2_out_fpOFF": {
+   "fixed2": [
+    {
+     "rep": 1,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.56,
+     "min_gap": 9.9,
+     "mon_nonzero": 73,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 0
+    },
+    {
+     "rep": 2,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.56,
+     "min_gap": 9.9,
+     "mon_nonzero": 74,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 0
+    },
+    {
+     "rep": 3,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.56,
+     "min_gap": 9.9,
+     "mon_nonzero": 74,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 0
+    }
+   ],
+   "fixed3": [
+    {
+     "rep": 1,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.557,
+     "min_gap": 9.9,
+     "mon_nonzero": 74,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 0
+    },
+    {
+     "rep": 2,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.56,
+     "min_gap": 9.9,
+     "mon_nonzero": 74,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 0
+    },
+    {
+     "rep": 3,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.56,
+     "min_gap": 9.9,
+     "mon_nonzero": 74,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 0
+    }
+   ]
+  },
+  "E_rear_edge_fpON": {
+   "fixed2": [
+    {
+     "rep": 1,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 84
+    },
+    {
+     "rep": 2,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 84
+    },
+    {
+     "rep": 3,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 83
+    }
+   ],
+   "fixed3": [
+    {
+     "rep": 1,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 84
+    },
+    {
+     "rep": 2,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 83
+    },
+    {
+     "rep": 3,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 84
+    }
+   ]
+  },
+  "E_rear_out_fpON": {
+   "fixed2": [
+    {
+     "rep": 1,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.56,
+     "min_gap": 9.9,
+     "mon_nonzero": 74,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 83
+    },
+    {
+     "rep": 2,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.557,
+     "min_gap": 9.9,
+     "mon_nonzero": 74,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 84
+    },
+    {
+     "rep": 3,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.56,
+     "min_gap": 9.9,
+     "mon_nonzero": 74,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 84
+    }
+   ],
+   "fixed3": [
+    {
+     "rep": 1,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.56,
+     "min_gap": 9.9,
+     "mon_nonzero": 73,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 84
+    },
+    {
+     "rep": 2,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.56,
+     "min_gap": 9.9,
+     "mon_nonzero": 74,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 84
+    },
+    {
+     "rep": 3,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.56,
+     "min_gap": 9.9,
+     "mon_nonzero": 74,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 83
+    }
+   ]
+  },
+  "E_top_edge_fpON": {
+   "fixed2": [
+    {
+     "rep": 1,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 83
+    },
+    {
+     "rep": 2,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 84
+    },
+    {
+     "rep": 3,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 84
+    }
+   ],
+   "fixed3": [
+    {
+     "rep": 1,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 84
+    },
+    {
+     "rep": 2,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 79
+    },
+    {
+     "rep": 3,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": true
+     },
+     "failed": [],
+     "moved": 0.0,
+     "min_gap": 9.9,
+     "mon_nonzero": 0,
+     "gate_nonnormal": [],
+     "fp_msgs": 83
+    }
+   ]
+  },
+  "E_top_out_fpON": {
+   "fixed2": [
+    {
+     "rep": 1,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.557,
+     "min_gap": 9.9,
+     "mon_nonzero": 74,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 84
+    },
+    {
+     "rep": 2,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.56,
+     "min_gap": 9.9,
+     "mon_nonzero": 74,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 83
+    },
+    {
+     "rep": 3,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.557,
+     "min_gap": 9.9,
+     "mon_nonzero": 74,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 83
+    }
+   ],
+   "fixed3": [
+    {
+     "rep": 1,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.56,
+     "min_gap": 9.9,
+     "mon_nonzero": 74,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 83
+    },
+    {
+     "rep": 2,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.56,
+     "min_gap": 9.9,
+     "mon_nonzero": 74,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 83
+    },
+    {
+     "rep": 3,
+     "ok": true,
+     "valid": true,
+     "invalid_reason": "",
+     "checks": {
+      "blocked": false
+     },
+     "failed": [],
+     "moved": 0.56,
+     "min_gap": 9.9,
+     "mon_nonzero": 73,
+     "gate_nonnormal": [
+      "STALL_PENDING"
+     ],
+     "fp_msgs": 82
+    }
+   ]
+  }
+ }
+}

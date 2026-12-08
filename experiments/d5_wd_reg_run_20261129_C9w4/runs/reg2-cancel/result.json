@@ -1,0 +1,145 @@
+{
+ "scenario": "i1r_cancel",
+ "summary": {
+  "PASS": 24,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "i1_view_online",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "rearm_via_web_api",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_829b9760eeb1', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 84b162c588ff'})"
+  },
+  {
+   "name": "reg-cancel_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail': None}, 'central_session_changed': Fals\")"
+  },
+  {
+   "name": "reg_cancel_injection_available",
+   "status": "PASS",
+   "detail": "([254], 'c_76658aad70c2')"
+  },
+  {
+   "name": "reg_cancel_stops_motion",
+   "status": "PASS",
+   "detail": "465 ms"
+  },
+  {
+   "name": "reg_pre_cancel_unconfirmed",
+   "status": "PASS",
+   "detail": "{'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'nav_active': 1, 'nav_status_received': True, 'nav_status_publishers': 1, 'foreign_goal_uuids': [], 'agent_goal_uuids': ['a5081962815145f9a79ab66fda0aacb9'], 'idle_proof_age_s': 13.0, 'last_cancel_return_code': 0, 'cancel_empty': 1, 'cancel_nonempty': 0, 'cancel_timeouts': 0, 'status_resubscriptions': 1}"
+  },
+  {
+   "name": "reg_central_relaunched_1",
+   "status": "PASS",
+   "detail": "None"
+  },
+  {
+   "name": "reg_new_gate_session_1",
+   "status": "PASS",
+   "detail": "649982f009d44ee685c033e22ecca6d0"
+  },
+  {
+   "name": "reg_no_approval_after_restart_1",
+   "status": "PASS",
+   "detail": "(False, None, False, {'old_arm': '84b162c588ff'})"
+  },
+  {
+   "name": "reg_new_gate_has_no_active_goal_1",
+   "status": "PASS",
+   "detail": "None"
+  },
+  {
+   "name": "reg_new_gate_holds_no_old_goal_1",
+   "status": "PASS",
+   "detail": "[]"
+  },
+  {
+   "name": "reg_no_motion_without_approval_1",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "reg_left_failsafe_1",
+   "status": "PASS",
+   "detail": "{'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'nav_active': None, 'nav_status_received': False, 'nav_status_publishers': 1, 'foreign_goal_uuids': [], 'agent_goal_uuids': [], 'idle_proof_age_s': 41.249, 'last_cancel_return_code': 0, 'cancel_empty': 2, 'cancel_nonempty': 0, 'cancel_timeouts': 0, 'status_resubscriptions': 2}"
+  },
+  {
+   "name": "reg_release_used_new_evidence_1",
+   "status": "PASS",
+   "detail": "{'before': {'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'nav_active': 1, 'nav_status_received': True, 'nav_status_publishers': 1, 'foreign_goal_uuids': [], 'agent_goal_uuids': ['a5081962815145f9a79ab66fda0aacb9'], 'idle_proof_age_s': 13.0, 'last_cancel_return_code': 0, 'cancel_empty': 1, 'cancel_nonempty': 0, 'cancel_timeouts': 0, 'status_resubscriptions': 1}, 'release': {'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'nav_active': None, 'nav_status_received': False, 'nav_status_publishers': 1, 'foreign_goal_uuids': [], 'agent_goal_uuids': [], 'id"
+  },
+  {
+   "name": "reg_release_alone_no_motion_1",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'armed': False}"
+  },
+  {
+   "name": "diag_old_mission_not_success_or_active",
+   "status": "PASS",
+   "detail": "RECONCILIATION_REQUIRED"
+  },
+  {
+   "name": "diag_arm_alone_no_motion",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "diag_arm_refused_while_unknown",
+   "status": "PASS",
+   "detail": "(409, {'error': {'code': 'reconciliation_required', 'message': 'BLOCKED: PREVIOUS_MISSION_OUTCOME_UNKNOWN'}})"
+  },
+  {
+   "name": "diag_stop_still_delivered",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_5eb174a7e63e', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'disarmed'})"
+  },
+  {
+   "name": "diag_mission_not_closed_automatically",
+   "status": "PASS",
+   "detail": "RECONCILIATION_REQUIRED"
+  },
+  {
+   "name": "diag_no_motion_at_end",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "reg_new_mission_refused_while_unknown",
+   "status": "PASS",
+   "detail": "(409, \"{'error': {'code': 'central_goal_gate_not_ready', 'message': 'NOT_ARMED:OPERATOR_DISARM; GATE_CONTEXT_INCOMPLETE:arm_id'}}\")"
+  },
+  {
+   "name": "reg_records_collected",
+   "status": "PASS",
+   "detail": "{'supervision': 1666, 'wd_rows': 505}"
+  }
+ ],
+ "results": {
+  "c_76658aad70c2": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL"
+   ]
+  ]
+ }
+}

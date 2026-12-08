@@ -1,0 +1,76 @@
+# Collision Monitor for the real LIMO (EXPERIMENTAL, UNVERIFIED on the robot). Humble nav2_collision_monitor 1.1.x.
+# Chain: Nav2 -> /cmd_vel_pre_cm -> collision_monitor -> /cmd_vel_raw -> Gate (unchanged) -> /cmd_vel(_locked).
+#
+# FOOTPRINT (all values ASSUMED, TABLET NOT MEASURED):
+#   body mesh (limo_base.stl): x -0.163..+0.158, y -0.095..+0.095 m (without wheels); overall spec 322 x 220 mm (wheels included)
+#   -> rectangle x -0.163..+0.161, y +-0.11; padded by 0.03 m (latency/pose error margin) -> x +-0.19, y +-0.14; corner radius 0.236 m
+#   The tablet protrusion seen in the video is NOT included. If it extends beyond these points the footprint MUST be enlarged.
+#
+# TIMING BUDGET at v = 0.15 m/s (slow profile), measured/recorded numbers:
+#   LiDAR chain: scan period 0.1 s + normalizer/monitor ~0.05 s            -> ~0.15 s  -> 0.023 m
+#   Depth chain: filter output median 0.30 s, p99 0.56 s, max 0.68 s       -> 0.56 s   -> 0.084 m
+#   Gate loop 0.02 s + hardware stop (assumed) 0.10 s                      -> 0.12 s   -> 0.018 m
+#   braking after zero command (assumed 1.0 m/s^2)  v^2/2a                 ->           0.011 m
+#   worst case (Depth path): 0.084 + 0.018 + 0.011 = 0.113 m;  LiDAR path: 0.052 m
+# time_before_collision 1.0 s -> 0.15 m look-ahead at 0.15 m/s >= 0.113 m (+ 0.03 m footprint padding): margin ~0.07 m.
+#   Rotation: 0.5 rad/s * 0.236 m = 0.118 m/s tangential -> 0.118 m look-ahead, OK; slow-profile spin cap is lower.
+# Nothing here is verified on the real robot: latency/braking/hardware-stop are assumptions until measured.
+collision_monitor:
+  ros__parameters:
+    use_sim_time: false
+    base_frame_id: base_footprint
+    odom_frame_id: odom
+    cmd_vel_in_topic: /cmd_vel_pre_cm
+    cmd_vel_out_topic: /cmd_vel_raw
+    transform_tolerance: 0.3
+    source_timeout: 1.5               # GLOBAL only: Humble 1.1.20 has no per-source timeout and no per-polygon source list (checked in the binary).
+                                      # Depth data age at processing = latency (p99 0.56 s, max 0.68 s) + publish period (~0.33 s) ~ 1.0 s. With 0.8 s the monitor
+                                      # logged 'Ignoring the source' for Depth repeatedly and its output rate collapsed in the synthetic test; 1.5 s avoids that.
+                                      # A stale source is IGNORED (fail-open), NOT a stop (verified): stale LiDAR/Depth must be caught by the unchanged Gate.
+    base_shift_correction: true
+    stop_pub_timeout: 1.0
+    polygons: [FootprintApproach, StopZone]   # config C (default). SlowZone below is defined for config A comparisons only (constant slow ring slows passable corridors)
+    FootprintApproach:                # time-to-collision check on the ACTUAL command (works for rotation and translation)
+      type: polygon
+      action_type: approach
+      points: [0.19, 0.14, 0.19, -0.14, -0.19, -0.14, -0.19, 0.14]
+      time_before_collision: 1.0
+      simulation_time_step: 0.05
+      max_points: 1
+      visualize: true
+      polygon_pub_topic: polygon_approach
+      enabled: true
+    StopZone:                         # last resort: an obstacle INSIDE the padded footprint stops every command (fail closed)
+      type: polygon
+      action_type: stop
+      points: [0.19, 0.14, 0.19, -0.14, -0.19, -0.14, -0.19, 0.14]
+      max_points: 1
+      visualize: true
+      polygon_pub_topic: polygon_stop
+      enabled: true
+    SlowZone:                         # soft zone: halve the speed when something is within ~0.35 m ahead / 0.26 m to the sides
+      type: polygon
+      action_type: slowdown
+      points: [0.55, 0.40, 0.55, -0.40, -0.30, -0.40, -0.30, 0.40]
+      slowdown_ratio: 0.5
+      max_points: 3
+      visualize: true
+      polygon_pub_topic: polygon_slowdown
+      enabled: true
+    observation_sources: [scan, depth, memory]   # the launch removes `depth` when use_depth_camera is false
+    scan:
+      type: scan
+      topic: /scan_slam
+      enabled: true
+    depth:
+      type: pointcloud
+      topic: /depth_obstacles/points
+      min_height: 0.02
+      max_height: 0.35
+      enabled: true
+    memory:                           # obstacle MEMORY (obstacle_memory_node): remembered LiDAR/Depth obstacle cells with an explicit release policy
+      type: pointcloud
+      topic: /collision_monitor/memory_points
+      min_height: 0.0
+      max_height: 0.5
+      enabled: true
