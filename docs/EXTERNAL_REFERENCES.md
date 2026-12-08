@@ -29,7 +29,7 @@
 | **`ros2_astra_camera`** | Orbbec 3D Technology | [orbbec/ros2_astra_camera](https://github.com/orbbec/ros2_astra_camera) | `astra_camera`: TODO<br>`astra_camera_msgs`: all copyrights reserved | **독점 저작권 및 바이너리 포함**. 비공개 드라이버 라이브러리(`liborbbec.so`) 포함으로 재배포 배제. |
 | **`ydlidar_ros2_driver`** | EAI YDLIDAR | [YDLIDAR/ydlidar_ros2_driver](https://github.com/YDLIDAR/ydlidar_ros2_driver) | MIT (기존 기록, 자동 확인 불가: §7) | 실차 2D LiDAR 센서 공식 드라이버. 업스트림 LICENSE 직접 확인 전까지 미확인. 공식 upstream 설치 권장. |
 | **`wego` / `wego_2d_nav`**<br>`limo_ros2_application` | WeGO Robotics | [wego-robotics](https://github.com/wego-robotics) | **Apache-2.0** | 국내 유통사 교육·실습용 런치 및 기본 노드. 본 프로젝트 핵심 알고리즘과 무관하여 제외. |
-| **`robot_localization`** | Tom Moore / CRA | [cra-ros-pkg/robot_localization](https://github.com/cra-ros-pkg/robot_localization) | Apache-2.0 (기존 기록, 미확인: §7) | 표준 EKF 센서 융합 패키지. ROS 2 apt 바이너리 또는 upstream 소스 설치 권장. |
+| **`robot_localization`** | Tom Moore / CRA | [cra-ros-pkg/robot_localization](https://github.com/cra-ros-pkg/robot_localization) | `package.xml`: Apache-2.0<br>`LICENSE` 파일: BSD (2026-12-08 확인, §7) | 표준 EKF 센서 융합 패키지. ROS 2 apt 바이너리 또는 upstream 소스 설치 권장. |
 | **`m-explore-ros2`**<br>(`explore_lite`) | Carlos Alvarez / Robo Friends | [robo-friends/m-explore-ros2](https://github.com/robo-friends/m-explore-ros2) | BSD (기존 기록, 자동 확인 불가: §7) | 프론티어 기반 자동 탐색 알고리즘. ROS 2 공식 커뮤니티 패키지. |
 | **`magic_enum`** | Neargye | [Neargye/magic_enum](https://github.com/Neargye/magic_enum) | **MIT** | C++17 Header-only Enum 리플렉션 라이브러리. |
 | **`libuvc`** | Ken Tossell / libuvc | [libuvc/libuvc](https://github.com/libuvc/libuvc) | **BSD** | USB Video Class 기기 크로스 플랫폼 라이브러리. |
@@ -147,10 +147,41 @@ colcon build --symlink-install --packages-select limo_depth_obstacles limo_capst
 |---|---|---|
 | `agilexrobotics/limo_ros2` | API: 저장소 수준 LICENSE 없음(404) | 패키지별 선언만 있음. 기존 표 유지, 재배포 제외 정책 유지 |
 | `orbbec/ros2_astra_camera` | API: 저장소 수준 LICENSE 없음(404) | 기존 표 유지(재배포 제외) |
-| `YDLIDAR/ydlidar_ros2_driver` | API: `NOASSERTION` | 기존 표의 MIT는 **이번에 자동 확인되지 않음**. 설치 전 업스트림 LICENSE 확인 필요 |
+| `YDLIDAR/ydlidar_ros2_driver` | API: `NOASSERTION` | 2026-12-08 업스트림 `humble` 브랜치 확인: `package.xml`은 MIT, `LICENSE.txt`는 업스트림에서도 0바이트(저장소 사본과 같은 상태). 라이선스 본문이 없으므로 MIT는 선언 기록으로만 본다. 이전 기록: 기존 표의 MIT는 **자동 확인되지 않음**. 설치 전 업스트림 LICENSE 확인 필요 |
 | `robo-friends/m-explore-ros2` | API: `NOASSERTION` | 기존 표의 BSD는 선언 기록. 업스트림 LICENSE 직접 확인 필요 |
-| `cra-ros-pkg/robot_localization` | API: `NOASSERTION` (설치된 `package.xml`에는 license 항목 없음) | 기존 표의 Apache-2.0 미확인 |
+| `cra-ros-pkg/robot_localization` | 2026-12-08 재확인: 저장소 사본(3.6.0)과 apt 설치본(3.5.5)의 `package.xml`은 "Apache License 2.0", 저장소 사본의 `LICENSE` 파일은 BSD 본문(Charles River Analytics)과 UT Austin 수정 BSD 본문. 이전의 "package.xml에 license 항목 없음" 기록은 틀렸다 | 업스트림 `humble-devel`도 같은 상태다(`package.xml` Apache-2.0, `LICENSE`는 BSD 본문만, 2026-12-08 확인). 두 고지를 모두 유지한다 |
 | `SteveMacenski/slam_toolbox` | API: LGPL-2.1, 설치본 `package.xml`: LGPL | apt 바이너리로 사용, 저장소에 소스를 넣지 않음 |
 | Navigation2 | 설치본 `nav2_bt_navigator/package.xml`: Apache-2.0 (API는 `NOASSERTION`) | apt 바이너리로 사용 |
 
 프로젝트 자체 코드의 라이선스(`limo_capstone/package.xml`의 `TODO`)는 아직 정해지지 않았다. 정해지기 전에는 "Apache-2.0 권장"(6절)을 결정된 사실로 취급하지 않는다.
+
+## 8. 2026-12-08 추가 확인
+
+### 8.1 파일별 고지 (저장소 사본 기준, 네 곳 모두 공개 `main`과 동일)
+
+| 패키지(버전) | `package.xml` | LICENSE 파일 | 소스 헤더 | 판단 |
+|---|---|---|---|---|
+| `robot_localization` 3.6.0 | Apache License 2.0 | BSD 본문(Charles River Analytics, UT Austin) | `src`·`include` 27/27 BSD, launch·시험 launch 일부 Apache-2.0 | **표기 불일치 미해결.** 어느 하나로 확정하지 않고 파일별 고지를 그대로 유지한다 |
+| `ydlidar_ros2_driver` 1.0.1 | MIT | `LICENSE.txt` 0바이트 | launch 2개는 Apache-2.0(EAIBOT 2020), `src/*.cpp`에는 라이선스 고지 없음 | **재배포 근거 미확인(공개 제한 사항).** 이번에 새로 올리는 파일은 아니지만 이미 공개된 상태다. 업스트림 확인 또는 제거는 별도 결정 |
+
+### 8.2 외부 기본 설정에서 파생해 공개하는 파일
+
+| 출처 | 원본 저장소 | 기준 버전 | 라이선스 | 파일 수 | 수정 | 저작권 고지 |
+|---|---|---|---|---|---|---|
+| Navigation2 파라미터 YAML·Behavior Tree XML | [ros-navigation/navigation2](https://github.com/ros-navigation/navigation2) (`humble`) | 1.1.20 (설치 패키지 기준) | [Apache-2.0](licenses/Apache-2.0.txt) | 55 | 이 프로젝트가 수정 | 기본 설정·트리 파일에는 개별 헤더가 없다. 저작권은 Navigation2 기여자에게 있다(`nav2_bringup` 소스 헤더: Copyright (c) 2018 Intel Corporation) |
+| SLAM Toolbox 파라미터 YAML | [SteveMacenski/slam_toolbox](https://github.com/SteveMacenski/slam_toolbox) (`humble`) | 2.6.10 | `package.xml` 표기 LGPL, [LGPL-2.1](licenses/LGPL-2.1.txt) 본문 첨부 | 11 | 이 프로젝트가 수정 | 저작권은 SLAM Toolbox 기여자에게 있다 |
+
+SLAM Toolbox 파생 파일은 LGPL-2.1 §2(b)에 따라 각 파일에 변경 사실과 날짜를 적었다. 날짜는 저장소 커밋과 실험 기록에서 확인한 것만 적었고, 기록에 없는 과거 날짜는 쓰지 않았다. 같은 파생 관계인 정식 설정 `capstone_ws/src/limo_capstone/config/slam_params.yaml`·`integrated_slam_params.yaml`은 이전부터 고지 없이 공개돼 있으며 이번에 바꾸지 않았다(별도 대응 대상).
+
+파일별 목록: [DERIVED_FILES_20261208.md](public/DERIVED_FILES_20261208.md). 분류는 설치된 기본 파일과의 줄 겹침 기준이므로, 겹침이 적은 짧은 오버레이(`ekf_*.yaml`, `*_overlay.yaml` 등)는 자체 작성으로 보았다. 이 설정들은 해당 패키지의 파라미터 이름을 따른다.
+
+그 밖에 함께 올리는 외부 코드는 `m-explore-ros2` 수정본(BSD, 폴더의 `LICENSE` 유지)과 Three.js(MIT, 라이선스 파일 유지)다. `rvl.c`는 Wilson의 RVL 논문을 보고 독립 구현한 것이다.
+
+### 8.3 공개하지 않는 외부 파생물
+
+| 대상 | 이유 | 올리려면 |
+|---|---|---|
+| `fastdds.py`(SWIG 생성 바인딩), colcon 설치 트리 | 설치 환경 복사본 | 올리지 않는다. 직접 설치·빌드 |
+| `dabai_light_params.yaml`, `astra_light.launch.py` | Orbbec 벤더 카메라 설정·launch의 복사 변형. `astra_camera` 라이선스 표기가 `TODO` | 업스트림 재배포 조건 확인 |
+| LIMO 모터 드라이버(`limo_base`) 수정 도구(`patch_driver*.py`, `patch_trace.py`, `overlay_fix*.py`, `build_base.sh` 등) | 업스트림 원문 조각 포함. 소스 헤더(BSD-3, Copyright (c) 2021 Agilex Robotics)와 `package.xml`(Apache-2.0) 표기가 다르고 LICENSE 파일이 없다. 모터 동작을 바꾸는 도구이며 독립 검증이 없다 | [agilexrobotics/limo_ros2](https://github.com/agilexrobotics/limo_ros2)의 조건 확인과 안전 검증 |
+| `rmf_demos` 자산에서 만든 Gazebo world와 수정 모델(`*.world`, `*_vc/model.sdf`) | 원 자산별 라이선스를 확인하지 못했다 | [open-rmf/rmf_demos](https://github.com/open-rmf/rmf_demos)와 모델 자산별 조건 확인 |

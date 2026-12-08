@@ -35,5 +35,5 @@ python3 capstone_ws/src/limo_capstone/limo_capstone/usb_device_resolver.py --tim
 ## 6. 검증 결과
 - **합성 sysfs 단위 시험 (`test_usb_device_resolver.py`)**: **14/14 PASS (0.134s)** — 정상 고정 링크, `ttyUSB0`/`ttyUSB1` 스왑, 고정 링크 부재, 물리 USB 포트 변경, 동일 VID/PID/Serial 미구분, 3번째 CP2102 추가, 동일 모델 부모 허브 중복, 잘못된/충돌 고정 링크, Base 허브 미열거, 허브 있음/포트 없음, 지연 인식(제한 재시도·타임아웃), 권한 오류(즉시 실패), 분리·재연결 및 실행 직전 변경, CLI JSON 종료 코드.
 - **실제 ROS 2 Humble LaunchService + Mock 드라이버 통합 시험 (`test_real_launch_usb_resolver_ros2.py`)**: `OpaqueFunction(resolve_serial_drivers)` 및 `SetParameter(port)`의 실제 파라미터 전달(`port_name`, `port`), `/limo_driver/cmd_vel` 리매핑 유지, 미인식/식별 불확실 시 드라이버 미기동(fail-closed), `use_usb_resolver:=false` 우회 동작 검증.
-- **실차 읽기 전용 프로브 (`pcu@100.124.58.112`, stdin 실행·파일 미저장)**: `errors=["BASE_HUB_NOT_ENUMERATED"]`, `lidar_candidate_ttys=["ttyUSB0"]`, `base=null`, `exit=2` — 오할당 0건 확인.
+- **실차 읽기 전용 프로브 (`<robot-user>@<tailscale-ip>`, stdin 실행·파일 미저장)**: `errors=["BASE_HUB_NOT_ENUMERATED"]`, `lidar_candidate_ttys=["ttyUSB0"]`, `base=null`, `exit=2` — 오할당 0건 확인.
 - **미검증**: 실제 LIMO에 설치 및 `1a40:0101` 허브 복구 후 실기 런타임 검증 (배포 승인 대기). **`REAL_MOTION_READY: BLOCKED` 유지.**
