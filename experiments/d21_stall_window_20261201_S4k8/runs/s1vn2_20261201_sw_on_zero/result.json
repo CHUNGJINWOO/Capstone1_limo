@@ -1,0 +1,84 @@
+{
+ "scenario": "i1_stallwin",
+ "summary": {
+  "PASS": 11,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "i1_view_online",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "rearm_via_web_api",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_d20b2528f6e5', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed c38652d65d7d'})"
+  },
+  {
+   "name": "sw-latch_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail': None}, 'central_session_changed': Fals\")"
+  },
+  {
+   "name": "sw_mission_accepted",
+   "status": "PASS",
+   "detail": "m_d12764d0b160"
+  },
+  {
+   "name": "sw_forward_command_at_injection",
+   "status": "PASS",
+   "detail": "4"
+  },
+  {
+   "name": "sw_no_latch_while_moving_before_injection",
+   "status": "PASS",
+   "detail": "{'armed': True, 'blocks': [], 'invalidation': None, 'last_reject': None, 'evidence': {'clock': 'OK', 'safety': 'OK', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "sw_test_valid",
+   "status": "PASS",
+   "detail": "1.72"
+  },
+  {
+   "name": "sw_stall_latched_while_commanded",
+   "status": "PASS",
+   "detail": "1.96"
+  },
+  {
+   "name": "sw_wheel_zero_after_latch",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "sw_gate_disarmed_after_latch",
+   "status": "PASS",
+   "detail": "False"
+  }
+ ],
+ "results": {
+  "c_ba4deba6bfb0": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ],
+   [
+    "CANCELED",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ]
+  ]
+ }
+}

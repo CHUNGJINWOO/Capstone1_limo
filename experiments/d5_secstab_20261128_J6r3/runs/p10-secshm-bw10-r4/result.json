@@ -1,0 +1,319 @@
+{
+ "scenario": "func",
+ "summary": {
+  "PASS": 34,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "no_motion_before_any_request",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "goal_without_arm_rejected",
+   "status": "PASS",
+   "detail": "[('REJECTED', 'DRIVE_NOT_AUTHORIZED:NOT_ARMED')]"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': 'DRIVE_NOT_AUTHORIZED:NOT_ARMED'}"
+  },
+  {
+   "name": "armed_standby_zero_only",
+   "status": "PASS",
+   "detail": "({'boot_id': '914461771796758846', 'session_id': 'edge-914461771796758846', 'epoch': 1, 'fault_epoch': 1, 'binder': 'STANDBY', 'binder_reason': 'ARMED_ZERO_ONLY', 'state': 'DRIVING'}, 0)"
+  },
+  {
+   "name": "reject_stale_central_session",
+   "status": "PASS",
+   "detail": "('REJECTED', 'SESSION_MISMATCH')"
+  },
+  {
+   "name": "reject_stale_edge_epoch",
+   "status": "PASS",
+   "detail": "('REJECTED', 'SESSION_MISMATCH')"
+  },
+  {
+   "name": "reject_wrong_map",
+   "status": "PASS",
+   "detail": "('REJECTED', 'MAP_VERSION_MISMATCH')"
+  },
+  {
+   "name": "reject_outside_map",
+   "status": "PASS",
+   "detail": "('REJECTED', 'OUT_OF_MAP')"
+  },
+  {
+   "name": "reject_behind_unknown",
+   "status": "PASS",
+   "detail": "('REJECTED', 'UNKNOWN_NOT_ALLOWED')"
+  },
+  {
+   "name": "reject_on_obstacle",
+   "status": "PASS",
+   "detail": "('REJECTED', 'UNKNOWN_NOT_ALLOWED')"
+  },
+  {
+   "name": "reject_frame_odom",
+   "status": "PASS",
+   "detail": "('REJECTED', 'FRAME_NOT_MAP')"
+  },
+  {
+   "name": "no_motion_after_rejections",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "valid_goal_succeeded",
+   "status": "PASS",
+   "detail": "(('SUCCEEDED', ''), (1.5519, 1.0591, 0.3429))"
+  },
+  {
+   "name": "mock_robot_reached",
+   "status": "PASS",
+   "detail": "(1.5519, 1.0591, 0.3429)"
+  },
+  {
+   "name": "edge_command_within_limits",
+   "status": "PASS",
+   "detail": "(231, 0.14)"
+  },
+  {
+   "name": "no_motion_after_success_and_session_kept",
+   "status": "PASS",
+   "detail": "(0, {'boot_id': '914461771796758846', 'session_id': 'edge-914461771796758846', 'epoch': 1, 'fault_epoch': 1, 'binder': 'STANDBY', 'binder_reason': 'AUTHORITY_ENDED', 'state': 'DRIVING'})"
+  },
+  {
+   "name": "duplicate_request_not_reexecuted",
+   "status": "PASS",
+   "detail": "[('VALIDATING', ''), ('ACTIVE', ''), ('SUCCEEDED', ''), ('SUCCEEDED', '')]"
+  },
+  {
+   "name": "second_goal_moving",
+   "status": "PASS",
+   "detail": "9"
+  },
+  {
+   "name": "cancel_confirmed_canceled",
+   "status": "PASS",
+   "detail": "('CANCELED', 'USER_CANCEL')"
+  },
+  {
+   "name": "cancel_stops_commands",
+   "status": "PASS",
+   "detail": "last_nonzero_after_cancel_ms=34"
+  },
+  {
+   "name": "states_distinguish_request_and_terminal",
+   "status": "PASS",
+   "detail": "[('VALIDATING', ''), ('ACTIVE', ''), ('CANCELING', 'USER_CANCEL'), ('CANCELED', 'USER_CANCEL')]"
+  },
+  {
+   "name": "lease_keepalive_loss_cancels",
+   "status": "PASS",
+   "detail": "('CANCELED', 'OWNER_KEEPALIVE_LOST')"
+  },
+  {
+   "name": "disarm_goal_moving",
+   "status": "PASS",
+   "detail": "[('VALIDATING', ''), ('ACTIVE', '')]"
+  },
+  {
+   "name": "disarm_stops_and_cancels",
+   "status": "PASS",
+   "detail": "(('CANCELED', 'OPERATOR_DISARM'), '48 ms')"
+  },
+  {
+   "name": "no_auto_resume_after_disarm",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "public_nav2_action_absent",
+   "status": "PASS",
+   "detail": "/navigate_to_pose"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': 'FRAME_NOT_MAP'}"
+  },
+  {
+   "name": "goal_before_foreign_active",
+   "status": "PASS",
+   "detail": "[('VALIDATING', ''), ('ACTIVE', '')]"
+  },
+  {
+   "name": "foreign_precondition_robot_moving",
+   "status": "PASS",
+   "detail": "[('VALIDATING', ''), ('ACTIVE', '')]"
+  },
+  {
+   "name": "foreign_goal_detected_disarm",
+   "status": "PASS",
+   "detail": "['NOT_ARMED:FOREIGN_NAV_GOAL']"
+  },
+  {
+   "name": "foreign_goal_motion_stopped",
+   "status": "PASS",
+   "detail": "last_nonzero_after_foreign_ms=72"
+  },
+  {
+   "name": "depth_delivery_ready",
+   "status": "PASS",
+   "detail": "{'ready': True, 'reason': None, 'last_stamp_ns': 1795867822589695440, 'drive_authority': False}"
+  },
+  {
+   "name": "central_state_fresh_no_motion_flag_from_d3",
+   "status": "PASS",
+   "detail": "{'odom_out': 1717, 'tf_out': 1717, 'scan_out': 490, 'xyz_out': 367}"
+  }
+ ],
+ "results": {
+  "ae3391de8535": [
+   [
+    "REJECTED",
+    "DRIVE_NOT_AUTHORIZED:NOT_ARMED"
+   ]
+  ],
+  "0129c2bf7110": [
+   [
+    "REJECTED",
+    "SESSION_MISMATCH"
+   ]
+  ],
+  "1f9e5ddcfe47": [
+   [
+    "REJECTED",
+    "SESSION_MISMATCH"
+   ]
+  ],
+  "0962f56f5ad4": [
+   [
+    "REJECTED",
+    "MAP_VERSION_MISMATCH"
+   ]
+  ],
+  "e61aaaf3eadf": [
+   [
+    "REJECTED",
+    "OUT_OF_MAP"
+   ]
+  ],
+  "60c61b4b9d78": [
+   [
+    "REJECTED",
+    "UNKNOWN_NOT_ALLOWED"
+   ]
+  ],
+  "41948f39ed3d": [
+   [
+    "REJECTED",
+    "UNKNOWN_NOT_ALLOWED"
+   ]
+  ],
+  "7b5994b2ab58": [
+   [
+    "REJECTED",
+    "FRAME_NOT_MAP"
+   ]
+  ],
+  "goal-ok-1": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "d2fde9a4a08f": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL"
+   ]
+  ],
+  "56380009c70a": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "OWNER_KEEPALIVE_LOST"
+   ],
+   [
+    "CANCELED",
+    "OWNER_KEEPALIVE_LOST"
+   ]
+  ],
+  "b3504a9a49ef": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "OPERATOR_DISARM"
+   ],
+   [
+    "CANCELED",
+    "OPERATOR_DISARM"
+   ]
+  ],
+  "d48ae21a6251": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FOREIGN_NAV_GOAL"
+   ],
+   [
+    "CANCELED",
+    "FOREIGN_NAV_GOAL"
+   ]
+  ]
+ }
+}

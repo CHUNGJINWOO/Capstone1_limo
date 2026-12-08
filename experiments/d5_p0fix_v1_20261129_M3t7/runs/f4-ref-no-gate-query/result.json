@@ -1,0 +1,35 @@
+{
+ "scenario": "sp1_refuse",
+ "summary": {
+  "PASS": 5,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "edge_online",
+   "status": "PASS",
+   "detail": "None"
+  },
+  {
+   "name": "graph_ready_but_blocked_for_expected_reason",
+   "status": "PASS",
+   "detail": "{'expect': 'EDGE_GATE_WATCH_UNVERIFIED', 'armed': False, 'blocks': ['EDGE_GATE_WATCH_UNVERIFIED', 'NOT_ARMED'], 'invalidation': None, 'last_reject': None, 'evidence': {'clock': 'OK', 'safety': 'OK', 'watchdog': 'OK', 'edge_gate_watch': 'EDGE_GATE_WATCH_UNVERIFIED', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "arm_rejected",
+   "status": "PASS",
+   "detail": "{'arm': (202, 'FAILED', 'EDGE_GATE_WATCH_UNVERIFIED'), 'armed': False, 'blocks': ['EDGE_GATE_WATCH_UNVERIFIED', 'NOT_ARMED'], 'invalidation': None, 'last_reject': 'ARM_FAILED:EDGE_GATE_WATCH_UNVERIFIED', 'evidence': {'clock': 'OK', 'safety': 'OK', 'watchdog': 'OK', 'edge_gate_watch': 'EDGE_GATE_WATCH_UNVERIFIED', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "mission_rejected",
+   "status": "PASS",
+   "detail": "{'http': 409, 'mission': \"{'error': {'code': 'central_goal_gate_not_ready', 'message': 'EDGE_GATE_WATCH_UNVERIFIED; NOT_ARMED; GATE_CONTEXT_INCOMPLETE:arm_id'}}\"}"
+  },
+  {
+   "name": "wheels_stay_zero",
+   "status": "PASS",
+   "detail": "{'nonzero_total': 0, 'since_request': 0}"
+  }
+ ],
+ "results": {}
+}

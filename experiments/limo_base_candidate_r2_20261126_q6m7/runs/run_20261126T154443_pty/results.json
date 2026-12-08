@@ -1,0 +1,179 @@
+[
+ {
+  "binary": "r2",
+  "case": "stream",
+  "ages_ms": {
+   "/limo_status": {
+    "n": 100,
+    "min": 0.302,
+    "p50": 0.537,
+    "max": 0.785
+   },
+   "/imu": {
+    "n": 100,
+    "min": 0.348,
+    "p50": 0.692,
+    "max": 1.381
+   },
+   "/odom": {
+    "n": 100,
+    "min": 0.453,
+    "p50": 0.985,
+    "max": 1.731
+   }
+  },
+  "msgs": 300,
+  "last_status_stamp": 1795675486467667007,
+  "exit": 0,
+  "hung": false,
+  "elapsed_s": 0.215,
+  "log_stale": true,
+  "log_resumed": true,
+  "log_link_lost": false,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r2",
+  "case": "idle",
+  "msgs": 0,
+  "exit": 0,
+  "hung": false,
+  "elapsed_s": 0.164,
+  "log_stale": true,
+  "log_resumed": false,
+  "log_link_lost": false,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r2",
+  "case": "stream_then_idle",
+  "msgs_during_stream": 150,
+  "msgs_after_stop": 0,
+  "max_stamp_after_stop_gt_last": false,
+  "msgs_after_resume": 75,
+  "exit": 0,
+  "hung": false,
+  "elapsed_s": 0.164,
+  "log_stale": true,
+  "log_resumed": true,
+  "log_link_lost": false,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r2",
+  "case": "disconnect",
+  "msgs_after_disconnect": 0,
+  "exit": 3,
+  "hung": false,
+  "elapsed_s": 0.502,
+  "self_exit": true,
+  "log_stale": true,
+  "log_resumed": true,
+  "log_link_lost": true,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r2",
+  "case": "disconnect_idle",
+  "msgs_after_disconnect": 0,
+  "exit": 3,
+  "hung": false,
+  "elapsed_s": 0.504,
+  "self_exit": true,
+  "log_stale": true,
+  "log_resumed": false,
+  "log_link_lost": true,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r2",
+  "case": "garbage_partial",
+  "msgs_after_recovery": 76,
+  "exit": 0,
+  "hung": false,
+  "elapsed_s": 0.214,
+  "log_stale": true,
+  "log_resumed": true,
+  "log_link_lost": false,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r2",
+  "case": "sim_time_no_clock",
+  "ages_ms": {
+   "/limo_status": null,
+   "/imu": null,
+   "/odom": null
+  },
+  "msgs": 0,
+  "exit": 0,
+  "hung": false,
+  "elapsed_s": 0.215,
+  "log_stale": true,
+  "log_resumed": true,
+  "log_link_lost": false,
+  "log_dropping": true,
+  "log_terminate": false,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r2",
+  "case": "write_backpressure",
+  "exit": 0,
+  "hung": false,
+  "elapsed_s": 0.165,
+  "log_stale": true,
+  "log_resumed": false,
+  "log_link_lost": false,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r2",
+  "case": "init_failure",
+  "exit": 255,
+  "hung": false,
+  "elapsed_s": 0.164
+ },
+ {
+  "binary": "r2",
+  "case": "sigint_load_x2",
+  "exits": [
+   0
+  ],
+  "exit_counts": {
+   "0": 2
+  },
+  "hung": 0,
+  "elapsed_max_s": 0.215,
+  "terminate_logs": 0,
+  "sanitizer_logs": 0
+ },
+ {
+  "binary": "r2",
+  "case": "repeat_idle_x2",
+  "exits": [
+   0
+  ],
+  "exit_counts": {
+   "0": 2
+  },
+  "hung": 0,
+  "elapsed_max_s": 0.164,
+  "terminate_logs": 0,
+  "sanitizer_logs": 0
+ }
+]

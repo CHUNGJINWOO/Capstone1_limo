@@ -1,0 +1,54 @@
+{
+ "name": "R4c_sensor_tf_lost",
+ "variant": "baseline",
+ "verdict": "FAIL",
+ "detail": "robot at rest 1.703 s after the fault (limit 1.3), Gate command zero after 1.456 s, Gate states after fault ['STALL_PENDING', 'NORMAL', 'FAILSAFE_SENSOR_TIMEOUT'], min gap +0.892 m",
+ "what": "base_link -> laser_link and the camera TF stop being published at t=2 s (tf2 keeps old samples; lookups at new stamps fail)",
+ "min_gap_m": 0.892,
+ "collision": false,
+ "final_pose": [
+  0.435,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.7048,
+   "INITIALIZING",
+   null
+  ],
+  [
+   -7.1041,
+   "NORMAL",
+   null
+  ],
+  [
+   0.3769,
+   "STALL_PENDING",
+   null
+  ],
+  [
+   0.616,
+   "NORMAL",
+   null
+  ],
+  [
+   3.4162,
+   "STALL_PENDING",
+   null
+  ],
+  [
+   3.476,
+   "NORMAL",
+   null
+  ],
+  [
+   4.0975,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   null
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 1036,
+ "n_cm_out": 16
+}

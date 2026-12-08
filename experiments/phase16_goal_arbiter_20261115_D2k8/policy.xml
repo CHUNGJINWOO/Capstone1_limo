@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<policy version="0.2.0"><enclaves>
+<enclave path="/server"><profiles><profile ns="/" node="mock_server"><topics publish="ALLOW" subscribe="ALLOW"><topic>/parameter_events</topic></topics><actions execute="ALLOW"><action>/test_nav</action></actions></profile></profiles></enclave>
+<enclave path="/agent"><profiles><profile ns="/" node="agent_probe"><topics publish="ALLOW" subscribe="ALLOW"><topic>/parameter_events</topic></topics><actions call="ALLOW"><action>/test_nav</action></actions></profile></profiles></enclave>
+<enclave path="/web"><profiles><profile ns="/" node="untrusted_probe"><topics publish="ALLOW" subscribe="ALLOW"><topic>/parameter_events</topic></topics></profile></profiles></enclave>
+<enclave path="/rmf"><profiles><profile ns="/" node="untrusted_probe"><topics publish="ALLOW" subscribe="ALLOW"><topic>/parameter_events</topic></topics></profile></profiles></enclave>
+<enclave path="/explore"><profiles><profile ns="/" node="untrusted_probe"><topics publish="ALLOW" subscribe="ALLOW"><topic>/parameter_events</topic></topics></profile></profiles></enclave>
+<enclave path="/second"><profiles><profile ns="/" node="untrusted_probe"><topics publish="ALLOW" subscribe="ALLOW"><topic>/parameter_events</topic></topics></profile></profiles></enclave>
+</enclaves></policy>

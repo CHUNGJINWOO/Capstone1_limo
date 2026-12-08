@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- [D3-R-03 후보] Central 로컬(같은 호스트) 프로세스 간 전송 프로파일: SHM 전용(UDP 폴백 없음 — SHM이 실제 쓰였는지 증명하기 위한 대조용).
+     D2→Central 구간(Tailscale UDP)과는 무관한 *Central 내부* 전용이며, 격리 netns + 사설 /dev/shm(mount ns)에서만 쓴다.
+     SHM 세그먼트를 4 MB 점군보다 충분히 크게(64 MiB) 잡지 않으면(기본 ≈512 KiB) 큰 메시지는 UDP 단편화로 되돌아간다.
+     주의: SHM은 '프로세스 간 복사 1회(직렬화 버퍼→공유 세그먼트→수신 역직렬화)'이지 제로카피가 아니다. -->
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <transport_descriptors>
+    <transport_descriptor>
+      <transport_id>d3_local_shm</transport_id>
+      <type>SHM</type>
+      <segment_size>67108864</segment_size>
+    </transport_descriptor>
+    <transport_descriptor>
+      <transport_id>d3_local_udp</transport_id>
+      <type>UDPv4</type>
+      <interfaceWhiteList><address>127.0.0.1</address></interfaceWhiteList>
+    </transport_descriptor>
+  </transport_descriptors>
+  <participant profile_name="d3_local_shm" is_default_profile="true">
+    <rtps>
+      <userTransports><transport_id>d3_local_shm</transport_id></userTransports>
+      <useBuiltinTransports>false</useBuiltinTransports>
+    </rtps>
+  </participant>
+</profiles>

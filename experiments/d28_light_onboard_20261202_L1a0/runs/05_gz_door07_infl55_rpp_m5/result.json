@@ -1,0 +1,57 @@
+{
+ "nav2": "nav2_infl55_rpp.yaml",
+ "goals": [
+  {
+   "goal": 9,
+   "world": [
+    1.35,
+    4.6
+   ],
+   "reset_before": [
+    "RESET_TO_INIT"
+   ],
+   "outcome": "TIMEOUT",
+   "seconds": 70.0,
+   "low_collision_steps": 90,
+   "collision_steps": 0,
+   "low_gap_circle_rect": [
+    -0.044,
+    -0.008
+   ],
+   "wall_gap_circle_rect": [
+    0.248,
+    0.242
+   ],
+   "final_gap_circle_rect": [
+    9.0,
+    9.0
+   ],
+   "final_wall_gap_circle_rect": [
+    0.248,
+    0.242
+   ],
+   "moved_m": 3.87,
+   "end_error_m": 0.711
+  }
+ ],
+ "spawn_truth": [
+  "1.000",
+  "1.000",
+  "0.300"
+ ],
+ "bringup_check": {
+  "rc": 0,
+  "out": "{\"ok\": true, \"elapsed_s\": 1.7, \"is_active\": true, \"nodes\": {\"controller_server\": \"active\", \"planner_server\": \"active\", \"behavior_server\": \"active\", \"bt_navigator\": \"active\", \"velocity_smoother\": \"active\", \"collision_monitor\": \"active\"}, \"action_server\": true}"
+ },
+ "monitor_stops": 1,
+ "progress_failures": 3,
+ "summary": {
+  "sent": 1,
+  "succeeded": 0,
+  "low_collision_goals": 1,
+  "wall_collision_goals": 0,
+  "min_low_gap_circle": -0.044,
+  "min_low_gap_rect": -0.008,
+  "moved_m": 3.87
+ }
+}

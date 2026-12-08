@@ -1,0 +1,13 @@
+--- a/candidate/fleet_control/agent/limo_robot_agent/limo_robot_agent/distributed_adapter.py
++++ b/candidate/fleet_control/agent/limo_robot_agent/limo_robot_agent/distributed_adapter.py
+@@ -139,7 +139,9 @@
+             m = g.get('map') or {}
+             loc = g.get('localization') or {}
+             bundle['central'] = {'connected': True, 'report_age_s': round(max(g_age, c_age), 3), 'central_session': g.get('central_session'),
+-                                 'slam': 'LIVE' if m.get('live') else ('SAVED_MAP' if m else None), 'amcl': loc.get('reason'),
++                                 # [D8] live는 불리언일 때만 해석한다. 'false' 같은 값이 실시간 지도로 읽히지 않게 한다.
++                                 'slam': {True: 'LIVE', False: 'SAVED_MAP'}.get(m['live']) if type(m.get('live')) is bool else None,
++                                 'amcl': loc.get('reason'),
+                                  'nav2': g.get('state'), 'frontier': g.get('mapping'), 'map_id': m.get('map_id'),
+                                  'map_version': m.get('map_version'), 'localization': 'CONFIRMED' if loc.get('ok') else 'UNCONFIRMED',
+                                  # safety_profile: 게이트(SP1)가 낸 항목별 안전 증거 판정. 화면 표시와 서버의 추가 거부에만 쓴다.

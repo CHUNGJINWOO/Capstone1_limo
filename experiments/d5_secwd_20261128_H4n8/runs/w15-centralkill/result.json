@@ -1,0 +1,71 @@
+{
+ "scenario": "wd_centralkill",
+ "summary": {
+  "PASS": 10,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "fleet_distributed_view_online",
+   "status": "PASS",
+   "detail": "['CENTRAL_BLOCKED:SCAN_MISSING_OR_STALE', 'LOCALIZATION_INVALID:NO_MAP_TF', 'MAP_UNAVAILABLE', 'COSTMAP_UNAVAILABLE', 'NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:map_id,map_version,arm_id']"
+  },
+  {
+   "name": "chain_ready_watchdog_authorized",
+   "status": "PASS",
+   "detail": "{'wd': {'t': 1795852666.2889469, 'kind': 'wd', 'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'last_fault': None, 'heartbeat_age_s': 0.007, 'agent_boot_id': 'c2d972026535459892e25ec77ef34068:f40685a3a126', 'nav_active': None, 'forwarded': 63}, 'safety': {'t': 1795852666.4590356, 'kind': 'gate', 'state': 'NORMAL', 'cmd_blocked': False, 'fault_latched': False, 'fault_reasons': []}, 'relay': {'t': 1795852665.6620872, 'kind': 'relay', 'accepted': 33, 'stale_token': 0, 'replayed': 0, 'no_agent': 7, 'bad': 0, 'cancel_timeout': 2}, 'gate': ['NOT_ARMED']}"
+  },
+  {
+   "name": "arm_succeeded",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_54aa8ba43318', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed bd8f0ba0be43'})"
+  },
+  {
+   "name": "no_motion_before_mission",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "final_output_moving_through_full_chain",
+   "status": "PASS",
+   "detail": "{'mission': (201, 'EXECUTING'), 'final_nonzero': 22, 'raw_nonzero': 22}"
+  },
+  {
+   "name": "single_expected_writers",
+   "status": "PASS",
+   "detail": "{'/fleet/nav_cmd_vel': ['edge_command_gate'], '/cmd_vel_raw': ['fleet_motion_watchdog'], '/cmd_vel_locked': ['stall_detector_node'], '/fleet/agent_heartbeat': ['d5_edge_supervision']}"
+  },
+  {
+   "name": "central_gate_process_killed_once",
+   "status": "PASS",
+   "detail": "[585337]"
+  },
+  {
+   "name": "centralkill_final_output_stops_within_limit",
+   "status": "PASS",
+   "detail": "{'last_nonzero_ms': 74, 'limit_ms': 800, 'basis': '같음', 'watchdog_first_non_authorized': (444, 'FAILSAFE', 'AGENT_HEARTBEAT_LOST'), 'safety': {'t': 1795852677.8596654, 'kind': 'gate', 'state': 'NORMAL', 'cmd_blocked': False, 'fault_latched': False, 'fault_reasons': []}, 'edge': 'ACCEPTED'}"
+  },
+  {
+   "name": "centralkill_stays_zero",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "centralkill_no_resume_without_new_request",
+   "status": "PASS",
+   "detail": "{'final_nonzero_after_recovery': 0, 'watchdog_state': ['FAILSAFE'], 'mission': 'EXECUTING'}"
+  }
+ ],
+ "results": {
+  "c_5e3747927da1": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ]
+  ]
+ }
+}

@@ -1,0 +1,289 @@
+{
+ "scenario": "automap",
+ "plan": "long",
+ "summary": {
+  "PASS": 14,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "gazebo_gt_and_gate_observed",
+   "status": "PASS",
+   "detail": "([0.0, -0.0, -0.0, 0.0, 0.0], ['INITIALIZING:None'])"
+  },
+  {
+   "name": "no_motion_before_arm",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': None}"
+  },
+  {
+   "name": "nudge_goal_before_mapping",
+   "status": "PASS",
+   "detail": "{'attempts': [(0.6, ('SUCCEEDED', ''))], 'moved_m': 0.51}"
+  },
+  {
+   "name": "mapping_start_running",
+   "status": "PASS",
+   "detail": "RUNNING"
+  },
+  {
+   "name": "frontier_goals_succeeded",
+   "status": "PASS",
+   "detail": "{'succeeded': 4, 'outcomes': {'SUCCEEDED:': 4, 'REJECTED:FRONTIER_NO_SAFE_APPROACH': 1, 'CANCELED:GOAL_FOOTPRINT_BECAME_OCCUPIED': 1, 'CANCELED:EDGE_SAFETY_BLOCKED:STALL_LATCHED': 5}, 'end': 'TIME'}"
+  },
+  {
+   "name": "map_grew_while_exploring",
+   "status": "PASS",
+   "detail": "{'known_start': 3335, 'known_end': 24233, 'gt_distance_m': 12.59}"
+  },
+  {
+   "name": "final_pause_stationary",
+   "status": "PASS",
+   "detail": "('PAUSED', 0, 0.0)"
+  },
+  {
+   "name": "gate_save_ok",
+   "status": "PASS",
+   "detail": "{'t_mono': 72844.677, 'type': 'save_result', 'ok': True, 'path': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/reval_v85/candidate/central/runs/rv15_lidar_long-map/maps/d5_final_map', 'grid_hash': '0f2ff667848fbdb556ef31c80f10e769698d46165b75df52d958e427b89c04d0', 'files': {'d5_final_map.yaml': 'f878cb18856fae1799d6818ece9327c4c6c1788c5f45ddbcdd7181483910dd82', 'd5_final_map.pgm': '4d4bde6631d3680a7af4b31f8da2c090135ff272d14e9fd8b53058f39a6d98c7'}, 'gate_seq': 59, 'gate_t_mono': 72844.677341, 'gate_t_wall': 1796099879.220565, 'gate_boot': '36ec0"
+  },
+  {
+   "name": "gate_save_does_not_overwrite",
+   "status": "PASS",
+   "detail": "{'t_mono': 72844.679, 'type': 'save_rejected', 'code': 'SAVE_TARGET_EXISTS', 'gate_seq': 60, 'gate_t_mono': 72844.679331, 'gate_t_wall': 1796099879.222555, 'gate_boot': '36ec001c97a3', 'binding': {'central_session': '5147802b1ed94c88a065fa39bf4d9b53', 'edge_boot': '5592829511773975122', 'edge_session': 'edge-5592829511773975122', 'edge_epoch': 1, 'fault_epoch': 1, 'arm_id': None, 'armed': False}}"
+  },
+  {
+   "name": "cli_save_with_posegraph_ok",
+   "status": "FAIL",
+   "detail": "SAVE_FAIL BASELINE_WEAK hit=0.50: 저장 전부터 스캔과 지도가 맞지 않는다(파일은 /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/reval_v85/runs/rv15_lidar_long/cli_save에 남김) → 중단. arm 하지 않는다"
+  },
+  {
+   "name": "stop_stopped",
+   "status": "PASS",
+   "detail": "STOPPED"
+  },
+  {
+   "name": "no_motion_after_stop",
+   "status": "PASS",
+   "detail": "(0, 0.0)"
+  },
+  {
+   "name": "driven_path_clear_of_mapped_obstacles",
+   "status": "PASS",
+   "detail": "{'min_center_to_occupied_m': 0.288, 'limit_m': 0.12}"
+  }
+ ],
+ "results": {
+  "e56f5f976217": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-2a6a643a47053fb4": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-1a108ca0002c26b8": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-17326a23cf0670ce": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-b3b4a7fd9e0eaa4d": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-1b40f461d94b9024": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "GOAL_FOOTPRINT_BECAME_OCCUPIED"
+   ],
+   [
+    "CANCELED",
+    "GOAL_FOOTPRINT_BECAME_OCCUPIED"
+   ]
+  ],
+  "frontier-c99d2a376d2f0899": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-7fdad32417cfe6fe": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ],
+   [
+    "CANCELED",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ]
+  ],
+  "frontier-82c58af7d5b1d751": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ],
+   [
+    "CANCELED",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ]
+  ],
+  "frontier-5d6ee4d80a00bcc8": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ],
+   [
+    "CANCELED",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ]
+  ],
+  "frontier-9c537081a53e7d23": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ],
+   [
+    "CANCELED",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ]
+  ],
+  "frontier-cc0548eda35a8852": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ],
+   [
+    "CANCELED",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ]
+  ],
+  "frontier-e21ba51d1aff0084": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ],
+   [
+    "CANCELED",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ]
+  ]
+ }
+}

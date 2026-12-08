@@ -1,0 +1,63 @@
+{
+ "checks": [
+  {
+   "id": "Z1_gate_normal_real_nav2_supervisor_bound",
+   "verdict": "PASS",
+   "state": "NORMAL",
+   "not_ready": [],
+   "reasons": [],
+   "supervisor": {
+    "contract": "gate-supervisor/0-sim",
+    "alive": true,
+    "bound_agent_boot_id": "gz-agent-1",
+    "age_s": 0.005,
+    "timeout_s": 0.5,
+    "authority": true,
+    "accepted": 444,
+    "retired_agent_boot_ids": [],
+    "rejects": {},
+    "last_reject": null,
+    "conflict_agent_boot_id": null,
+    "graph_faults": [],
+    "reported_owned_goal_uuids": []
+   }
+  },
+  {
+   "id": "Z2_gate_is_only_cmd_vel_publisher",
+   "verdict": "PASS",
+   "publishers": [
+    "//stall_detector_node"
+   ]
+  },
+  {
+   "id": "Z3_fleet_mission_A_goal_on_real_nav2",
+   "verdict": "PASS",
+   "http": 201,
+   "uuid": "00034f90e8b3457f84794303f84599c1",
+   "mission": "EXECUTING",
+   "gt_speed": 0.32,
+   "agent_reasons": [],
+   "agent_active": {
+    "goal_uuid": "00034f90e8b3457f84794303f84599c1",
+    "cancel_requested": false
+   },
+   "foreign": []
+  },
+  {
+   "id": "Z3b_fleet_normal_terminal",
+   "verdict": "FAIL",
+   "mission": "RECONCILIATION_REQUIRED"
+  },
+  {
+   "id": "Z4_sigkill_prerequisite",
+   "verdict": "SKIP",
+   "reason": "normal Fleet mission did not complete"
+  }
+ ],
+ "counts": {
+  "PASS": 3,
+  "FAIL": 1,
+  "BLOCKED": 0,
+  "OBSERVED": 0
+ }
+}

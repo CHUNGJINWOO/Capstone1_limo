@@ -1,0 +1,40 @@
+{
+ "scenario": "blip",
+ "summary": {
+  "PASS": 3,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "blip_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'mission_id': 'm_8499ae0e930d', 'robot_id': 'limo', 'type': 'navigate_to_pose', 'goal': {'frame_id': 'map', 'x': 0.8, 'y': 0.05, 'yaw_rad': 0.0}, 'status': 'QU\", 23)"
+  },
+  {
+   "name": "blip_recorded",
+   "status": "PASS",
+   "detail": "{'blip_s': 0.8, 'server_health_max_s': '3.0', 'watchdog_trip': [], 'mission': ('SUCCEEDED', 'SUCCEEDED')}"
+  }
+ ],
+ "results": {
+  "c_3446ae01ea1b": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ]
+ }
+}

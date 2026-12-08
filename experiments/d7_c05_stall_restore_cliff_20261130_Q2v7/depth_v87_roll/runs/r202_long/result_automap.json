@@ -1,0 +1,191 @@
+{
+ "scenario": "automap",
+ "plan": "long",
+ "summary": {
+  "PASS": 18,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "gazebo_gt_and_gate_observed",
+   "status": "PASS",
+   "detail": "([0.0, -0.0, -0.0, 0.0, 0.0], ['INITIALIZING:None'])"
+  },
+  {
+   "name": "no_motion_before_arm",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "depth_check_floor_and_rate",
+   "status": "PASS",
+   "detail": "{'verdict': 'MEASURED', 'flags': [], 'cloud': {'count': 48, 'hz': 6.02, 'age_median_s': 0.07, 'age_max_s': 0.08}, 'floor': {'height_c_m': 0.0, 'slope_forward_deg': 0.0, 'slope_left_deg': 0.0, 'residual_p95_m': 0.0002, 'inlier_points': 9945.0}, 'front': {'front_points': 12546.0, 'front_band_points': 0.0, 'front_band_nearest_x_m': None, 'camera_height_m': 0.19}}"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': None}"
+  },
+  {
+   "name": "nudge_goal_before_mapping",
+   "status": "PASS",
+   "detail": "{'attempts': [(0.6, ('SUCCEEDED', ''))], 'moved_m': 0.49}"
+  },
+  {
+   "name": "mapping_start_running",
+   "status": "PASS",
+   "detail": "RUNNING"
+  },
+  {
+   "name": "frontier_goals_succeeded",
+   "status": "FAIL",
+   "detail": "{'succeeded': 2, 'outcomes': {'REJECTED:FRONTIER_NO_SAFE_APPROACH': 7, 'SUCCEEDED:': 2}, 'end': 'EXPLORER_STOPPED:FRONTIER_CANDIDATES_EXHAUSTED'}"
+  },
+  {
+   "name": "map_grew_while_exploring",
+   "status": "PASS",
+   "detail": "{'known_start': 3238, 'known_end': 13930, 'gt_distance_m': 3.38}"
+  },
+  {
+   "name": "final_pause_stationary",
+   "status": "PASS",
+   "detail": "('PAUSED', 0, 0.0)"
+  },
+  {
+   "name": "gate_save_ok",
+   "status": "PASS",
+   "detail": "{'t_mono': 81000.955, 'type': 'save_result', 'ok': True, 'path': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/depth_v87_roll/candidate/central/runs/r202_long-map/maps/d5_final_map', 'grid_hash': '8c675e15ee669b3786a3a7e08af4915cbe43b13f9e4c5fa6143ddcde7fa8e5b8', 'files': {'d5_final_map.yaml': '79edfe89264d8795d82524760e3df6d893f55c65286079f780a562e92a53d36c', 'd5_final_map.pgm': '1920276e604675d2cb79fb9a224388d4a3be56768ca538b0d85e08d7dbc42010'}, 'gate_seq': 13, 'gate_t_mono': 81000.955344, 'gate_t_wall': 1796108035.498568, 'gate_boot': 'cb349f"
+  },
+  {
+   "name": "gate_save_does_not_overwrite",
+   "status": "PASS",
+   "detail": "{'t_mono': 81000.957, 'type': 'save_rejected', 'code': 'SAVE_TARGET_EXISTS', 'gate_seq': 14, 'gate_t_mono': 81000.956519, 'gate_t_wall': 1796108035.499742, 'gate_boot': 'cb349f852128', 'binding': {'central_session': 'cd45af969c134f139f1ab5a1a3ca566d', 'edge_boot': '9830491763027667574', 'edge_session': 'edge-9830491763027667574', 'edge_epoch': 1, 'fault_epoch': 1, 'arm_id': 'cff811258702', 'armed': True}}"
+  },
+  {
+   "name": "cli_save_with_posegraph_ok",
+   "status": "PASS",
+   "detail": "SAVE_OK dir=/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/depth_v87_roll/runs/r202_long/cli_save pose x=-0.259 y=2.403 yaw=43.2deg hit=0.99"
+  },
+  {
+   "name": "stop_stopped",
+   "status": "PASS",
+   "detail": "STOPPED"
+  },
+  {
+   "name": "no_motion_after_stop",
+   "status": "PASS",
+   "detail": "(0, 0.0)"
+  },
+  {
+   "name": "depth_observer_alive_until_save",
+   "status": "PASS",
+   "detail": "None"
+  },
+  {
+   "name": "depth_observations_saved",
+   "status": "PASS",
+   "detail": "DEPTH_OBS_SAVED /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/depth_v87_roll/runs/r202_long/depth_obs/depth_obs.json frames=265"
+  },
+  {
+   "name": "depth_filter_ready_seen",
+   "status": "PASS",
+   "detail": "{'/auto_mapping/depth_status:DEPTH_MISSING': 6, '/auto_mapping/depth_status:DEPTH_READY': 2057, '/auto_mapping/depth_status:DEPTH_STALE': 194, '/d3/central/decoder_status:-': 113}"
+  },
+  {
+   "name": "driven_path_clear_of_mapped_obstacles",
+   "status": "PASS",
+   "detail": "{'min_center_to_occupied_m': 0.661, 'limit_m': 0.12}"
+  }
+ ],
+ "results": {
+  "91d6e050a36b": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-4f4253ff59fd3ef1": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-882eb03beb1af944": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-336455fd0e7f7dc4": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-b16127ed332d6439": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-2ea515db28dd4ad7": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-1d79fbf75a2b7e25": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-d7201718842b024f": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-148898bb059df8d4": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-ee30c5cb018ec2c2": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ]
+ }
+}

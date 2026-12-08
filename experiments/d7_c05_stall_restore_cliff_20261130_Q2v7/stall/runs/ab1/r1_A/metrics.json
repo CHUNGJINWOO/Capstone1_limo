@@ -1,0 +1,108 @@
+{
+ "run": "r1_A",
+ "valid": true,
+ "invalid_reasons": [],
+ "run_finished": true,
+ "controller_params_recorded": false,
+ "log_counts": {
+  "goal_reached": 0,
+  "progress_failed": 10,
+  "plan_failed": 1,
+  "collision_ahead": 0,
+  "stall_latched_log": 0,
+  "explore_stopped": 1,
+  "process_died": 7
+ },
+ "died_before_stop": [],
+ "topic_counts": {
+  "/clock": 158892,
+  "/tf_static": 3,
+  "/scan": 1588,
+  "/map": 180,
+  "/tf": 13644,
+  "/odom_nav2": 1580,
+  "/cmd_vel": 7900,
+  "/explore/frontiers": 93,
+  "/stall_detector/status_json": 1585,
+  "/explore/status": 1,
+  "/cmd_vel_raw": 2961,
+  "/navigate_to_pose/_action/status": 45,
+  "/global_costmap/costmap": 119,
+  "/local_costmap/published_footprint": 889,
+  "/ground_truth/world_odom": 10040,
+  "/ground_truth/odom": 10040,
+  "/odometry/lidar_odom": 1572,
+  "/local_costmap/costmap": 294,
+  "/plan": 116
+ },
+ "window": {
+  "window_s": [
+   2.02,
+   122.02
+  ],
+  "complete": true,
+  "contact": {
+   "status": "UNCERTAIN",
+   "episodes": null,
+   "episodes_seen": 0,
+   "first": null,
+   "ground_liveness": {
+    "max_gap_s": {
+     "fl_wheel_collision": null,
+     "fr_wheel_collision": null,
+     "rl_wheel_collision": null,
+     "rr_wheel_collision": null
+    },
+    "alive": false
+   }
+  },
+  "stall": {
+   "latch_entries": 0,
+   "first_latch_sim_s": null,
+   "pending_entries": 2,
+   "state_samples": {
+    "NORMAL": 564,
+    "STALL_PENDING": 5,
+    "FAILSAFE_SENSOR_TIMEOUT": 627
+   }
+  },
+  "area_m2_at_end_of_window": 69.58
+ },
+ "rtf": 0.885,
+ "sim_span_s": [
+  2.02,
+  160.91
+ ],
+ "contact": {
+  "status": "UNCERTAIN_NO_GROUND_CONTACT_SEEN",
+  "ground_contact_samples": 0,
+  "episodes": null,
+  "first": null,
+  "all": []
+ },
+ "stall": {
+  "latch_entries": 0,
+  "first_latch_sim_s": null,
+  "pending_entries": 2,
+  "state_samples": {
+   "NORMAL": 564,
+   "STALL_PENDING": 5,
+   "FAILSAFE_SENSOR_TIMEOUT": 1016
+  }
+ },
+ "map": {
+  "messages": 180,
+  "area_60s": 69.58,
+  "area_120s": 69.58,
+  "area_end": 69.58
+ },
+ "truth_path_m": 6.654,
+ "clearance": {
+  "min_clearance_m": 0.0,
+  "at_sim_s": 58.61,
+  "nearest": "lounge_glass_wall/glass_collision",
+  "samples_below_5mm": 941,
+  "samples": 1446
+ },
+ "plan_messages": 116
+}

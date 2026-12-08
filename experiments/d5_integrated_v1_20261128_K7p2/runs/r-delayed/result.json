@@ -1,0 +1,49 @@
+{
+ "scenario": "delayed",
+ "summary": {
+  "PASS": 4,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "delayed_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'mission_id': 'm_9755a882663e', 'robot_id': 'limo', 'type': 'navigate_to_pose', 'goal': {'frame_id': 'map', 'x': 0.8, 'y': 0.05, 'yaw_rad': 0.0}, 'status': 'QU\", 19)"
+  },
+  {
+   "name": "delayed_link_stops_within_limit",
+   "status": "PASS",
+   "detail": "{'last_nonzero_ms': 248}"
+  },
+  {
+   "name": "delayed_commands_do_not_resume",
+   "status": "PASS",
+   "detail": "{'late_nonzero': 0, 'mission': 'CANCELED', 'edge': 'ACCEPTED', 'wd': 'FAILSAFE'}"
+  }
+ ],
+ "results": {
+  "c_6f74b729bb7f": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_LINK_LOST"
+   ],
+   [
+    "CANCELED",
+    "EDGE_LINK_LOST"
+   ]
+  ]
+ }
+}

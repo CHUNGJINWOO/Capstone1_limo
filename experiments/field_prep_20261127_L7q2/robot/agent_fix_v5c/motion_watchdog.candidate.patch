@@ -1,0 +1,126 @@
+--- a/motion_watchdog.py
++++ b/motion_watchdog.py
+@@ -52,7 +52,8 @@
+ from std_msgs.msg import String
+ 
+ from . import topics
+-from .mode_policy import ModePolicy
++from .mode_policy import MODE_CHANNEL, ModePolicy
++from .pending_hold import DEFAULTS as PENDING_HOLD_DEFAULTS, PendingHold
+ from .speed_clamp import SCOPE_BY_NODE, WatchdogSpeedClamp
+ from .ros_graph import gid_hex
+ 
+@@ -89,6 +90,12 @@
+         self.enforce_gate_health = bool(p('enforce_gate_health', False))
+         self.gate_healthy = False
+         self.gate_generation = None
++        # B안(2026-11-27 후보, 기본 꺼짐 = 배포 동작): 래치 전 STALL_PENDING 은 trip 대신 '출력 0 보류'. 해제·래치 조건은 pending_hold.py.
++        self.pending_hold, self.last_mode_revision = None, None
++        if bool(p('pending_hold', False)):
++            if not self.enforce_gate_health:
++                raise ValueError('pending_hold requires enforce_gate_health:=true')
++            self.pending_hold = PendingHold(time.monotonic, **{k: type(v)(p('pending_hold_' + k, v)) for k, v in PENDING_HOLD_DEFAULTS.items()})
+         # Own scheduling gap (this process frozen/starved): on resume a queued heartbeat must not let an old goal drive.
+         self.self_stall = float(p('self_stall_timeout_s', 0.25))
+         self.last_tick = None
+@@ -206,6 +213,7 @@
+                 self.last_out = (time.monotonic(), 0.0, 0.0)
+                 return
+             scope = self.input_scope
++            hold = getattr(self, 'pending_hold', None)
+             if self.mode_policy is not None:
+                 allowed, why = self.mode_policy.permits(channel, self.hb_boot)
+                 if not allowed:                                       # the channel is not the one the operating mode selects: zero, never the command
+@@ -219,8 +227,14 @@
+                     self.out.publish(Twist()); self.last_out = (time.monotonic(), 0.0, 0.0)
+                     return
+                 scope = 'manual' if channel == 'manual' else 'auto'
++            if hold is not None and hold.inhibit():      # B안: 보류·래치·해제 직후 정착 중에는 입력을 버리고 0
++                hold.counters['dropped'] += 1
++                self.out.publish(Twist()); self.last_out = (time.monotonic(), 0.0, 0.0)
++                return
+             if self.clamp is not None:
+                 msg = self.clamp.apply(scope, msg)       # non-zero commands only, inside the single publish point
++            if hold is not None and (abs(msg.linear.x) > 1e-6 or abs(msg.angular.z) > 1e-6):
++                hold.on_forward()
+             self.out.publish(msg)
+             self.last_out = (time.monotonic(), msg.linear.x, msg.angular.z)
+             self.counters['forwarded'] += 1
+@@ -281,8 +295,27 @@
+         generation = (boot, epoch) if valid else None
+         changed = self.gate_generation is not None and generation != self.gate_generation
+         self.gate_generation = generation
+-        self.gate_healthy = bool(valid and status.get('state') == 'NORMAL'
+-                                 and status.get('fault_latched') is False)
++        normal = bool(valid and status.get('state') == 'NORMAL'
++                      and status.get('fault_latched') is False)
++        hold = getattr(self, 'pending_hold', None)
++        if (hold is not None and self.state == AUTHORIZED and valid and not changed and status.get('state') == 'STALL_PENDING'
++                and status.get('fault_latched') is False and status.get('cmd_blocked') is False):
++            action = hold.on_pending(self.active_uuids, self.last_mode_revision)
++            self._publish_zero()                          # 0 first, whatever the decision
++            if action == 'HOLD':
++                self.gate_healthy = True                  # not a supervisor fault while held; forwarding is inhibited by the hold
++                return
++            self.gate_healthy = False
++            self.to(FAILSAFE, action[1])
++            self.idle_proof_t = None
++            self._publish_zero()
++            return
++        self.gate_healthy = normal
++        if hold is not None:
++            if normal and not changed:
++                hold.on_normal(status.get('lidar_speed'))
++            else:
++                hold.on_fault()
+         if self.state == AUTHORIZED and (not self.gate_healthy or changed):
+             self.to(FAILSAFE, 'SAFETY_GATE_GENERATION_CHANGED' if changed and self.gate_healthy
+                     else 'SAFETY_GATE_NOT_NORMAL')
+@@ -423,6 +456,8 @@
+                 self.man_need_release, self.man_release_seen = True, False
+         self.state, self.reason = state, reason
+         if state != AUTHORIZED:
++            if getattr(self, 'pending_hold', None) is not None:
++                self.pending_hold.on_fault()              # any fault during a hold latches it (no automatic resume)
+             self._publish_zero()
+ 
+     def _status_gids(self):
+@@ -543,6 +578,30 @@
+             if fault:
+                 self.to(FAILSAFE, fault)
+                 self.idle_proof_t = None
++        hold = getattr(self, 'pending_hold', None)
++        if hold is not None:
++            cur = None if self.mode_policy is None else self.mode_policy.cur
++            if cur is not None:
++                self.last_mode_revision = cur['revision']
++                if hold.operator_mode(cur['name'], cur['revision']):
++                    self.get_logger().warning('PENDING_HOLD latch cleared by a newer operator IDLE')
++            if self.state == AUTHORIZED:
++                # resume needs every other permission too: no supervisor/goal fault this cycle and a motion mode still selected
++                motion_mode = self.mode_policy is None or (cur is not None and cur['name'] != 'MANUAL' and cur['name'] in MODE_CHANNEL)
++                # re-verification: every permission must have been renewed after the hold began (an Agent message that stopped arriving is
++                # still 'fresh' for up to 1.5 s by the normal rules; that is not enough to start moving again)
++                since = hold.since if hold.active else None
++                renewed = since is None or (self.hb_t is not None and self.hb_t > since
++                                            and (self.mode_policy is None or (cur is not None and cur['seen_t'] > since))
++                                            and (self.clamp is None or (self.clamp.sync_t is not None and self.clamp.sync_t > since)))
++                action = hold.tick(fault is None and motion_mode and renewed, self.active_uuids)
++                if action == 'RESUME':
++                    self.get_logger().warning(f'PENDING_HOLD resumed {hold.last_episode}')
++                elif action is not None:
++                    self.to(FAILSAFE, action[1])
++                    self.idle_proof_t = None
++                if self.state == AUTHORIZED and hold.inhibit():
++                    self._publish_zero()
+         if self.state != AUTHORIZED:
+             self._publish_zero()
+             if self.probe_inflight is not None and now - self.probe_inflight > self.probe_timeout:
+@@ -633,6 +692,7 @@
+             'foreign_goal_uuids': sorted(self.active_uuids - self.agent_goals),
+             'idle_proof_age_s': None if self.idle_proof_t is None else round(now - self.idle_proof_t, 3),
+             'last_cancel_return_code': self.last_cancel_rc,
++            'motion_hold': {'enabled': False} if getattr(self, 'pending_hold', None) is None else self.pending_hold.status(),
+             'speed_clamp': {'enabled': False} if self.clamp is None else dict(self.clamp.status(self.hb_boot), publisher_ok=self.sl_pub_ok, input_scope=self.input_scope),
+             'mode_policy': {'enabled': False} if self.mode_policy is None else dict(self.mode_policy.status(self.hb_boot), nav_publishers=self.nav_pubs, nav_input_ok=self.input_ok,
+                                                                                     manual_publishers=self.manual_pubs, manual_input_ok=self.manual_input_ok, manual_rearmed=self.man_rearmed, manual_need_release=self.man_need_release,

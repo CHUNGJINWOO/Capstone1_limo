@@ -1,0 +1,575 @@
+{
+ "clean": {
+  "west2": {
+   "TRAVERSABLE": 16,
+   "NON_TRAVERSABLE": 1
+  },
+  "manual9": {
+   "UNKNOWN": 6,
+   "TRAVERSABLE": 17
+  }
+ },
+ "injected": {
+  "box2/optimistic": {
+   "NON_TRAVERSABLE": 18,
+   "CONDITIONAL": 1,
+   "TRAVERSABLE": 2
+  },
+  "box2/pessimistic": {
+   "NON_TRAVERSABLE": 16,
+   "CONDITIONAL": 1,
+   "TRAVERSABLE": 4
+  },
+  "box3/optimistic": {
+   "NON_TRAVERSABLE": 20,
+   "CONDITIONAL": 1
+  },
+  "box3/pessimistic": {
+   "NON_TRAVERSABLE": 19,
+   "CONDITIONAL": 1,
+   "TRAVERSABLE": 1
+  },
+  "box5/optimistic": {
+   "NON_TRAVERSABLE": 21
+  },
+  "box5/pessimistic": {
+   "NON_TRAVERSABLE": 21
+  },
+  "cable5/optimistic": {
+   "TRAVERSABLE": 12,
+   "CONDITIONAL": 6,
+   "NON_TRAVERSABLE": 3
+  },
+  "cable5/pessimistic": {
+   "TRAVERSABLE": 14,
+   "CONDITIONAL": 6,
+   "NON_TRAVERSABLE": 1
+  },
+  "cable10/optimistic": {
+   "NON_TRAVERSABLE": 11,
+   "TRAVERSABLE": 7,
+   "CONDITIONAL": 3
+  },
+  "cable10/pessimistic": {
+   "NON_TRAVERSABLE": 10,
+   "TRAVERSABLE": 8,
+   "CONDITIONAL": 3
+  },
+  "sill24/optimistic": {
+   "NON_TRAVERSABLE": 21
+  },
+  "sill24/pessimistic": {
+   "NON_TRAVERSABLE": 20,
+   "CONDITIONAL": 1
+  },
+  "stepup24/optimistic": {
+   "NON_TRAVERSABLE": 19,
+   "TRAVERSABLE": 1,
+   "CONDITIONAL": 1
+  },
+  "stepup24/pessimistic": {
+   "NON_TRAVERSABLE": 16,
+   "TRAVERSABLE": 2,
+   "CONDITIONAL": 2,
+   "UNKNOWN": 1
+  },
+  "ramp7/optimistic": {
+   "NON_TRAVERSABLE": 13,
+   "CONDITIONAL": 7,
+   "TRAVERSABLE": 1
+  },
+  "ramp7/pessimistic": {
+   "UNKNOWN": 3,
+   "NON_TRAVERSABLE": 8,
+   "CONDITIONAL": 7,
+   "TRAVERSABLE": 3
+  },
+  "drop5/optimistic": {
+   "NON_TRAVERSABLE": 21
+  },
+  "drop5/pessimistic": {
+   "NON_TRAVERSABLE": 21
+  },
+  "drop15/optimistic": {
+   "UNKNOWN": 20,
+   "NON_TRAVERSABLE": 1
+  },
+  "drop15/pessimistic": {
+   "UNKNOWN": 21
+  }
+ },
+ "real_step": [
+  {
+   "event": "20:59:39",
+   "direction": "climb",
+   "lead_s": 1.0,
+   "distance_to_onset_m": 0.21,
+   "heading_change_deg": 0.5,
+   "at_step": {
+    "class": "CONDITIONAL",
+    "reasons": [
+     "CONDITIONAL: 높이 변화 24 mm / 휠베이스",
+     "CONDITIONAL: 경사 6.8°"
+    ],
+    "max_step_mm": 23.8,
+    "max_slope_deg": 6.8,
+    "max_roll_deg": 0.9,
+    "under_margin_mm": 16.8,
+    "max_protrusion_mm": 17.6,
+    "max_track_gap_m": 0.0
+   },
+   "before_step": null
+  },
+  {
+   "event": "20:59:39",
+   "direction": "climb",
+   "lead_s": 2.0,
+   "distance_to_onset_m": 0.41,
+   "heading_change_deg": 0.3,
+   "at_step": {
+    "class": "CONDITIONAL",
+    "reasons": [
+     "CONDITIONAL: 높이 변화 23 mm / 휠베이스",
+     "CONDITIONAL: 경사 6.4°"
+    ],
+    "max_step_mm": 22.5,
+    "max_slope_deg": 6.4,
+    "max_roll_deg": 0.8,
+    "under_margin_mm": 18.4,
+    "max_protrusion_mm": 15.7,
+    "max_track_gap_m": 0.0
+   },
+   "before_step": null
+  },
+  {
+   "event": "20:59:39",
+   "direction": "climb",
+   "lead_s": 3.0,
+   "distance_to_onset_m": 0.59,
+   "heading_change_deg": -4.6,
+   "at_step": {
+    "class": "CONDITIONAL",
+    "reasons": [
+     "CONDITIONAL: 높이 변화 20 mm / 휠베이스",
+     "CONDITIONAL: 경사 5.6°"
+    ],
+    "max_step_mm": 19.6,
+    "max_slope_deg": 5.6,
+    "max_roll_deg": 1.2,
+    "under_margin_mm": 13.1,
+    "max_protrusion_mm": 17.2,
+    "max_track_gap_m": 0.0
+   },
+   "before_step": "TRAVERSABLE"
+  },
+  {
+   "event": "20:59:39",
+   "direction": "climb",
+   "lead_s": 4.0,
+   "distance_to_onset_m": 0.76,
+   "heading_change_deg": -5.4,
+   "at_step": {
+    "class": "CONDITIONAL",
+    "reasons": [
+     "CONDITIONAL: 높이 변화 19 mm / 휠베이스",
+     "CONDITIONAL: 경사 5.6°"
+    ],
+    "max_step_mm": 19.5,
+    "max_slope_deg": 5.6,
+    "max_roll_deg": 1.5,
+    "under_margin_mm": 12.5,
+    "max_protrusion_mm": 19.5,
+    "max_track_gap_m": 0.0
+   },
+   "before_step": "TRAVERSABLE"
+  },
+  {
+   "event": "21:11:07",
+   "direction": "climb",
+   "lead_s": 1.0,
+   "distance_to_onset_m": 0.09,
+   "heading_change_deg": 0.1,
+   "at_step": {
+    "class": "CONDITIONAL",
+    "reasons": [
+     "CONDITIONAL: 높이 변화 20 mm / 휠베이스",
+     "CONDITIONAL: 경사 5.7°"
+    ],
+    "max_step_mm": 20.0,
+    "max_slope_deg": 5.7,
+    "max_roll_deg": 2.2,
+    "under_margin_mm": 19.3,
+    "max_protrusion_mm": 14.3,
+    "max_track_gap_m": 0.0
+   },
+   "before_step": null
+  },
+  {
+   "event": "21:11:07",
+   "direction": "climb",
+   "lead_s": 2.0,
+   "distance_to_onset_m": 0.18,
+   "heading_change_deg": 0.5,
+   "at_step": {
+    "class": "CONDITIONAL",
+    "reasons": [
+     "CONDITIONAL: 높이 변화 20 mm / 휠베이스",
+     "CONDITIONAL: 경사 5.7°"
+    ],
+    "max_step_mm": 20.1,
+    "max_slope_deg": 5.7,
+    "max_roll_deg": 1.6,
+    "under_margin_mm": 18.8,
+    "max_protrusion_mm": 15.7,
+    "max_track_gap_m": 0.0
+   },
+   "before_step": null
+  },
+  {
+   "event": "21:11:07",
+   "direction": "climb",
+   "lead_s": 3.0,
+   "distance_to_onset_m": 0.27,
+   "heading_change_deg": 0.9,
+   "at_step": {
+    "class": "CONDITIONAL",
+    "reasons": [
+     "CONDITIONAL: 높이 변화 21 mm / 휠베이스",
+     "CONDITIONAL: 경사 6.0°"
+    ],
+    "max_step_mm": 20.9,
+    "max_slope_deg": 6.0,
+    "max_roll_deg": 1.7,
+    "under_margin_mm": 19.2,
+    "max_protrusion_mm": 15.8,
+    "max_track_gap_m": 0.0
+   },
+   "before_step": null
+  },
+  {
+   "event": "21:11:07",
+   "direction": "climb",
+   "lead_s": 4.0,
+   "distance_to_onset_m": 0.36,
+   "heading_change_deg": 1.2,
+   "at_step": {
+    "class": "CONDITIONAL",
+    "reasons": [
+     "CONDITIONAL: 높이 변화 20 mm / 휠베이스",
+     "CONDITIONAL: 경사 5.8°"
+    ],
+    "max_step_mm": 20.3,
+    "max_slope_deg": 5.8,
+    "max_roll_deg": 1.7,
+    "under_margin_mm": 19.4,
+    "max_protrusion_mm": 15.3,
+    "max_track_gap_m": 0.0
+   },
+   "before_step": null
+  },
+  {
+   "event": "21:00:04",
+   "direction": "descend",
+   "lead_s": 1.0,
+   "distance_to_onset_m": 0.16,
+   "heading_change_deg": 12.6,
+   "at_step": {
+    "class": "CONDITIONAL",
+    "reasons": [
+     "CONDITIONAL: 높이 변화 12 mm / 휠베이스"
+    ],
+    "max_step_mm": 12.1,
+    "max_slope_deg": 3.2,
+    "max_roll_deg": 4.8,
+    "under_margin_mm": 14.2,
+    "max_protrusion_mm": 7.7,
+    "max_track_gap_m": 0.075
+   },
+   "before_step": null
+  },
+  {
+   "event": "21:00:04",
+   "direction": "descend",
+   "lead_s": 2.0,
+   "distance_to_onset_m": 0.31,
+   "heading_change_deg": 26.4,
+   "at_step": {
+    "class": "TRAVERSABLE",
+    "reasons": [],
+    "max_step_mm": 9.7,
+    "max_slope_deg": 2.8,
+    "max_roll_deg": 2.4,
+    "under_margin_mm": 16.8,
+    "max_protrusion_mm": 8.7,
+    "max_track_gap_m": 0.1
+   },
+   "before_step": null
+  },
+  {
+   "event": "21:00:04",
+   "direction": "descend",
+   "lead_s": 3.0,
+   "distance_to_onset_m": 0.46,
+   "heading_change_deg": 41.1,
+   "at_step": {
+    "class": "TRAVERSABLE",
+    "reasons": [],
+    "max_step_mm": 7.0,
+    "max_slope_deg": 2.0,
+    "max_roll_deg": 1.5,
+    "under_margin_mm": 17.9,
+    "max_protrusion_mm": 9.2,
+    "max_track_gap_m": 0.0
+   },
+   "before_step": null
+  },
+  {
+   "event": "21:00:04",
+   "direction": "descend",
+   "lead_s": 4.0,
+   "distance_to_onset_m": 0.62,
+   "heading_change_deg": 42.8,
+   "at_step": {
+    "class": "TRAVERSABLE",
+    "reasons": [],
+    "max_step_mm": 9.3,
+    "max_slope_deg": 2.7,
+    "max_roll_deg": 2.3,
+    "under_margin_mm": 17.2,
+    "max_protrusion_mm": 9.8,
+    "max_track_gap_m": 0.0
+   },
+   "before_step": "TRAVERSABLE"
+  },
+  {
+   "event": "21:05:31",
+   "direction": "descend",
+   "lead_s": 1.0,
+   "distance_to_onset_m": 0.16,
+   "heading_change_deg": 0.3,
+   "at_step": {
+    "class": "TRAVERSABLE",
+    "reasons": [],
+    "max_step_mm": 7.8,
+    "max_slope_deg": 2.2,
+    "max_roll_deg": 0.7,
+    "under_margin_mm": 19.2,
+    "max_protrusion_mm": 4.0,
+    "max_track_gap_m": 0.0
+   },
+   "before_step": null
+  },
+  {
+   "event": "21:05:31",
+   "direction": "descend",
+   "lead_s": 2.0,
+   "distance_to_onset_m": 0.32,
+   "heading_change_deg": 0.8,
+   "at_step": {
+    "class": "TRAVERSABLE",
+    "reasons": [],
+    "max_step_mm": 8.4,
+    "max_slope_deg": 2.4,
+    "max_roll_deg": 1.8,
+    "under_margin_mm": 19.2,
+    "max_protrusion_mm": 5.9,
+    "max_track_gap_m": 0.0
+   },
+   "before_step": null
+  },
+  {
+   "event": "21:05:31",
+   "direction": "descend",
+   "lead_s": 3.0,
+   "distance_to_onset_m": 0.46,
+   "heading_change_deg": 0.2,
+   "at_step": {
+    "class": "TRAVERSABLE",
+    "reasons": [],
+    "max_step_mm": 9.5,
+    "max_slope_deg": 2.4,
+    "max_roll_deg": 1.8,
+    "under_margin_mm": 18.5,
+    "max_protrusion_mm": 6.8,
+    "max_track_gap_m": 0.0
+   },
+   "before_step": null
+  },
+  {
+   "event": "21:05:31",
+   "direction": "descend",
+   "lead_s": 4.0,
+   "distance_to_onset_m": 0.6,
+   "heading_change_deg": -7.4,
+   "at_step": {
+    "class": "TRAVERSABLE",
+    "reasons": [],
+    "max_step_mm": 8.1,
+    "max_slope_deg": 2.3,
+    "max_roll_deg": 1.4,
+    "under_margin_mm": 17.6,
+    "max_protrusion_mm": 5.1,
+    "max_track_gap_m": 0.0
+   },
+   "before_step": "TRAVERSABLE"
+  },
+  {
+   "event": "20:55:43",
+   "direction": "descend",
+   "lead_s": 1.0,
+   "distance_to_onset_m": 0.2,
+   "heading_change_deg": -15.2,
+   "at_step": {
+    "class": "TRAVERSABLE",
+    "reasons": [],
+    "max_step_mm": 10.8,
+    "max_slope_deg": 3.1,
+    "max_roll_deg": 2.1,
+    "under_margin_mm": 15.3,
+    "max_protrusion_mm": 9.1,
+    "max_track_gap_m": 0.0
+   },
+   "before_step": null
+  },
+  {
+   "event": "20:55:43",
+   "direction": "descend",
+   "lead_s": 2.0,
+   "distance_to_onset_m": 0.44,
+   "heading_change_deg": -25.7,
+   "at_step": {
+    "class": "TRAVERSABLE",
+    "reasons": [],
+    "max_step_mm": 10.6,
+    "max_slope_deg": 2.9,
+    "max_roll_deg": 1.2,
+    "under_margin_mm": 16.6,
+    "max_protrusion_mm": 9.4,
+    "max_track_gap_m": 0.05
+   },
+   "before_step": null
+  },
+  {
+   "event": "20:55:43",
+   "direction": "descend",
+   "lead_s": 3.0,
+   "distance_to_onset_m": 0.72,
+   "heading_change_deg": -33.9,
+   "at_step": {
+    "class": "TRAVERSABLE",
+    "reasons": [],
+    "max_step_mm": 9.9,
+    "max_slope_deg": 2.8,
+    "max_roll_deg": 1.9,
+    "under_margin_mm": 16.5,
+    "max_protrusion_mm": 5.2,
+    "max_track_gap_m": 0.075
+   },
+   "before_step": "TRAVERSABLE"
+  },
+  {
+   "event": "20:55:43",
+   "direction": "descend",
+   "lead_s": 4.0,
+   "distance_to_onset_m": 1.0,
+   "heading_change_deg": -37.6,
+   "at_step": {
+    "class": "UNKNOWN",
+    "reasons": [
+     "UNKNOWN: 바퀴 자국 미관측 0.40 m"
+    ],
+    "max_step_mm": 10.9,
+    "max_slope_deg": 3.1,
+    "max_roll_deg": 1.2,
+    "under_margin_mm": 17.8,
+    "max_protrusion_mm": 8.8,
+    "max_track_gap_m": 0.4
+   },
+   "before_step": "TRAVERSABLE"
+  }
+ ],
+ "clean_examples": {
+  "west2": [
+   {
+    "frame": 968,
+    "class": "NON_TRAVERSABLE",
+    "reasons": [
+     "NON_TRAVERSABLE: 배 밑 여유 1 mm"
+    ],
+    "max_step_mm": 4.3,
+    "max_slope_deg": 1.2,
+    "max_roll_deg": 1.1,
+    "under_margin_mm": 1.2,
+    "max_protrusion_mm": 23.2,
+    "max_track_gap_m": 0.05
+   }
+  ],
+  "manual9": [
+   {
+    "frame": 160,
+    "class": "UNKNOWN",
+    "reasons": [
+     "UNKNOWN: 바퀴 자국 미관측 0.20 m"
+    ],
+    "max_step_mm": 4.4,
+    "max_slope_deg": 1.2,
+    "max_roll_deg": 1.2,
+    "under_margin_mm": 19.6,
+    "max_protrusion_mm": 7.3,
+    "max_track_gap_m": 0.2
+   },
+   {
+    "frame": 164,
+    "class": "UNKNOWN",
+    "reasons": [
+     "UNKNOWN: 바퀴 자국 미관측 0.20 m"
+    ],
+    "max_step_mm": 5.0,
+    "max_slope_deg": 1.4,
+    "max_roll_deg": 1.2,
+    "under_margin_mm": 19.0,
+    "max_protrusion_mm": 6.4,
+    "max_track_gap_m": 0.2
+   },
+   {
+    "frame": 168,
+    "class": "UNKNOWN",
+    "reasons": [
+     "UNKNOWN: 바퀴 자국 미관측 0.20 m"
+    ],
+    "max_step_mm": 7.5,
+    "max_slope_deg": 2.2,
+    "max_roll_deg": 1.8,
+    "under_margin_mm": 19.0,
+    "max_protrusion_mm": 6.9,
+    "max_track_gap_m": 0.2
+   },
+   {
+    "frame": 172,
+    "class": "UNKNOWN",
+    "reasons": [
+     "UNKNOWN: 바퀴 자국 미관측 0.20 m"
+    ],
+    "max_step_mm": 6.4,
+    "max_slope_deg": 1.8,
+    "max_roll_deg": 1.9,
+    "under_margin_mm": 11.8,
+    "max_protrusion_mm": 14.3,
+    "max_track_gap_m": 0.2
+   },
+   {
+    "frame": 176,
+    "class": "UNKNOWN",
+    "reasons": [
+     "UNKNOWN: 바퀴 자국 미관측 0.20 m"
+    ],
+    "max_step_mm": 5.6,
+    "max_slope_deg": 1.6,
+    "max_roll_deg": 1.5,
+    "under_margin_mm": 18.2,
+    "max_protrusion_mm": 6.9,
+    "max_track_gap_m": 0.2
+   }
+  ]
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "scenario": "webmap",
+ "summary": {
+  "PASS": 4,
+  "FAIL": 2
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "fleet_distributed_view_online",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "motion_not_allowed_before_arm",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "registry_floor_created",
+   "status": "PASS",
+   "detail": "[201, 201, 201]"
+  },
+  {
+   "name": "lease_acquired",
+   "status": "FAIL",
+   "detail": "(400, {'error': {'code': 'bad_ttl', 'message': 'ttl_s must be 5..300'}})"
+  },
+  {
+   "name": "driver_completed",
+   "status": "FAIL",
+   "detail": "KeyError('epoch')"
+  }
+ ],
+ "results": {}
+}

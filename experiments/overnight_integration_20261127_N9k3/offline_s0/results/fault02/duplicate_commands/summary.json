@@ -1,0 +1,47 @@
+{
+ "scenario": "duplicate_commands",
+ "run": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/overnight_integration_20261127_N9k3/offline_s0/runs/fault02_duplicate_commands_t1",
+ "checks": [
+  [
+   "전제: MAPPING 중 로봇 이동",
+   true
+  ],
+  [
+   "MAPPING 중 두 번째 START 거부",
+   true
+  ],
+  [
+   "같은 idempotency key PAUSE 재전송은 duplicate(새 명령 없음)",
+   true
+  ],
+  [
+   "PAUSE → PAUSED",
+   true
+  ],
+  [
+   "RESUME 접수",
+   true
+  ],
+  [
+   "RESUME → MAPPING",
+   true
+  ],
+  [
+   "두 번째 PAUSE → PAUSED",
+   true
+  ],
+  [
+   "옛 RESUME 재전송이 다시 주행시키지 않음",
+   true
+  ],
+  [
+   "이전 epoch 명령 거부",
+   true
+  ],
+  [
+   "다른 session_id 명령 거부",
+   true
+  ]
+ ],
+ "fail": 0
+}

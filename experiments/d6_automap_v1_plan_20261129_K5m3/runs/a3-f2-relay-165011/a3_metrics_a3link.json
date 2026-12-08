@@ -1,0 +1,185 @@
+{
+ "scenario": "a3link",
+ "frontier_all": {
+  "requests": 8,
+  "succeeded": 1,
+  "success_rate": 0.125,
+  "final_codes": {
+   "REJECTED:FRONTIER_NO_SAFE_APPROACH": 5,
+   "CANCELED:GENERATION_CHANGED": 1,
+   "CANCELED:USER_CANCEL_FRONTIER": 1,
+   "SUCCEEDED:": 1
+  }
+ },
+ "serialization": {
+  "active_spans": 3,
+  "overlaps": 0,
+  "pending_or_preempted": 0,
+  "reactivated": 0,
+  "nav2_max_concurrent_goals": 1
+ },
+ "motion_vs_gate": {
+  "nonzero_samples": 3716,
+  "outside_gate_goal": 0,
+  "first_outside": [],
+  "goal_spans": 3,
+  "tail_s": 0.8
+ },
+ "known_area_end": {
+  "known_cells": 20645,
+  "free": 19602,
+  "occupied": 1043,
+  "known_m2": 51.61
+ },
+ "invalidations": [
+  [
+   1795938660.897619,
+   "GENERATION_CHANGED"
+  ],
+  [
+   1795938661.0959857,
+   "GENERATION_CHANGED"
+  ],
+  [
+   1795938662.096814,
+   "GENERATION_CHANGED"
+  ],
+  [
+   1795938697.0963056,
+   "OPERATOR_DISARM"
+  ],
+  [
+   1795938711.2967024,
+   "OPERATOR_DISARM"
+  ],
+  [
+   1795938711.4964418,
+   "OPERATOR_DISARM"
+  ],
+  [
+   1795938713.4081047,
+   "OPERATOR_DISARM"
+  ],
+  [
+   1795938761.4960735,
+   "OPERATOR_DISARM"
+  ],
+  [
+   1795938763.4149868,
+   "OPERATOR_DISARM"
+  ],
+  [
+   1795938786.2966657,
+   "OPERATOR_DISARM"
+  ],
+  [
+   1795938787.6968007,
+   "OPERATOR_DISARM"
+  ],
+  [
+   1795938789.096457,
+   "OPERATOR_DISARM"
+  ]
+ ],
+ "plans_published": 75,
+ "fault": {
+  "central_graph_alive": true,
+  "last_nonzero_ms": 274,
+  "invalidation": "GENERATION_CHANGED",
+  "safety_state_during_fault": {
+   "state": "NORMAL",
+   "fault_latched": false,
+   "fault_reason": null
+  },
+  "edge_state_during_fault": "FAULT_LATCHED",
+  "safety_states_seen": [],
+  "safety_latched_after_restore": false,
+  "edge_latched_after_restore": true,
+  "safety_after_restore": {
+   "state": "NORMAL",
+   "fault_latched": false,
+   "fault_epoch": 0,
+   "reset_readiness": {
+    "enforced": true,
+    "ready": false,
+    "blockers": [
+     "NOTHING_TO_RESET"
+    ]
+   }
+  },
+  "resets_ok": true
+ },
+ "after_recovery": {
+  "recovered": true,
+  "frontier": {
+   "requests": 3,
+   "succeeded": 1,
+   "success_rate": 0.333,
+   "final_codes": {
+    "REJECTED:FRONTIER_NO_SAFE_APPROACH": 1,
+    "CANCELED:USER_CANCEL_FRONTIER": 1,
+    "SUCCEEDED:": 1
+   }
+  },
+  "gt_m": 7.9,
+  "mismatch": {
+   "episodes_over_1s": [],
+   "episodes_all": 0,
+   "explorer_status_sequence": [
+    [
+     -68.0,
+     "exploration_paused"
+    ],
+    [
+     -62.6,
+     "exploration_in_progress"
+    ],
+    [
+     -50.4,
+     "exploration_paused"
+    ],
+    [
+     0.0,
+     "exploration_in_progress"
+    ]
+   ]
+  },
+  "seconds": 74.9,
+  "safety_states": [
+   "STALL_PENDING:None"
+  ]
+ },
+ "area_before_fault": {
+  "known_cells": 2785,
+  "free": 2660,
+  "occupied": 125,
+  "known_m2": 6.96
+ },
+ "mismatch_whole": {
+  "episodes_over_1s": [],
+  "episodes_all": 2,
+  "explorer_status_sequence": [
+   [
+    -5.4,
+    "exploration_paused"
+   ],
+   [
+    0.0,
+    "exploration_in_progress"
+   ],
+   [
+    12.2,
+    "exploration_paused"
+   ],
+   [
+    62.6,
+    "exploration_in_progress"
+   ],
+   [
+    137.5,
+    "exploration_paused"
+   ]
+  ]
+ },
+ "total_s": 141.9
+}

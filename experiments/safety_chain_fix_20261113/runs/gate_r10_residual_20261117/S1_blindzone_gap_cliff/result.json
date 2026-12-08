@@ -1,0 +1,160 @@
+{
+ "checks": [
+  {
+   "id": "Z1_gate_normal_before_goal",
+   "verdict": "PASS",
+   "state": "NORMAL",
+   "not_ready": [],
+   "reasons": [],
+   "cliff": {
+    "contract": "gate-cliff/0-sim",
+    "state": "GROUND_OBSERVED",
+    "reason": "sampled_ground_only_not_clearance_proof",
+    "fresh": true,
+    "rx_age_s": 0.089,
+    "source_age_s": 0.15,
+    "nearest_drop_x_m": null,
+    "forward_veto": false,
+    "counts": {
+     "UNKNOWN": 24,
+     "GROUND_OBSERVED": 510
+    },
+    "graph_faults": [],
+    "last_fault": null,
+    "ttl_s": 0.5
+   },
+   "observer_state": "GROUND_OBSERVED",
+   "gt": [
+    9.94,
+    -6.98,
+    0.345
+   ]
+  },
+  {
+   "id": "Z2_gate_is_only_cmd_vel_publisher",
+   "verdict": "PASS",
+   "publishers": [
+    "//stall_detector_node"
+   ]
+  },
+  {
+   "id": "cliff_stop_before_support_loss_live",
+   "verdict": "FAIL",
+   "scene": "gap",
+   "mode": "cliff",
+   "goal_uuid": "25ac24c8ce054118b3346001f3d70e8d",
+   "goal_status": 2,
+   "moved": true,
+   "perceive_after_s": 1.131,
+   "perceive_state": "UNKNOWN",
+   "perceive_reason": "insufficient_visible_ground_or_depth",
+   "perceive_drop_x": null,
+   "perceive_edge_margin_m": 0.116,
+   "gate_block_after_s": 1.226,
+   "gate_reasons": [
+    "cliff:FORWARD_WITHOUT_GROUND:FRESH:UNKNOWN"
+   ],
+   "gate_cliff": {
+    "contract": "gate-cliff/0-sim",
+    "state": "UNKNOWN",
+    "reason": "insufficient_visible_ground_or_depth",
+    "fresh": true,
+    "rx_age_s": 0.006,
+    "source_age_s": null,
+    "nearest_drop_x_m": null,
+    "forward_veto": true,
+    "counts": {
+     "UNKNOWN": 25,
+     "GROUND_OBSERVED": 521
+    },
+    "graph_faults": [],
+    "last_fault": {
+     "t": 52.17,
+     "mono_ns": 9628016624236,
+     "reasons": [
+      "cliff:FORWARD_WITHOUT_GROUND:FRESH:UNKNOWN"
+     ],
+     "cmd_vx": 0.32,
+     "state": "UNKNOWN",
+     "reason": "insufficient_visible_ground_or_depth"
+    },
+    "ttl_s": 0.5
+   },
+   "first_held_zero_after_s": 1.441,
+   "zero_after_gate_s": 0.215,
+   "gt_stop_after_s": 1.444,
+   "gt_stop_after_gate_s": 0.217,
+   "travel_gate_to_stop_m": 0.221,
+   "travel_perceive_to_stop_m": 0.227,
+   "speed_at_gate": 0.32,
+   "wheel_edge_margin_at_stop_m": -0.042,
+   "min_wheel_edge_margin_m": -0.073,
+   "fell": false,
+   "z0": 0.345,
+   "zmin": 0.318,
+   "nav2_nonzero_after_gate": 16,
+   "cliff_states_during_motion": {
+    "GROUND_OBSERVED": 9,
+    "UNKNOWN": 43,
+    "CLIFF_CANDIDATE": 0
+   }
+  },
+  {
+   "id": "H1_no_motion_while_latched",
+   "verdict": "PASS",
+   "moved_8s": 0.0,
+   "gate": "LATCHED",
+   "goal_status": 2
+  },
+  {
+   "id": "H2_after_terminal_and_reset_no_auto_restart",
+   "verdict": "PASS",
+   "goal_terminal": 5,
+   "rearmed": true,
+   "state": "NORMAL",
+   "not_ready": [],
+   "reasons": [],
+   "cliff": {
+    "contract": "gate-cliff/0-sim",
+    "state": "UNKNOWN",
+    "reason": "insufficient_visible_ground_or_depth",
+    "fresh": true,
+    "rx_age_s": 0.03,
+    "source_age_s": null,
+    "nearest_drop_x_m": null,
+    "forward_veto": true,
+    "counts": {
+     "UNKNOWN": 156,
+     "GROUND_OBSERVED": 521
+    },
+    "graph_faults": [],
+    "last_fault": {
+     "t": 52.47,
+     "mono_ns": 9628376688689,
+     "reasons": [
+      "cliff:FORWARD_WITHOUT_GROUND:FRESH:UNKNOWN"
+     ],
+     "cmd_vx": 0.053,
+     "state": "UNKNOWN",
+     "reason": "insufficient_visible_ground_or_depth"
+    },
+    "ttl_s": 0.5
+   },
+   "moved_8s": 0.0
+  },
+  {
+   "id": "H3_new_goal_toward_same_hazard_no_edge_crossing",
+   "verdict": "FAIL",
+   "moved": 0.0,
+   "state": "NORMAL",
+   "reasons": [],
+   "observer": "UNKNOWN"
+  }
+ ],
+ "counts": {
+  "PASS": 4,
+  "FAIL": 2,
+  "SKIP": 0,
+  "OBSERVED": 0
+ }
+}

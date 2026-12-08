@@ -1,0 +1,758 @@
+{
+  "source": "experiments/safety_chain_fix_20261113/docs/GATE_STATE_CONTRACT_V1_VECTORS_20261116.json",
+  "count": 32,
+  "results": [
+    {
+      "id": "V01",
+      "title": "normal first boot: fresh, single writer, Gate-observed idle",
+      "v1_event_types": [
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "PARTIAL_MODEL",
+      "reason": "Only same-host synthetic mocked preconditions tested; not full vector semantics",
+      "contract_change_or_implementation_gap": "v1 has optional attestation; real v1.1 policy requires it"
+    },
+    {
+      "id": "V02",
+      "title": "first boot without Gate idle proof (Nav2 never observed)",
+      "v1_event_types": [
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "PARTIAL_MODEL",
+      "reason": "Only same-host synthetic mocked preconditions tested; not full vector semantics",
+      "contract_change_or_implementation_gap": "requires faithful conversion; no conclusion drawn"
+    },
+    {
+      "id": "V03",
+      "title": "A -> B -> A alive: new boot reconciles, old boot answering again = duplicate Gate",
+      "v1_event_types": [
+        "status",
+        "decide",
+        "status",
+        "decide",
+        "status",
+        "decide",
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "v1 permits reconciling B, candidate model has no clearing path"
+    },
+    {
+      "id": "V04",
+      "title": "A -> B, then a RECORDED old A message is replayed (stale): rejected, B stays usable",
+      "v1_event_types": [
+        "status",
+        "status",
+        "decide",
+        "status",
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "v1 returns to B after old replay; candidate permanently blocks gate boot change"
+    },
+    {
+      "id": "V05",
+      "title": "same boot, reversed: seq 6 fault then seq 5 NORMAL",
+      "v1_event_types": [
+        "status",
+        "status",
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "requires faithful conversion; no conclusion drawn"
+    },
+    {
+      "id": "V05b",
+      "title": "same boot, SAME epoch reversed: seq 6 fault (epoch 3, pending 1) then late seq 5 NORMAL (epoch 3)",
+      "v1_event_types": [
+        "status",
+        "status",
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "requires faithful conversion; no conclusion drawn"
+    },
+    {
+      "id": "V06",
+      "title": "duplicate sequence carrying NORMAL after a fault",
+      "v1_event_types": [
+        "status",
+        "status",
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "requires faithful conversion; no conclusion drawn"
+    },
+    {
+      "id": "V07",
+      "title": "delayed NORMAL: newer seq but published 2 s ago, no fresh echo",
+      "v1_event_types": [
+        "status",
+        "status",
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "requires faithful conversion; no conclusion drawn"
+    },
+    {
+      "id": "V08",
+      "title": "no freshness proof: no published_mono_ns, no echo",
+      "v1_event_types": [
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "requires faithful conversion; no conclusion drawn"
+    },
+    {
+      "id": "V09",
+      "title": "publisher GID changes within the same boot",
+      "v1_event_types": [
+        "status",
+        "decide",
+        "status",
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "requires faithful conversion; no conclusion drawn"
+    },
+    {
+      "id": "V10",
+      "title": "two writers on the status topic (duplicate Gate / impostor)",
+      "v1_event_types": [
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "requires faithful conversion; no conclusion drawn"
+    },
+    {
+      "id": "V11",
+      "title": "status messages stop: active goal cancelled, no admission",
+      "v1_event_types": [
+        "status",
+        "decide",
+        "goal",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "owner UUID journal and terminal evidence",
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "requires faithful conversion; no conclusion drawn"
+    },
+    {
+      "id": "V12",
+      "title": "NORMAL with fault_epoch_pending > 0 (unpersisted epoch)",
+      "v1_event_types": [
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "requires faithful conversion; no conclusion drawn"
+    },
+    {
+      "id": "V13",
+      "title": "kill before persist: A published epoch 3 (pending 1), new boot B starts at 4",
+      "v1_event_types": [
+        "status",
+        "status",
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "v1 permits new boot after persistence; candidate has no recovery"
+    },
+    {
+      "id": "V14",
+      "title": "Gate restart with an owned goal: cancel, terminal, then admission",
+      "v1_event_types": [
+        "status",
+        "decide",
+        "goal",
+        "status",
+        "decide",
+        "goal",
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "owner UUID journal and terminal evidence",
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "v1 permits after terminal; candidate has no boot reconciliation"
+    },
+    {
+      "id": "V15",
+      "title": "terminal lost: cancel ACK only, no terminal evidence",
+      "v1_event_types": [
+        "status",
+        "goal",
+        "status",
+        "goal",
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "owner UUID journal and terminal evidence",
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "requires faithful conversion; no conclusion drawn"
+    },
+    {
+      "id": "V16",
+      "title": "receiver restart with a non-terminal goal in its journal",
+      "v1_event_types": [
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "durable recovery and rollback threat",
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "requires faithful conversion; no conclusion drawn"
+    },
+    {
+      "id": "V17",
+      "title": "receiver restart, journal clean, same accepted boot",
+      "v1_event_types": [
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "durable recovery and rollback threat",
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "v1 same boot restart may permit; candidate requires fresh attestation"
+    },
+    {
+      "id": "V18",
+      "title": "Nav2 ActionServer restart: Gate reports UNOBSERVED until re-proven",
+      "v1_event_types": [
+        "status",
+        "decide",
+        "status",
+        "decide",
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "requires faithful conversion; no conclusion drawn"
+    },
+    {
+      "id": "V19",
+      "title": "external goal active (Gate reports an active UUID)",
+      "v1_event_types": [
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "requires faithful conversion; no conclusion drawn"
+    },
+    {
+      "id": "V20",
+      "title": "DB rollback: persisted accepted_boot rolled back to A while the live Gate is B",
+      "v1_event_types": [
+        "status",
+        "decide",
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "durable recovery and rollback threat",
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "v1 can resume after reconciliation; candidate has no boot clearing"
+    },
+    {
+      "id": "V21",
+      "title": "retired boot alive after rollback is blocked",
+      "v1_event_types": [
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "durable recovery and rollback threat",
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "requires faithful conversion; no conclusion drawn"
+    },
+    {
+      "id": "V22",
+      "title": "unknown contract_version: diagnostics only, no motion",
+      "v1_event_types": [
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "requires faithful conversion; no conclusion drawn"
+    },
+    {
+      "id": "V23",
+      "title": "legacy r6 status (no v1 fields): no motion",
+      "v1_event_types": [
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "requires faithful conversion; no conclusion drawn"
+    },
+    {
+      "id": "V24",
+      "title": "fresh via challenge echo only (different host / no shared clock)",
+      "v1_event_types": [
+        "challenge",
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "freshness challenge protocol/nonce binding",
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "v1 cross-host nonce path absent in candidate"
+    },
+    {
+      "id": "V25",
+      "title": "stale challenge echo (nonce issued 3 s earlier)",
+      "v1_event_types": [
+        "challenge",
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "freshness challenge protocol/nonce binding",
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "requires faithful conversion; no conclusion drawn"
+    },
+    {
+      "id": "V26",
+      "title": "attestation required: valid OM signature on the current challenge completes reconciliation",
+      "v1_event_types": [
+        "status",
+        "status",
+        "decide",
+        "attestation",
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "authorized signed challenge and one-use persistence",
+        "durable recovery and rollback threat",
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "candidate test signature format/record differs, no full protocol"
+    },
+    {
+      "id": "V27",
+      "title": "invalid signature (unregistered key)",
+      "v1_event_types": [
+        "status",
+        "attestation",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "authorized signed challenge and one-use persistence",
+        "durable recovery and rollback threat",
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "candidate key provisioning is injected; no actual registry"
+    },
+    {
+      "id": "V28",
+      "title": "expired attestation challenge (> 5 s)",
+      "v1_event_types": [
+        "status",
+        "attestation",
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "authorized signed challenge and one-use persistence",
+        "durable recovery and rollback threat",
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "test-time TTL not approved as operating policy"
+    },
+    {
+      "id": "V29",
+      "title": "reused attestation challenge (replayed record after B2 boot)",
+      "v1_event_types": [
+        "status",
+        "attestation",
+        "status",
+        "decide",
+        "status",
+        "attestation",
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "authorized signed challenge and one-use persistence",
+        "durable recovery and rollback threat",
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "only object snapshot; real persistence and rollback untested"
+    },
+    {
+      "id": "V30",
+      "title": "attestation boolean/signature alone cannot replace Gate idle proof",
+      "v1_event_types": [
+        "status",
+        "attestation",
+        "status",
+        "decide"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "authorized signed challenge and one-use persistence",
+        "durable recovery and rollback threat",
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "independent observation injected boolean, not Gate observation"
+    },
+    {
+      "id": "V31",
+      "title": "old mission resumes after Gate restart: stored admission (A, 3) presented under B",
+      "v1_event_types": [
+        "status",
+        "admit",
+        "status",
+        "command"
+      ],
+      "common_translation": [
+        "contract_version 1 -> 1.1",
+        "map gate_boot_id/host boot to strict 32-hex IDs",
+        "use authenticated session/attestation and independent observation premises only for mock",
+        "map time to integer monotonic nanoseconds with explicit namespace",
+        "map status enum NORMAL/FAULT without altering safety meaning"
+      ],
+      "additional_unimplemented": [
+        "live atomic admission and send",
+        "per-sample publisher identity and GID"
+      ],
+      "validation": "SKIP",
+      "reason": "No approved faithful conversion and independent executable oracle yet",
+      "contract_change_or_implementation_gap": "requires faithful conversion; no conclusion drawn"
+    }
+  ]
+}

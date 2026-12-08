@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- D2 결합 시험 전용(실차·기본 설정 아님). D1 추천 4요소를 한 프로파일에 합친 첫 결합 구성:
+     ① UDPv4 전용 + maxMessageSize 1200 B (1200+UDP 8+IP 20 = 1228 B ≤ Tailscale MTU 1280 → IP 단편화 없음)
+     ② writer heartbeatPeriod 100 ms, nackResponseDelay 5 ms, reader heartbeatResponseDelay 5 ms (손실 복구 대기 단축, D1 "튜닝")
+     ③ Depth Reliable/KeepLast 2 는 QoS(시험 프로그램 DEPTH_QOS=rel, DEPTH_KL=2)로 지정 — XML 이 아님
+     ④ 발견은 환경변수 ROS_DISCOVERY_SERVER(기존 Fast DDS Discovery Server)로 — 이 XML 은 전송 계층만 정의
+     주의: 이 파일은 D1의 fastdds_udp_mtu1200.xml 과 fastdds_udp_tuned_hb.xml 의 *합본*일 뿐 새 알고리즘이 아니다. 원본 두 파일은 수정하지 않았다. -->
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <transport_descriptors><transport_descriptor><transport_id>udp</transport_id><type>UDPv4</type><maxMessageSize>1200</maxMessageSize></transport_descriptor></transport_descriptors>
+  <participant profile_name="d2_udp_mtu1200_hb100" is_default_profile="true"><rtps>
+    <userTransports><transport_id>udp</transport_id></userTransports><useBuiltinTransports>false</useBuiltinTransports>
+  </rtps></participant>
+  <data_writer profile_name="d2_writer" is_default_profile="true"><times>
+    <heartbeatPeriod><sec>0</sec><nanosec>100000000</nanosec></heartbeatPeriod>
+    <nackResponseDelay><sec>0</sec><nanosec>5000000</nanosec></nackResponseDelay>
+  </times></data_writer>
+  <data_reader profile_name="d2_reader" is_default_profile="true"><times>
+    <heartbeatResponseDelay><sec>0</sec><nanosec>5000000</nanosec></heartbeatResponseDelay>
+  </times></data_reader>
+</profiles>

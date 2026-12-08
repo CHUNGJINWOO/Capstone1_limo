@@ -1,0 +1,111 @@
+{
+ "scenario": "i1_restart",
+ "summary": {
+  "PASS": 17,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "i1_view_online",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "rearm_via_web_api",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_fb01fc23646a', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 7c5c4c8b2c11'})"
+  },
+  {
+   "name": "i1-restart_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail': None}, 'central_session_changed': Fals\")"
+  },
+  {
+   "name": "i1_central_relaunched",
+   "status": "PASS",
+   "detail": "None"
+  },
+  {
+   "name": "i1_new_gate_session_ready",
+   "status": "FAIL",
+   "detail": "{'armed': False, 'blocks': ['EDGE_WATCHDOG_NOT_AUTHORIZED:FAILSAFE', 'NOT_ARMED'], 'invalidation': None, 'last_reject': None, 'evidence': {'clock': 'OK', 'safety': 'OK', 'watchdog': 'EDGE_WATCHDOG_NOT_AUTHORIZED:FAILSAFE', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "i1_old_approval_gone",
+   "status": "PASS",
+   "detail": "(False, None)"
+  },
+  {
+   "name": "i1_no_motion_across_restart",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "i1_old_mission_not_success_or_active",
+   "status": "PASS",
+   "detail": "('RECONCILIATION_REQUIRED', 'central session changed')"
+  },
+  {
+   "name": "i1_web_matches_gate:after_restart",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "name": "i1_unknown_path_exercised",
+   "status": "PASS",
+   "detail": "RECONCILIATION_REQUIRED"
+  },
+  {
+   "name": "i1_web_blocks_motion_for_unknown",
+   "status": "PASS",
+   "detail": "['EDGE_WATCHDOG_NOT_AUTHORIZED:FAILSAFE', 'NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id', 'PREVIOUS_MISSION_OUTCOME_UNKNOWN']"
+  },
+  {
+   "name": "i1_new_mission_refused",
+   "status": "PASS",
+   "detail": "(409, {'error': {'code': 'central_goal_gate_not_ready', 'message': 'EDGE_WATCHDOG_NOT_AUTHORIZED:FAILSAFE; NOT_ARMED; GATE_CONTEXT_INCOMPLETE:arm_id'}})"
+  },
+  {
+   "name": "i1_arm_refused",
+   "status": "PASS",
+   "detail": "(409, {'error': {'code': 'reconciliation_required', 'message': 'BLOCKED: PREVIOUS_MISSION_OUTCOME_UNKNOWN'}})"
+  },
+  {
+   "name": "i1_stop_requests_still_delivered",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_60a4e0a8060f', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'disarmed'})"
+  },
+  {
+   "name": "i1_recover_refused_without_gate_evidence",
+   "status": "PASS",
+   "detail": "(409, {'error': {'code': 'terminal_evidence_missing', 'message': 'no proof that the Nav2 goal has ended (terminal_evidence_missing); no new movement mission is allowed until there is'}})"
+  },
+  {
+   "name": "i1_unknown_persists",
+   "status": "PASS",
+   "detail": "RECONCILIATION_REQUIRED"
+  },
+  {
+   "name": "i1_no_motion_at_end",
+   "status": "PASS",
+   "detail": "0"
+  }
+ ],
+ "results": {
+  "c_d6f9780f0d2f": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ]
+  ]
+ }
+}

@@ -1,0 +1,263 @@
+{
+ "scenario": "automap",
+ "plan": "long",
+ "summary": {
+  "PASS": 18,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "gazebo_gt_and_gate_observed",
+   "status": "PASS",
+   "detail": "([0.0, -0.0, -0.0, 0.0, 0.0], ['INITIALIZING:None'])"
+  },
+  {
+   "name": "no_motion_before_arm",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "depth_check_floor_and_rate",
+   "status": "PASS",
+   "detail": "{'verdict': 'MEASURED', 'flags': [], 'cloud': {'count': 49, 'hz': 6.04, 'age_median_s': 0.07, 'age_max_s': 0.09}, 'floor': {'height_c_m': 0.0, 'slope_forward_deg': 0.0, 'slope_left_deg': 0.0, 'residual_p95_m': 0.0002, 'inlier_points': 9945.0}, 'front': {'front_points': 12546.0, 'front_band_points': 0.0, 'front_band_nearest_x_m': None, 'camera_height_m': 0.19}}"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': None}"
+  },
+  {
+   "name": "nudge_goal_before_mapping",
+   "status": "PASS",
+   "detail": "{'attempts': [(0.6, ('SUCCEEDED', ''))], 'moved_m': 0.51}"
+  },
+  {
+   "name": "mapping_start_running",
+   "status": "PASS",
+   "detail": "RUNNING"
+  },
+  {
+   "name": "frontier_goals_succeeded",
+   "status": "FAIL",
+   "detail": "{'succeeded': 2, 'outcomes': {'REJECTED:FRONTIER_NO_SAFE_APPROACH': 4, 'SUCCEEDED:': 2, 'CANCELED:USER_CANCEL_FRONTIER': 4, 'ACTIVE:': 1}, 'end': 'TIME'}"
+  },
+  {
+   "name": "map_grew_while_exploring",
+   "status": "PASS",
+   "detail": "{'known_start': 3325, 'known_end': 19323, 'gt_distance_m': 5.96}"
+  },
+  {
+   "name": "final_pause_stationary",
+   "status": "PASS",
+   "detail": "('PAUSED', 0, 0.0)"
+  },
+  {
+   "name": "gate_save_ok",
+   "status": "PASS",
+   "detail": "{'t_mono': 66519.506, 'type': 'save_result', 'ok': True, 'path': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/reval_v85/candidate/central/runs/rv01_long-map/maps/d5_final_map', 'grid_hash': '217954cb6fdd15484219e829e225aa626b9a053663b65a941cea284798adc8fe', 'files': {'d5_final_map.yaml': '1050d29ad05eb132a4e9b7018f2af9212b3bf8a61b2d86cdd2bdcfa54afb073e', 'd5_final_map.pgm': 'fa3115754845759ad82ffaf955f7dd0f36c3d95a1e6e53d9cb1f3e7227ced10d'}, 'gate_seq': 24, 'gate_t_mono': 66519.505988, 'gate_t_wall': 1796093554.049213, 'gate_boot': '5c1bdba8e79"
+  },
+  {
+   "name": "gate_save_does_not_overwrite",
+   "status": "PASS",
+   "detail": "{'t_mono': 66519.508, 'type': 'save_rejected', 'code': 'SAVE_TARGET_EXISTS', 'gate_seq': 25, 'gate_t_mono': 66519.507888, 'gate_t_wall': 1796093554.051112, 'gate_boot': '5c1bdba8e79a', 'binding': {'central_session': 'c6a363174400408bbbd602835a6ac035', 'edge_boot': '16994897005999490432', 'edge_session': 'edge-16994897005999490432', 'edge_epoch': 1, 'fault_epoch': 1, 'arm_id': '6154c1455584', 'armed': True}}"
+  },
+  {
+   "name": "cli_save_with_posegraph_ok",
+   "status": "PASS",
+   "detail": "SAVE_OK dir=/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/reval_v85/runs/rv01_long/cli_save pose x=3.004 y=-0.197 yaw=155.5deg hit=0.73"
+  },
+  {
+   "name": "stop_stopped",
+   "status": "PASS",
+   "detail": "STOPPED"
+  },
+  {
+   "name": "no_motion_after_stop",
+   "status": "PASS",
+   "detail": "(0, 0.0)"
+  },
+  {
+   "name": "depth_observer_alive_until_save",
+   "status": "PASS",
+   "detail": "None"
+  },
+  {
+   "name": "depth_observations_saved",
+   "status": "PASS",
+   "detail": "DEPTH_OBS_SAVED /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/reval_v85/runs/rv01_long/depth_obs/depth_obs.json frames=802"
+  },
+  {
+   "name": "depth_filter_ready_seen",
+   "status": "PASS",
+   "detail": "{'/auto_mapping/depth_status:DEPTH_MISSING': 4, '/auto_mapping/depth_status:DEPTH_READY': 5069, '/auto_mapping/depth_status:DEPTH_STALE': 759, '/d3/central/decoder_status:-': 292}"
+  },
+  {
+   "name": "driven_path_clear_of_mapped_obstacles",
+   "status": "PASS",
+   "detail": "{'min_center_to_occupied_m': 0.548, 'limit_m': 0.12}"
+  }
+ ],
+ "results": {
+  "0ddd64f52db0": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-feeee8f54b0d3978": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-21e5568fc4063b3e": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-846886e791133af2": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-49713b60fe4f2de6": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-a2694321a83606f0": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-b557e851e92a95bd": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-c68810e389322e78": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL_FRONTIER"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL_FRONTIER"
+   ]
+  ],
+  "frontier-6993039927553956": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL_FRONTIER"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL_FRONTIER"
+   ]
+  ],
+  "frontier-172c8d4dd3eef728": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL_FRONTIER"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL_FRONTIER"
+   ]
+  ],
+  "frontier-4c8ff86e5cfdd9ed": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL_FRONTIER"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL_FRONTIER"
+   ]
+  ],
+  "frontier-af2ad34490b064b8": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "MAPPING_PAUSE"
+   ],
+   [
+    "CANCELED",
+    "MAPPING_PAUSE"
+   ]
+  ]
+ }
+}

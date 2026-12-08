@@ -1,0 +1,133 @@
+--- a/candidate/central/depth_delivery.py
++++ b/candidate/central/depth_delivery.py
+@@ -1,4 +1,9 @@
+-"""별도 DDS 참가자에서 Central의 예상 Depth 점군 전달을 확인한다."""
++"""별도 DDS 참가자에서 Central의 예상 Depth 점군 전달을 확인한다.
++
++시작 단계는 둘로 나뉜다. 어느 단계에서도 ready=false이며(주행 불가), 각각 시한이 있고 넘으면 사유를 남기고 끝낸다.
++  WAIT_EDGE_SESSION  시계 근거가 정상이 되어 Edge 세션이 열리기 전. 세션이 닫혀 있으면 Depth는 만들어지지 않는다.
++  WAIT_DEPTH         세션이 열린 뒤 첫 점군까지(기존 8 s 값).
++첫 점군 뒤의 전달 끊김(1.25 s)은 바꾸지 않았다."""
+ import json
+ import time
+ 
+@@ -10,19 +15,49 @@
+ 
+ from central_core import stamp_ns
+ 
++SESSION_WAIT_S = 30.0     # 노드 시작 → 세션 열림의 절대 상한(제안값. 정상 격리망 최대 관측 8.6 s)
++FIRST_DEPTH_S = 8.0       # 세션 열림 → 첫 Depth
++STALE_S = 1.25
++
++
++def evaluate(now, started, opened, received):
++    """(ready, code, fatal). 시각은 단조 시계[s]. fatal이면 프로세스를 끝내 launch 가드가 그래프를 닫는다."""
++    if received is not None:
++        return (False, 'DEPTH_DELIVERY_STALE', True) if now - received > STALE_S else (True, None, False)
++    if opened is None:
++        if now - started > SESSION_WAIT_S:
++            return False, 'DEPTH_DELIVERY_SESSION_TIMEOUT', True
++        return False, 'WAIT_EDGE_SESSION', False
++    if now - opened > FIRST_DEPTH_S:
++        return False, 'DEPTH_DELIVERY_STARTUP_TIMEOUT', True
++    return False, 'WAIT_DEPTH', False
++
+ 
+ class Delivery(Node):
+     def __init__(self):
+         super().__init__('d3_depth_delivery')
+         self.started = time.monotonic()
+         self.received_at = None
++        self.opened_at = None
++        self.code = None
+         self.stamp = 0
+         self.reason = None
+         self.pub = self.create_publisher(String, '/d3/central/depth_delivery',
+                                          QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+         self.create_subscription(PointCloud2, '/camera/depth/points', self.receive, qos_profile_sensor_data)
++        self.create_subscription(String, '/d3/edge/session', self.session,
++                                 QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+         self.create_timer(0.2, self.check)
+ 
++    def session(self, msg):
++        # 처음 열린 시각만 쓴다. 닫혔다 다시 열려도 시한을 새로 주지 않는다.
++        try:
++            connected = json.loads(msg.data).get('connected') is True
++        except (ValueError, AttributeError):
++            return
++        if connected and self.opened_at is None:
++            self.opened_at = time.monotonic()
++
+     def receive(self, msg):
+         # 실제 DDS의 수신과 단조 stamp를 확인한다. 콜백은 점군을 복사하거나 투영하지 않는다.
+         stamp = stamp_ns(msg.header)
+@@ -33,14 +68,15 @@
+ 
+     def check(self):
+         now = time.monotonic()
+-        if self.received_at is None:
+-            if now - self.started > 8.0:  # 프로세스 발견·센서 기동 유예. Edge safety timeout은 그대로 둔다.
+-                self.reason = 'DEPTH_DELIVERY_STARTUP_TIMEOUT'
+-        elif now - self.received_at > 1.25:
+-            self.reason = 'DEPTH_DELIVERY_STALE'
+-        self.pub.publish(String(data=json.dumps({'ready': self.received_at is not None and self.reason is None,
+-                                                'reason': self.reason or ('WAIT_DEPTH' if self.received_at is None else None),
+-                                                'last_stamp_ns': self.stamp, 'drive_authority': False})))
++        ready, code, fatal = evaluate(now, self.started, self.opened_at, self.received_at)
++        if code != self.code:
++            self.code = code
++            self.get_logger().info('depth delivery state=%s t=%.1f session_open_t=%s' % (
++                code or 'READY', now - self.started, None if self.opened_at is None else round(self.opened_at - self.started, 1)))
++        if fatal:
++            self.reason = code
++        self.pub.publish(String(data=json.dumps({'ready': ready, 'reason': code, 'last_stamp_ns': self.stamp,
++                                                'drive_authority': False})))
+         if self.reason:
+             self.get_logger().error(self.reason)
+ 
+--- a/tests/test_depth_start.py
++++ b/tests/test_depth_start.py
+@@ -0,0 +1,32 @@
++"""시작 준비 상태 판정(순수 함수, 'unit'). 실제 DDS·launch 가드는 여기 없다."""
++import sys
++import unittest
++from pathlib import Path
++
++CAND = Path(__file__).resolve().parents[1] / 'candidate'
++sys.path.insert(0, str(CAND / 'central'))
++import depth_delivery as dd                                       # noqa: E402
++
++
++class StartTest(unittest.TestCase):
++    def test_late_clock_waits_blocked_then_bounded(self):
++        self.assertEqual(dd.evaluate(8.6, 0.0, None, None), (False, 'WAIT_EDGE_SESSION', False))
++        self.assertEqual(dd.evaluate(30.0, 0.0, None, None), (False, 'WAIT_EDGE_SESSION', False))
++        self.assertEqual(dd.evaluate(30.1, 0.0, None, None), (False, 'DEPTH_DELIVERY_SESSION_TIMEOUT', True))
++
++    def test_depth_deadline_starts_at_session_open(self):
++        self.assertEqual(dd.evaluate(16.0, 0.0, 8.6, None), (False, 'WAIT_DEPTH', False))
++        self.assertEqual(dd.evaluate(16.7, 0.0, 8.6, None), (False, 'DEPTH_DELIVERY_STARTUP_TIMEOUT', True))
++
++    def test_ready_and_stale_unchanged(self):
++        self.assertEqual(dd.evaluate(10.0, 0.0, 8.6, 9.5), (True, None, False))
++        self.assertEqual(dd.evaluate(10.8, 0.0, 8.6, 9.5), (False, 'DEPTH_DELIVERY_STALE', True))
++
++    def test_never_ready_without_depth(self):
++        for now in (0.0, 5.0, 29.0, 100.0):
++            for opened in (None, 1.0):
++                self.assertFalse(dd.evaluate(now, 0.0, opened, None)[0])
++
++
++if __name__ == '__main__':
++    unittest.main()
+--- a/tests/run_unit_all.py
++++ b/tests/run_unit_all.py
+@@ -8,7 +8,7 @@
+ EXP = HERE.parent
+ REPO = EXP.parents[1]
+ DIST = REPO.parent / 'Capstone1_limo_distributed_20261126/capstone_ws/install/dist'
+-SUITES = [t for t in ('test_d5_unit.py', 'test_adapter_reconcile.py', 'test_p03_modules.py', 'test_clock_link.py', 'test_filters.py', 'test_sp1.py') if (HERE / t).exists()]
++SUITES = [t for t in ('test_d5_unit.py', 'test_adapter_reconcile.py', 'test_p03_modules.py', 'test_clock_link.py', 'test_filters.py', 'test_sp1.py', 'test_depth_start.py') if (HERE / t).exists()]
+ rc = 0
+ for t in SUITES:
+     cmd = ('set +u; source /opt/ros/humble/setup.bash; source "%s/setup.bash"; export PYTHONDONTWRITEBYTECODE=1; '

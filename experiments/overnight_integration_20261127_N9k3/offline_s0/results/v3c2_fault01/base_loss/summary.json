@@ -1,0 +1,31 @@
+{
+ "scenario": "base_loss",
+ "run": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/overnight_integration_20261127_N9k3/offline_s0/runs/v3c2_fault01_base_loss_t2",
+ "checks": [
+  [
+   "전제: MAPPING 중 로봇 이동",
+   true
+  ],
+  [
+   "고장 3.0 s 이후 로봇 정지 유지(시뮬 참값)",
+   true
+  ],
+  [
+   "고장 3.0 s 이후 비영 구동 명령 없음",
+   true
+  ],
+  [
+   "시뮬 참값 수신 지속(관측 유효)",
+   true
+  ],
+  [
+   "복구 뒤 25 s 동안 조작 없이 재주행 없음",
+   true
+  ],
+  [
+   "복구 뒤 세션이 스스로 MAPPING 이 되지 않음",
+   true
+  ]
+ ],
+ "fail": 0
+}

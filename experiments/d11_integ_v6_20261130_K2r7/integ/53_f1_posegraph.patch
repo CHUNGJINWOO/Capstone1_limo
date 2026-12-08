@@ -1,0 +1,17 @@
+--- a/integ/field/f1_readonly_check.sh
++++ b/integ/field/f1_readonly_check.sh
+@@ -48,6 +48,14 @@
+ sec maps_and_data
+ echo "-- 지도(pgm)"; $F ~ -maxdepth 7 -type f -name '*.pgm' -not -path '*/.*' -not -path '*/install/*' -printf '%TY-%Tm-%Td %s %p\n' 2>/dev/null | sort -r | head -40
+ echo "-- pose graph"; $F ~ -maxdepth 7 -type f -name '*.posegraph' -not -path '*/.*' -printf '%TY-%Tm-%Td %s %p\n' 2>/dev/null | sort -r | head -20
++echo "-- pose graph 재사용 검토(짝 파일·해시·지도 정보·SLAM 설정)"
++$F ~ -maxdepth 7 -type f -name '*.posegraph' -not -path '*/.*' 2>/dev/null | head -20 | while read -r p; do base=${p%.posegraph}; dir=$(dirname "$p"); echo "== $p sha=$(sha256sum "$p" | cut -c1-16)"
++  for d in "$base.data" "$base.posegraph.data"; do [ -f "$d" ] && echo "data $d size=$(stat -c %s "$d") sha=$(sha256sum "$d" | cut -c1-16)"; done
++  [ -f "$base.data" ] || [ -f "$base.posegraph.data" ] || echo "DATA_FILE_MISSING"
++  for y in "$dir"/*.yaml; do [ -f "$y" ] && grep -qE '^resolution:' "$y" && echo "map_yaml $y $(grep -E '^(resolution|origin):' "$y" | tr '\n' ' ')"; done
++  [ -f "$dir/manifest.json" ] && echo "manifest $(grep -oE '"schema": *"[^"]+"' "$dir/manifest.json" | head -1)"; done
++for y in $($F ~ -maxdepth 9 -type f -name '*slam*params*.yaml' -path '*install*' 2>/dev/null | head -6); do echo "-- $y"; grep -E '^[[:space:]]*(resolution|scan_topic|base_frame|odom_frame|map_frame|max_laser_range|mode):' "$y" | tr -s ' ' | tr '\n' ';'; echo; done
++echo "slam_toolbox=$(dpkg-query -W -f='${Version}' ros-humble-slam-toolbox 2>/dev/null)"
+ echo "-- rosbag 폴더"; $F ~ -maxdepth 7 -type f -name metadata.yaml -not -path '*/.*' -not -path '*/install/*' -printf '%h\n' 2>/dev/null | head -60
+ echo "-- 홈 최상위 크기"; timeout 90 du -sh ~/* 2>/dev/null | sort -rh | head -20
+ sec drivers

@@ -1,0 +1,172 @@
+{
+ "variant": "fixed2",
+ "scenario": "mv_memory_stop",
+ "rep": "2",
+ "supervisor": true,
+ "note": null,
+ "distance_gt_m": 3.159,
+ "final_pose_world": [
+  13.232,
+  -7.036,
+  0.423
+ ],
+ "final_dist_to_goal_m": 0.081,
+ "yaw_travel_rad": 1.06,
+ "goal_events": [
+  [
+   0.0009,
+   "17dcd77a",
+   2
+  ],
+  [
+   2.9775,
+   "17dcd77a",
+   3
+  ],
+  [
+   3.0027,
+   "17dcd77a",
+   "CANCELED"
+  ],
+  [
+   22.6108,
+   "439838b0",
+   2
+  ],
+  [
+   30.1312,
+   "439838b0",
+   "SUCCEEDED"
+  ]
+ ],
+ "goal_terminal": {
+  "SUCCEEDED": 1,
+  "CANCELED": 1,
+  "ABORTED": 0
+ },
+ "time_to_first_success_s": 30.1312,
+ "min_body_gap_gt_m": {},
+ "geometric_overlap": null,
+ "physical_contact": "UNVERIFIED (no contact sensor in this test)",
+ "stop_episodes": [],
+ "gate_state_changes": [
+  [
+   0.1447,
+   "STALL_PENDING",
+   [],
+   false
+  ],
+  [
+   0.2445,
+   "NORMAL",
+   [],
+   false
+  ],
+  [
+   2.9652,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "memory_status:NO_ARRIVAL"
+   ],
+   true
+  ],
+  [
+   18.0052,
+   "INITIALIZING",
+   [
+    "memory_status:NO_ARRIVAL"
+   ],
+   false
+  ],
+  [
+   18.505,
+   "NORMAL",
+   [
+    "memory_status:NO_ARRIVAL"
+   ],
+   false
+  ],
+  [
+   22.7849,
+   "STALL_PENDING",
+   [
+    "memory_status:NO_ARRIVAL"
+   ],
+   false
+  ],
+  [
+   22.844,
+   "NORMAL",
+   [
+    "memory_status:NO_ARRIVAL"
+   ],
+   false
+  ]
+ ],
+ "mem_block_events": [],
+ "supervisor_events": [
+  [
+   3.374,
+   "HOLD",
+   1,
+   0,
+   "cancel_all_goals"
+  ],
+  [
+   18.3744,
+   "REARMING",
+   2,
+   0,
+   "approved_rearming"
+  ],
+  [
+   18.8752,
+   "RUN",
+   2,
+   0,
+   "resumed_exploration_new_goal_only"
+  ]
+ ],
+ "injections": [
+  [
+   2.6151,
+   "SIGSTOP obstacle_memory_node.py",
+   0.32
+  ],
+  [
+   7.6134,
+   "SIGCONT obstacle_memory_node.py",
+   null
+  ],
+  [
+   17.6084,
+   "operator approval: /sim_supervisor/approve_restart",
+   null
+  ]
+ ],
+ "cm_gap_while_moving_s": {
+  "n": 52,
+  "median": 0.008,
+  "p99": 0.01,
+  "max": 0.01,
+  "over_watchdog_0p25": 0
+ },
+ "fault_while_moving": {
+  "injected_at_s": 2.615,
+  "gt_speed_at_injection_mps": 0.32,
+  "valid_moving_injection": true,
+  "gate_fault_detect_s": 0.35,
+  "gate_fault_reasons": [
+   "memory_status:NO_ARRIVAL"
+  ],
+  "first_zero_command_s": 0.35,
+  "robot_at_rest_s": 0.533,
+  "gt_extra_distance_m": 0.1125,
+  "goal_cancel_s": 0.362,
+  "goal_cancel_status": "CANCELING",
+  "gt_distance_rest_to_approval_m": 0.0,
+  "gt_distance_approval_to_new_goal_m": 0.0,
+  "gt_distance_after_new_goal_m": 2.2402,
+  "new_goals_started_before_approval": []
+ }
+}

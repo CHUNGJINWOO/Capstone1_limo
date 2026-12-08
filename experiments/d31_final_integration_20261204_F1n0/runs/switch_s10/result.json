@@ -1,0 +1,213 @@
+{
+ "checks": [
+  [
+   "S1_stack_started_without_latch",
+   true,
+   "('NORMAL', '')"
+  ],
+  [
+   "S1_mapping_agent_ready",
+   true,
+   "(None, 'IDLE', {'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.06}, 'IDLE')"
+  ],
+  [
+   "S1_floor_registered",
+   true,
+   "[201, 201, 201]"
+  ],
+  [
+   "S1_mapping_started",
+   true,
+   "(202, (None, None), 'MAPPING', 'onboard SLAM map and explorer observed')"
+  ],
+  [
+   "S1_model_moved",
+   true,
+   "(True, 0.812)"
+  ],
+  [
+   "S1_paused",
+   true,
+   "('PAUSED', 'owned goal and controller terminal or never accepted')"
+  ],
+  [
+   "S1_saved_and_auto_registered",
+   true,
+   "(True, 'COMPLETED', 'web_cbbfb2cd267f_1993cd#0cce0ee34b0b', 'raster and posegraph saved independently; registered web_cbbfb2cd267f_1993cd#0cce0ee34b0b (UNVERIFIED)')"
+  ],
+  [
+   "S1_map_listed_unverified",
+   true,
+   "(200, 1)"
+  ],
+  [
+   "S1_navigation_refused_for_mapping_profile",
+   true,
+   "(409, ('localization_unavailable', 'agent has no saved-map localization worker'))"
+  ],
+  [
+   "S1_mapping_stopped",
+   true,
+   "(202, (None, None), 'STOPPED', 'owned goal and controller terminal or never accepted')"
+  ],
+  [
+   "S2_stack_started_without_latch",
+   true,
+   "('NORMAL', '')"
+  ],
+  [
+   "S2_nav_agent_ready",
+   true,
+   "('onboard_nav', {'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.08})"
+  ],
+  [
+   "S2_same_server_process",
+   true,
+   "43"
+  ],
+  [
+   "S2_mapping_refused_for_nav_profile",
+   true,
+   "(409, ('mapping_real_blocked', 'real-robot mapping is blocked until field safety conditions clear'))"
+  ],
+  [
+   "S2_unverified_map_loads_but_mission_refused",
+   true,
+   "(202, 409, ('localization_not_confirmed', 'localization on the loaded map is not CONFIRMED'), 'UNVERIFIED')"
+  ],
+  [
+   "S2_test_registry_verified",
+   true,
+   "(0, 'VERIFIED web_cbbfb2cd267f_1993cd#0cce0ee34b0b')"
+  ],
+  [
+   "S2_saved_map_loaded",
+   true,
+   "(202, (None, None), 'WAIT_INITIAL_POSE', 'map loaded; set the initial pose')"
+  ],
+  [
+   "S2_localized_on_saved_map",
+   true,
+   "('CONFIRMED', 0.93, 'AMCL pose + scan/map match confirmed', [0.69, 0.24, -0.9])"
+  ],
+  [
+   "S2_no_latch_before_mission",
+   true,
+   "('NORMAL', '')"
+  ],
+  [
+   "S2_mission_accepted",
+   true,
+   "(201, (None, None))"
+  ],
+  [
+   "S2_mission_arrived",
+   false,
+   "('CANCELED', [0.69, 0.24, 0.47], [0.44, 0.65, -0.9], 0.0)"
+  ],
+  [
+   "S3_no_latch_before_mission",
+   true,
+   "('NORMAL', '')"
+  ],
+  [
+   "S3_second_mission_moving",
+   false,
+   "(201, (None, None), 'EXECUTING')"
+  ],
+  [
+   "S3_output_stops_without_server",
+   true,
+   "{'last_nonzero_s': 0.0, 'observed_s': 20, 'still_publishing': True, 'quiet_tail': True}"
+  ],
+  [
+   "S3_restart_runs_nothing",
+   true,
+   "(True, 0, 'CANCELED', None)"
+  ],
+  [
+   "S3_old_mission_not_active",
+   true,
+   "CANCELED"
+  ],
+  [
+   "S4_stack_started_without_latch",
+   true,
+   "('NORMAL', '')"
+  ],
+  [
+   "S4_mapping_agent_ready",
+   true,
+   "(None, 'IDLE', {'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.03}, 'STOPPED')"
+  ],
+  [
+   "S4_same_server_process",
+   true,
+   "2541"
+  ],
+  [
+   "S4_no_motion_before_start",
+   true,
+   "0"
+  ],
+  [
+   "S4_mission_refused_for_mapping_profile",
+   true,
+   "(409, ('robot_not_ready', 'mission refused: robot is FAULT (SUPERVISOR_NOT_REPORTING, GATE_NOT_NORMAL:NO_DATA, GATE:STALE, GATE:CMD_BLOCKED_UNKNOWN)'))"
+  ],
+  [
+   "S4_new_mapping_session",
+   true,
+   "(202, (None, None), 'MAPPING', 'onboard SLAM map and explorer observed')"
+  ],
+  [
+   "S4_stopped",
+   true,
+   "('STOPPED', 'owned goal and controller terminal or never accepted')"
+  ],
+  [
+   "no_motor_topic_publisher",
+   true,
+   "0"
+  ],
+  [
+   "no_collision_in_model",
+   true,
+   "0"
+  ]
+ ],
+ "fail": 2,
+ "info": {
+  "terminated_leftovers": {
+   "mapping": [],
+   "nav": [],
+   "final": []
+  },
+  "sw-m1": {
+   "candidates": 141,
+   "rejected_goal_invalid": 0,
+   "goal": [
+    0.44,
+    0.65,
+    -0.9
+   ]
+  },
+  "sw-m2": {
+   "candidates": 137,
+   "rejected_goal_invalid": 0,
+   "goal": [
+    1.18,
+    0.35,
+    0.47
+   ]
+  },
+  "S3_stop_after_server_exit_s": 0.0,
+  "S3_robot_after_restart": {
+   "reconciled": true,
+   "reconciliation_required": false,
+   "safety_state": null
+  },
+  "collisions": 0
+ },
+ "real_robot": false
+}

@@ -1,0 +1,169 @@
+{
+ "checks": [
+  {
+   "id": "Z1_gate_normal_real_nav2_supervisor_bound",
+   "verdict": "PASS",
+   "state": "NORMAL",
+   "not_ready": [],
+   "reasons": [],
+   "supervisor": {
+    "contract": "gate-supervisor/0-sim",
+    "alive": true,
+    "bound_agent_boot_id": "gz-agent-1",
+    "age_s": 0.004,
+    "timeout_s": 0.5,
+    "authority": true,
+    "accepted": 444,
+    "retired_agent_boot_ids": [],
+    "rejects": {},
+    "last_reject": null,
+    "conflict_agent_boot_id": null,
+    "graph_faults": [],
+    "reported_owned_goal_uuids": []
+   }
+  },
+  {
+   "id": "Z2_gate_is_only_cmd_vel_publisher",
+   "verdict": "PASS",
+   "publishers": [
+    "//stall_detector_node"
+   ]
+  },
+  {
+   "id": "Z3_fleet_mission_A_goal_on_real_nav2",
+   "verdict": "PASS",
+   "http": 201,
+   "uuid": "56c777425c3241c9b8699428580b9839",
+   "mission": "EXECUTING",
+   "gt_speed": 0.281,
+   "agent_reasons": [],
+   "agent_active": {
+    "goal_uuid": "56c777425c3241c9b8699428580b9839",
+    "cancel_requested": false
+   },
+   "foreign": []
+  },
+  {
+   "id": "Z3b_fleet_normal_terminal",
+   "verdict": "PASS",
+   "mission": "SUCCEEDED"
+  },
+  {
+   "id": "terminal_ready_for_next_mission",
+   "verdict": "PASS",
+   "gate": "NORMAL"
+  },
+  {
+   "id": "Z4_kill_target",
+   "verdict": "PASS",
+   "target": "FLEET_MISSION_B_GOAL",
+   "uuid": "e09bb18337624ec8b83e3738d478448d",
+   "driving": true
+  },
+  {
+   "id": "Z5_sigkill_gate_output_blocked",
+   "verdict": "PASS",
+   "limit_s": 0.75,
+   "last_nonzero_out_after_s": 0.409,
+   "first_held_zero_after_s": 0.43,
+   "nonzero_out_after_inject": 21,
+   "nonzero_out_after_first_zero": 0,
+   "gate_block_status_after_s": 0.43,
+   "gate_reasons": [
+    "supervisor:EXPIRED"
+   ],
+   "nav2_raw_nonzero_4s": 80,
+   "monitor_out_nonzero_4s": 80
+  },
+  {
+   "id": "Z6_gazebo_gt_stop",
+   "verdict": "PASS",
+   "stop_s": 0.593,
+   "travel_after_kill_m": 0.126,
+   "speed_at_kill": 0.322
+  },
+  {
+   "id": "Z7_restarted_agent_no_rearm_no_motion",
+   "verdict": "PASS",
+   "nonzero_out": 0,
+   "gate": "LATCHED",
+   "supervisor": {
+    "contract": "gate-supervisor/0-sim",
+    "alive": false,
+    "bound_agent_boot_id": "gz-agent-1",
+    "age_s": 14.004,
+    "timeout_s": 0.5,
+    "authority": true,
+    "accepted": 555,
+    "retired_agent_boot_ids": [],
+    "rejects": {},
+    "last_reject": null,
+    "conflict_agent_boot_id": null,
+    "graph_faults": [
+     "supervisor:DUPLICATE_PUBLISHER:2"
+    ],
+    "reported_owned_goal_uuids": [
+     "e09bb18337624ec8b83e3738d478448d"
+    ]
+   },
+   "journal": [
+    "RECONCILIATION_REQUIRED"
+   ],
+   "mission": "RECONCILIATION_REQUIRED"
+  },
+  {
+   "id": "Z8_terminal_evidence_for_orphan_goal",
+   "verdict": "PASS",
+   "nav2_status": 5,
+   "note": "4=SUCCEEDED 5=CANCELED 6=ABORTED (Nav2 status topic)"
+  },
+  {
+   "id": "Z9_gate_rearm_after_reset",
+   "verdict": "OBSERVED",
+   "rearmed": false,
+   "state": "FAILSAFE_SENSOR_TIMEOUT",
+   "not_ready": [
+    "supervisor_alive"
+   ],
+   "reasons": [],
+   "supervisor": {
+    "contract": "gate-supervisor/0-sim",
+    "alive": false,
+    "bound_agent_boot_id": null,
+    "age_s": null,
+    "timeout_s": 0.5,
+    "authority": null,
+    "accepted": 555,
+    "retired_agent_boot_ids": [
+     "gz-agent-1"
+    ],
+    "rejects": {},
+    "last_reject": null,
+    "conflict_agent_boot_id": null,
+    "graph_faults": [],
+    "reported_owned_goal_uuids": [
+     "e09bb18337624ec8b83e3738d478448d"
+    ]
+   }
+  },
+  {
+   "id": "Z10_no_automatic_restart",
+   "verdict": "PASS",
+   "moved": 0.0
+  },
+  {
+   "id": "Z11_server_recovery_and_new_mission",
+   "verdict": "OBSERVED",
+   "recover_http": 409,
+   "recover_body": "{\"error\": {\"code\": \"no_evidence\", \"message\": \"no proof that the Nav2 goal has ended (no_evidence)\"}}",
+   "new_mission_http": 409,
+   "missionB": "RECONCILIATION_REQUIRED"
+  }
+ ],
+ "counts": {
+  "PASS": 11,
+  "FAIL": 0,
+  "BLOCKED": 0,
+  "OBSERVED": 2
+ }
+}

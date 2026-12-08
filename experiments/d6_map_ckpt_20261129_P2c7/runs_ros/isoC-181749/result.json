@@ -1,0 +1,45 @@
+{
+ "scenario": "C",
+ "summary": {
+  "PASS": 7,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "baseline_checkpoint",
+   "status": "PASS",
+   "detail": "3"
+  },
+  {
+   "name": "T7_kill_during_staging_keeps_previous",
+   "status": "PASS",
+   "detail": "{'phase': 'staging', 'attempt': 1, 'files_at_kill': ['raster.log'], 'completed_before_kill': False, 'staging_status': {'status': 'INTERRUPTED', 'code': 'PROCESS_ENDED', 'detail': 'checkpoint process ended during this save; never resumed', 't': 1795943889.178298}, 'previous_confirmed': 3, 'verify_bad': [], 'orphan_map_saver': [], 'resumed_after_restart': True, 'preserved': True}"
+  },
+  {
+   "name": "T7_kill_during_staging_keeps_previous",
+   "status": "PASS",
+   "detail": "{'phase': 'staging', 'attempt': 1, 'files_at_kill': ['raster.log'], 'completed_before_kill': False, 'staging_status': {'status': 'INTERRUPTED', 'code': 'PROCESS_ENDED', 'detail': 'checkpoint process ended during this save; never resumed', 't': 1795943897.999711}, 'previous_confirmed': 4, 'verify_bad': [], 'orphan_map_saver': [], 'resumed_after_restart': True, 'preserved': True}"
+  },
+  {
+   "name": "T7_kill_during_pgm_keeps_previous",
+   "status": "PASS",
+   "detail": "{'phase': 'pgm', 'attempt': 1, 'files_at_kill': ['map.pgm', 'map.yaml', 'raster.log'], 'completed_before_kill': False, 'staging_status': {'status': 'INTERRUPTED', 'code': 'PROCESS_ENDED', 'detail': 'checkpoint process ended during this save; never resumed', 't': 1795943907.9806554}, 'previous_confirmed': 5, 'verify_bad': [], 'orphan_map_saver': [], 'resumed_after_restart': True, 'preserved': True}"
+  },
+  {
+   "name": "T7_kill_during_pgm_keeps_previous",
+   "status": "PASS",
+   "detail": "{'phase': 'pgm', 'attempt': 1, 'files_at_kill': ['map.pgm', 'map.yaml', 'raster.log'], 'completed_before_kill': False, 'staging_status': {'status': 'INTERRUPTED', 'code': 'PROCESS_ENDED', 'detail': 'checkpoint process ended during this save; never resumed', 't': 1795943916.909657}, 'previous_confirmed': 6, 'verify_bad': [], 'orphan_map_saver': [], 'resumed_after_restart': True, 'preserved': True}"
+  },
+  {
+   "name": "T7_slam_killed_during_save_keeps_previous",
+   "status": "PASS",
+   "detail": "{'files_at_kill': ['map.pgm', 'map.yaml', 'raster.log'], 'status': {'status': 'FAILED', 'code': 'POSEGRAPH_FAILED', 'detail': 'serialize_map did not answer in time', 't': 1795943942.2857862}, 'completed_before_kill': False, 'confirmed_before': 8, 'confirmed_after': 8, 'verify_bad': [], 'seconds_to_result': 12.26, 'node_alive': True}"
+  },
+  {
+   "name": "T7_latest_valid_after_failures",
+   "status": "PASS",
+   "detail": "{'ok': True, 'skipped': [], 'dir': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d6_map_ckpt_20261129_P2c7/runs_ros/isoC-181749/ckpt/isoS1000000000000000000000000000/ckpt_000012', 'map_yaml': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d6_map_ckpt_20261129_P2c7/runs_ros/isoC-181749/ckpt/isoS1000000000000000000000000000/ckpt_000012/map.yaml', 'posegraph_prefix': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d6_map_ckpt_20261129_P2c7/runs_ros/isoC-181749/ckpt/isoS1000000000000000000000000000/ckpt_000012/graph', 'session': 'isoS1000000000000000000000000000', 'trigger': 'PERIODIC', 'finished_wall': 1795943924.2791495, 'consistency': {'level': 'TIME_SKEWED', 'map_versions_during_save': 2, 'moved_m': 0.1615, 'rotated_rad': 0.0002, 'raster_to_graph_skew_s': 0.318, 'tolerance': {'move_m': 0.05, 'rot_rad': 0.05}}, 'cells': {'unknown': 35484, 'free': 116858, 'occupied': 2"
+  }
+ ],
+ "source": null
+}

@@ -1,0 +1,794 @@
+--- before/config/relocalization.yaml
++++ after/config/relocalization.yaml
+@@ -0,0 +1,19 @@
++auto_mapping_resume:
++  ros__parameters:
++    localization_timeout_sec: 120.0    # 위치를 못 찾으면 이 시간 후 실패. 맵핑 세션 제한과 별개다.
++    mapping_ready_timeout_sec: 45.0   # AMCL 종료 후 SLAM 정합을 기다리는 최대 시간
++    localization_attempts: 2          # 독립적인 전역 초기화 결과도 서로 가까워야 한다.
++    global_particles: 20000           # 지도 전체 탐색 후보 수. 기존 위치 근방 추정의 2000과 구분
++    stable_sec: 5.0                   # 새 관측들이 이 시간 이상 안정되어야 한다.
++    stable_samples: 5
++    max_xy_std: 0.20                  # AMCL 전체 XY 공분산의 최대 표준편차(m)
++    max_yaw_std: 0.15                 # yaw 표준편차(rad)
++    min_scan_beams: 30
++    min_hit_ratio: 0.75               # 유효 scan 끝점 중 기존 지도 벽과 맞는 비율
++    min_known_ratio: 0.80             # scan 광선 중 기존 지도에서 알려진 영역 비율
++    max_blocked_ratio: 0.05           # 알려진 벽을 관통하는 것으로 보이는 광선의 최대 비율
++    min_hit_sectors: 3                # 최소 3개 방향 구간에서 벽 정합 필요(구간당 45도)
++    wall_tolerance: 0.15              # 지도 벽과 scan 끝점 정합 허용 거리(m)
++    minimum_clearance: 0.05           # 설정된 robot_radius에 더해 확인할 지도 여유(m)
++    max_stationary_distance: 0.05     # 위치 추정·전환 중 허용 오도메트리 이동(m)
++    max_stationary_yaw: 0.05          # 같은 구간의 허용 회전(rad)
+--- before/launch/auto_mapping.launch.py
++++ after/launch/auto_mapping.launch.py
+@@ -20,6 +20,9 @@
+     config['mode'] = 'mapping'
+     graph = LaunchConfiguration('posegraph').perform(context)
+     pose = LaunchConfiguration('start_pose').perform(context)
++    gate = LaunchConfiguration('require_localization_ready').perform(context).lower()
++    if gate not in ('true', 'false'):
++        raise RuntimeError('require_localization_ready must be true or false')
+     if graph:
+         path = Path(graph).expanduser()
+         if not path.is_absolute() or not all(Path(str(path) + ext).is_file()
+@@ -43,7 +46,8 @@
+             'use_sim_time': str(use_sim_time).lower(), 'autostart': 'true',
+             'use_composition': 'False'}.items()),
+         Node(package='limo_auto_mapping', executable='mapping_server',
+-             parameters=[{'use_sim_time': use_sim_time}], output='screen')]
++             parameters=[{'use_sim_time': use_sim_time,
++                          'require_localization_ready': gate == 'true'}], output='screen')]
+ 
+ 
+ def generate_launch_description():
+@@ -51,4 +55,6 @@
+         DeclareLaunchArgument('use_sim_time', default_value='false'),
+         DeclareLaunchArgument('posegraph', default_value='', description='Serialized graph prefix; no extension'),
+         DeclareLaunchArgument('start_pose', default_value='', description='Required map-frame [x,y,yaw] when resuming'),
++        DeclareLaunchArgument('require_localization_ready', default_value='false',
++                             description='Internal gate used by auto_resume; manual startup stays unchanged'),
+         OpaqueFunction(function=start)])
+--- before/launch/auto_resume.launch.py
++++ after/launch/auto_resume.launch.py
+@@ -0,0 +1,25 @@
++"""좌표를 직접 입력하지 않고 저장 지도에서 위치를 추정한 뒤 검사 후 이어 맵핑을 시작한다."""
++from pathlib import Path
++
++from ament_index_python.packages import get_package_share_directory
++from launch import LaunchDescription
++from launch.actions import DeclareLaunchArgument
++from launch.substitutions import LaunchConfiguration
++from launch_ros.actions import Node
++from launch_ros.parameter_descriptions import ParameterValue
++
++
++def generate_launch_description():
++    config = Path(get_package_share_directory('limo_auto_mapping'))/'config/relocalization.yaml'
++    return LaunchDescription([
++        DeclareLaunchArgument('posegraph', description='Absolute saved graph prefix, no extension'),
++        DeclareLaunchArgument('map', default_value='', description='Defaults to <posegraph>.yaml'),
++        DeclareLaunchArgument('use_sim_time', default_value='false'),
++        DeclareLaunchArgument('localization_timeout_sec', default_value='120.0'),
++        Node(package='limo_auto_mapping', executable='resume_mapping', output='screen',
++             parameters=[str(config), {
++                 'posegraph': ParameterValue(LaunchConfiguration('posegraph'), value_type=str),
++                 'map': ParameterValue(LaunchConfiguration('map'), value_type=str),
++                 'use_sim_time': ParameterValue(LaunchConfiguration('use_sim_time'), value_type=bool),
++                 'localization_timeout_sec': ParameterValue(
++                     LaunchConfiguration('localization_timeout_sec'), value_type=float)}])])
+--- before/limo_auto_mapping/localization.py
++++ after/limo_auto_mapping/localization.py
+@@ -0,0 +1,207 @@
++"""재위치 추정의 순수 검사 함수. 통과는 위치의 확정이나 충돌 안전 보장이 아니다."""
++from dataclasses import dataclass
++from collections import deque
++import math
++
++from .policy import cost, index, valid_grid
++
++
++def angle_difference(a, b):
++    return math.atan2(math.sin(a-b), math.cos(a-b))
++
++
++def planar_pose(pose):
++    """2D 자세만 허용하고 잘못된 quaternion이나 roll/pitch는 거부한다."""
++    q = pose.orientation
++    values = (pose.position.x, pose.position.y, q.x, q.y, q.z, q.w)
++    if not all(math.isfinite(v) for v in values):
++        raise ValueError('Nonfinite pose')
++    if abs(sum(v*v for v in (q.x, q.y, q.z, q.w))-1.0) > 0.01:
++        raise ValueError('Invalid quaternion')
++    roll = math.atan2(2*(q.w*q.x+q.y*q.z), 1-2*(q.x*q.x+q.y*q.y))
++    pitch = math.asin(max(-1., min(1., 2*(q.w*q.y-q.z*q.x))))
++    if abs(roll) > .05 or abs(pitch) > .05:
++        raise ValueError('Nonplanar pose/laser TF needs review')
++    return (pose.position.x, pose.position.y,
++            math.atan2(2*(q.w*q.z+q.x*q.y), 1-2*(q.y*q.y+q.z*q.z)))
++
++
++def close_pose(a, b, distance=.20, angle=.15):
++    return (math.hypot(a[0]-b[0], a[1]-b[1]) <= distance
++            and abs(angle_difference(a[2], b[2])) <= angle)
++
++
++def covariance_ok(values, xy_std, yaw_std):
++    """상관항을 포함한 XY 최대 고윳값과 yaw 분산을 검사한다."""
++    if len(values) != 36 or not all(math.isfinite(v) for v in values):
++        return False
++    a, b, c, d = values[0], values[1], values[6], values[7]
++    if min(a, d, values[35]) < 0 or abs(b-c) > 1e-6 or a*d-b*c < -1e-9:
++        return False
++    largest = (a+d + math.sqrt((a-d)**2+4*b*b))/2
++    return largest <= xy_std**2 and values[35] <= yaw_std**2
++
++
++@dataclass
++class Match:
++    beams: int
++    hit_ratio: float
++    known_ratio: float
++    blocked_ratio: float
++    sectors: int
++
++
++class MapMatcher:
++    """scan 끝점의 벽 정합과 광선 중간의 알려진 장애물 통과 여부를 별도 검사한다."""
++    def __init__(self, grid, wall_tolerance=.15, clearance=.24):
++        if not valid_grid(grid) or not math.isfinite(grid.info.resolution):
++            raise ValueError('Invalid localization map')
++        planar_pose(grid.info.origin)
++        self.grid = grid
++        self.tolerance = wall_tolerance
++        self.clearance = clearance
++        radius = math.ceil(wall_tolerance/grid.info.resolution)
++        self.offsets = [(x, y) for x in range(-radius, radius+1)
++                        for y in range(-radius, radius+1)
++                        if math.hypot(x, y)*grid.info.resolution <= wall_tolerance+1e-9]
++        # 정지한 AMCL 입자의 작은 좌표 오차를 보정할 때만 쓰는 거리장이다.
++        self.distances = [0.5]*len(grid.data)
++        queue = deque()
++        for i, value in enumerate(grid.data):
++            if value >= 50:
++                self.distances[i] = 0.
++                queue.append(i)
++        width, height = grid.info.width, grid.info.height
++        while queue:
++            i = queue.popleft()
++            x, y = i % width, i // width
++            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
++                j = (y+dy)*width+x+dx
++                distance = self.distances[i]+grid.info.resolution
++                if 0 <= x+dx < width and 0 <= y+dy < height and distance < self.distances[j]:
++                    self.distances[j] = distance
++                    queue.append(j)
++
++    def refine_pose(self, pose, scan, laser):
++        """AMCL의 수렴 후보 근방 30cm/0.15rad 안에서 scan 끝점 정합을 보정한다.
++
++        전역 위치 탐색을 대신하지 않는다. 보정 결과도 별도 광선·정합 검사를 통과해야 한다.
++        """
++        points = []
++        for i in range(0, len(scan.ranges), max(1, len(scan.ranges)//60)):
++            r = scan.ranges[i]
++            if math.isfinite(r) and max(scan.range_min, .1) < r < scan.range_max:
++                angle = laser[2]+scan.angle_min+i*scan.angle_increment
++                points.append((laser[0]+r*math.cos(angle), laser[1]+r*math.sin(angle)))
++        if len(points) < 15:
++            return pose
++
++        def loss(candidate):
++            if not close_pose(pose, candidate, .30, .15):
++                return float('inf')
++            c, s = math.cos(candidate[2]), math.sin(candidate[2])
++            total = 0.
++            for x, y in points:
++                cell = index(self.grid, candidate[0]+c*x-s*y, candidate[1]+s*x+c*y)
++                total += self.distances[cell] if cell is not None else .5
++            return total/len(points)
++
++        best = pose
++        value = loss(best)
++        for step, rotation in ((.10, .05), (.05, .025), (.025, .0125)):
++            for _ in range(8):
++                options = [best]
++                for axis, delta in ((0, step), (1, step), (2, rotation)):
++                    for direction in (-1, 1):
++                        candidate = list(best)
++                        candidate[axis] += direction*delta
++                        options.append(tuple(candidate))
++                improved = min(options, key=loss)
++                score = loss(improved)
++                if score >= value-1e-6:
++                    break
++                best, value = improved, score
++        return best
++
++    def near_wall(self, x, y):
++        cell = index(self.grid, x, y)
++        if cell is None:
++            return False
++        width, height = self.grid.info.width, self.grid.info.height
++        cx, cy = cell % width, cell // width
++        return any(0 <= cx+dx < width and 0 <= cy+dy < height
++                   and self.grid.data[(cy+dy)*width+cx+dx] >= 50
++                   for dx, dy in self.offsets)
++
++    def clear_center(self, pose):
++        # 중심뿐 아니라 설정 반경 안의 알려진 free 셀도 확인한다.
++        step = self.grid.info.resolution
++        radius = math.ceil(self.clearance/step)
++        return all(cost(self.grid, (pose[0]+dx*step, pose[1]+dy*step)) == 0
++                   for dx in range(-radius, radius+1) for dy in range(-radius, radius+1)
++                   if math.hypot(dx, dy)*step <= self.clearance+1e-9)
++
++    def score(self, pose, scan, laser):
++        """pose는 map→base, laser는 base→laser이다. 센서 장착 위치·방향을 반영한다."""
++        if not self.clear_center(pose):
++            return Match(0, 0., 0., 1., 0)
++        if (not math.isfinite(scan.angle_min) or not math.isfinite(scan.angle_increment)
++                or scan.angle_increment == 0 or not math.isfinite(scan.range_min)
++                or not math.isfinite(scan.range_max) or scan.range_max <= scan.range_min):
++            return Match(0, 0., 0., 1., 0)
++        ct, st = math.cos(pose[2]), math.sin(pose[2])
++        sx = pose[0]+ct*laser[0]-st*laser[1]
++        sy = pose[1]+st*laser[0]+ct*laser[1]
++        hits = blocked = known = total = count = 0
++        sectors = set()
++        stride = max(1, len(scan.ranges)//120)
++        for i in range(0, len(scan.ranges), stride):
++            r = scan.ranges[i]
++            if not math.isfinite(r) or not max(scan.range_min, .10) < r < scan.range_max:
++                continue
++            relative = laser[2]+scan.angle_min+i*scan.angle_increment
++            theta = pose[2]+relative
++            dx, dy = math.cos(theta), math.sin(theta)
++            count += 1
++            hit = self.near_wall(sx+r*dx, sy+r*dy)
++            hits += hit
++            if hit:
++                sectors.add(int((relative % (2*math.pi))/(math.pi/4)))
++            ray_blocked = False
++            # 끝점 부근은 지도 해상도/센서 오차만큼 허용하되 벽을 뚫는 경로는 거부한다.
++            samples = max(1, math.ceil((r-self.tolerance)/max(.10, self.grid.info.resolution)))
++            for j in range(samples):
++                distance = j*(r-self.tolerance)/samples
++                value = cost(self.grid, (sx+distance*dx, sy+distance*dy))
++                total += 1
++                known += value is not None and value >= 0
++                ray_blocked |= value is not None and value >= 50
++            blocked += ray_blocked
++        return Match(count, hits/max(1, count), known/max(1, total),
++                     blocked/max(1, count), len(sectors))
++
++
++class StablePose:
++    """새 scan 시각의 연속 관측만 인정한다. 반복된 과거 메시지는 성공을 만들지 않는다."""
++    def __init__(self, seconds=5., samples=5, distance=.15, angle=.10):
++        self.seconds, self.samples = seconds, samples
++        self.distance, self.angle = distance, angle
++        self.reset()
++
++    def reset(self):
++        self.history = []
++        self.last_stamp = None
++
++    def observe(self, now, stamp, pose, valid):
++        if not valid:
++            self.reset()
++            return False
++        if self.last_stamp is not None and stamp <= self.last_stamp:
++            return False
++        self.last_stamp = stamp
++        if self.history and not all(close_pose(pose, p, self.distance, self.angle)
++                                    for _, p in self.history):
++            self.history = []
++        self.history.append((now, pose))
++        return (len(self.history) >= self.samples
++                and now-self.history[0][0] >= self.seconds)
+--- before/limo_auto_mapping/resume.py
++++ after/limo_auto_mapping/resume.py
+@@ -0,0 +1,407 @@
++"""정지 상태 전역 위치 추정 → 검증 → AMCL 종료 → 이어 맵핑. 모터 명령은 보내지 않는다."""
++import json
++import math
++import os
++from pathlib import Path
++import signal
++import subprocess
++import tempfile
++import time
++
++import rclpy
++import yaml
++from ament_index_python.packages import get_package_share_directory
++from geometry_msgs.msg import Pose, PoseWithCovarianceStamped
++from lifecycle_msgs.srv import GetState
++from nav_msgs.msg import OccupancyGrid
++from rclpy.node import Node
++from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
++from rclpy.signals import SignalHandlerOptions
++from sensor_msgs.msg import LaserScan
++from std_msgs.msg import Bool, String
++from std_srvs.srv import Empty
++from tf2_ros import Buffer, TransformException, TransformListener
++
++from .localization import MapMatcher, StablePose, close_pose, covariance_ok, planar_pose
++
++
++# 이 단계에서는 기존 SLAM·AMCL·Nav2와 동시에 실행하지 않는다.
++CONFLICTS = {'slam_toolbox', 'amcl', 'map_server', 'auto_mapping_server',
++             'controller_server', 'bt_navigator', 'explore_node'}
++
++
++def validate_inputs(graph, map_file):
++    graph = Path(graph).expanduser()
++    if not graph.is_absolute():
++        raise ValueError('posegraph must be an absolute prefix without extension')
++    for ext in ('.posegraph', '.data'):
++        p = Path(str(graph)+ext)
++        if not p.is_file() or p.stat().st_size == 0:
++            raise ValueError('Missing/empty serialized graph: '+str(p))
++    path = Path(map_file).expanduser() if map_file else Path(str(graph)+'.yaml')
++    if not path.is_absolute() or not path.is_file():
++        raise ValueError('Missing absolute map YAML: '+str(path))
++    doc = yaml.safe_load(path.read_text())
++    if not isinstance(doc, dict) or not isinstance(doc.get('image'), str):
++        raise ValueError('Map YAML must contain image')
++    image = Path(doc['image']).expanduser()
++    if not image.is_absolute():
++        image = path.parent/image
++    if not image.is_file():
++        raise ValueError('Map image missing: '+str(image))
++    return graph, path
++
++
++def localization_config(source, use_sim_time, global_particles=20000):
++    """기존 YAML은 읽기만 한다. 자동 전역 초기화 전에 임의 초기 위치를 주지 않는다."""
++    config = yaml.safe_load(Path(source).read_text())
++    amcl = config['amcl']['ros__parameters']
++    if (amcl.get('global_frame_id') != 'map' or amcl.get('odom_frame_id') != 'odom'
++            or amcl.get('base_frame_id') != 'base_link'):
++        raise ValueError('Auto resume currently requires map/odom/base_link frames')
++    amcl.update(use_sim_time=use_sim_time, set_initial_pose=False,
++                always_reset_initial_pose=True, save_pose_rate=-1.0, tf_broadcast=True)
++    # 기존 초기 위치 근방 추정보다 지도 전체 탐색에서는 후보를 많이 확보한다.
++    amcl['max_particles'] = max(int(amcl.get('min_particles', 500)), global_particles)
++    return config
++
++
++def stop_child(process):
++    """자신이 시작한 프로세스 그룹만 종료하고 종료 여부를 확인한다."""
++    if process is None:
++        return
++    # launch 부모가 먼저 끝났더라도 남은 자식 노드를 같은 그룹에서 정리한다.
++    try:
++        os.killpg(process.pid, signal.SIGINT)
++    except ProcessLookupError:
++        pass
++    try:
++        process.wait(timeout=8)
++    except subprocess.TimeoutExpired:
++        os.killpg(process.pid, signal.SIGKILL)
++        process.wait(timeout=3)
++        raise RuntimeError('Child did not shut down cleanly; no handoff')
++
++
++class ResumeMapping(Node):
++    def __init__(self):
++        super().__init__('auto_mapping_resume')
++        defaults = {'posegraph': '', 'map': '', 'localization_timeout_sec': 120.0,
++                    'mapping_ready_timeout_sec': 45.0, 'service_timeout_sec': 10.0,
++                    'freshness_sec': 2.0, 'stable_sec': 5.0, 'stable_samples': 5,
++                    'localization_attempts': 2, 'max_xy_std': .20, 'max_yaw_std': .15,
++                    'global_particles': 20000,
++                    'min_scan_beams': 30, 'min_hit_ratio': .75, 'min_known_ratio': .80,
++                    'max_blocked_ratio': .05, 'min_hit_sectors': 3,
++                    'wall_tolerance': .15, 'minimum_clearance': .05,
++                    'max_stationary_distance': .05, 'max_stationary_yaw': .05}
++        for name, value in defaults.items():
++            self.declare_parameter(name, value)
++        for name, default in defaults.items():
++            if isinstance(default, (int, float)):
++                value = self.p(name)
++                if not math.isfinite(value) or value <= 0:
++                    raise ValueError(name+' must be finite and positive')
++        for name in ('min_hit_ratio', 'min_known_ratio', 'max_blocked_ratio'):
++            if self.p(name) > 1:
++                raise ValueError(name+' must be <= 1')
++        if self.p('localization_attempts') < 2:
++            raise ValueError('At least two independent global initializations are required')
++        if self.p('global_particles') > 100000:
++            raise ValueError('global_particles must be <= 100000')
++        self.stopping = False
++        self.owns_stack = False
++        self.child = None
++        self.samples = {}
++        self.matcher = None
++        self.anchor = None
++        self.clearance = .24
++        self.tf = Buffer()
++        self.listener = TransformListener(self.tf, self)
++        latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
++        self.create_subscription(OccupancyGrid, '/map', self.on_map, latched)
++        self.create_subscription(PoseWithCovarianceStamped, '/amcl_pose',
++                                 lambda m: self.receive('pose', m), latched)
++        self.create_subscription(LaserScan, '/scan', lambda m: self.receive('scan', m),
++                                 qos_profile_sensor_data)
++        self.readiness = self.create_publisher(Bool, '/auto_mapping/localization_ready', latched)
++        self.status = self.create_publisher(String, '/auto_mapping/resume_status', latched)
++        self.reset_global = self.create_client(Empty, '/reinitialize_global_localization')
++        self.no_motion = self.create_client(Empty, '/request_nomotion_update')
++        self.amcl_state = self.create_client(GetState, '/amcl/get_state')
++        self.set_status('waiting', 'No motion commands are issued during localization')
++
++    def p(self, name):
++        return self.get_parameter(name).value
++
++    def receive(self, key, msg):
++        self.samples[key] = (msg, time.monotonic())
++
++    def on_map(self, msg):
++        try:
++            if msg.header.frame_id != 'map':
++                raise ValueError('Map frame must be map')
++            self.matcher = MapMatcher(msg, self.p('wall_tolerance'), self.clearance)
++            self.receive('map', msg)
++        except Exception as exc:
++            self.matcher = None
++            self.get_logger().error(str(exc))
++
++    def set_status(self, state, detail):
++        self.status.publish(String(data=json.dumps({'state': state, 'detail': detail})))
++        self.get_logger().info(state+': '+detail)
++
++    def now(self):
++        return self.get_clock().now().nanoseconds/1e9
++
++    @staticmethod
++    def stamp(msg):
++        return msg.header.stamp.sec+msg.header.stamp.nanosec/1e9
++
++    def check(self):
++        if self.stopping or not rclpy.ok():
++            raise InterruptedError('Resume stopped by user')
++        if self.child is not None and self.child.poll() is not None:
++            raise RuntimeError('Child launch exited; no automatic continuation')
++
++    def spin(self):
++        self.check()
++        rclpy.spin_once(self, timeout_sec=.1)
++
++    def wait(self, predicate, seconds):
++        end = time.monotonic()+seconds
++        while not predicate():
++            self.spin()
++            if time.monotonic() >= end:
++                raise TimeoutError('Timed out waiting for localization/TF/service')
++
++    def call(self, client, request):
++        self.wait(client.service_is_ready, self.p('service_timeout_sec'))
++        future = client.call_async(request)
++        self.wait(future.done, self.p('service_timeout_sec'))
++        return future.result()
++
++    def transform(self, target, source, stamp=None, dynamic=False):
++        t = self.tf.lookup_transform(target, source,
++                                     rclpy.time.Time.from_msg(stamp) if stamp else rclpy.time.Time())
++        if dynamic and not -.5 <= self.now()-self.stamp(t) <= self.p('freshness_sec'):
++            raise ValueError('Stale '+target+' -> '+source+' TF')
++        pose = Pose()
++        pose.position.x, pose.position.y = t.transform.translation.x, t.transform.translation.y
++        pose.orientation = t.transform.rotation
++        return planar_pose(pose), self.stamp(t)
++
++    def stationary(self):
++        pose, _ = self.transform('odom', 'base_link', dynamic=True)
++        if self.anchor is None:
++            self.anchor = pose
++        if not close_pose(pose, self.anchor, self.p('max_stationary_distance'),
++                          self.p('max_stationary_yaw')):
++            raise RuntimeError('Robot moved during localization/handoff; restart from rest')
++
++    def stationary_ready(self):
++        try:
++            self.stationary()
++            return True
++        except (ValueError, TransformException):
++            return False  # 자식 종료 대기 중 쌓인 최신 TF 콜백을 먼저 처리한다.
++
++    def fresh(self, key, stamped=True):
++        if key not in self.samples:
++            raise ValueError('Waiting for '+key)
++        msg, received = self.samples[key]
++        if time.monotonic()-received > self.p('freshness_sec'):
++            raise ValueError('Stale '+key)
++        if stamped and not -.5 <= self.now()-self.stamp(msg) <= self.p('freshness_sec'):
++            raise ValueError('Old/future '+key+' stamp')
++        return msg
++
++    def scan_matches(self, pose, scan):
++        laser, _ = self.transform('base_link', scan.header.frame_id, scan.header.stamp)
++        result = self.matcher.score(pose, scan, laser)
++        passed = (result.beams >= self.p('min_scan_beams')
++                  and result.hit_ratio >= self.p('min_hit_ratio')
++                  and result.known_ratio >= self.p('min_known_ratio')
++                  and result.blocked_ratio <= self.p('max_blocked_ratio')
++                  and result.sectors >= self.p('min_hit_sectors'))
++        if not passed:
++            raise ValueError(f'Scan/map mismatch: {result}')
++
++    def estimate(self):
++        self.call(self.reset_global, Empty.Request())
++        # 이전 시도의 latched pose가 다음 시도의 성공 판정을 만들지 못하게 한다.
++        self.samples.pop('pose', None)
++        started_stamp = self.now()
++        stable = StablePose(self.p('stable_sec'), self.p('stable_samples'))
++        last_request = last_report = 0.
++        while time.monotonic() < self.localization_end:
++            self.spin()
++            self.stationary()
++            if time.monotonic()-last_request >= 1.0:
++                # 움직이지 않아도 새 scan으로 AMCL을 갱신한다. 속도 명령은 아니다.
++                self.call(self.no_motion, Empty.Request())
++                last_request = time.monotonic()
++            try:
++                scan, msg = self.fresh('scan'), self.fresh('pose')
++                if self.matcher is None or msg.header.frame_id != 'map':
++                    raise ValueError('Waiting for map-frame localization')
++                if stable.last_stamp is not None and self.stamp(msg) <= stable.last_stamp:
++                    continue  # 같은 pose를 여러 번 검사해 안정 관측 수를 부풀리지 않는다.
++                if self.stamp(msg) <= started_stamp or abs(self.stamp(msg)-self.stamp(scan)) > .5:
++                    raise ValueError('Waiting for synchronized new pose/scan')
++                pose = planar_pose(msg.pose.pose)
++                if not covariance_ok(msg.pose.covariance, self.p('max_xy_std'), self.p('max_yaw_std')):
++                    raise ValueError('AMCL covariance has not converged')
++                tf_pose, _ = self.transform('map', 'base_link')
++                if not close_pose(pose, tf_pose):
++                    raise ValueError('AMCL pose and map TF disagree')
++                laser, _ = self.transform('base_link', scan.header.frame_id, scan.header.stamp)
++                pose = self.matcher.refine_pose(pose, scan, laser)
++                self.scan_matches(pose, scan)
++                if stable.observe(time.monotonic(), self.stamp(msg), pose, True):
++                    return pose
++            except ValueError as exc:
++                stable.observe(time.monotonic(), 0, (0, 0, 0), False)
++                if time.monotonic()-last_report > 3:
++                    self.set_status('localizing', str(exc))
++                    last_report = time.monotonic()
++            except Exception as exc:
++                # TF가 아직 준비되지 않은 동안은 주행 없이 제한 시간 내에서 기다린다.
++                stable.reset()
++                if time.monotonic()-last_report > 3:
++                    self.set_status('localizing', str(exc))
++                    last_report = time.monotonic()
++        raise TimeoutError('Localization not reliable before timeout; use manual start_pose or retry elsewhere')
++
++    def launch(self, arguments):
++        self.check()
++        if self.child is not None:
++            raise RuntimeError('Previous child still owned; refusing overlapping stacks')
++        self.child = subprocess.Popen(arguments, start_new_session=True)
++
++    def stop_stack(self):
++        child, self.child = self.child, None
++        stop_child(child)
++
++    def run(self):
++        graph, map_file = validate_inputs(self.p('posegraph'), self.p('map'))
++        # DDS discovery에 잠깐 시간을 준 후 중복 스택이 없는지 확인한다.
++        end = time.monotonic()+2
++        while time.monotonic() < end:
++            self.spin()
++        names = self.get_node_names()
++        conflicts = CONFLICTS.intersection(names)
++        if conflicts or names.count('auto_mapping_resume') > 1:
++            raise RuntimeError('Stop existing mapping/localization/Nav2 first: '+str(sorted(conflicts)))
++        self.owns_stack = True
++        self.readiness.publish(Bool(data=False))
++        share = Path(get_package_share_directory('limo_capstone'))
++        config = localization_config(share/'config/nav2_explore_params.yaml',
++                                     self.get_parameter('use_sim_time').value,
++                                     self.p('global_particles'))
++        # 기존 로봇 반경을 기준으로만 검사한다. 실제 footprint 검증을 대신하지 않는다.
++        global_params = config['global_costmap']['global_costmap']['ros__parameters']
++        if global_params.get('footprint') not in (None, '', '[]'):
++            raise ValueError('Polygon footprint needs a separately reviewed localization clearance check')
++        self.clearance = float(global_params['robot_radius'])+self.p('minimum_clearance')
++        if not math.isfinite(self.clearance) or self.clearance <= 0:
++            raise ValueError('Invalid configured robot radius')
++        sim = str(self.get_parameter('use_sim_time').value).lower()
++        with tempfile.TemporaryDirectory(prefix='limo_relocalize_') as temp:
++            params = Path(temp)/'amcl.yaml'
++            params.write_text(yaml.safe_dump(config))
++            self.launch(['ros2', 'launch', 'nav2_bringup', 'localization_launch.py',
++                         'map:='+str(map_file), 'params_file:='+str(params),
++                         'use_sim_time:='+sim, 'autostart:=true', 'use_composition:=False'])
++            self.wait(lambda: self.matcher is not None and self.amcl_state.service_is_ready(), 30)
++            active_end = time.monotonic()+20
++            while self.call(self.amcl_state, GetState.Request()).current_state.id != 3:
++                if time.monotonic() >= active_end:
++                    raise TimeoutError('AMCL did not activate')
++                self.spin()
++            self.wait(self.stationary_ready, 10)
++            self.localization_end = time.monotonic()+self.p('localization_timeout_sec')
++            estimates = []
++            for attempt in range(self.p('localization_attempts')):
++                self.set_status('localizing', f'Independent global initialization {attempt+1}')
++                pose = self.estimate()
++                if estimates and not all(close_pose(pose, p, .25, .20) for p in estimates):
++                    raise RuntimeError('Independent estimates disagree; no mapping started')
++                estimates.append(pose)
++            pose = estimates[-1]
++            self.set_status('handoff', 'Stopping AMCL/map_server before SLAM; pose='+str(pose))
++            self.stop_stack()
++            self.wait(lambda: not {'amcl', 'map_server'}.intersection(self.get_node_names()), 10)
++            self.wait(self.stationary_ready, 5)
++            self.samples.pop('map', None)
++            self.matcher = None
++            mapping_started = self.now()
++            self.launch(['ros2', 'launch', 'limo_auto_mapping', 'auto_mapping.launch.py',
++                         'posegraph:='+str(graph), 'start_pose:='+json.dumps(pose),
++                         'use_sim_time:='+sim, 'require_localization_ready:=true'])
++            stable = StablePose(seconds=3., samples=3)
++            end = time.monotonic()+self.p('mapping_ready_timeout_sec')
++            last_report = 0.
++            while time.monotonic() < end:
++                self.spin()
++                self.stationary()
++                try:
++                    scan = self.fresh('scan')
++                    actual, stamp = self.transform('map', 'base_link', dynamic=True)
++                    # AMCL이 미래로 발행한 이전 TF를 새 SLAM TF로 착각하지 않는다.
++                    if stamp < mapping_started+1.5 or self.matcher is None:
++                        raise ValueError('Waiting for new SLAM map/TF')
++                    if not close_pose(actual, pose, .35, .30):
++                        raise ValueError('SLAM start pose differs from accepted localization')
++                    self.scan_matches(actual, scan)
++                    if stable.observe(time.monotonic(), self.stamp(scan), actual, True):
++                        break
++                except Exception as exc:
++                    stable.reset()
++                    if time.monotonic()-last_report > 3:
++                        self.set_status('handoff', str(exc))
++                        last_report = time.monotonic()
++            else:
++                raise TimeoutError('SLAM handoff validation failed; no exploration allowed')
++            self.set_status('ready', 'Localization checks passed. Inspect RViz, then send /auto_mapping goal.')
++            # 이 프로세스가 사라지면 서버는 heartbeat 만료를 확인하고 세션을 중단한다.
++            while True:
++                self.readiness.publish(Bool(data=True))
++                until = time.monotonic()+.5
++                while time.monotonic() < until:
++                    self.spin()
++
++
++def main(args=None):
++    rclpy.init(args=args, signal_handler_options=SignalHandlerOptions.NO)
++    node = None
++    code = 0
++    try:
++        node = ResumeMapping()
++        def stop(*_):
++            node.stopping = True
++        signal.signal(signal.SIGINT, stop)
++        signal.signal(signal.SIGTERM, stop)
++        node.run()
++    except InterruptedError:
++        pass
++    except Exception as exc:
++        code = 1
++        if node is not None:
++            node.set_status('failed', str(exc))
++        else:
++            print(str(exc), flush=True)
++    finally:
++        if node is not None:
++            if node.owns_stack:
++                node.readiness.publish(Bool(data=False))
++            try:
++                node.stop_stack()
++            except Exception as exc:
++                node.get_logger().error(str(exc))
++                code = 1
++            node.destroy_node()
++        if rclpy.ok():
++            rclpy.shutdown()
++    if code:
++        raise SystemExit(code)
+--- before/limo_auto_mapping/server.py
++++ after/limo_auto_mapping/server.py
+@@ -16,7 +16,7 @@
+ from action_msgs.srv import CancelGoal
+ from ament_index_python.packages import get_package_share_directory
+ from geometry_msgs.msg import PoseStamped
+-from std_msgs.msg import String
++from std_msgs.msg import Bool, String
+ from limo_mapping_interfaces.action import AutoMapping
+ from nav2_msgs.action import ComputePathToPose
+ from nav_msgs.msg import OccupancyGrid
+@@ -44,9 +44,11 @@
+         super().__init__('auto_mapping_server')
+         defaults = {'reduced_inflation_radius': 0.24, 'minimum_clearance': 0.05,
+                     'base_frame': 'base_link', 'data_timeout_sec': 5.0,
+-                    'service_timeout_sec': 10.0, 'max_path_probes': 12}
++                    'service_timeout_sec': 10.0, 'max_path_probes': 12,
++                    'require_localization_ready': False}
+         for name, value in defaults.items():
+             self.declare_parameter(name, value)
++        self.require_localization_ready = self.get_parameter('require_localization_ready').value
+         # Action 실행을 기다리는 중에도 센서·서비스 응답을 처리하기 위한 콜백 그룹이다.
+         self.group = ReentrantCallbackGroup()
+         self.lock = threading.Lock()
+@@ -58,12 +60,15 @@
+         self.process = None
+         self.goal = None
+         self.deadline = float('inf')
++        self.localization_ready_at = float('-inf')
+         # 마진 변경 전 실제 값을 저장해 종료·취소·실패 시 같은 값으로 되돌린다.
+         self.snapshots = {}
+         self.changed = set()
+         self.tf = Buffer()
+         self.tf_listener = TransformListener(self.tf, self)
+         transient = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
++        self.create_subscription(Bool, '/auto_mapping/localization_ready',
++                                 self.on_localization_ready, transient, callback_group=self.group)
+         self.create_subscription(OccupancyGrid, '/map',
+                                  lambda m: self.sample('map', m), transient,
+                                  callback_group=self.group)
+@@ -99,6 +104,14 @@
+     def param(self, name):
+         return self.get_parameter(name).value
+ 
++    def on_localization_ready(self, msg):
++        # 자동 재위치 추정 프로세스가 살아 있고 전환 검사를 통과했을 때만 수락한다.
++        self.localization_ready_at = time.monotonic() if msg.data else float('-inf')
++
++    def localization_allowed(self):
++        return (not getattr(self, 'require_localization_ready', False)
++                or time.monotonic() - self.localization_ready_at < 5.0)
++
+     def sample(self, key, msg):
+         self.samples[key] = (msg, time.monotonic())
+ 
+@@ -111,6 +124,9 @@
+ 
+     # 다른 탐색과 충돌하거나 기존 지도 파일을 덮어쓰는 요청은 수락하지 않는다.
+     def accept(self, request):
++        if not MappingServer.localization_allowed(self):
++            self.get_logger().warning('Goal rejected: automatic localization/handoff not ready')
++            return GoalResponse.REJECT
+         with self.lock:
+             prefix = Path(request.output_prefix)
+             valid = (request.output_prefix and prefix.is_absolute()
+@@ -131,6 +147,8 @@
+             raise SessionCancelled('Cancellation or server shutdown requested')
+         if not rclpy.ok() or time.monotonic() >= self.deadline:
+             raise RuntimeError('Session deadline reached or ROS shutting down')
++        if not MappingServer.localization_allowed(self):
++            raise RuntimeError('Automatic localization supervisor heartbeat lost')
+ 
+     def until(self, predicate, timeout, interrupt=True):
+         if interrupt:
+--- before/package.xml
++++ after/package.xml
+@@ -9,6 +9,9 @@
+ <exec_depend>limo_mapping_interfaces</exec_depend>
+ <exec_depend>nav_msgs</exec_depend>
+ <exec_depend>std_msgs</exec_depend>
++<exec_depend>std_srvs</exec_depend>
++<exec_depend>lifecycle_msgs</exec_depend>
++<exec_depend>nav2_amcl</exec_depend>
+ <exec_depend>sensor_msgs</exec_depend>
+ <exec_depend>geometry_msgs</exec_depend>
+ <exec_depend>action_msgs</exec_depend>
+--- before/setup.py
++++ after/setup.py
+@@ -7,4 +7,5 @@
+                   ('share/limo_auto_mapping/launch', glob('launch/*.py'))],
+       install_requires=['setuptools'], license='Apache-2.0',
+       entry_points={'console_scripts': ['mapping_server = limo_auto_mapping.server:main',
+-                                          'frontier_explorer = limo_auto_mapping.explorer:main']})
++                                          'frontier_explorer = limo_auto_mapping.explorer:main',
++                                          'resume_mapping = limo_auto_mapping.resume:main']})

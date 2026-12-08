@@ -1,0 +1,25 @@
+{
+ "scenario": "scancm",
+ "summary": {
+  "PASS": 3,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "graph_observable_map_and_localization",
+   "status": "PASS",
+   "detail": "['EDGE_WATCHDOG_NOT_AUTHORIZED:LOCKED', 'COSTMAP_UNAVAILABLE', 'NOT_ARMED']"
+  },
+  {
+   "name": "negative_control_lidar_not_marked",
+   "status": "PASS",
+   "detail": "{'grid_samples': 42, 'scan_points': 3383, 'marked_share': 0.0, 'laser_z_in_base_footprint': -0.034}"
+  },
+  {
+   "name": "no_motion",
+   "status": "PASS",
+   "detail": "0"
+  }
+ ],
+ "results": {}
+}

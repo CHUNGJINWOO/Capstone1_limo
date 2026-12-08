@@ -1,0 +1,116 @@
+--- a/candidate/fleet_control/server/fleet_server/static/registry_upload.js
++++ b/candidate/fleet_control/server/fleet_server/static/registry_upload.js
+@@ -243,14 +243,23 @@
+       ['격리', view.quarantine === 'CLEAR' ? '없음' : view.quarantine === 'ACTIVE' ? '격리됨' : '확인 불가'],
+       ['상태 표시', view.verification_status || 'UNKNOWN'],
+       ['품질 평가(서버 판정)', e ? `${e.verdict}${(e.reasons || []).length ? ' · ' + e.reasons.join(', ') : ''} · 정책 ${e.policy_id} · ${e.evaluation_id}` : '평가 없음'],
+-      ['승인 근거', view.approval === 'APPROVED_SIMULATION' ? '시뮬레이션 범위의 검토 승인 있음' : `없음 (${view.approval_problem || 'UNKNOWN'})`],
++      ['승인 근거', view.approval === 'APPROVED_SIMULATION' ? '시뮬레이션 범위의 검토 승인 있음'
++        : view.approval === 'APPROVED_REAL_SITE' ? `현장(REAL_SITE) 검토 승인 있음 · 로봇 ${view.approved_robot_id || '?'}에만` : `없음 (${view.approval_problem || 'UNKNOWN'})`],
+       ['켜진 평가 정책', (view.active_policies || []).length ? view.active_policies.join(', ') : '없음 · 평가는 통과할 수 없습니다'],
+-      ['게이트 확인', '없음 (기능 미구현)'],
++      ['게이트 확인', view.gate_check === 'PER_ARM' ? '관리자 arm 때 게이트가 지도 허가를 대조' : '없음 (기능 미구현)'],
+       ['위치 정합', '로봇별 상태입니다 · 분산 운영 패널에서 확인'],
+-      ['주행 가능', view.drivable === true ? '가능' : '불가 · 게이트 확인 전에는 저장 지도 주행을 열지 않습니다'],
++      ['주행 가능', view.drivable === true ? '가능' : view.gate_check === 'PER_ARM' ? '불가(이 화면의 판정 아님) · 지도 적용·위치 확정·게이트 허가·관리자 arm·모터 구동 승인이 필요합니다'
++        : '불가 · 게이트 확인 전에는 저장 지도 주행을 열지 않습니다'],
+     ];
+   }
+ 
++  const SITE_POLICY = 'capstone1-real-site-v1', SITE_KIND = 'real_site_check_v1';
++  /** [D12] 현장 측정 파일 한 개를 REAL_SITE 평가 요청 본문으로. 판정·오차는 서버가 계산한다. */
++  function siteEvaluationBody(dataB64, sha256, requestId) {
++    return { policy_id: SITE_POLICY, scope: 'REAL_SITE', request_id: requestId,
++      items: [{ kind: SITE_KIND, sha256, data_b64: dataB64, used_for_mapping: false }] };
++  }
++
+   /** admin에게만 버튼을 연다. 승인은 서버가 PASS로 계산했고 아직 쓰지 않은 평가가 있을 때만(최종 판정은 서버). */
+   function approvalActions(view, isAdmin) {
+     const off = { approve: false, revoke: false, quarantine: false, clear: false };
+@@ -519,8 +528,28 @@
+       const buttons = [['approve', '통과한 평가 승인'], ['revoke', '검증 폐기'], ['quarantine', '격리'], ['clear', '격리 해제']]
+         .filter(([key]) => actions[key]).map(([key, label]) => `<button class="small" type="button" data-approval="${key}">${label}</button>`).join(' ');
+       box.innerHTML = renderRows(approvalRows(view)) + `<div class="toolbar-row">${buttons}</div>`
+-        + '<div class="muted small">평가 요청은 API로만 합니다(원자료 필요). 격리 해제는 이전 승인을 되살리지 않습니다.</div>'
++        + (canWrite() ? '<fieldset class="small"><legend>현장(REAL_SITE) 측정 평가</legend>'
++          + '<p class="muted">기준: 줄자 대조 3건 이상(1건은 5 m 이상, 오차 ≤ max(0.10 m, 2%)), 2 m 이상 떨어진 위치 대조 3곳 이상(≤0.20 m·≤10°). 서버는 적은 숫자로 계산할 뿐 측정 사실은 확인하지 못합니다.</p>'
++          + '<input type="file" accept=".json,application/json" data-site="file"/> <label><input type="checkbox" data-site="independent"/> 지도 작성에 쓰지 않은 현장 측정입니다</label> '
++          + '<button class="small" type="button" data-site="send">현장 평가 요청</button></fieldset>' : '')
++        + '<div class="muted small">격리 해제는 이전 승인을 되살리지 않습니다. 승인 뒤에도 게이트 허가·관리자 arm·위치 확인과 별도의 모터 구동 승인이 필요합니다.</div>'
+         + `<div class="small" role="status">${esc(message || '')}</div>`;
++      const send = box.querySelector('[data-site="send"]');
++      if (send) send.addEventListener('click', async () => {
++        const file = box.querySelector('[data-site="file"]').files[0];
++        if (!file) return showApproval(mapVersionId, '측정 JSON 파일을 선택하세요.');
++        if (!box.querySelector('[data-site="independent"]').checked) return showApproval(mapVersionId, '지도 작성에 쓰지 않은 측정인지 확인란을 선택하세요.');
++        if (file.size > 256 * 1024) return showApproval(mapVersionId, '측정 파일이 너무 큽니다(256 KiB 이하).');
++        send.disabled = true;
++        const bytes = new Uint8Array(await file.arrayBuffer());
++        const sha = await sha256Hex(bytes);
++        if (!sha) return showApproval(mapVersionId, '이 접속 주소에서는 파일 해시를 계산할 수 없습니다. Central 노트북에서 http://127.0.0.1 로 접속하세요.');
++        const body = siteEvaluationBody(bytesToB64(bytes), sha, `web-site-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
++        const r = await post(`${base}/evaluations`, body, null);
++        const result = r.body || {}, error = result.error || {};
++        await showApproval(mapVersionId, r.status === 200 ? `서버 판정 ${result.verdict}${(result.reasons || []).length ? ' · ' + result.reasons.join(' / ') : ''}`
++          : `거부됨 (HTTP ${r.status} ${error.code || ''}) ${error.message || ''}`);
++      });
+       box.querySelectorAll('button[data-approval]').forEach((button) => button.addEventListener('click', async () => {
+         const action = button.getAttribute('data-approval');
+         const reason = (globalThis.prompt(`${button.textContent} · 사유를 입력하세요`, '') || '').trim();
+@@ -576,7 +605,7 @@
+   return {
+     init(ctx) { instance = init(ctx); return instance; },
+     update() { if (instance) instance.update(); },
+-    summarizeYaml, pgmHeader, pgmDataOffset, thresholdCheck, thresholdMessage, evidenceRows, approvalRows, approvalActions, bytesToB64, sha256Hex, validateInputs, describeError, describeResult,
++    summarizeYaml, pgmHeader, pgmDataOffset, thresholdCheck, thresholdMessage, evidenceRows, approvalRows, approvalActions, siteEvaluationBody, bytesToB64, sha256Hex, validateInputs, describeError, describeResult,
+     MAX_YAML, MAX_PGM, MAX_POSEGRAPH,
+   };
+ });
+--- a/candidate/fleet_control/server/fleet_server/static/guide_panel.js
++++ b/candidate/fleet_control/server/fleet_server/static/guide_panel.js
+@@ -31,6 +31,16 @@
+     return { map_version_id: c.selected.map_version_id };
+   }
+ 
++  /** [D12] 안내를 연 본인의 화면이 보이는 동안만 그 Lease를 연장한다(남의 Lease·새 취득 없음). 화면을 숨기거나 닫거나 로그아웃하면
++      연장하지 않으므로 Lease가 만료되고, 기존 규칙대로 안내가 닫히고 진행 임무가 취소된다. */
++  function renewTtl({ service, lease, me, visible }) {
++    if (!visible || !me || me.role !== 'admin' || !service || service.enabled !== true || service.operator !== me.name) return null;
++    if (!lease || lease.owner !== me.name || lease.epoch !== service.lease_epoch) return null;
++    const ttl = Number(lease.ttl_s), left = Number(lease.remaining_s);
++    if (!Number.isFinite(ttl) || !Number.isFinite(left) || left <= 0 || left > ttl * 0.6) return null;
++    return ttl;
++  }
++
+   function mount(host, opts) {
+     host.innerHTML = `<div class="sec-head"><h2>방문객 안내 서비스</h2><span class="badge" data-gp="svc">확인 중</span></div>
+       <div class="toolbar-row small"><button type="button" data-gp="open">안내 서비스 시작</button><button type="button" data-gp="close">중지</button></div>
+@@ -55,6 +65,11 @@
+         const s = await call(`/guide/service/${encodeURIComponent(robot.robot_id)}`);
+         q('svc').textContent = s.effective ? '운영 중' : (s.enabled ? `중지됨 (${s.reason})` : '중지'); q('svc').className = 'badge ' + (s.effective ? 'ok' : 'off');
+         q('svc').dataset.effective = String(s.effective);
++        const ttl = renewTtl({ service: s, lease: robot.lease, me, visible: host.ownerDocument.visibilityState === 'visible' });
++        if (ttl !== null && opts.isConnected?.() !== false) {
++          await call(`/robots/${encodeURIComponent(robot.robot_id)}/lock`, { action: 'renew', ttl_s: ttl });
++          say('안내 제어권 연장됨(이 화면이 보이는 동안만)');
++        }
+       } catch (_) {}
+       try {
+         const { destinations } = await call('/guide/destinations');
+@@ -91,5 +106,5 @@
+     const timer = setInterval(load, 3000); load();
+     return { refresh: load, destroy() { clearInterval(timer); } };
+   }
+-  return { mount, destinationMap };
++  return { mount, destinationMap, renewTtl };
+ });
+--- a/candidate/fleet_control/server/fleet_server/static/app.js
++++ b/candidate/fleet_control/server/fleet_server/static/app.js
+@@ -1524,6 +1524,7 @@
+   systemHost.after(guideHost);
+   if (window.GuidePanel) window.GuidePanel.mount(guideHost, {
+     request: api,
++    isConnected: () => !serverDisconnected(),
+     isPreviewing: () => Boolean(registryState.preview),
+     getGoalMap: () => goalMapRef,
+     getMe: () => me,

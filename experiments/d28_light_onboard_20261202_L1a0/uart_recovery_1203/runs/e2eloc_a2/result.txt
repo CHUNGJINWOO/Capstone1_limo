@@ -1,0 +1,39 @@
+PASS 시작: 위치추정 VALID·지도 수신 (VALID, map=676)
+PASS 시작: 안전 NORMAL ([])
+PASS 시작: 새 명령이 UART에 비영(양성 대조)
+PASS 시작: 주행 중 지도 갱신(알려진 칸 676 → 15273, 양성 대조)
+PASS 시작: SLAM 처리 중(paused=false)
+PASS ① 분리 → 위치추정 INVALID 508 ms need=NEW_SLAM_MAP
+PASS ① SLAM 새 측정 처리 정지 609 ms
+PASS ① 안전 래치 ['odom:STALE', 'localization:INVALID']
+INFO 공백 약 15 s 동안 EKF 위치 변화 1.50 m (실제 모의 로봇은 마지막에 정지) — 미해결, 무효 처리로 사용만 막음
+PASS ② 통신 복구: 관문 입력 정상(ok=true)
+PASS ② 그래도 위치추정 INVALID (input gap: imu,wheel)
+PASS ② odom은 1.57 m 움직임(SLAM이 안 멈췄다면 갱신될 거리, 양성 대조)
+PASS ② 지도 불변(알려진 칸 15730 → 15730)
+PASS ② 맵핑에서는 /initialpose로 풀리지 않음
+PASS ② 안전 reset 거부 (FAULT_PRESENT:localization:INVALID)
+PASS ② 주행 명령이 와도 UART 비영 프레임 없음
+PASS ③ 새 SLAM → 위치추정 VALID, paused=false ()
+PASS ③ 위치추정이 복구돼도 안전 래치는 유지 ['odom:STALE', 'localization:INVALID']
+PASS ③ 해제 전에는 움직이지 않음
+PASS ③ 운용자 reset 수락 (RESET_TO_INIT)
+PASS ③ 복구 후: 안전 NORMAL ([])
+PASS ③ 복구 후: 새 명령이 UART에 비영(양성 대조)
+PASS ④ 한계 밖 바퀴 속도 → 측정이 빠짐 → INVALID (input gap: wheel)
+PASS ④ SLAM 정지
+PASS ⑤ 관문 종료 → 안전 래치 유지 ['localization:INVALID']
+PASS ⑤ SLAM 없이 새 관문 VALID
+PASS ⑤ reset (RESET_TO_INIT)
+PASS ⑤: 안전 NORMAL ([])
+PASS ⑤: 새 명령이 UART에 비영(양성 대조)
+PASS ⑤ 0.9 s 공백 → INVALID need=NEW_INITIAL_POSE
+PASS ⑤ 입력이 돌아와도 INVALID
+PASS ⑤ 새 초기 위치 → VALID
+PASS ⑤ 래치는 사람이 해제해야 함
+PASS ⑥ reset (RESET_TO_INIT)
+PASS ⑥: 안전 NORMAL ([])
+PASS ⑥: 새 명령이 UART에 비영(양성 대조)
+PASS ⑥ 관문 종료 → 안전 래치 ['localization:STALE']
+{"total": 36, "failed": [], "measured": {"unplug_to_invalid_ms": 508, "unplug_to_slam_paused_ms": 609, "odom_drift_during_gap_m": 1.5}, "ekf": "ekf_light_noaccel.yaml"}
+exit=0

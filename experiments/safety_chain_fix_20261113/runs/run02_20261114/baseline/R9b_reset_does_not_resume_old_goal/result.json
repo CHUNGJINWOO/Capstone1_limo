@@ -1,0 +1,108 @@
+{
+ "name": "R9b_reset_does_not_resume_old_goal",
+ "variant": "baseline",
+ "verdict": "FAIL",
+ "detail": "operator reset while the fault-time goal is still active: moved 0.336 m (must be 0); after that goal ended, reset + NEW goal: moved 0.542 m (must move)",
+ "what": "Fault at 2-4 s. Reset during a quiet phase while the fault-time goal is still EXECUTING, then that goal commands again: must not move. After the goal ended: reset + new goal must move",
+ "min_gap_m": 9.9,
+ "collision": false,
+ "final_pose": [
+  1.46,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.7147,
+   "INITIALIZING",
+   null
+  ],
+  [
+   -7.1327,
+   "NORMAL",
+   null
+  ],
+  [
+   0.3866,
+   "STALL_PENDING",
+   null
+  ],
+  [
+   0.6261,
+   "NORMAL",
+   null
+  ],
+  [
+   2.288,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   null
+  ],
+  [
+   4.1269,
+   "NORMAL",
+   null
+  ],
+  [
+   4.6856,
+   "STALL_PENDING",
+   null
+  ],
+  [
+   4.9053,
+   "NORMAL",
+   null
+  ],
+  [
+   6.565,
+   "INITIALIZING",
+   null
+  ],
+  [
+   7.0681,
+   "NORMAL",
+   null
+  ],
+  [
+   9.3868,
+   "STALL_PENDING",
+   null
+  ],
+  [
+   9.6256,
+   "NORMAL",
+   null
+  ],
+  [
+   11.8851,
+   "INITIALIZING",
+   null
+  ],
+  [
+   12.3872,
+   "NORMAL",
+   null
+  ],
+  [
+   15.4059,
+   "STALL_PENDING",
+   null
+  ],
+  [
+   15.6257,
+   "NORMAL",
+   null
+  ]
+ ],
+ "injections": [
+  [
+   6.3034,
+   "call /stall_detector/reset_latch"
+  ],
+  [
+   11.6056,
+   "call /stall_detector/reset_latch"
+  ]
+ ],
+ "n_gate_out": 1336,
+ "n_cm_out": 54
+}

@@ -1,0 +1,24 @@
+--- /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d5_integ_v1_20261129_U5r8/docs/goal_gate_core.pre_arm_fix.py	2026-11-29 16:42:22.608935940 +0900
++++ /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d5_integ_v1_20261129_U5r8/candidate/gate/goal_gate_core.py	2026-11-29 16:43:37.316942035 +0900
+@@ -421,14 +421,17 @@
+             return []
+         operator, since = self.arm_pending
+         problem = profile_problem(self.p, self.s) or central_problem(self.s, self.p) or edge_problem(self.s, self.p, approval=True)
++        # [P0] 시한을 **성공보다 먼저** 본다. 상태 갱신이 끊겼다가 조건이 회복된 상태가 처음 들어와도, 시한이 지난 요청은 승인하지
++        # 않는다(오래된 승인 요청이 지금의 주행 권한이 되지 않게). 경계는 그대로 '초과'에서 만료한다.
++        if now - since > self.p.arm_timeout:
++            self.arm_pending = None
++            code = problem or 'ARM_REQUEST_EXPIRED'       # 문제가 남아 있으면 이전처럼 그 사유, 회복됐으면 만료 자체가 사유
++            self.last_reject = 'ARM_FAILED:' + code
++            return [('event', {'type': 'arm_rejected', 'code': code})]
+         if problem is None:
+             self.arm_pending = None
+             self.arm = Arm(uuid.uuid4().hex[:12], identity(self.s), operator, now)
+             return [('event', {'type': 'armed', 'arm_id': self.arm.arm_id, 'code': 'OK'})]
+-        if now - since > self.p.arm_timeout:
+-            self.arm_pending = None
+-            self.last_reject = 'ARM_FAILED:' + problem
+-            return [('event', {'type': 'arm_rejected', 'code': problem})]
+         return []
+ 
+     def disarm(self, why: str, now: float) -> List[Tuple]:

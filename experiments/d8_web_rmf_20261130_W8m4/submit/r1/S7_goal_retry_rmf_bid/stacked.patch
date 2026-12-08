@@ -1,0 +1,94 @@
+--- a/candidate/fleet_control/rmf_adapter/limo_rmf_adapter/runner.py
++++ b/candidate/fleet_control/rmf_adapter/limo_rmf_adapter/runner.py
+@@ -148,6 +148,10 @@
+         if self.link != LINK_OK or self.uncertain_key or self.orphans or self.state_error:
+             return False, self.link if self.link != LINK_OK else 'mission reconciliation required'
+         if not self.lease_ok(): return False, f'no control lease ({self.lease_reason})'
++        # [D8] motion_allowed는 진행 중 임무의 연결 판정이다. 새 목표만 막는 안전 증거(예: STALL_PENDING)는 서버가 접수 때
++        # 거부하므로, 입찰 단계에서 미리 거절한다. 보고가 없으면 판단하지 않는다(서버·게이트가 최종 거부).
++        blocked = ((self.robot or {}).get('distributed') or {}).get('new_goal_block')
++        if blocked: return False, f'new goal blocked: {blocked}'
+         r = self._foreign_block()
+         if r == 'unknown': return False, 'Mission Manager not reachable: cannot verify that the robot is free'
+         self.foreign_reason = r
+@@ -214,7 +218,9 @@
+             else: self.link = LINK_OK
+             if self.link != LINK_OK:
+                 self._invalidate_path(self.link)
+-            if prev != self.link: self._ev('link', f'{prev} -> {self.link}')
++            if prev != self.link:
++                why = ', '.join(str(x) for x in (runtime.get('block_reasons') or [])[:6]) if runtime and self.link == LINK_RECONCILE else ''
++                self._ev('link', f'{prev} -> {self.link}' + (f' (motion blocked: {why})' if why else ''))
+         self._manage_lease()
+         if not self.lease_ok() and self.link == LINK_OK: self.link = LINK_NO_LEASE
+         self._track_active()
+--- a/candidate/fleet_control/server/fleet_server/static/app.js
++++ b/candidate/fleet_control/server/fleet_server/static/app.js
+@@ -333,6 +333,7 @@
+   const serverGoal = { key: '', res: null, busy: false };
+   const GOAL_REASON = { OUTSIDE_MAP: '지도 경계 밖', OCCUPIED: '점유 셀', UNKNOWN_AREA: '미관측(UNKNOWN) 셀', FOOTPRINT_OCCUPIED: '차체 반경(0.20 m) 안 점유 셀',
+     FOOTPRINT_UNKNOWN: '차체 반경(0.20 m) 안 미관측 셀', FOOTPRINT_OUTSIDE_MAP: '차체 반경이 지도 밖', NO_MAP_LOADED: '로딩된 지도 없음', NOT_FINITE: '좌표 오류' };
++  const goalKeys = H.createGoalKeys(() => uuid());
+   function robotLeaseKey(rid) { const l = (data?.robots || []).find(r => r.robot_id === rid)?.lease; return l ? `${l.owner}:${l.epoch}` : 'none'; }
+   // 분산 구성의 서버 사전 점검은 게이트 상태·지도에 따라 달라지므로 그 값들을 캐시 키에 넣는다.
+   function goalCheckKey(rid, x, y) {
+@@ -366,7 +367,7 @@
+     else if (sv.costmap_checked === false) {
+       res.ok = sv.ok === true; res.server = sv;
+       res.reasons = sv.ok ? [`좌표·경로는 Central 게이트가 접수 때 판정(서버는 costmap 미검사)${local && local.length ? ` · 화면 지도 경고: ${local.join(', ')}` : ''}`]
+-        : [`서버 점검: ${(sv.reasons || []).join(', ') || '사유 미수신'}`];
++        : [`서버 점검: ${(sv.reasons || []).map((c) => (window.DistributedOpsPanel ? window.DistributedOpsPanel.explainReason(c) : c)).join(', ') || '사유 미수신'}`];
+     }
+     else if (sv.ok) { res.ok = true; res.reasons = local && local.length ? [`참고(화면 검사): ${local.join(', ')} — 서버 기준 통과`] : []; res.server = sv; }
+     else { res.ok = false; res.reasons = [`서버 검사: ${GOAL_REASON[sv.reason] || sv.reason}`]; res.server = sv; }
+@@ -1569,19 +1570,23 @@
+       // 지도 이름은 클릭한 그림의 것을 보낸다. 서버가 현재 Central 지도와 다르면 거부한다.
+       map_id: ref?.map_id ?? shown?.map_id ?? robotObj?.distributed?.map_id ?? null,
+       map_version: ref?.map_version ?? shown?.map_version ?? robotObj?.distributed?.map_version ?? null,
+-      idempotency_key: 'ui-' + uuid(),
+     };
++    body.idempotency_key = goalKeys.keyFor(body);
+     try {
+       const r = await api('/missions', { method: 'POST', body: JSON.stringify(body) });
++      if (r.status < 500) goalKeys.answered(); else goalKeys.unanswered(body);
+       if (!r.ok) {
+         const j = await r.json().catch(() => ({}));
+-        $('merr').textContent = (j.error && j.error.message) || `오류 ${r.status}`;
++        const code = j.error && j.error.code;
++        $('merr').textContent = r.status >= 500 ? `결과 불명(HTTP ${r.status}) · 임무 목록을 확인하세요. 같은 목표를 다시 보내면 중복 임무가 만들어지지 않습니다`
++          : ((j.error && j.error.message) || `오류 ${r.status}`) + (code ? ` [${code}]` : '');
+       } else {
+         if (mapView) mapView.setPreviewGoal(null, null);
+         closeGoalDrawer();
+       }
+     } catch (e) {
+-      $('merr').textContent = '임무 생성 요청 실패';
++      goalKeys.unanswered(body);
++      $('merr').textContent = '결과 불명(응답 없음) · 임무가 만들어졌을 수 있습니다. 임무 목록을 확인하세요. 자동으로 다시 보내지 않으며, 같은 목표를 다시 보내면 중복 임무가 만들어지지 않습니다';
+     }
+     await tick();
+     if (fullMissions) await fetchFullMissions();
+--- a/candidate/fleet_control/server/fleet_server/static/state_helpers.js
++++ b/candidate/fleet_control/server/fleet_server/static/state_helpers.js
+@@ -293,7 +293,21 @@
+     };
+   }
+ 
++  /** [D8] 목표 요청의 멱등 키. 응답을 확인하지 못한 요청과 **같은 내용**을 다시 보내면 같은 키를 쓴다(서버가 앞 임무를 돌려준다).
++      확정 응답(2xx·4xx)을 받았거나 내용이 바뀌면 새 키다. 5xx·통신 실패는 처리 여부를 모른다. */
++  function createGoalKeys(newId) {
++    let pending = null;
++    const signature = (b) => JSON.stringify([b.robot_id, b.goal && [b.goal.frame_id, b.goal.x, b.goal.y, b.goal.yaw_rad], b.note,
++      b.map_id, b.map_version, b.lease_id, b.lease_epoch]);
++    return {
++      keyFor(body) { return pending && pending.sig === signature(body) ? pending.key : 'ui-' + newId(); },
++      unanswered(body) { pending = { sig: signature(body), key: body.idempotency_key }; },
++      answered() { pending = null; },
++    };
++  }
++
+   return {
++    createGoalKeys,
+     GATE_FAULT_STATES,
+     esc,
+     fmt,

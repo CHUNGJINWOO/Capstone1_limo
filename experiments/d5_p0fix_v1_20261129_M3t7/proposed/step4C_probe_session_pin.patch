@@ -1,0 +1,122 @@
+--- a/candidate/clock_sync/clock_link.py
++++ b/candidate/clock_sync/clock_link.py
+@@ -131,7 +131,7 @@
+ 
+ 
+ def probe_reply(request: str, robot_id: str, boot_id: str, bias_ns: int, key: bytes, t2_mono_ns: int, t2_wall_ns: int,
+-                t2_raw_ns: Optional[int] = None, raw_bias_ns: int = 0) -> Optional[str]:
++                t2_raw_ns: Optional[int] = None, raw_bias_ns: int = 0, session_id: Optional[str] = None) -> Optional[str]:
+     """Edge: 인증된 자기 로봇 대상 프로브에만 답한다. t2는 수신 시각. raw(CLOCK_MONOTONIC_RAW)는 후보 C의 조정량 계산용."""
+     try:
+         d = json.loads(request)
+@@ -141,6 +141,8 @@
+         return None
+     body = {'robot_id': robot_id, 'central_session_id': d.get('central_session_id'), 'seq': d.get('seq'), 'probe_nonce': d.get('probe_nonce'),
+             'boot_id': boot_id, 't2_e_wall_ns': t2_wall_ns + bias_ns, 't2_e_mono_ns': t2_mono_ns}
++    if session_id is not None:
++        body['session_id'] = session_id                # 어느 보고기 실행의 응답인지(HMAC 서명 범위 안)
+     t3 = read_adj()
+     if t2_raw_ns is not None and t3 is not None:
+         body.update(t2_e_raw_ns=t2_raw_ns + raw_bias_ns, t3_e_wall_ns=t3[0] + bias_ns, t3_e_raw_ns=t3[1] + raw_bias_ns)
+@@ -214,7 +216,28 @@
+ 
+     def on_probe_reply(self, data: str):
+         rx_mono, rx_wall = time.monotonic_ns(), time.time_ns()       # 수신 시각은 잠금 대기 전에 찍는다
+-        self._edge(data, lambda d: self.monitor.on_probe_reply(d, rx_mono, rx_wall + self.bias_ns))
++
++        def apply(d):
++            ok, why = self._pin_probe(d)
++            return self.monitor.on_probe_reply(d, rx_mono, rx_wall + self.bias_ns) if ok else why
++        self._edge(data, apply)
++
++    def _pin_probe(self, d) -> Tuple[bool, Optional[str]]:
++        """프로브 응답은 **상태 보고로 고정된 Edge 세션**의 것만 감시기에 넘긴다. (잠금 안에서 호출된다.)
++
++        왜: 상태 보고에는 session_id가 있어 두 번째 보고기가 래치되지만, 프로브 응답에는 없어서 먼저 도착한 쪽의 시각이 오차 계산에
++        쓰였다. 발견 순서나 지연과 무관하게 다른 세션의 증거를 쓰지 않는다. 감지 시한을 줄이는 변경은 아니다.
++        서명·대상이 맞지 않는 응답은 여기서 판단하지 않고 감시기의 기존 거부 사유에 맡긴다(서명 없는 메시지는 래치를 걸 수 없다).
++        """
++        if (not verify_clock_health_hmac(d, self.key) or d.get('robot_id') != self.robot_id
++                or d.get('central_session_id') != self.session_id):
++            return True, None
++        pinned = self.monitor.edge_sample
++        if pinned is None:
++            return False, 'PROBE_NO_EDGE_SESSION'              # 상태 보고 전의 응답은 쓰지 않는다(다음 주기에 다시 묻는다)
++        if d.get('session_id') != pinned.session_id:
++            return False, self.monitor._latch('EDGE_SESSION_CHANGED')
++        return True, None
+ 
+     def _edge(self, data: str, apply):
+         if len(data) > 4000:
+--- a/candidate/edge_link/edge_clock_reporter.py
++++ b/candidate/edge_link/edge_clock_reporter.py
+@@ -76,7 +76,8 @@
+         t2_wall, t2_raw = pair if pair else (time.time_ns(), None)
+         with self.lock:
+             bias, raw_bias = self.bias_ns, self.source.raw_bias_ns
+-        reply = clock_link.probe_reply(m.data, self.robot_id, self.boot_id, bias, self.key, t2_mono, t2_wall, t2_raw, raw_bias)
++        reply = clock_link.probe_reply(m.data, self.robot_id, self.boot_id, bias, self.key, t2_mono, t2_wall, t2_raw, raw_bias,
++                                       session_id=self.session_id)
+         if reply is not None:
+             self.resp_pub.publish(String(data=reply))
+ 
+--- a/tests/test_clock_link.py
++++ b/tests/test_clock_link.py
+@@ -42,7 +42,8 @@
+                 self.seq += 1
+                 self.m.on_edge_health(clock_link.health_message('edge', 'limo-01', 'boot-e', self.session, self.seq, line, self.bias, self.key))
+         if probe:
+-            r = clock_link.probe_reply(probe, 'limo-01', 'boot-e', self.bias, self.key, time.monotonic_ns(), time.time_ns())
++            r = clock_link.probe_reply(probe, 'limo-01', 'boot-e', self.bias, self.key, time.monotonic_ns(), time.time_ns(),
++                                       session_id=self.session)
+             if r:
+                 self.last_reply = r
+                 self.m.on_probe_reply(r)
+@@ -183,6 +184,47 @@
+         self.mon.on_edge_health(clock_link.health_message('edge', 'limo-01', 'boot-e', 'second-session', 1, line, 0, self.key))
+         self.assertTrue(self.spin(2.0, lambda: not self.gate.ok))
+         self.assertEqual(self.gate.reason, 'EDGE_SESSION_CHANGED')
++
++
++class ProbeSessionPinTest(ChainBase):
++    """프로브 응답의 Edge 세션 결속. 상태 보고보다 응답이 먼저 와도 다른 세션의 증거를 쓰지 않는다."""
++
++    def reply(self, session, key=None):
++        self.mon._next_probe = 0.0
++        probe = self.mon.due_probe()
++        return clock_link.probe_reply(probe, 'limo-01', 'boot-e', 0, key or self.key, time.monotonic_ns(), time.time_ns(),
++                                      session_id=session)
++
++    def test_other_session_probe_reply_latches_before_any_second_health(self):
++        self.up()
++        before = self.mon.monitor.last_probe
++        self.mon.on_probe_reply(self.reply('second-session'))
++        self.assertTrue(self.spin(2.0, lambda: not self.gate.ok))
++        self.assertEqual(self.gate.reason, 'EDGE_SESSION_CHANGED')
++        self.assertIsNotNone(before)
++
++    def test_probe_reply_without_session_latches(self):
++        self.up()
++        self.mon.on_probe_reply(self.reply(None))
++        self.assertTrue(self.spin(2.0, lambda: not self.gate.ok))
++        self.assertEqual(self.gate.reason, 'EDGE_SESSION_CHANGED')
++
++    def test_wrong_key_other_session_does_not_latch(self):
++        self.up()
++        r = self.reply('second-session')
++        forged = json.loads(r)
++        forged['hmac_hex'] = '0' * 64
++        self.mon.on_probe_reply(json.dumps(forged))
++        self.spin(1.0)
++        self.assertTrue(self.gate.ok, self.gate.reason)
++        self.assertIn('PROBE_AUTH_FAILED', self.mon.rejects())
++
++    def test_probe_reply_before_first_health_is_not_used(self):
++        self.start()
++        self.mon.on_probe_reply(self.reply('early-session'))
++        self.assertIsNone(self.mon.monitor.last_probe)
++        self.assertIsNone(self.mon.monitor.latched_fault)
++        self.assertIn('PROBE_NO_EDGE_SESSION', self.mon.rejects())
+ 
+ 
+ class KeyAndSourceTest(unittest.TestCase):

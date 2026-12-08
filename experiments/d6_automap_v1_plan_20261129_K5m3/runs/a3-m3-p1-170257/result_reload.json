@@ -1,0 +1,25 @@
+{
+ "scenario": "reload",
+ "summary": {
+  "PASS": 3,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "saved_map_loaded",
+   "status": "PASS",
+   "detail": "{'map_id': 'd5gz-map', 'map_version': 'r9c0feb3a9374f58a', 'live': False, 'content_hash': '775a115b05f3e205'}"
+  },
+  {
+   "name": "reload_unknown_free_occupied_preserved",
+   "status": "PASS",
+   "detail": "{'reloaded': {'unknown': 48862, 'free': 18722, 'occupied': 1030}, 'pgm': {'unknown': 48862, 'free': 18722, 'occupied': 1030}, 'at_save': {'unknown': 48862, 'free': 18722, 'occupied': 1030}, 'same_shape': True, 'reload_vs_save_mismatch': 0, 'reload_vs_pgm_mismatch': 0}"
+  },
+  {
+   "name": "no_motion_during_reload",
+   "status": "PASS",
+   "detail": "0"
+  }
+ ],
+ "results": {}
+}

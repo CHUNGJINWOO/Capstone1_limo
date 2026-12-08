@@ -1,0 +1,124 @@
+{
+ "scenario": "nav",
+ "summary": {
+  "PASS": 12,
+  "FAIL": 3
+ },
+ "checks": [
+  {
+   "name": "watchdog_authorized_before_scenario",
+   "status": "PASS",
+   "detail": "{'output_topic': '/cmd_vel_raw', 'output_gid': 'e3c8cce79c2d470e82b14445000011030000000000000000', 'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'ready_to_submit': True, 'shutting_down': False, 'boot_id': '5c4d258fc1b0461db07b6d2648dd634d', 'trips': 0, 'heartbeat_age_s': 0.029, 'gate_status_age_s': 0.023, 'control_loop_age_s': 0.062, 'agent_boot_id': '4c0b50d96ba34161a0542f0937f1bc00:fc8a4eab3eb7', 'nav_active': None, 'nav_status_publishers': 1, 'nav_status_gid': 'f50903c22185828188fe1cf8000014030000000000000000', 'nav_status_received': False, 'status_resubscriptions': 1"
+  },
+  {
+   "name": "saved_map_loaded",
+   "status": "PASS",
+   "detail": "{'map_id': 'd5gz-map', 'map_version': 'r690f8023d970fcf7', 'live': False, 'content_hash': 'c661fe9dab145d18'}"
+  },
+  {
+   "name": "saved_map_unknown_preserved",
+   "status": "PASS",
+   "detail": "{'unknown': 49958, 'free': 21780, 'occupied': 1268}"
+  },
+  {
+   "name": "localization_unconfirmed_before_initial_pose",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'NO_MAP_TF', 'age_s': 1000000000.0, 'pose': None}"
+  },
+  {
+   "name": "goal_rejected_without_localization",
+   "status": "PASS",
+   "detail": "('REJECTED', 'LOCALIZATION_INVALID:NO_MAP_TF')"
+  },
+  {
+   "name": "initial_pose_gives_unconfirmed_state",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'UNCONFIRMED', 'age_s': 0.07, 'pose': [-0.009, -0.0091, -0.0057]}"
+  },
+  {
+   "name": "localization_confirmed",
+   "status": "PASS",
+   "detail": "{'ok': True, 'reason': 'OK', 'age_s': 0.07, 'pose': [-0.009, -0.0091, -0.0057]}"
+  },
+  {
+   "name": "stage1_stationary_localization_ok",
+   "status": "PASS",
+   "detail": "{'ok': True, 'reason': 'OK', 'age_s': 0.07, 'pose': [-0.009, -0.0091, -0.0057]}"
+  },
+  {
+   "name": "stage1_stationary_error_within_xy_tolerance",
+   "status": "PASS",
+   "detail": "{'xy_m': 0.013, 'yaw_deg': -0.3, 'est': [-0.009, -0.009, -0.006], 'ref': [0.0, 0.0, 0.0]}"
+  },
+  {
+   "name": "stage1_no_motion",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "stage2_ahead_goal_succeeded",
+   "status": "PASS",
+   "detail": "{'dist': 0.6, 'outcome': ('SUCCEEDED', ''), 'gt_travel_m': 0.53, 'error_after': {'xy_m': 0.043, 'yaw_deg': -0.8, 'est': [0.486, -0.013, -0.013], 'ref': [0.525, 0.004, 0.002]}, 'latches': ['STALL_PENDING:None']}"
+  },
+  {
+   "name": "stage2_ahead_error_within_xy_tolerance",
+   "status": "PASS",
+   "detail": "{'xy_m': 0.043, 'yaw_deg': -0.8, 'est': [0.486, -0.013, -0.013], 'ref': [0.525, 0.004, 0.002]}"
+  },
+  {
+   "name": "stage2_behind_goal_succeeded",
+   "status": "FAIL",
+   "detail": "{'target': (0.0, 0.0), 'outcome': ('CANCELED', 'EDGE_SAFETY_BLOCKED:FAILSAFE_ICP_DEGRADED'), 'gt_travel_m': 2.75, 'seconds': 42.5, 'error_after': {'xy_m': 0.15, 'yaw_deg': 10.0, 'est': [3.042, -0.716, -1.191], 'ref': [2.907, -0.651, -1.365]}, 'localization': {'ok': True, 'reason': 'OK', 'age_s': 0.07, 'pose': [3.0425, -0.7163, -1.1912]}, 'latches': ['FAILSAFE_ICP_DEGRADED:None', 'STALL_PENDING:None'], 'invalidation': 'EDGE_SAFETY_BLOCKED:FAILSAFE_ICP_DEGRADED'}"
+  },
+  {
+   "name": "stage2_behind_goal_localization_error_within_xy_tolerance",
+   "status": "FAIL",
+   "detail": "{'xy_m': 0.15, 'yaw_deg': 10.0, 'est': [3.042, -0.716, -1.191], 'ref': [2.907, -0.651, -1.365]}"
+  },
+  {
+   "name": "stage3_not_blocked",
+   "status": "FAIL",
+   "detail": "(['EDGE_SAFETY_BLOCKED:FAILSAFE_ICP_DEGRADED', 'NOT_ARMED:EDGE_SAFETY_BLOCKED:FAILSAFE_ICP_DEGRADED'], ['FAILSAFE_ICP_DEGRADED:None', 'INITIALIZING:None', 'STALL_PENDING:None'])"
+  }
+ ],
+ "results": {
+  "95c7d3c5f25c": [
+   [
+    "REJECTED",
+    "LOCALIZATION_INVALID:NO_MAP_TF"
+   ]
+  ],
+  "20135edf8132": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "4d6966623cf5": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_SAFETY_BLOCKED:FAILSAFE_ICP_DEGRADED"
+   ],
+   [
+    "CANCELED",
+    "EDGE_SAFETY_BLOCKED:FAILSAFE_ICP_DEGRADED"
+   ]
+  ]
+ }
+}

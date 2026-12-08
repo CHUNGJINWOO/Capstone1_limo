@@ -1,0 +1,119 @@
+{
+ "map": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d28_light_onboard_20261202_L1a0/runs/05_nav_static_n3/map_used.yaml",
+ "nav2": "nav2_light_nav.yaml",
+ "init_error_injected": [
+  0.12,
+  -0.08,
+  0.1
+ ],
+ "start": [
+  0.24,
+  -2.6,
+  -0.2
+ ],
+ "goals": [
+  [
+   2.69,
+   -3.1
+  ],
+  [
+   -2.76,
+   -1.6
+  ],
+  [
+   1.99,
+   -0.3
+  ]
+ ],
+ "free_clear_cells": 11234,
+ "reachable_cells": 10649,
+ "amcl_first_pose_s": 1.1,
+ "bringup_check": {
+  "rc": 0,
+  "out": "{\"ok\": true, \"elapsed_s\": 2.3, \"is_active\": true, \"nodes\": {\"controller_server\": \"active\", \"planner_server\": \"active\", \"behavior_server\": \"active\", \"bt_navigator\": \"active\", \"velocity_smoother\": \"active\", \"collision_monitor\": \"active\"}, \"action_server\": true}",
+  "seconds_after_first_amcl_pose": 3.8
+ },
+ "initial_localization": {
+  "truth": [
+   0.235,
+   -2.605,
+   -0.201
+  ],
+  "est": [
+   0.394,
+   -2.686,
+   -0.12
+  ],
+  "xy_error_m": 0.178,
+  "yaw_error_rad": 0.081
+ },
+ "legs": [
+  {
+   "leg": 1,
+   "goal": [
+    2.69,
+    -3.1
+   ],
+   "cancel_after_s": null,
+   "outcome": "SUCCEEDED",
+   "seconds": 16.8,
+   "truth_goal_error_m": 0.251,
+   "amcl_vs_truth_xy_m": 0.151,
+   "amcl_vs_truth_yaw_rad": 0.01,
+   "collisions": 0,
+   "final_speed": [
+    0.0,
+    0.0
+   ],
+   "path_m": 2.26
+  },
+  {
+   "leg": 2,
+   "goal": [
+    -2.76,
+    -1.6
+   ],
+   "cancel_after_s": 4.0,
+   "moved_before_cancel_m": 0.51,
+   "speed_at_cancel": [
+    0.14,
+    -0.019
+   ],
+   "cancel_response_s": 0.04,
+   "seconds_until_stopped_after_cancel": null,
+   "outcome": "CANCELED",
+   "seconds": 9.2,
+   "truth_goal_error_m": 4.906,
+   "amcl_vs_truth_xy_m": 0.07,
+   "amcl_vs_truth_yaw_rad": 0.007,
+   "collisions": 0,
+   "final_speed": [
+    0.0,
+    0.0
+   ],
+   "path_m": 0.55
+  },
+  {
+   "leg": 3,
+   "goal": [
+    1.99,
+    -0.3
+   ],
+   "cancel_after_s": null,
+   "outcome": "SUCCEEDED",
+   "seconds": 37.7,
+   "truth_goal_error_m": 0.128,
+   "amcl_vs_truth_xy_m": 0.044,
+   "amcl_vs_truth_yaw_rad": 0.059,
+   "collisions": 0,
+   "final_speed": [
+    0.0,
+    0.0
+   ],
+   "path_m": 4.17
+  }
+ ],
+ "monitor_stops": 0,
+ "progress_failures": 0,
+ "replans_preempt": 0
+}

@@ -1,0 +1,46 @@
+{
+ "scenario": "COR",
+ "results": [
+  [
+   "ready",
+   false,
+   "({'state': 'LATCHED', 'latched': True, 'reason': 'localization:INVALID', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.04}, 'VALID')"
+  ],
+  [
+   "S2_corridor_no_candidates_no_auto",
+   true,
+   "{'status': 'WAIT_INITIAL_POSE', 'detail': 'map loaded; set the initial pose', 'ratio': None, 'source': None, 'refused': None, 'note': None, 'search': ('CORRIDOR', 0), 'inputs': 'VALID', 'need': None, 'gate': ('VALID', ''), 'err': None}"
+  ],
+  [
+   "S2_mission_refused",
+   true,
+   "(True, (409, ('robot_not_ready', 'mission refused: SAFETY_LATCHED')))"
+  ],
+  [
+   "S2_typed_true_pose_in_featureless_corridor_not_confirmed",
+   true,
+   "(202, {'status': 'WAIT_INITIAL_POSE', 'detail': 'position not confirmed: re-verification failed: fresh scan offers no usable candidate (COR', 'ratio': 0.944, 'source': None, 'refused': 're-verification failed: fresh scan offers no usable candidate (CORRIDOR)', 'note': 'position not confirmed: re-ver"
+  ],
+  [
+   "S2_typed_wrong_pose_along_corridor_not_confirmed",
+   true,
+   "(202, {'status': 'WAIT_INITIAL_POSE', 'detail': 'position not confirmed: re-verification failed: fresh scan offers no usable candidate (COR', 'ratio': 0.983, 'source': None, 'refused': 're-verification failed: fresh scan offers no usable candidate (CORRIDOR)', 'note': 'position not confirmed: re-ver"
+  ],
+  [
+   "S2_no_motion",
+   true,
+   "0"
+  ],
+  [
+   "no_collision_in_model",
+   true,
+   ""
+  ],
+  [
+   "no_motor_topic_publisher",
+   true,
+   "0"
+  ]
+ ],
+ "info": {}
+}

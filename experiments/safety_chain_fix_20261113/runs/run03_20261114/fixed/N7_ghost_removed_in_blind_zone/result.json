@@ -1,0 +1,38 @@
+{
+ "name": "N7_ghost_removed_in_blind_zone",
+ "variant": "fixed",
+ "verdict": "PASS",
+ "detail": "final x 0.058 m (obstacle was at 0.30 m; must not drive through its last seen position), min gap while present +0.069 m",
+ "what": "Pole removed inside the LiDAR blind band: no evidence of free space, must stay stopped (fail closed)",
+ "min_gap_m": 0.069,
+ "collision": false,
+ "final_pose": [
+  0.058,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.6822,
+   "INITIALIZING",
+   [
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -6.1994,
+   "NORMAL",
+   []
+  ],
+  [
+   3.3207,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "collision_monitor:NO_OUTPUT_WHILE_INPUT_LIVE"
+   ]
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 885,
+ "n_cm_out": 14
+}

@@ -1,0 +1,18 @@
+seq=sub,spin,destroy,shutdown rep=1 rc=139 last=step sub
+seq=sub,spin,destroy,shutdown rep=2 rc=139 last=step sub
+seq=sub,spin,destroy,shutdown rep=3 rc=139 last=step sub
+seq=sub,okpub,spin,destroy,shutdown rep=1 rc=139 last=step sub
+seq=sub,okpub,spin,destroy,shutdown rep=2 rc=139 last=step sub
+seq=sub,okpub,spin,destroy,shutdown rep=3 rc=139 last=step sub
+seq=sub,sub,spin rep=1 rc=139 last=step sub
+seq=sub,sub,spin rep=2 rc=139 last=step sub
+seq=sub,sub,spin rep=3 rc=139 last=step sub
+seq=pub,spin,destroy,shutdown rep=1 rc=0 last=end
+seq=pub,spin,destroy,shutdown rep=2 rc=0 last=end
+seq=pub,spin,destroy,shutdown rep=3 rc=0 last=end
+seq=cli,spin,destroy,shutdown rep=1 rc=0 last=end
+seq=cli,spin,destroy,shutdown rep=2 rc=0 last=end
+seq=cli,spin,destroy,shutdown rep=3 rc=0 last=end
+seq=sub,pub,cli,spin,destroy,shutdown rep=1 rc=139 last=step sub
+seq=sub,pub,cli,spin,destroy,shutdown rep=2 rc=139 last=step sub
+seq=sub,pub,cli,spin,destroy,shutdown rep=3 rc=139 last=step sub

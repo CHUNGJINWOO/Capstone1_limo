@@ -1,0 +1,30 @@
+--- a/candidate/fleet_control/agent/limo_robot_agent/limo_robot_agent/core.py
++++ b/candidate/fleet_control/agent/limo_robot_agent/limo_robot_agent/core.py
+@@ -320,9 +320,12 @@
+                 rec = self.seen.get(cid) or {}
+                 uid = rec.get('goal_uuid')
+                 st = observed.get(uid) if isinstance(uid, str) else None
++                source = 'nav2_status_array'
++                if st is None and rec.get('terminal_source') == 'central_gate_result':
++                    st, source = rec.get('terminal_status'), 'central_gate_result'     # 분산: 목표 소유자는 Central 게이트
+                 if st in ('SUCCEEDED', 'CANCELED', 'FAILED'):
+-                    rec.update(status=st, terminal_status=st, terminal_source='nav2_status_array', terminal_agent_boot_id=self.boot_id,
+-                               detail='operator recovery confirmed by the Nav2 status array observed by this agent')
++                    rec.update(status=st, terminal_status=st, terminal_source=source, terminal_agent_boot_id=self.boot_id,
++                               detail='operator recovery confirmed by terminal evidence held by this agent')
+                     changed.append((cid, st))
+             if changed:
+                 self._save()
+@@ -395,8 +398,10 @@
+                                  ('mission_id', 'goal_uuid', 'terminal_status', 'terminal_source',
+                                   'terminal_agent_boot_id', 'safety_context', 'status')})
+                             for cid, rec in list(self.seen.items())[-20:]
+-                            if rec.get('terminal_source') == 'nav2_action_result'
+-                            and rec.get('status') in ('SUCCEEDED', 'CANCELED', 'FAILED')]
++                            if (rec.get('terminal_source') == 'nav2_action_result'
++                                and rec.get('status') in ('SUCCEEDED', 'CANCELED', 'FAILED'))
++                            or (rec.get('terminal_source') == 'central_gate_result'
++                                and rec.get('terminal_status') in ('SUCCEEDED', 'CANCELED', 'FAILED'))]
+ 
+                 st['communication'] = {'connected': self.connected, 'last_success': self.last_success, 'failures': self.stats['failures'], 'reconnects': self.stats['reconnects'], 'retry_delay_s': self.retry_delay}
+                 st['communication']['previous_state_post_rtt_ms'] = self.state_post_rtt_ms

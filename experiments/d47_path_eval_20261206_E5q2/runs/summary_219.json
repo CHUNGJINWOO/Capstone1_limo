@@ -1,0 +1,445 @@
+{
+ "main": {
+  "verdicts": {
+   "VALID": 101,
+   "REJECT_UNOBSERVED": 56,
+   "REJECT_COLLISION": 62
+  },
+  "reasons_nonexclusive": {
+   "unobserved": 87,
+   "collision_depth": 40,
+   "collision_lidar": 37
+  },
+  "min_clearance_m": {
+   "n": 218,
+   "min": -0.11,
+   "p10": -0.055,
+   "median": 0.134
+  },
+  "scenes_with_valid": 46,
+  "scenes_all_rejected": 27,
+  "scenes_goal_available": 69,
+  "raw_goal_aligned_all": "128/207",
+  "old_near_candidates": 43,
+  "old_pass_but_swept_collision": 27,
+  "old_reject_but_no_swept_collision": 8,
+  "valid_with_static_map_conflict": 0,
+  "eval_ms": {
+   "median": 3.23,
+   "p95": 4.266,
+   "max": 4.65
+  },
+  "methods": {
+   "A": {
+    "candidates": 219,
+    "accepted": 219,
+    "rejected_or_unevaluable": 0,
+    "scenes": 73,
+    "scenes_with_selection": 73,
+    "scenes_without_selection": 0,
+    "selected_goal_aligned": "44/69",
+    "selected_verdicts_by_evaluator": {
+     "VALID": 34,
+     "REJECT_COLLISION": 21,
+     "REJECT_UNOBSERVED": 18
+    },
+    "selected_old_near": 13
+   },
+   "B": {
+    "candidates": 219,
+    "accepted": 176,
+    "rejected_or_unevaluable": 43,
+    "scenes": 73,
+    "scenes_with_selection": 70,
+    "scenes_without_selection": 3,
+    "selected_goal_aligned": "45/66",
+    "selected_verdicts_by_evaluator": {
+     "VALID": 38,
+     "REJECT_COLLISION": 10,
+     "REJECT_UNOBSERVED": 22
+    },
+    "selected_old_near": 0
+   },
+   "C": {
+    "candidates": 219,
+    "accepted": 101,
+    "rejected_or_unevaluable": 118,
+    "scenes": 73,
+    "scenes_with_selection": 46,
+    "scenes_without_selection": 27,
+    "selected_goal_aligned": "30/43",
+    "selected_verdicts_by_evaluator": {
+     "VALID": 46
+    },
+    "selected_old_near": 2
+   },
+   "D": {
+    "candidates": 219,
+    "accepted": 67,
+    "rejected_or_unevaluable": 152,
+    "scenes": 73,
+    "scenes_with_selection": 29,
+    "scenes_without_selection": 44,
+    "selected_goal_aligned": "26/29",
+    "selected_verdicts_by_evaluator": {
+     "VALID": 29
+    },
+    "selected_old_near": 0
+   }
+  },
+  "controls": {
+   "driven": {
+    "VALID": 36,
+    "REJECT_COLLISION": 3,
+    "REJECT_UNOBSERVED": 31
+   },
+   "nav2_plan": {
+    "VALID": 33,
+    "REJECT_COLLISION": 5,
+    "REJECT_UNOBSERVED": 31
+   }
+  },
+  "control_reasons": {
+   "driven": {
+    "collision_lidar": 1,
+    "collision_depth": 2,
+    "unobserved": 31
+   },
+   "nav2_plan": {
+    "collision_lidar": 1,
+    "collision_depth": 4,
+    "unobserved": 31
+   }
+  }
+ },
+ "strict_now_scan": {
+  "verdicts": {
+   "REJECT_UNOBSERVED": 148,
+   "REJECT_COLLISION": 62,
+   "VALID": 9
+  },
+  "reasons_nonexclusive": {
+   "unobserved": 203,
+   "collision_depth": 40,
+   "collision_lidar": 37
+  },
+  "min_clearance_m": {
+   "n": 218,
+   "min": -0.11,
+   "p10": -0.055,
+   "median": 0.134
+  },
+  "scenes_with_valid": 8,
+  "scenes_all_rejected": 65,
+  "scenes_goal_available": 69,
+  "raw_goal_aligned_all": "128/207",
+  "old_near_candidates": 43,
+  "old_pass_but_swept_collision": 27,
+  "old_reject_but_no_swept_collision": 8,
+  "valid_with_static_map_conflict": 0,
+  "eval_ms": {
+   "median": 2.54,
+   "p95": 3.592,
+   "max": 4.41
+  },
+  "methods": {
+   "A": {
+    "candidates": 219,
+    "accepted": 219,
+    "rejected_or_unevaluable": 0,
+    "scenes": 73,
+    "scenes_with_selection": 73,
+    "scenes_without_selection": 0,
+    "selected_goal_aligned": "44/69",
+    "selected_verdicts_by_evaluator": {
+     "REJECT_UNOBSERVED": 49,
+     "REJECT_COLLISION": 21,
+     "VALID": 3
+    },
+    "selected_old_near": 13
+   },
+   "B": {
+    "candidates": 219,
+    "accepted": 176,
+    "rejected_or_unevaluable": 43,
+    "scenes": 73,
+    "scenes_with_selection": 70,
+    "scenes_without_selection": 3,
+    "selected_goal_aligned": "45/66",
+    "selected_verdicts_by_evaluator": {
+     "REJECT_UNOBSERVED": 55,
+     "REJECT_COLLISION": 10,
+     "VALID": 5
+    },
+    "selected_old_near": 0
+   },
+   "C": {
+    "candidates": 219,
+    "accepted": 9,
+    "rejected_or_unevaluable": 210,
+    "scenes": 73,
+    "scenes_with_selection": 8,
+    "scenes_without_selection": 65,
+    "selected_goal_aligned": "2/8",
+    "selected_verdicts_by_evaluator": {
+     "VALID": 8
+    },
+    "selected_old_near": 1
+   },
+   "D": {
+    "candidates": 219,
+    "accepted": 0,
+    "rejected_or_unevaluable": 219,
+    "scenes": 73,
+    "scenes_with_selection": 0,
+    "scenes_without_selection": 73,
+    "selected_goal_aligned": "0/0",
+    "selected_verdicts_by_evaluator": {},
+    "selected_old_near": 0
+   }
+  },
+  "controls": {
+   "driven": {
+    "REJECT_UNOBSERVED": 63,
+    "REJECT_COLLISION": 3,
+    "VALID": 4
+   },
+   "nav2_plan": {
+    "REJECT_UNOBSERVED": 61,
+    "REJECT_COLLISION": 5,
+    "VALID": 3
+   }
+  },
+  "control_reasons": {
+   "driven": {
+    "unobserved": 66,
+    "collision_lidar": 1,
+    "collision_depth": 2
+   },
+   "nav2_plan": {
+    "unobserved": 66,
+    "collision_lidar": 1,
+    "collision_depth": 4
+   }
+  }
+ },
+ "static_map_free": {
+  "verdicts": {
+   "VALID": 157,
+   "REJECT_COLLISION": 62
+  },
+  "reasons_nonexclusive": {
+   "collision_depth": 40,
+   "collision_lidar": 37,
+   "unobserved": 12
+  },
+  "min_clearance_m": {
+   "n": 218,
+   "min": -0.11,
+   "p10": -0.055,
+   "median": 0.134
+  },
+  "scenes_with_valid": 65,
+  "scenes_all_rejected": 8,
+  "scenes_goal_available": 69,
+  "raw_goal_aligned_all": "128/207",
+  "old_near_candidates": 43,
+  "old_pass_but_swept_collision": 27,
+  "old_reject_but_no_swept_collision": 8,
+  "valid_with_static_map_conflict": 0,
+  "eval_ms": {
+   "median": 3.26,
+   "p95": 4.306,
+   "max": 4.81
+  },
+  "methods": {
+   "A": {
+    "candidates": 219,
+    "accepted": 219,
+    "rejected_or_unevaluable": 0,
+    "scenes": 73,
+    "scenes_with_selection": 73,
+    "scenes_without_selection": 0,
+    "selected_goal_aligned": "44/69",
+    "selected_verdicts_by_evaluator": {
+     "VALID": 52,
+     "REJECT_COLLISION": 21
+    },
+    "selected_old_near": 13
+   },
+   "B": {
+    "candidates": 219,
+    "accepted": 176,
+    "rejected_or_unevaluable": 43,
+    "scenes": 73,
+    "scenes_with_selection": 70,
+    "scenes_without_selection": 3,
+    "selected_goal_aligned": "45/66",
+    "selected_verdicts_by_evaluator": {
+     "VALID": 60,
+     "REJECT_COLLISION": 10
+    },
+    "selected_old_near": 0
+   },
+   "C": {
+    "candidates": 219,
+    "accepted": 157,
+    "rejected_or_unevaluable": 62,
+    "scenes": 73,
+    "scenes_with_selection": 65,
+    "scenes_without_selection": 8,
+    "selected_goal_aligned": "40/61",
+    "selected_verdicts_by_evaluator": {
+     "VALID": 65
+    },
+    "selected_old_near": 2
+   },
+   "D": {
+    "candidates": 219,
+    "accepted": 107,
+    "rejected_or_unevaluable": 112,
+    "scenes": 73,
+    "scenes_with_selection": 46,
+    "scenes_without_selection": 27,
+    "selected_goal_aligned": "37/46",
+    "selected_verdicts_by_evaluator": {
+     "VALID": 46
+    },
+    "selected_old_near": 2
+   }
+  },
+  "controls": {
+   "driven": {
+    "VALID": 67,
+    "REJECT_COLLISION": 3
+   },
+   "nav2_plan": {
+    "VALID": 64,
+    "REJECT_COLLISION": 5
+   }
+  },
+  "control_reasons": {
+   "driven": {
+    "collision_lidar": 1,
+    "collision_depth": 2
+   },
+   "nav2_plan": {
+    "collision_lidar": 1,
+    "collision_depth": 4
+   }
+  }
+ },
+ "no_margin": {
+  "verdicts": {
+   "VALID": 122,
+   "REJECT_UNOBSERVED": 47,
+   "REJECT_COLLISION": 50
+  },
+  "reasons_nonexclusive": {
+   "unobserved": 66,
+   "collision_depth": 33,
+   "collision_lidar": 24
+  },
+  "min_clearance_m": {
+   "n": 218,
+   "min": -0.11,
+   "p10": -0.055,
+   "median": 0.134
+  },
+  "scenes_with_valid": 49,
+  "scenes_all_rejected": 24,
+  "scenes_goal_available": 69,
+  "raw_goal_aligned_all": "128/207",
+  "old_near_candidates": 43,
+  "old_pass_but_swept_collision": 20,
+  "old_reject_but_no_swept_collision": 13,
+  "valid_with_static_map_conflict": 1,
+  "eval_ms": {
+   "median": 3.03,
+   "p95": 4.11,
+   "max": 4.99
+  },
+  "methods": {
+   "A": {
+    "candidates": 219,
+    "accepted": 219,
+    "rejected_or_unevaluable": 0,
+    "scenes": 73,
+    "scenes_with_selection": 73,
+    "scenes_without_selection": 0,
+    "selected_goal_aligned": "44/69",
+    "selected_verdicts_by_evaluator": {
+     "VALID": 43,
+     "REJECT_COLLISION": 17,
+     "REJECT_UNOBSERVED": 13
+    },
+    "selected_old_near": 13
+   },
+   "B": {
+    "candidates": 219,
+    "accepted": 176,
+    "rejected_or_unevaluable": 43,
+    "scenes": 73,
+    "scenes_with_selection": 70,
+    "scenes_without_selection": 3,
+    "selected_goal_aligned": "45/66",
+    "selected_verdicts_by_evaluator": {
+     "VALID": 47,
+     "REJECT_COLLISION": 6,
+     "REJECT_UNOBSERVED": 17
+    },
+    "selected_old_near": 0
+   },
+   "C": {
+    "candidates": 219,
+    "accepted": 122,
+    "rejected_or_unevaluable": 97,
+    "scenes": 73,
+    "scenes_with_selection": 49,
+    "scenes_without_selection": 24,
+    "selected_goal_aligned": "32/46",
+    "selected_verdicts_by_evaluator": {
+     "VALID": 49
+    },
+    "selected_old_near": 3
+   },
+   "D": {
+    "candidates": 219,
+    "accepted": 82,
+    "rejected_or_unevaluable": 137,
+    "scenes": 73,
+    "scenes_with_selection": 33,
+    "scenes_without_selection": 40,
+    "selected_goal_aligned": "29/33",
+    "selected_verdicts_by_evaluator": {
+     "VALID": 33
+    },
+    "selected_old_near": 0
+   }
+  },
+  "controls": {
+   "driven": {
+    "VALID": 38,
+    "REJECT_COLLISION": 3,
+    "REJECT_UNOBSERVED": 29
+   },
+   "nav2_plan": {
+    "VALID": 36,
+    "REJECT_COLLISION": 4,
+    "REJECT_UNOBSERVED": 29
+   }
+  },
+  "control_reasons": {
+   "driven": {
+    "collision_lidar": 1,
+    "collision_depth": 2,
+    "unobserved": 29
+   },
+   "nav2_plan": {
+    "collision_lidar": 1,
+    "collision_depth": 3,
+    "unobserved": 29
+   }
+  }
+ }
+}

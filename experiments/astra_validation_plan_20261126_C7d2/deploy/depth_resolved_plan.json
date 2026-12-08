@@ -1,0 +1,56 @@
+{
+  "camera": {
+    "camera_name": "camera",
+    "color_fps": 15,
+    "color_height": 480,
+    "color_roi.height": 400,
+    "color_roi.width": 640,
+    "color_roi.x": 0,
+    "color_roi.y": 0,
+    "color_width": 640,
+    "depth_align": false,
+    "depth_fps": 15,
+    "depth_height": 400,
+    "depth_roi.height": -1,
+    "depth_roi.width": -1,
+    "depth_roi.x": -1,
+    "depth_roi.y": -1,
+    "depth_scale": 1,
+    "depth_width": 640,
+    "enable_color": false,
+    "enable_depth": true,
+    "enable_ir": false,
+    "ir_fps": 30,
+    "ir_height": 400,
+    "ir_width": 640,
+    "number_of_devices": 1,
+    "publish_tf": true,
+    "reconnect_timeout": 6.0,
+    "serial_number": "",
+    "tf_publish_rate": 0.0,
+    "uvc_camera.enable": false,
+    "uvc_camera.format": "mjpeg",
+    "uvc_camera.pid": 1294,
+    "uvc_camera.retry_count": 100,
+    "uvc_camera.vid": 11205
+  },
+  "camera_profile": "light_15",
+  "components": {
+    "camera": "astra_camera::OBCameraNodeFactory",
+    "point_cloud_xyz": "astra_camera::PointCloudXyzNode"
+  },
+  "filter": {
+    "data_timeout_sec": 1.25,
+    "height_frame": "base_footprint",
+    "input_topic": "/camera/depth/points",
+    "latest_frame_policy": true,
+    "point_stride": 4,
+    "processing_hz": 4.0,
+    "use_sim_time": false
+  },
+  "filter_mode": "latest",
+  "inputs_sha256": {
+    "camera_profiles_yaml": "e6a8fb4036575890dfeb4d919421031a6fce9c86631af6e9935c02582f7d6483",
+    "vendor_camera_yaml": "5451d213109358b7a38399c27dabb5655cd83b8486edbcc2a44d74be77076f07"
+  }
+}

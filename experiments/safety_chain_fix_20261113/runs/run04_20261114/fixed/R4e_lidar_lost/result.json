@@ -1,0 +1,50 @@
+{
+ "name": "R4e_lidar_lost",
+ "variant": "fixed",
+ "verdict": "PASS",
+ "detail": "robot at rest 0.304 s after the fault (limit 1.0), Gate command zero after 0.05 s, Gate states after fault ['FAILSAFE_SENSOR_TIMEOUT'], min gap +1.051 m",
+ "what": "LiDAR stream stops at t=2 s",
+ "min_gap_m": 1.051,
+ "collision": false,
+ "final_pose": [
+  0.276,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.5308,
+   "INITIALIZING",
+   [
+    "scan_slam:MISSING",
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -6.6899,
+   "NORMAL",
+   []
+  ],
+  [
+   0.3903,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   0.6107,
+   "NORMAL",
+   []
+  ],
+  [
+   2.2915,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "scan:STAMP_NOT_ADVANCING",
+    "lidar_odom:STAMP_NOT_ADVANCING"
+   ]
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 827,
+ "n_cm_out": 19
+}

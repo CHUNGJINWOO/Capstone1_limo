@@ -1,0 +1,54 @@
+--- before/fleet_control/agent/limo_robot_agent/limo_robot_agent/core.py
++++ after/fleet_control/agent/limo_robot_agent/limo_robot_agent/core.py
+@@ -66,6 +66,7 @@
+             self.seen = {}; self.journal_ok = False  # Fail closed; never overwrite the corrupt evidence.
+         self.lock = threading.RLock(); self.pending_acks = []; self.seq = 0; self.running = False; self.connected = False; self.server_boot = None
+         self.lease = None; self.server_safety_contract_version = None; self.last_state_ok_mono = None
++        self.server_reconciliation_required = True
+         self.stop_evt = threading.Event(); self.retry_delay = 0.; self.last_success = None
+         self.stats = {'state_posts': 0, 'failures': 0, 'reconnects': 0, 'duplicates_ignored': 0}; self.last_map_version = None
+         if converted and self.journal_ok:
+@@ -122,6 +123,7 @@
+             age = None if self.last_state_ok_mono is None else max(0.0, time.monotonic() - self.last_state_ok_mono)
+             return {
+                 'connected': bool(self.connected),
++                'reconciliation_required': self.server_reconciliation_required,
+                 'server_boot_id': self.server_boot,
+                 'agent_boot_id': self.boot_id,
+                 'last_state_age_s': None if age is None else round(age, 3),
+@@ -131,7 +133,7 @@
+ 
+     def is_execution_allowed(self, max_age_s=2.0):
+         with self.lock:
+-            if not self.connected or self.last_state_ok_mono is None:
++            if not self.connected or self.server_reconciliation_required or self.last_state_ok_mono is None:
+                 return False
+             return (time.monotonic() - self.last_state_ok_mono) <= max_age_s
+ 
+@@ -271,6 +273,7 @@
+                         record.update(status='RECONCILIATION_REQUIRED', detail='server requires reconciliation')
+                     self._save()
+         with self.lock:
++            self.server_reconciliation_required = result.get('reconciliation_required') is not False
+             self.connected = True
+             self.last_state_ok_mono = time.monotonic()
+         self.log(f'connected and reconciled (boot {self.server_boot})')
+@@ -317,6 +320,7 @@
+                         self.last_state_ok_mono = None
+                     continue  # Discard deliveries until a fresh ownership reconciliation.
+                 with self.lock:
++                    self.server_reconciliation_required = resp.get('reconciliation_required') is True
+                     self.last_state_ok_mono = time.monotonic()
+                     if 'lease' in resp:
+                         self.lease = resp.get('lease')
+--- before/fleet_control/agent/limo_robot_agent/limo_robot_agent/safety_protocol.py
++++ after/fleet_control/agent/limo_robot_agent/limo_robot_agent/safety_protocol.py
+@@ -501,6 +501,8 @@
+         return 'GATE_EPOCH_OR_BOOT_CHANGED'
+ 
+     ss = session_ctx if isinstance(session_ctx, dict) else {}
++    if ss.get('reconciliation_required') is True:
++        return 'SERVER_RECONCILIATION_REQUIRED'
+     ss_age = ss.get('last_state_age_s')
+     if (
+         ss.get('connected') is not True

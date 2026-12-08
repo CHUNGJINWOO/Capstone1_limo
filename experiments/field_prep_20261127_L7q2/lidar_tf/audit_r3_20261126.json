@@ -1,0 +1,205 @@
+{
+ "bag": "/home/USER_NAME/school/2026-2/Capstone1_limo/local_data/raw_results/limo_runs/20261126_r3_locked_1850/run_20261126T1850_C7d2/bag",
+ "topics_present": [
+  "/scan",
+  "/scan_slam",
+  "/tf",
+  "/tf_static",
+  "/odom",
+  "/odom_nav2"
+ ],
+ "scan": {
+  "/scan_slam": {
+   "count": 1816,
+   "frame_id": {
+    "laser_link": 1816
+   },
+   "geometry(angle_min,angle_max,n,range_min,range_max)": {
+    "(-1.9199, 1.9199, 244, 0.01, 64.0)": 1816
+   },
+   "rate_hz": 10.03,
+   "max_gap_s": 0.103,
+   "receive_minus_stamp_s": {
+    "p50": 0.1018,
+    "p95": 0.1029,
+    "max": 0.1051
+   },
+   "valid_ranges_p50": 240
+  },
+  "/scan": {
+   "count": 1810,
+   "frame_id": {
+    "laser_link": 1810
+   },
+   "geometry(angle_min,angle_max,n,range_min,range_max)": {
+    "(-1.9199, 1.9199, 244, 0.01, 64.0)": 1509,
+    "(-1.9199, 1.9199, 245, 0.01, 64.0)": 209,
+    "(-1.9199, 1.9199, 242, 0.01, 64.0)": 92
+   },
+   "rate_hz": 10.03,
+   "max_gap_s": 0.102,
+   "receive_minus_stamp_s": {
+    "p50": 0.1004,
+    "p95": 0.1011,
+    "max": 0.1029
+   },
+   "valid_ranges_p50": 240
+  }
+ },
+ "clouds": {},
+ "odom": {
+  "/odom": {
+   "('odom', 'base_link')": 9044
+  },
+  "/odom_nav2": {
+   "('odom', 'base_footprint')": 1815
+  }
+ },
+ "tf_static": {
+  "base_footprint->base_link": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ],
+  "base_link->imu_link": [
+   0.0,
+   0.0,
+   -0.1,
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ],
+  "base_link->inertial_link": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ],
+  "base_link->laser_link": [
+   0.103,
+   0.0,
+   -0.034,
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ },
+ "tf_dynamic": {
+  "base_link->front_left_wheel_link": {
+   "count": 1811,
+   "z_min_max": [
+    -0.1,
+    -0.1
+   ],
+   "receive_minus_stamp_s": {
+    "p50": 0.0009,
+    "p95": 0.0013,
+    "max": 0.0016
+   }
+  },
+  "base_link->front_right_wheel_link": {
+   "count": 1811,
+   "z_min_max": [
+    -0.1,
+    -0.1
+   ],
+   "receive_minus_stamp_s": {
+    "p50": 0.0009,
+    "p95": 0.0013,
+    "max": 0.0016
+   }
+  },
+  "base_link->rear_left_wheel_link": {
+   "count": 1811,
+   "z_min_max": [
+    -0.1,
+    -0.1
+   ],
+   "receive_minus_stamp_s": {
+    "p50": 0.0009,
+    "p95": 0.0013,
+    "max": 0.0016
+   }
+  },
+  "base_link->rear_right_wheel_link": {
+   "count": 1811,
+   "z_min_max": [
+    -0.1,
+    -0.1
+   ],
+   "receive_minus_stamp_s": {
+    "p50": 0.0009,
+    "p95": 0.0013,
+    "max": 0.0016
+   }
+  },
+  "map->odom": {
+   "count": 9053,
+   "z_min_max": [
+    -0.0,
+    -0.0
+   ],
+   "receive_minus_stamp_s": {
+    "p50": -0.6341,
+    "p95": -0.5894,
+    "max": -0.5711
+   }
+  },
+  "odom->base_footprint": {
+   "count": 1815,
+   "z_min_max": [
+    0.0,
+    0.0
+   ],
+   "receive_minus_stamp_s": {
+    "p50": 0.1151,
+    "p95": 0.1223,
+    "max": 0.1309
+   }
+  }
+ },
+ "static_children_with_multiple_parents": [],
+ "from_base_footprint": {
+  "base_link": {
+   "xyz": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "chain": [
+    "base_footprint->base_link"
+   ]
+  },
+  "laser_link": {
+   "xyz": [
+    0.103,
+    0.0,
+    -0.034
+   ],
+   "chain": [
+    "base_footprint->base_link",
+    "base_link->laser_link"
+   ]
+  },
+  "imu_link": {
+   "xyz": [
+    0.0,
+    0.0,
+    -0.1
+   ],
+   "chain": [
+    "base_footprint->base_link",
+    "base_link->imu_link"
+   ]
+  }
+ }
+}

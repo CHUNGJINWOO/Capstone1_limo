@@ -1,0 +1,48 @@
+--- a/candidate/fleet_control/server/fleet_server/static/app.js
++++ b/candidate/fleet_control/server/fleet_server/static/app.js
+@@ -1389,6 +1389,10 @@
+         return f ? { building: (b && (b.name || b.building_id)) || '', level: f.level_name || f.floor_id, floorId: f.floor_id } : null;
+       },
+       refresh: async () => { await fetchRegistryHierarchy(); },
++      onMapStatusChanged: async (mapVersionId) => {      // 승인·폐기·격리 뒤: 목록의 상태 글자와 선택한 지도의 미리보기를 다시 읽는다
++        await fetchFloorMaps(registryState.selectedFloorId);
++        if (registryState.selectedMapVersionId === mapVersionId) await selectRegistryMapVersion(mapVersionId);
++      },
+     });
+   }
+ 
+--- a/candidate/fleet_control/server/fleet_server/static/registry_upload.js
++++ b/candidate/fleet_control/server/fleet_server/static/registry_upload.js
+@@ -590,11 +590,14 @@
+         const body = action === 'approve' ? { evaluation_id: view.latest_evaluation.evaluation_id, reason, request_id: requestId } : { reason };
+         const r = await post(path, body, action === 'approve' ? null : requestId);
+         const error = (r.body && r.body.error) || {};
+-        await showApproval(mapVersionId, r.status === 200 ? '서버가 요청을 처리했습니다.' : `거부됨 (HTTP ${r.status} ${error.code || ''}) ${error.message || ''}`);
++        const outcome = r.status === 200 ? '서버가 요청을 처리했습니다.' : `거부됨 (HTTP ${r.status} ${error.code || ''}) ${error.message || ''}`;
++        // 상태가 바뀌면(응답을 못 받았어도 바뀌었을 수 있다) 지도 목록·미리보기·이력을 서버에서 다시 읽는다. 폐기한 지도가 VERIFIED로 남지 않게.
++        try { if (ctx.onMapStatusChanged) await ctx.onMapStatusChanged(mapVersionId); } catch (_) {}
++        if (ctx.getSelection().mapVersionId === mapVersionId) await showHistory(outcome);
+       }));
+     }
+ 
+-    $('regHistBtn').onclick = async () => {
++    async function showHistory(message) {
+       const sel = ctx.getSelection();
+       const out = $('regHistBody');
+       if (!sel.mapVersionId || sel.mapVersionId === '__live__') {
+@@ -621,11 +624,12 @@
+           + (h.length ? h.map((x) => `<tr><td>${esc(x.seq)}</td><td>${esc(formatTs(x.ts))}</td><td>${esc(x.from_status)} → ${esc(x.to_status)}</td><td>${esc(x.actor)} (${esc(x.actor_role)})</td><td>${esc(x.reason)}</td></tr>`).join('') : '<tr><td colspan="5" class="muted">이력 없음</td></tr>')
+           + '</tbody></table>';
+         out.innerHTML = html;
+-        await showApproval(sel.mapVersionId);
++        await showApproval(sel.mapVersionId, message);
+       } catch (e) {
+-        out.innerHTML = '<div class="bad small">서버에 연결할 수 없습니다.</div>';
++        out.innerHTML = `<div class="bad small">서버에 연결할 수 없습니다.${message ? ' · ' + esc(message) : ''}</div>`;
+       }
+-    };
++    }
++    $('regHistBtn').onclick = () => showHistory();
+ 
+     update();
+     return { update };

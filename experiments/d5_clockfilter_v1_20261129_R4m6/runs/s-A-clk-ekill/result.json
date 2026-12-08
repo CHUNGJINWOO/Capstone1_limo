@@ -1,0 +1,79 @@
+{
+ "scenario": "clk_ekill",
+ "summary": {
+  "PASS": 10,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "clk_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'mission_id': 'm_1392444e6a6f', 'robot_id': 'limo', 'type': 'navigate_to_pose', 'goal': {'frame_id': 'map', 'x': 0.8, 'y': 0.05, 'yaw_rad': 0.0}, 'status': 'QU\", 25)"
+  },
+  {
+   "name": "nonzero_output_before_fault",
+   "status": "PASS",
+   "detail": "{'rows_last_0p5s': 25, 'mission': 'EXECUTING'}"
+  },
+  {
+   "name": "detected_with_expected_reason",
+   "status": "PASS",
+   "detail": "{'detect_ms': 1654, 'reason': 'CLOCK_PROBE_EXPIRED', 'limit_ms': 2800, 'basis': '만료 2.0 s', 'process_note': None}"
+  },
+  {
+   "name": "final_wheel_zero_after_detection",
+   "status": "PASS",
+   "detail": "{'last_nonzero_ms': 1659, 'after_detect_ms': 4}"
+  },
+  {
+   "name": "gate_disarmed_fail_closed",
+   "status": "PASS",
+   "detail": "{'disarm_ms': 1743, 'gate': \"('EDGE_CLOCK_SYNC:CLOCK_PROBE_EXPIRED', ['EDGE_CLOCK_SYNC:CLOCK_PROBE_EXPIRED', 'NOT_ARMED:EDGE_CLOCK_SYNC:CLOCK_PROBE_EXPIRED'])\"}"
+  },
+  {
+   "name": "timeline",
+   "status": "PASS",
+   "detail": "{'inject_ms': 0, 'detect_ms': 1654, 'gate_disarm_ms': 1743, 'last_edge_gate_nonzero_ms': 1642, 'last_wheel_nonzero_ms': 1659}"
+  },
+  {
+   "name": "no_resume_after_cause_removed",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'gate': ['CENTRAL_BLOCKED:RESTART_REQUIRED', 'NOT_ARMED:EDGE_CLOCK_SYNC:CLOCK_PROBE_EXPIRED'], 'mission': 'CANCELED'}"
+  },
+  {
+   "name": "new_arm_rejected_until_central_restart",
+   "status": "PASS",
+   "detail": "{'arm': (409, None, 'None'), 'mission': (400, \"{'error': {'code': 'map_binding_required', 'message': 'valid map_id and map_version required'}}\"), 'nonzero': 0}"
+  },
+  {
+   "name": "local_reset_does_not_clear_central_latch",
+   "status": "PASS",
+   "detail": "{'arm': (None, 'None'), 'nonzero': 0}"
+  }
+ ],
+ "results": {
+  "c_5c2707c8e514": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_CLOCK_SYNC:CLOCK_PROBE_EXPIRED"
+   ],
+   [
+    "CANCELED",
+    "EDGE_CLOCK_SYNC:CLOCK_PROBE_EXPIRED"
+   ]
+  ]
+ }
+}

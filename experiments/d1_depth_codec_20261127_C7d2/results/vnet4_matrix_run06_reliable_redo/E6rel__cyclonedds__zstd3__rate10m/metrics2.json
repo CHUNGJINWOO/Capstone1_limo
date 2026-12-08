@@ -1,0 +1,199 @@
+{
+ "depth_mode": "zstd3",
+ "link_events": {},
+ "topics": {
+  "/scan": {
+   "budget_ms": 300,
+   "windows": {
+    "STEADY": {
+     "expected": 140,
+     "delivered": 140,
+     "loss_pct": 0.0,
+     "stale_discarded": 0,
+     "usable_pct": 100.0,
+     "age_ms": {
+      "p50": 20.03,
+      "p95": 23.3,
+      "p99": 23.55,
+      "max": 23.57
+     },
+     "jitter_p99_ms": 21.26,
+     "max_gap_ms": 121.3,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/imu": {
+   "budget_ms": 100,
+   "windows": {
+    "STEADY": {
+     "expected": 1400,
+     "delivered": 1400,
+     "loss_pct": 0.0,
+     "stale_discarded": 0,
+     "usable_pct": 100.0,
+     "age_ms": {
+      "p50": 20.12,
+      "p95": 48.88,
+      "p99": 51.69,
+      "max": 52.55
+     },
+     "jitter_p99_ms": 50.81,
+     "max_gap_ms": 61.8,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/odom": {
+   "budget_ms": 200,
+   "windows": {
+    "STEADY": {
+     "expected": 700,
+     "delivered": 700,
+     "loss_pct": 0.0,
+     "stale_discarded": 0,
+     "usable_pct": 100.0,
+     "age_ms": {
+      "p50": 19.34,
+      "p95": 47.79,
+      "p99": 48.9,
+      "max": 49.16
+     },
+     "jitter_p99_ms": 45.79,
+     "max_gap_ms": 66.1,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/ctrl": {
+   "budget_ms": 200,
+   "windows": {
+    "STEADY": {
+     "expected": 321,
+     "delivered": 321,
+     "loss_pct": 0.0,
+     "stale_discarded": 0,
+     "usable_pct": 100.0,
+     "age_ms": {
+      "p50": 0.96,
+      "p95": 1.26,
+      "p99": 1.36,
+      "max": 1.88
+     },
+     "jitter_p99_ms": 0.79,
+     "max_gap_ms": 51.4,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/depth": {
+   "budget_ms": 380,
+   "windows": {
+    "STEADY": {
+     "expected": 210,
+     "delivered": 210,
+     "loss_pct": 0.0,
+     "stale_discarded": 0,
+     "usable_pct": 100.0,
+     "age_ms": {
+      "p50": 54.38,
+      "p95": 56.72,
+      "p99": 57.01,
+      "max": 57.25
+     },
+     "jitter_p99_ms": 4.33,
+     "max_gap_ms": 72.3,
+     "integrity_fail": 0
+    }
+   }
+  }
+ },
+ "env": "RMW_CTL=cyclonedds RMW_DEPTH=cyclonedds NETEM=rate 10mbit DEPTH=zstd3 DEPTH_QOS=rel CORRUPT_PCT=0 POLICY=safe XML_OVERRIDE= CYCLONE_URI=",
+ "central_logs_tail": {
+  "central_all.txt": "CENTRAL_DONE rows=2626 ctrl_sent=341 depth_decode_ms_p50=1.96 p99=2.65 status={'OK': 225} died=None"
+ },
+ "central_crashed": false,
+ "fault_injection": {
+  "corrupted_frames": 0,
+  "by_mode_status": {},
+  "accepted_with_same_hash": 0,
+  "wrong_pixels_accepted": 0,
+  "clean_frames_rejected": 0,
+  "status_totals": {
+   "OK": 225
+  }
+ },
+ "net_diag": {
+  "snmp_edge_delta": {
+   "Tcp": {
+    "OutSegs": 0,
+    "InSegs": 0,
+    "RetransSegs": 0,
+    "InErrs": 0,
+    "OutRsts": 0
+   },
+   "Udp": {
+    "InDatagrams": 387,
+    "OutDatagrams": 3627,
+    "InErrors": 0,
+    "RcvbufErrors": 0,
+    "SndbufErrors": 0,
+    "NoPorts": 0
+   },
+   "Ip": {
+    "InReceives": 393,
+    "OutRequests": 3630,
+    "ReasmReqds": 0,
+    "ReasmOKs": 0,
+    "ReasmFails": 0,
+    "FragOKs": 1125,
+    "FragFails": 0,
+    "FragCreates": 10381
+   }
+  },
+  "snmp_central_delta": {
+   "Tcp": {
+    "OutSegs": 0,
+    "InSegs": 0,
+    "RetransSegs": 0,
+    "InErrs": 0,
+    "OutRsts": 0
+   },
+   "Udp": {
+    "InDatagrams": 3630,
+    "OutDatagrams": 384,
+    "InErrors": 0,
+    "RcvbufErrors": 0,
+    "SndbufErrors": 0,
+    "NoPorts": 0
+   },
+   "Ip": {
+    "InReceives": 12889,
+    "OutRequests": 386,
+    "ReasmReqds": 10381,
+    "ReasmOKs": 1125,
+    "ReasmFails": 0,
+    "FragOKs": 0,
+    "FragFails": 0,
+    "FragCreates": 0
+   }
+  },
+  "qdisc_edge": {
+   "sent_pkts": 12894,
+   "dropped": 0
+  },
+  "qdisc_central": {
+   "sent_pkts": 395,
+   "dropped": 0
+  },
+  "pcap_edge_veth": {
+   "udp_ip_packets": 13269,
+   "ip_fragment_packets": 10381,
+   "datagrams": 4013,
+   "datagram_payload_bytes_p50": 820,
+   "datagram_payload_bytes_max": 13544,
+   "datagrams_fragmented": 1125,
+   "fragments_per_fragmented_datagram_p50": 10
+  }
+ }
+}

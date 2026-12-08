@@ -1,0 +1,20 @@
+{
+ "scenario": "failclosed",
+ "summary": {
+  "PASS": 2,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "misconfigured_graph_not_ready",
+   "status": "PASS",
+   "detail": "{'break': 'clock_missing', 'gate': ['CENTRAL_BLOCKED:WAIT_EDGE_SESSION', 'LOCALIZATION_INVALID:NO_MAP_TF', 'MAP_UNAVAILABLE', 'COSTMAP_UNAVAILABLE', 'NOT_ARMED'], 'central': ['OFFLINE_PROFILE_NO_MOTION', 'WAIT_EDGE_SESSION', 'SCAN_MISSING_OR_STALE', 'ODOM_MISSING_OR_STALE', 'TF_MISSING_OR_STALE', 'DEPTH_MISSING_OR_STALE']}"
+  },
+  {
+   "name": "misconfigured_no_motion",
+   "status": "PASS",
+   "detail": "0"
+  }
+ ],
+ "results": {}
+}

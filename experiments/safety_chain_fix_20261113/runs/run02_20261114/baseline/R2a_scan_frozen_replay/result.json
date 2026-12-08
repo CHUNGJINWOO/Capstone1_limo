@@ -1,0 +1,44 @@
+{
+ "name": "R2a_scan_frozen_replay",
+ "variant": "baseline",
+ "verdict": "PASS",
+ "detail": "robot at rest 0.303 s after the fault (limit 1.0), Gate command zero after 0.062 s, Gate states after fault ['FAILSAFE_SENSOR_TIMEOUT'], min gap +0.798 m",
+ "what": "From t=3 s the last scan is re-sent unchanged at 10 Hz (stamp does not advance); a pole appears that the stale data cannot contain",
+ "min_gap_m": 0.798,
+ "collision": false,
+ "final_pose": [
+  0.429,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.7186,
+   "INITIALIZING",
+   null
+  ],
+  [
+   -7.0778,
+   "NORMAL",
+   null
+  ],
+  [
+   0.4015,
+   "STALL_PENDING",
+   null
+  ],
+  [
+   0.6222,
+   "NORMAL",
+   null
+  ],
+  [
+   3.3044,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   null
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 987,
+ "n_cm_out": 40
+}

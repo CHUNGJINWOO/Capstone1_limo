@@ -1,0 +1,130 @@
+diff -ruN a/candidate/central/depth_map_tool.py b/candidate/central/depth_map_tool.py
+--- a/candidate/central/depth_map_tool.py	2026-11-30 22:45:03.000000000 +0900
++++ b/candidate/central/depth_map_tool.py	2026-12-01 02:13:26.857481416 +0900
+@@ -28,6 +28,7 @@
+ import depth_map_core as core  # noqa: E402
+ 
+ TF_WAIT_S = 0.4
++ALIGN_WARN_M = 0.15            # 관측 중 map→odom 한 번 보정이 이보다 크면 병합 결과에 어긋남 경고(지도 3칸)
+ 
+ 
+ def sha(path):
+@@ -180,7 +181,11 @@
+     (out / 'map.pgm').write_bytes(core.write_pgm(merged))
+     (out / 'map.yaml').write_text('image: map.pgm\nmode: trinary\nresolution: %r\norigin: [%r, %r, %r]\nnegate: 0\n'
+                                   'occupied_thresh: 0.65\nfree_thresh: 0.196\n' % (res, origin[0], origin[1], origin[2]))
++    # 관측 중 SLAM이 지도를 크게 보정했으면 그 전에 모은 점은 지금 지도와 어긋나 있을 수 있다(Gazebo에서 최대 2.4 m).
++    step = float((obs_data.get('stats') or {}).get('map_to_odom_max_step_m') or 0.0)
++    warning = step > ALIGN_WARN_M
+     provenance = {
++        'alignment_warning': warning, 'map_to_odom_max_step_m': step,
+         'kind': 'lidar_depth_merge', 'site': args.site, 'real_site': args.site == 'real', 'created_wall': time.time(),
+         'use': '표시용. 주행·위치추정에는 원본 지도를 쓴다.',
+         'original': {'yaml': str(yaml_path), 'yaml_sha256': sha(yaml_path), 'pgm': str(pgm_path), 'pgm_sha256': sha(pgm_path)},
+@@ -201,6 +206,8 @@
+         Image.fromarray(rgb).resize((merged.shape[1] * 3, merged.shape[0] * 3), Image.NEAREST).save(out / 'preview.png')
+     except ImportError:
+         print('PIL이 없어 preview.png를 만들지 않았습니다', flush=True)
++    if warning:
++        print('MERGE_WARNING 관측 중 SLAM 보정 최대 %.2f m(> %.2f m): 추가 칸의 위치를 preview.png와 현장에서 확인하세요' % (step, ALIGN_WARN_M), flush=True)
+     print('MERGE_OK %s added=%d %s' % (out, len(added), json.dumps(counts)), flush=True)
+     return 0
+ 
+diff -ruN a/integ/field/central_depth.sh b/integ/field/central_depth.sh
+--- a/integ/field/central_depth.sh	2026-11-30 22:48:26.000000000 +0900
++++ b/integ/field/central_depth.sh	2026-12-01 02:13:26.858481428 +0900
+@@ -3,22 +3,46 @@
+ # central_map.sh와 같은 진입 방식이다. 두 도구 모두 **구독만** 하며 속도·승인·주행 요청을 내지 않는다. 아무것도 지우지 않는다.
+ # 사용: central_depth.sh <Central 기록 폴더> <V6 실행 사본> check <새 결과.json> [초]
+ #       central_depth.sh <Central 기록 폴더> <V6 실행 사본> observe <새 폴더>        (Ctrl-C로 끝내면 저장한다)
++#       central_depth.sh <Central 기록 폴더> <V6 실행 사본> filter [capstone_ws/install/setup.bash]
++#         Central을 --depth-obstacles **없이**(Depth costmap 레이어 없이) 띄웠을 때 필터만 따로 실행한다(Ctrl-C로 종료).
++#         통합 지도 관측의 입력을 만들 뿐 costmap·주행에는 연결되지 않는다. 같은 필터가 이미 돌면 거부한다.
+ # 통합 지도 병합은 namespace가 필요 없다(SAVE 뒤):
+ #       python3 <V6>/candidate/central/depth_map_tool.py merge --obs <폴더>/depth_obs.json --map <원본 map.yaml> --out <결과 폴더> --site real
+ set -u
+-usage() { echo "사용: $0 <Central 기록 폴더> <V6> check <새 결과.json> [초] | observe <새 폴더>" >&2; exit 2; }
+-[ $# -ge 4 ] || usage
++usage() { echo "사용: $0 <Central 기록 폴더> <V6> check <새 결과.json> [초] | observe <새 폴더> | filter [setup.bash]" >&2; exit 2; }
++[ $# -ge 3 ] || usage
+ OUT="$1"; V6="$(cd "$2" && pwd)" || usage; CMD="$3"
+ case "$CMD" in
+-  check)   [ $# -le 5 ] || usage; TOOL="$V6/candidate/central/depth_field_check.py"; ARGS=(--out "$(realpath -m "$4")" --seconds "${5:-15}") ;;
++  check)   [ $# -ge 4 ] && [ $# -le 5 ] || usage; TOOL="$V6/candidate/central/depth_field_check.py"; ARGS=(--out "$(realpath -m "$4")" --seconds "${5:-15}") ;;
+   observe) [ $# -eq 4 ] || usage; TOOL="$V6/candidate/central/depth_map_tool.py"; ARGS=(observe --out "$(realpath -m "$4")") ;;
++  filter)  [ $# -le 4 ] || usage; TOOL=FILTER; SETUP="${4:-}"
++           if [ -z "$SETUP" ]; then d="$V6"; while [ "$d" != / ]; do [ -f "$d/capstone_ws/install/setup.bash" ] && { SETUP="$d/capstone_ws/install/setup.bash"; break; }; d="$(dirname "$d")"; done; fi
++           [ -f "$SETUP" ] || { echo "capstone_ws/install/setup.bash를 찾지 못함(네 번째 인자로 지정)" >&2; exit 2; }
++           SETUP="$(realpath "$SETUP")" ;;
+   *) usage ;;
+ esac
+ XML="$V6/candidate/central/fastdds_shm_local.xml"
+-[ -f "$TOOL" ] && [ -f "$XML" ] || { echo "도구 또는 DDS 설정이 없다: $V6" >&2; exit 2; }
++{ [ "$TOOL" = FILTER ] || [ -f "$TOOL" ]; } && [ -f "$XML" ] || { echo "도구 또는 DDS 설정이 없다: $V6" >&2; exit 2; }
+ GPID="$(sed -n 's/^central_graph://p' "$OUT/pids.txt" 2>/dev/null)"
+ [[ "$GPID" =~ ^[0-9]+$ ]] && kill -0 "$GPID" 2>/dev/null || { echo "실행 중인 central_graph를 찾지 못함($OUT/pids.txt)" >&2; exit 2; }
+ [ "$(readlink "/proc/$GPID/ns/net")" != "$(readlink /proc/self/ns/net)" ] || { echo "pid $GPID 는 격리 namespace가 아니다" >&2; exit 2; }
++if [ "$TOOL" = FILTER ]; then
++  # 같은 namespace에 필터가 이미 있으면 같은 토픽을 두 번 내게 되므로 시작하지 않는다.
++  NS="$(readlink "/proc/$GPID/ns/net")"
++  for p in $(pgrep -f 'lib/limo_depth_obstacles/depth_obstacle_filter_node'); do
++    [ "$(readlink "/proc/$p/ns/net" 2>/dev/null)" != "$NS" ] || { echo "depth_obstacle_filter가 이미 실행 중(pid $p)" >&2; exit 3; }
++  done
++  exec nsenter -t "$GPID" --user --net --mount --preserve-credentials -- bash -c '
++    set -eo pipefail
++    source /opt/ros/humble/setup.bash; source "$2"
++    unset ROS_DISCOVERY_SERVER ROS_SECURITY_ENABLE ROS_SECURITY_STRATEGY ROS_SECURITY_KEYSTORE ROS_SECURITY_ENCLAVE_OVERRIDE FASTDDS_DEFAULT_PROFILES_FILE
++    export ROS_DOMAIN_ID=223 ROS_LOCALHOST_ONLY=0 RMW_IMPLEMENTATION=rmw_fastrtps_cpp FASTRTPS_DEFAULT_PROFILES_FILE="$1" PYTHONDONTWRITEBYTECODE=1
++    # d5_central.launch.py의 depth_obstacles 기본값과 같은 매개변수. CENTRAL_DEPTH_SIM=true는 Gazebo 시험 전용(실차에서는 설정하지 않음).
++    exec ros2 run limo_depth_obstacles depth_obstacle_filter_node --ros-args -r __node:=depth_obstacle_filter \
++      -p use_sim_time:="${CENTRAL_DEPTH_SIM:-false}" -p input_topic:=/camera/depth/points -p height_frame:=base_footprint \
++      -p processing_hz:=5.0 -p data_timeout_sec:=0.38 -p point_stride:=4
++  ' central_depth "$XML" "$SETUP"
++fi
+ exec nsenter -t "$GPID" --user --net --mount --preserve-credentials -- bash -c '
+   set -eo pipefail
+   source /opt/ros/humble/setup.bash
+diff -ruN a/tests/vnet/depth_tools_during_run.sh b/tests/vnet/depth_tools_during_run.sh
+--- a/tests/vnet/depth_tools_during_run.sh	1970-01-01 09:00:00.000000000 +0900
++++ b/tests/vnet/depth_tools_during_run.sh	2026-12-01 02:13:26.885481743 +0900
+@@ -0,0 +1,29 @@
++#!/usr/bin/env bash
++# [12-01] 가상망의 실제 Central 그래프에 현장 도구를 붙여 확인한다: central_depth.sh filter → observe → check, central_record.sh.
++# Central은 depth_obstacles 없이(Depth costmap 레이어 없이) 띄운다. 구독·필터만 하며 로봇을 움직이지 않는다.
++# 사용: depth_tools_during_run.sh <새 run_id>
++H=$(cd "$(dirname "$0")/../.." && pwd); ID=${1:?run_id}
++D="$H/integ/logs/depthtools_vnet_20261201/$ID"; [ ! -e "$D" ] || { echo "이미 있음: $D" >&2; exit 3; }; mkdir -p "$D/central"
++L="/tmp/d5-testbench-$(id -u).lock"; ( exec 7>>"$L"; flock -w 900 7 ) || { echo LOCK_BUSY; exit 75; }
++D5_REAL_CAMERA=1 D5_SHM=1 D5_MOCK_BASE_Z=0.15 D5_MOCK_LASER_Z=-0.034 D5_MOCK_CAMERA_Z=0.04 D5_HOLD_S=90 \
++  timeout 900 "$H/tests/vnet/run_vnet.sh" "$ID" scancm > "$D/vnet.log" 2>&1 & V=$!
++GPID=""
++for _ in $(seq 1 240); do
++  kill -0 $V 2>/dev/null || break
++  for p in $(pgrep -f 'bin/ros2 launch .*d5_central.launch.py.*run_dir:=' 2>/dev/null); do
++    tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -qx "D5_RUN=$ID" && { GPID=$p; break; }
++  done
++  [ -n "$GPID" ] && break; sleep 0.5
++done
++if [ -z "$GPID" ]; then echo "central_graph 못 찾음" | tee "$D/watch.log"; wait $V; echo "vnet_rc=$?" >> "$D/watch.log"; exit 1; fi
++echo "central_graph:$GPID" > "$D/central/pids.txt"; echo "graph pid=$GPID" > "$D/watch.log"; sleep 20
++timeout -s INT -k 15 60 "$H/integ/field/central_depth.sh" "$D/central" "$H" filter > "$D/filter.log" 2>&1 & F=$!
++sleep 6
++timeout 25 "$H/integ/field/central_depth.sh" "$D/central" "$H" filter > "$D/filter_second.log" 2>&1; echo "second_filter_rc=$? (이미 실행 중이면 3)" >> "$D/watch.log"
++timeout --foreground -s INT -k 15 20 "$H/integ/field/central_depth.sh" "$D/central" "$H" observe "$D/obs" > "$D/observe.log" 2>&1; echo "observe_rc=$?" >> "$D/watch.log"
++timeout 60 "$H/integ/field/central_depth.sh" "$D/central" "$H" check "$D/check.json" 10 > "$D/check.log" 2>&1; echo "check_rc=$?" >> "$D/watch.log"
++timeout 90 "$H/integ/field/central_record.sh" "$D/central" "$H" "$D/rec" --seconds 12 > "$D/record.log" 2>&1; echo "record_rc=$?" >> "$D/watch.log"
++wait $F; echo "filter_rc=$? (timeout INT=124)" >> "$D/watch.log"
++wait $V; echo "vnet_rc=$?" >> "$D/watch.log"
++sleep 1; pgrep -af 'depth_obstacle_filter_node' | grep -v pgrep >> "$D/watch.log" || echo "남은 필터 없음(pgrep)" >> "$D/watch.log"
++cat "$D/watch.log"
+diff -ruN a/tests/vnet/scancm_scenario.py b/tests/vnet/scancm_scenario.py
+--- a/tests/vnet/scancm_scenario.py	2026-12-01 01:44:01.000000000 +0900
++++ b/tests/vnet/scancm_scenario.py	2026-12-01 02:13:26.881481697 +0900
+@@ -67,4 +67,7 @@
+         d.check('lidar_marked_in_local_costmap', enough and share >= 0.85, detail)
+     else:
+         d.check('negative_control_lidar_not_marked', enough and share <= 0.15, detail)
++    hold = float(os.environ.get('D5_HOLD_S', '0') or 0)        # 바깥 도구(필터·관측·기록)를 붙여 볼 시간. 판정에는 쓰지 않는다.
++    if hold > 0:
++        d.spin(min(hold, 240.0))
+     d.check('no_motion', not d.nonzero(), len(d.nonzero()))

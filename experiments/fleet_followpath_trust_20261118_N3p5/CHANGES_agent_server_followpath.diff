@@ -1,0 +1,232 @@
+diff --git a/ORIGINAL/safety_protocol.py b/fleet_control/agent/limo_robot_agent/limo_robot_agent/safety_protocol.py
+index 3580138..599fff8 100644
+--- a/ORIGINAL/safety_protocol.py
++++ b/fleet_control/agent/limo_robot_agent/limo_robot_agent/safety_protocol.py
+@@ -544,12 +544,57 @@ def check_active_goal_safety(
+     return None
+ 
+ 
+-def sim_r7_nav_evidence(gate, required_actions, direct, owned_uuid=None):
++SIM_SUBORDINATE_ACTION = 'follow_path'          # the only Nav2-internal child action of NavigateToPose that SIM_ONLY evidence may attribute to the owned goal
++SIM_MAX_FOLLOW_PATH_GOALS = 2
++SIM_PENDING_EVIDENCE_GRACE_S = 1.0               # Gate evidence is sampled ~10 Hz; the Agent's own status sample can lead it right after acceptance
++
++
++def sim_classify_nav2_goals(ev, owned_uuid, subordinate_ok=None, overlap_ok=None):
++    """Split the Gate-observed active Nav2 goal UUIDs into (subordinate, foreign, basis).
++
++    SIM_ONLY limited trust model (NOT proof of external-goal blocking, not DDS authentication). ROS action UUIDs of a parent
++    NavigateToPose and its FollowPath child legitimately differ, and Nav2 publishes no parent link, so follow_path goals are attributed
++    to the owned goal only when ALL of these hold; anything else stays foreign:
++      * the owned UUID is the sole active goal of the navigate_to_pose server (an extra NavigateToPose goal is foreign);
++      * one active follow_path goal, or exactly TWO for the short hand-over in which Nav2's action server accepts the replacement
++        FollowPath goal before the previous one reaches its terminal state (observed in Gazebo, <~0.1 s); more than two is foreign;
++      * the owned UUID never appears on follow_path;
++      * every other observed action server (spin, backup, navigate_through_poses, ...) is idle-proven with no active UUID;
++      * subordinate_ok(uuid) accepts EVERY follow_path goal (Agent: first observed after the owned goal was submitted, and the
++        follow_path action clients in the ROS graph are only bt_navigator nodes);
++      * for two goals, overlap_ok(frozenset(goals)) accepts the pair (Agent: the same pair has been visible for <= 0.5 s).
++    Returns (subordinate_uuids, foreign_uuids, basis)."""
++    servers = ev.get('servers') or {}
++    ids = list(ev.get('active_uuids') or [])
++    foreign_all = [u for u in ids if u != owned_uuid]
++    nav = servers.get('navigate_to_pose') or {}
++    fp = servers.get(SIM_SUBORDINATE_ACTION) or {}
++    if not owned_uuid or owned_uuid not in ids or nav.get('active_uuids') != [owned_uuid]:
++        return [], foreign_all, 'OWNED_NOT_SOLE_NAVIGATE_TO_POSE'
++    cands = sorted(fp.get('active_uuids') or [])
++    if not cands:
++        return [], foreign_all, 'NO_CHILD'
++    if len(cands) > SIM_MAX_FOLLOW_PATH_GOALS or owned_uuid in cands or fp.get('verdict') != 'ACTIVE_GOALS':
++        return [], foreign_all, 'CHILD_COUNT_OR_IDENTITY'
++    for name, rec in servers.items():
++        if name not in ('navigate_to_pose', SIM_SUBORDINATE_ACTION) and (rec.get('verdict') == 'ACTIVE_GOALS' or rec.get('active_uuids')):
++            return [], foreign_all, 'OTHER_ACTION_ACTIVE'
++    if set(ids) != {owned_uuid, *cands}:
++        return [], foreign_all, 'ID_SET_MISMATCH'
++    if subordinate_ok is None or any(subordinate_ok(c) is not True for c in cands):
++        return [], foreign_all, 'CHILD_PROVENANCE_UNCONFIRMED'
++    if len(cands) == 2 and (overlap_ok is None or overlap_ok(frozenset(cands)) is not True):
++        return [], foreign_all, 'HANDOVER_OVERLAP_TOO_LONG_OR_UNCONFIRMED'
++    return cands, [], 'FOLLOW_PATH_CHILD_OF_OWNED_NAVIGATE_TO_POSE' + ('_HANDOVER' if len(cands) == 2 else '')
++
++
++def sim_r7_nav_evidence(gate, required_actions, direct, owned_uuid=None, owned_age_s=None, subordinate_ok=None, overlap_ok=None):
+     """SIM_ONLY observation alternative; never fabricates a GoalStatusArray.
+ 
+     Requires a configured observation scope. Active UUIDs without established
+-    ownership remain foreign, including subordinate Nav2 actions.
+-    """
++    ownership remain foreign (see sim_classify_nav2_goals for the one narrow subordinate case).
++    owned_age_s: seconds since the Agent submitted the owned goal (None = unknown). Only while it is within
++    SIM_PENDING_EVIDENCE_GRACE_S may the Agent's own status sample lead idle Gate evidence by exactly the owned UUID."""
+     if (not required_actions or not isinstance(gate, dict)
+             or gate.get('contract_version') != 'gate-status/1.2-sim'
+             or gate.get('trust') != 'UNAUTHENTICATED_SIM_ONLY'
+@@ -580,11 +625,23 @@ def sim_r7_nav_evidence(gate, required_actions, direct, owned_uuid=None):
+         return None
+     # A sample that contradicts Gate evidence must not be silently discarded.
+     direct_ids = direct.get('active_goal_uuids', [])
+-    if direct.get('received_status_array') and (not isinstance(direct_ids, list) or not set(direct_ids).issubset(ids)):
+-        return None
++    pending = None
++    if direct.get('received_status_array'):
++        if not isinstance(direct_ids, list):
++            return None
++        missing = set(direct_ids) - set(ids)
++        if missing:
++            # Not a contradiction only in one case: the Gate evidence is still fully idle and lags the Agent's own accepted goal.
++            if (missing == {owned_uuid} and not ids and idle and isinstance(owned_age_s, (int, float))
++                    and 0.0 <= owned_age_s <= SIM_PENDING_EVIDENCE_GRACE_S):
++                pending = owned_uuid
++            else:
++                return None
+     if type(direct.get('publishers')) is not int or direct['publishers'] != 1:
+         return None
++    sub, foreign, basis = sim_classify_nav2_goals(ev, owned_uuid, subordinate_ok, overlap_ok)
+     return dict(direct, source='SIM_ONLY_GATE_R7', known=True, age_s=gate['age_s'],
+                 active_count=len(ids), active_goal_uuids=list(ids),
+-                foreign_active_goal_uuids=[u for u in ids if u != owned_uuid],
++                foreign_active_goal_uuids=foreign, subordinate_active_goal_uuids=sub, subordinate_basis=basis,
++                owned_pending_evidence=pending,
+                 required_actions=list(required_actions), gate_nav_evidence=copy.deepcopy(ev))
+diff --git a/ORIGINAL/ros_adapter.py b/fleet_control/agent/limo_robot_agent/limo_robot_agent/ros_adapter.py
+index 32a5775..9d87967 100644
+--- a/ORIGINAL/ros_adapter.py
++++ b/fleet_control/agent/limo_robot_agent/limo_robot_agent/ros_adapter.py
+@@ -117,6 +117,7 @@ class RosRobot(Node):
+         if self.sim_r8_supervisor:
+             self._r8_pub = self.create_publisher(String, '/stall_detector/supervisor_heartbeat', 10)
+             self.create_subscription(String, '/stall_detector/supervisor_challenge', self._on_r8_challenge, 10)
++        self._sim_child_first_seen = {}; self._sim_overlap = {}; self._sim_followpath_clients_cache = None; self._sim_followpath_client_owners = []
+         self.active = None                                             # dict(mission_id, command_id, handle, goal_uuid, ack, last_fb, ...)
+         self.last_mission = {}
+         self.tasks = collections.deque(); self.create_timer(0.05, self._run_tasks)
+@@ -158,8 +159,22 @@ class RosRobot(Node):
+                 'active_goal_uuids': active_uuids, 'foreign_active_goal_uuids': foreign_uuids}
+         if (self.mode == 'sim' and self.simulated is True and self.allow_sim_safety_gate is True
+                 and self._use_sim_time() and getattr(self, 'sim_nav_evidence_actions', ())):
++            sent = None
++            with self.lock:
++                if isinstance(self.active, dict) and self.active.get('goal_uuid') == owned_uuid:
++                    sent = self.active.get('goal_sent_mono')
++            owned_age = None if sent is None else max(0.0, time.monotonic() - sent)
++            gate_eval = self._gate_evaluation()
++            seen_ids = ((gate_eval.get('nav_evidence') or {}).get('active_uuids') if isinstance(gate_eval, dict) else None)
++            if isinstance(seen_ids, list):                       # first-seen time of EVERY active UUID, not only of a candidate child
++                now_m = time.monotonic()
++                with self.lock:
++                    for u in seen_ids:
++                        if isinstance(u, str): self._sim_child_first_seen.setdefault(u, now_m)
+             evidence = sim_r7_nav_evidence(
+-                self._gate_evaluation(), self.sim_nav_evidence_actions, direct, owned_uuid)
++                gate_eval, self.sim_nav_evidence_actions, direct, owned_uuid,
++                owned_age_s=owned_age, subordinate_ok=lambda child: self._sim_followpath_child_ok(child, sent),
++                overlap_ok=self._sim_followpath_overlap_ok)
+             if evidence is not None:
+                 # Check every reported action graph, not just NavigateToPose.
+                 # This is a graph consistency check, not DDS authentication.
+@@ -174,6 +189,45 @@ class RosRobot(Node):
+             direct['known'] = False
+         return direct
+ 
++    def _sim_followpath_overlap_ok(self, pair, max_s=0.5):
++        """Two follow_path goals are a legitimate hand-over only for a moment; the same pair visible longer than max_s is foreign."""
++        now = time.monotonic()
++        with self.lock:
++            since = self._sim_overlap.setdefault(pair, now)
++            for k in [k for k in self._sim_overlap if k != pair]: del self._sim_overlap[k]
++        return now - since <= max_s
++
++    def _sim_followpath_child_ok(self, child_uuid, owned_sent_mono):
++        """SIM_ONLY provenance check for ONE follow_path goal next to the owned NavigateToPose goal (unauthenticated graph evidence).
++        True only if (a) the owned goal was submitted by this Agent and the child UUID was first observed after that submission, and
++        (b) every ROS node that owns a follow_path action client is a Nav2 bt_navigator node (a rogue node name is not detected).
++        Unknown or unreadable graph data => False (the child stays foreign)."""
++        now = time.monotonic()
++        if owned_sent_mono is None:
++            return False
++        with self.lock:
++            first = self._sim_child_first_seen.setdefault(child_uuid, now)
++            if len(self._sim_child_first_seen) > 4096: self._sim_child_first_seen.clear()
++        if first < owned_sent_mono:
++            return False
++        cache = self._sim_followpath_clients_cache
++        if cache is not None and now - cache[0] < 0.5:
++            return cache[1]
++        ok = False
++        try:
++            from rclpy.action import get_action_client_names_and_types_by_node
++            owners = []
++            for name, ns in self.get_node_names_and_namespaces():
++                if name == self.get_name() and ns == self.get_namespace(): continue
++                for act, _types in get_action_client_names_and_types_by_node(self, name, ns):
++                    if act.strip('/').split('/')[-1] == 'follow_path': owners.append(name)
++            ok = bool(owners) and all(n.startswith('bt_navigator') for n in owners)
++            self._sim_followpath_client_owners = sorted(set(owners))
++        except Exception:
++            ok = False
++        self._sim_followpath_clients_cache = (now, ok)
++        return ok
++
+     def _on_odom(self, m):
+         with self.lock:
+             self._stamp('odom'); self.odom = (m.header.frame_id, m.pose.pose.position.x, m.pose.pose.position.y, yaw_of(m.pose.pose.orientation))
+diff --git a/ORIGINAL/safety.py b/fleet_control/server/fleet_server/safety.py
+index 06a71df..e66a262 100644
+--- a/ORIGINAL/safety.py
++++ b/fleet_control/server/fleet_server/safety.py
+@@ -57,7 +57,9 @@ class SafetyMixin:
+             return None
+         goals=execution['nav2_goals']
+         goal_age = goals.get('age_s')
+-        sim_proof = sim_r7_report_valid(agent, gate, goals, getattr(self.cfg, 'sim_nav_evidence_actions', ()))
++        _act = execution.get('active')
++        sim_proof = sim_r7_report_valid(agent, gate, goals, getattr(self.cfg, 'sim_nav_evidence_actions', ()),
++                                        _act.get('goal_uuid') if isinstance(_act, dict) else None)
+         if goals.get('source') == 'SIM_ONLY_GATE_R7' and not sim_proof: return None
+         if pending_continuation:
+             active = execution.get('active')
+@@ -68,7 +70,9 @@ class SafetyMixin:
+             if (not cmd or cmd['type'] != 'navigate_to_pose' or cmd['status'] not in ('ACCEPTED', 'EXECUTING')
+                     or cmd['owner_boot_id'] != agent['boot_id'] or not observed
+                     or observed['v'] != active.get('goal_uuid')
+-                    or goals.get('active_goal_uuids') != [observed['v']]): return None
++                    or not (goals.get('active_goal_uuids') == [observed['v']]
++                            or (goals.get('subordinate_active_goal_uuids')       # validated against Gate evidence by sim_proof
++                                and set(goals.get('active_goal_uuids') or []) == {observed['v'], *goals['subordinate_active_goal_uuids']}))): return None
+         if goals.get('known') is not True or (goals.get('received_status_array') is not True and not sim_proof) or type(goals.get('active_count')) is not int or goals['active_count'] < 0:
+             return None
+         if not finite_number(goal_age) or goal_age < 0 or goal_age + (time.time()-ts) > 2.0:
+@@ -130,7 +134,23 @@ def finite_number(value):
+     except OverflowError: return False
+ 
+ 
+-def sim_r7_report_valid(agent, gate, goals, required_actions):
++def sim_subordinate_valid(goals, owned_uuid):
++    """Server-side re-derivation of the SIM_ONLY FollowPath-child attribution from the Gate's own evidence (never trusts the Agent's list alone).
++    No subordinate reported -> True. Otherwise the owned NavigateToPose goal must be the sole active goal of navigate_to_pose, one (or, for the replacement hand-over, two)
++    follow_path goals (different UUIDs) must be active, every other observed action idle, and the reported subordinate list must equal it."""
++    sub = goals.get('subordinate_active_goal_uuids') or []
++    if not sub: return True
++    ev = goals.get('gate_nav_evidence')
++    if not isinstance(ev, dict) or not isinstance(owned_uuid, str) or len(owned_uuid) != 32 or goals.get('foreign_active_goal_uuids'): return False
++    servers, ids = ev.get('servers'), ev.get('active_uuids')
++    if not isinstance(servers, dict) or not isinstance(ids, list): return False
++    nav, fp = servers.get('navigate_to_pose') or {}, servers.get('follow_path') or {}
++    if nav.get('active_uuids') != [owned_uuid] or fp.get('verdict') != 'ACTIVE_GOALS': return False
++    if sorted(sub) != sorted(fp.get('active_uuids') or []) or not 1 <= len(sub) <= 2 or owned_uuid in sub or set(ids) != {owned_uuid, *sub}: return False   # 2 = hand-over of the replacement FollowPath goal
++    return all(name in ('navigate_to_pose', 'follow_path') or (r.get('verdict') != 'ACTIVE_GOALS' and not r.get('active_uuids')) for name, r in servers.items())
++
++
++def sim_r7_report_valid(agent, gate, goals, required_actions, owned_uuid=None):
+     """Explicit server-local SIM_ONLY opt-in; never usable by real Agent reports."""
+     if (not required_actions or agent.get('mode') != 'sim' or agent.get('simulated') is not True
+             or goals.get('source') != 'SIM_ONLY_GATE_R7'
+@@ -163,4 +183,5 @@ def sim_r7_report_valid(agent, gate, goals, required_actions):
+     return (type(ev.get('all_idle_proven')) is bool and ev['all_idle_proven'] == idle
+             and bool(ids) != idle and type(goals.get('active_count')) is int
+             and goals['active_count'] == len(ids) and goals.get('active_goal_uuids') == ids
+-            and type(goals.get('publishers')) is int and goals['publishers'] == 1 and not goals.get('foreign_active_goal_uuids'))
++            and type(goals.get('publishers')) is int and goals['publishers'] == 1 and not goals.get('foreign_active_goal_uuids')
++            and sim_subordinate_valid(goals, owned_uuid))

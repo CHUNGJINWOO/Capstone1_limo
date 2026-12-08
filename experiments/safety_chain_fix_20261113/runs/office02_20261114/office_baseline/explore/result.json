@@ -1,0 +1,86 @@
+{
+ "variant": "baseline",
+ "scenario": "explore",
+ "duration_s": 150.0,
+ "boot_s": 55.0,
+ "bt_xml": "String value is: /opt/ros/humble/share/nav2_bt_navigator/behavior_trees/navigate_to_pose_w_replanning_and_recovery.xml",
+ "distance_m": 1.06,
+ "min_lidar_range_m": 0.25,
+ "mean_speed_when_moving": 0.185,
+ "max_speed": 0.32,
+ "gate_state_changes": [
+  [
+   -54.45,
+   "INITIALIZING",
+   null,
+   null
+  ],
+  [
+   -52.2,
+   "NORMAL",
+   null,
+   null
+  ],
+  [
+   8.92,
+   "STALL_PENDING",
+   null,
+   null
+  ],
+  [
+   9.02,
+   "NORMAL",
+   null,
+   null
+  ],
+  [
+   26.18,
+   "STALL_PENDING",
+   null,
+   null
+  ],
+  [
+   26.34,
+   "NORMAL",
+   null,
+   null
+  ]
+ ],
+ "gate_state_samples": {
+  "NORMAL": 300,
+  "STALL_PENDING": 1
+ },
+ "nav_goals": 14,
+ "goal_terminal": {
+  "4": 0,
+  "5": 0,
+  "6": 13
+ },
+ "icp": {
+  "contract": [
+   "None"
+  ],
+  "inliers_min": 355.0,
+  "ratio_min": null,
+  "residual_max": 0.02
+ },
+ "mem_states": [],
+ "nav_cmd_interval_s": {
+  "n": 2166,
+  "median": 0.05,
+  "p99": 0.101,
+  "max": 5.175
+ },
+ "cm_out_interval_s": {
+  "n": 225,
+  "median": 0.102,
+  "p99": 0.161,
+  "max": 0.173
+ },
+ "gate_out_interval_s": {
+  "n": 7249,
+  "median": 0.02,
+  "p99": 0.022,
+  "max": 0.024
+ }
+}

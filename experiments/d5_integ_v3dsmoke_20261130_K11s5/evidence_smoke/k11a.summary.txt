@@ -1,0 +1,13 @@
+PREFLIGHT=OK problems=0 environment_checked=True
+CLEAN_CHECK run=- OK temps=0 shm=2
+k11a-normal rc 0 {'PASS': 35, 'FAIL': 0}
+   PASS edge_command_within_limits (230, 0.14)
+   PASS foreign_goal_detected_disarm ['NOT_ARMED:FOREIGN_NAV_GOAL']
+RAW_PRESERVE=OK files=3 archive=local_data/raw_results/d5_vnet_raw/d5_integ_v3dsmoke_20261130_K11s5/k11a-normal temp=['deleted']
+REGRESS_GATE code=32 approval timeline uncertain rows=1 (uncertain is not a pass)
+CRASH_JUDGE run=k11a-normal code=0 cleanup=0 crash_unproven=0 exception_unproven=0 final={'stopped': True, 'revoked': True} problems=[]
+CLEAN_CHECK run=k11a-normal OK temps=4 shm=2
+RUN_RESULT run=k11a-normal gate=32 abnormal=0 clean=0 window=1795969684..1795969759
+RUN_VERDICT k11a-normal FAIL(gate)
+SMOKE_ABORTED run=k11a-normal reason=gate code=32 2026-11-30T01:29:19+09:00
+SMOKE_STAGE=FAIL

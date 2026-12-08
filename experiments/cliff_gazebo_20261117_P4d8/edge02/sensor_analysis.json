@@ -1,0 +1,79 @@
+{
+  "counts": {
+    "/camera/depth_image": 88,
+    "/sim/cliff/depth_image": 88,
+    "/camera/camera_info": 88,
+    "/sim/cliff/camera_info": 87,
+    "/cliff_detection/sim_observation": 87
+  },
+  "samples": {
+    "/camera/depth_image": {
+      "frame": "depth_camera_link",
+      "stamp": [
+        29,
+        800000000
+      ],
+      "width": 320,
+      "height": 240,
+      "encoding": "32FC1"
+    },
+    "/sim/cliff/depth_image": {
+      "frame": "sim_depth_optical",
+      "stamp": [
+        29,
+        800000000
+      ],
+      "width": 320,
+      "height": 240,
+      "encoding": "32FC1"
+    },
+    "/camera/camera_info": {
+      "frame": "depth_camera_link",
+      "stamp": [
+        29,
+        900000000
+      ],
+      "width": 320,
+      "height": 240,
+      "K": [
+        246.89624622675552,
+        0.0,
+        160.0,
+        0.0,
+        246.8962462267555,
+        120.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "/sim/cliff/camera_info": {
+      "frame": "sim_depth_optical",
+      "stamp": [
+        29,
+        900000000
+      ],
+      "width": 320,
+      "height": 240,
+      "K": [
+        246.89624622675552,
+        0.0,
+        160.0,
+        0.0,
+        246.8962462267555,
+        120.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    }
+  },
+  "states": [
+    {
+      "state": "UNKNOWN",
+      "reason": "insufficient_visible_ground_or_depth",
+      "detail": "",
+      "count": 87
+    }
+  ]
+}

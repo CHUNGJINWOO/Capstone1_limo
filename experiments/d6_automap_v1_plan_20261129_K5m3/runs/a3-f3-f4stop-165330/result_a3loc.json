@@ -1,0 +1,183 @@
+{
+ "scenario": "a3loc",
+ "summary": {
+  "PASS": 21,
+  "FAIL": 5
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "no_public_nav2_action",
+   "status": "PASS",
+   "detail": "['/backup', '/compute_path_through_poses', '/compute_path_to_pose', '/d5/disabled/navigate_through_poses', '/d5/gate/frontier/navigate_to_pose', '/d5/nav2/navigate_to_pose', '/follow_path', '/follow_waypoints', '/smooth_path', '/spin', '/wait']"
+  },
+  {
+   "name": "frontier_goes_to_gate_action",
+   "status": "PASS",
+   "detail": "['/backup', '/compute_path_through_poses', '/compute_path_to_pose', '/d5/disabled/navigate_through_poses', '/d5/gate/frontier/navigate_to_pose', '/d5/nav2/navigate_to_pose', '/follow_path', '/follow_waypoints', '/smooth_path', '/spin', '/wait']"
+  },
+  {
+   "name": "single_central_cmd_vel_publisher",
+   "status": "PASS",
+   "detail": "1"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': None}"
+  },
+  {
+   "name": "mapping_start_running",
+   "status": "PASS",
+   "detail": "RUNNING"
+  },
+  {
+   "name": "f4_loss_precondition_moving_with_frontier_goal",
+   "status": "PASS",
+   "detail": "({'requests': 5, 'succeeded': 0, 'success_rate': 0.0, 'final_codes': {'REJECTED:FRONTIER_NO_SAFE_APPROACH': 4, 'ACTIVE:': 1}}, 0.3, 'ACTIVE', None, ['STALL_PENDING:None'])"
+  },
+  {
+   "name": "f4_loss_injection_applied",
+   "status": "PASS",
+   "detail": "['1795938860.579877028 f4_stop sig=STOP pids=182 ']"
+  },
+  {
+   "name": "f4_loss_final_output_stops_within_800ms",
+   "status": "PASS",
+   "detail": "{'last_nonzero_ms': 265, 'nonzero_after_1s': 0}"
+  },
+  {
+   "name": "f4_loss_gazebo_robot_stops",
+   "status": "PASS",
+   "detail": "0.0"
+  },
+  {
+   "name": "f4_loss_gate_disarmed_and_mapping_not_running",
+   "status": "PASS",
+   "detail": "{'armed': False, 'mapping': 'PAUSE_REQUESTED', 'invalidation': 'EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT'}"
+  },
+  {
+   "name": "f4_loss_central_graph_alive_after_fault",
+   "status": "FAIL",
+   "detail": "{'gate_status_updating': False, 'invalidation': 'EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT'}"
+  },
+  {
+   "name": "f4_loss_during_fault_arm_rejected",
+   "status": "PASS",
+   "detail": "([], 'FRONTIER_NO_SAFE_APPROACH', ['CENTRAL_BLOCKED:EDGE_INPUT_STALE', 'NOT_ARMED:EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT'])"
+  },
+  {
+   "name": "f4_loss_during_fault_resume_rejected",
+   "status": "PASS",
+   "detail": "([], 'PAUSE_REQUESTED')"
+  },
+  {
+   "name": "f4_loss_no_motion_after_restore_without_new_approval",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'gt': 0.0, 'armed': False, 'mapping': 'PAUSE_REQUESTED'}"
+  },
+  {
+   "name": "f4_loss_latch_present_before_reset",
+   "status": "PASS",
+   "detail": "{'central_graph_alive': False, 'last_nonzero_ms': 265, 'invalidation': 'EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT', 'safety_state_during_fault': {'state': 'FAILSAFE_SENSOR_TIMEOUT', 'fault_latched': False, 'fault_reason': None}, 'edge_state_during_fault': 'DRIVING', 'safety_states_seen': ['FAILSAFE_SENSOR_TIMEOUT:None'], 'safety_latched_after_restore': True, 'edge_latched_after_restore': False, 'safety_after_restore': {'state': 'FAILSAFE_SENSOR_TIMEOUT', 'fault_latched': False, 'fault_epoch': 1, 'reset_readiness': {'enforced': True, 'ready': True, 'blockers': []}}}"
+  },
+  {
+   "name": "f4_loss_latched_arm_rejected",
+   "status": "PASS",
+   "detail": "([], 'FRONTIER_NO_SAFE_APPROACH', ['CENTRAL_BLOCKED:EDGE_INPUT_STALE', 'NOT_ARMED:EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT'])"
+  },
+  {
+   "name": "f4_loss_latched_resume_rejected",
+   "status": "PASS",
+   "detail": "([], 'PAUSE_REQUESTED')"
+  },
+  {
+   "name": "f4_loss_safety_gate_local_reset_accepted",
+   "status": "PASS",
+   "detail": "[{'t': 1795938899.9662461, 'service': '/stall_detector/reset_latch', 'success': True, 'message': 'Latch cleared by operator (FAILSAFE_SENSOR_TIMEOUT -> INITIALIZING; re-arms when sensors are healthy).'}]"
+  },
+  {
+   "name": "f4_loss_safety_gate_reset_alone_does_not_move",
+   "status": "PASS",
+   "detail": "(0, 0.0, False, 'PAUSE_REQUESTED')"
+  },
+  {
+   "name": "f4_loss_no_motion_between_reset_and_new_arm",
+   "status": "PASS",
+   "detail": "(0, False)"
+  },
+  {
+   "name": "f4_loss_ready_for_new_approval",
+   "status": "FAIL",
+   "detail": "['CENTRAL_BLOCKED:EDGE_INPUT_STALE', 'NOT_ARMED:EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT']"
+  },
+  {
+   "name": "f4_loss_new_arm",
+   "status": "FAIL",
+   "detail": "('FRONTIER_NO_SAFE_APPROACH', ['CENTRAL_BLOCKED:EDGE_INPUT_STALE', 'NOT_ARMED:EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT'])"
+  },
+  {
+   "name": "f4_loss_stop",
+   "status": "FAIL",
+   "detail": "PAUSE_REQUESTED"
+  },
+  {
+   "name": "f4_loss_save",
+   "status": "FAIL",
+   "detail": "None"
+  },
+  {
+   "name": "all_motion_within_gate_goals",
+   "status": "PASS",
+   "detail": "{'nonzero_samples': 185, 'outside_gate_goal': 0, 'first_outside': [], 'goal_spans': 1, 'tail_s': 0.8}"
+  }
+ ],
+ "results": {
+  "frontier-1ee541910d3ae20b": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-12898b71eb2a8f6d": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-6f8868f67907a76d": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-426a4dd07174aa04": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-87f94e23271ac82f": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT"
+   ],
+   [
+    "CANCELED",
+    "EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT"
+   ]
+  ]
+ }
+}

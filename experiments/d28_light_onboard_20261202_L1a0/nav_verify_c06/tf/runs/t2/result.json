@@ -1,0 +1,302 @@
+{
+ "started": "2026-12-02 19:30:03",
+ "truth_pose_H": [
+  2.535000000000001,
+  -4.555,
+  2.4957679180609933
+ ],
+ "T6_tf": {
+  "bringup_rc": 0,
+  "amcl_pose_received": true,
+  "baseline": {
+   "edges": {
+    "map->odom": 29,
+    "odom->base_footprint": 90
+   },
+   "tf_publisher_nodes": [
+    "amcl",
+    "ekf_filter_node"
+   ],
+   "tf_msgs": 119
+  },
+  "control_duplicate_publisher": {
+   "edges": {
+    "map->odom": 89,
+    "odom->base_footprint": 90
+   },
+   "tf_publisher_nodes": [
+    "amcl",
+    "ekf_filter_node",
+    "slam_toolbox"
+   ],
+   "tf_msgs": 179
+  },
+  "after_control_removed": {
+   "edges": {
+    "map->odom": 29,
+    "odom->base_footprint": 90
+   },
+   "tf_publisher_nodes": [
+    "amcl",
+    "ekf_filter_node"
+   ],
+   "tf_msgs": 119
+  },
+  "baseline_judge": {
+   "publisher_nodes_ok": true,
+   "edge_set_ok": true,
+   "slam_toolbox_absent": true
+  },
+  "control_judge": {
+   "publisher_nodes_ok": false,
+   "edge_set_ok": true,
+   "slam_toolbox_absent": false
+  },
+  "after_control_judge": {
+   "publisher_nodes_ok": true,
+   "edge_set_ok": true,
+   "slam_toolbox_absent": true
+  },
+  "ablate_amcl": {
+   "edges": {
+    "odom->base_footprint": 90
+   },
+   "tf_publisher_nodes": [
+    "ekf_filter_node"
+   ],
+   "tf_msgs": 90
+  },
+  "ablate_amcl_and_ekf": {
+   "edges": {},
+   "tf_publisher_nodes": [],
+   "tf_msgs": 0
+  }
+ },
+ "T4_T5_match": {
+  "a_correct_H": {
+   "note": "H\uc9c0\ub3c4 \u00b7 \ub9de\ub294 \ucd08\uae30 \uc704\uce58",
+   "bringup_rc": 0,
+   "amcl_pose_received": true,
+   "n_scans_so_far": 483,
+   "amcl_xy_yaw": [
+    2.4660775973798827,
+    -4.560079077362487,
+    2.4992000920023796
+   ],
+   "amcl_cov": [
+    0.002398097090762441,
+    0.0021507183707427657,
+    0.0003167512460641049
+   ],
+   "amcl_err_m_vs_truth_in_H": 0.06910929466999224,
+   "laser_pose_in_map_samples": [
+    [
+     2.388304868475583,
+     -4.498727993037217,
+     2.4993700456803025
+    ],
+    [
+     2.3869526668586403,
+     -4.5015037515311676,
+     2.49932124232211
+    ],
+    [
+     2.384194410047805,
+     -4.500559663730686,
+     2.498621858729587
+    ],
+    [
+     2.383609139806315,
+     -4.498370459605834,
+     2.4992000920023796
+    ],
+    [
+     2.383609139806315,
+     -4.498370459605834,
+     2.4992000920023796
+    ]
+   ],
+   "match_ratio_samples": [
+    0.8873873873873874,
+    0.8603603603603603,
+    0.8693693693693694,
+    0.8603603603603603,
+    0.8603603603603603
+   ]
+  },
+  "b_offset1p5_H": {
+   "note": "H\uc9c0\ub3c4 \u00b7 1.5 m \uc5b4\uae0b\ub09c \ucd08\uae30 \uc704\uce58",
+   "bringup_rc": 0,
+   "amcl_pose_received": true,
+   "n_scans_so_far": 648,
+   "amcl_xy_yaw": [
+    3.339455684085127,
+    -3.023797782486656,
+    2.439653513727971
+   ],
+   "amcl_cov": [
+    0.036453011244887534,
+    0.10538620058442483,
+    0.11374983632529956
+   ],
+   "amcl_err_m_vs_truth_in_H": 1.7296615792040502,
+   "laser_pose_in_map_samples": [
+    [
+     3.258661796651777,
+     -2.952609921033126,
+     2.435720086932727
+    ],
+    [
+     3.254330601473021,
+     -2.9539212016530434,
+     2.440117410154363
+    ],
+    [
+     3.265528263117226,
+     -2.952819311281623,
+     2.4288870309368362
+    ],
+    [
+     3.260805757332848,
+     -2.957290722546668,
+     2.439653513727971
+    ],
+    [
+     3.260805757332848,
+     -2.957290722546668,
+     2.439653513727971
+    ]
+   ],
+   "match_ratio_samples": [
+    0.08968609865470852,
+    0.08520179372197309,
+    0.10762331838565023,
+    0.08520179372197309,
+    0.08520179372197309
+   ]
+  },
+  "c_MCmap_sameposeframe": {
+   "note": "\ub2e4\ub978 \uc9c0\ub3c4(MC) \ub85c\ub4dc \u00b7 \uac19\uc740 \uc88c\ud45c \ucd08\uae30 \uc704\uce58",
+   "bringup_rc": 0,
+   "amcl_pose_received": true,
+   "n_scans_so_far": 813,
+   "amcl_xy_yaw": [
+    2.8477431523274177,
+    -4.272863902995957,
+    2.233280807324639
+   ],
+   "amcl_cov": [
+    0.02731850582961215,
+    0.04208404037949265,
+    0.026969771073647095
+   ],
+   "amcl_err_m_vs_truth_in_H": 0.42119954482449795,
+   "laser_pose_in_map_samples": [
+    [
+     2.780411574016542,
+     -4.196709137135868,
+     2.2331556650588764
+    ],
+    [
+     2.793742155064315,
+     -4.188541074167082,
+     2.2274065375993963
+    ],
+    [
+     2.79041387825887,
+     -4.190018772496405,
+     2.230299785853234
+    ],
+    [
+     2.784390151493712,
+     -4.191651851640482,
+     2.2332808073246384
+    ],
+    [
+     2.784390151493712,
+     -4.191651851640482,
+     2.2332808073246384
+    ]
+   ],
+   "match_ratio_samples": [
+    0.0625,
+    0.05357142857142857,
+    0.05803571428571429,
+    0.06696428571428571,
+    0.06696428571428571
+   ]
+  }
+ },
+ "beams": {
+  "fixed244": {
+   "amcl_pose_received_after_init": true,
+   "updates_seen_12s": 1,
+   "scans_sent": 154,
+   "beam_counts_sent": [
+    244
+   ],
+   "amcl_err_m": 0.07590624360453234,
+   "amcl_cov_xy": [
+    0.0027900838775192227,
+    0.000845552693075291
+   ],
+   "log_warn_error_lines": [
+    "[WARN] [1796207497.688825382] [amcl]: Failed to transform initial pose in time (Lookup would require extrapolation into the future.  Requested time 1796207497.688679 but the latest data is at time 1796207497.661156, when looking up transform from frame [base_footprint] to frame [odom])",
+    "[WARN] [1796207497.890699772] [amcl]: Failed to transform initial pose in time (Lookup would require extrapolation into the past.  Requested time 1796207497.890633 but the earliest data is at time 1796207498.696346, when looking up transform from frame [base_footprint] to frame [odom])",
+    "[WARN] [1796207498.093205130] [amcl]: Failed to transform initial pose in time (Lookup would require extrapolation into the past.  Requested time 1796207498.093142 but the earliest data is at time 1796207498.696346, when looking up transform from frame [base_footprint] to frame [odom])"
+   ],
+   "amcl_alive": true
+  },
+  "var_trunc": {
+   "amcl_pose_received_after_init": true,
+   "updates_seen_12s": 1,
+   "scans_sent": 154,
+   "beam_counts_sent": [
+    242,
+    243,
+    244,
+    245
+   ],
+   "amcl_err_m": 0.0497118740060137,
+   "amcl_cov_xy": [
+    0.0038643985731097175,
+    0.0019975565514940286
+   ],
+   "log_warn_error_lines": [
+    "[WARN] [1796207516.806817072] [amcl]: Failed to transform initial pose in time (Lookup would require extrapolation into the future.  Requested time 1796207516.806736 but the latest data is at time 1796207516.796929, when looking up transform from frame [base_footprint] to frame [odom])",
+    "[WARN] [1796207517.008496660] [amcl]: Failed to transform initial pose in time (Lookup would require extrapolation into the past.  Requested time 1796207517.008435 but the earliest data is at time 1796207517.819915, when looking up transform from frame [base_footprint] to frame [odom])",
+    "[WARN] [1796207517.210705769] [amcl]: Failed to transform initial pose in time (Lookup would require extrapolation into the past.  Requested time 1796207517.210676 but the earliest data is at time 1796207517.819915, when looking up transform from frame [base_footprint] to frame [odom])"
+   ],
+   "amcl_alive": true
+  },
+  "var_fov": {
+   "amcl_pose_received_after_init": true,
+   "updates_seen_12s": 1,
+   "scans_sent": 154,
+   "beam_counts_sent": [
+    242,
+    243,
+    244,
+    245
+   ],
+   "amcl_err_m": 0.03182740136328426,
+   "amcl_cov_xy": [
+    0.001353073983755948,
+    0.0004195686552854738
+   ],
+   "log_warn_error_lines": [
+    "[WARN] [1796207535.937522841] [amcl]: Failed to transform initial pose in time (Lookup would require extrapolation into the future.  Requested time 1796207535.937440 but the latest data is at time 1796207535.925969, when looking up transform from frame [base_footprint] to frame [odom])",
+    "[WARN] [1796207536.139693908] [amcl]: Failed to transform initial pose in time (Lookup would require extrapolation into the past.  Requested time 1796207536.139611 but the earliest data is at time 1796207536.947135, when looking up transform from frame [base_footprint] to frame [odom])",
+    "[WARN] [1796207536.340822482] [amcl]: Failed to transform initial pose in time (Lookup would require extrapolation into the past.  Requested time 1796207536.340787 but the earliest data is at time 1796207536.947135, when looking up transform from frame [base_footprint] to frame [odom])"
+   ],
+   "amcl_alive": true
+  }
+ },
+ "alive_at_end": {
+  "static_fp_base": true,
+  "static_base_laser": true,
+  "gate": true,
+  "safety": true,
+  "ekf2": true
+ }
+}

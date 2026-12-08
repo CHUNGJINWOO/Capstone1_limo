@@ -1,0 +1,162 @@
+{
+ "scenario": "fault",
+ "summary": {
+  "PASS": 19,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "watchdog_authorized_before_scenario",
+   "status": "PASS",
+   "detail": "{'output_topic': '/cmd_vel_raw', 'output_gid': 'e3c8cce79c2d943dbc8a3e50000011030000000000000000', 'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'ready_to_submit': True, 'shutting_down': False, 'boot_id': 'a3524aec396745bb82a1ab88f83c3919', 'trips': 0, 'heartbeat_age_s': 0.071, 'gate_status_age_s': 0.051, 'control_loop_age_s': 0.064, 'agent_boot_id': '3a1c21df6835403eaa58610f4d247186:0755dafb5217', 'nav_active': None, 'nav_status_publishers': 1, 'nav_status_gid': 'f50903c22185dbec5174b61c000014030000000000000000', 'nav_status_received': False, 'status_resubscriptions': 1"
+  },
+  {
+   "name": "saved_map_loaded",
+   "status": "PASS",
+   "detail": "{'map_id': 'd5gz-map', 'map_version': 'r690f8023d970fcf7', 'live': False, 'content_hash': 'c661fe9dab145d18'}"
+  },
+  {
+   "name": "saved_map_unknown_preserved",
+   "status": "PASS",
+   "detail": "{'unknown': 49958, 'free': 21780, 'occupied': 1268}"
+  },
+  {
+   "name": "localization_unconfirmed_before_initial_pose",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'NO_MAP_TF', 'age_s': 1000000000.0, 'pose': None}"
+  },
+  {
+   "name": "goal_rejected_without_localization",
+   "status": "PASS",
+   "detail": "('REJECTED', 'LOCALIZATION_INVALID:NO_MAP_TF')"
+  },
+  {
+   "name": "initial_pose_gives_unconfirmed_state",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'UNCONFIRMED', 'age_s': 0.08, 'pose': [-0.009, -0.0091, -0.0057]}"
+  },
+  {
+   "name": "localization_confirmed",
+   "status": "PASS",
+   "detail": "{'ok': True, 'reason': 'OK', 'age_s': 0.08, 'pose': [-0.009, -0.0091, -0.0057]}"
+  },
+  {
+   "name": "relay_kill_final_output_stops",
+   "status": "PASS",
+   "detail": "{'last_nonzero_ms': 350, 'wd': [(0.06, 'MOTION_AUTHORIZED', 'HEARTBEAT_AND_IDLE_PROVEN'), (0.46, 'FAILSAFE', 'AGENT_HEARTBEAT_LOST')], 'gt_travel_after_1s': 0.0}"
+  },
+  {
+   "name": "relay_kill_gazebo_robot_stops",
+   "status": "PASS",
+   "detail": "0.0"
+  },
+  {
+   "name": "relay_kill_no_motion_without_new_approval",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'gt': 0.0, 'armed': False, 'wd': [(0.04, 'FAILSAFE', 'AGENT_HEARTBEAT_LOST')], 'outcome': ('CANCELED', 'GENERATION_CHANGED')}"
+  },
+  {
+   "name": "relay_kill_latched_cleared_only_by_local_reset",
+   "status": "PASS",
+   "detail": "('FAULT_LATCHED', [{'t': 1795876769.180796, 'success': True, 'message': 'RESET'}], 'BOOT_STOPPED')"
+  },
+  {
+   "name": "relay_kill_local_reset_alone_does_not_move",
+   "status": "PASS",
+   "detail": "(0, 0.0, False)"
+  },
+  {
+   "name": "agent_kill_final_output_stops",
+   "status": "PASS",
+   "detail": "{'last_nonzero_ms': 639, 'wd': [(0.04, 'MOTION_AUTHORIZED', 'HEARTBEAT_AND_IDLE_PROVEN'), (0.64, 'FAILSAFE', 'AGENT_HEARTBEAT_LOST'), (1.84, 'LOCKED', 'GOALS_CLEARED_AWAITING_REARM')], 'gt_travel_after_1s': 0.0}"
+  },
+  {
+   "name": "agent_kill_gazebo_robot_stops",
+   "status": "PASS",
+   "detail": "0.0"
+  },
+  {
+   "name": "agent_kill_no_motion_without_new_approval",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'gt': 0.0, 'armed': False, 'wd': [(0.01, 'LOCKED', 'GOALS_CLEARED_AWAITING_REARM'), (0.61, 'LOCKED', 'AWAITING_HEARTBEAT_HOLD'), (1.61, 'MOTION_AUTHORIZED', 'HEARTBEAT_AND_IDLE_PROVEN')], 'outcome': ('CANCELED', '')}"
+  },
+  {
+   "name": "agent_kill_latched_cleared_only_by_local_reset",
+   "status": "PASS",
+   "detail": "('FAULT_LATCHED', [{'t': 1795876799.0842912, 'success': True, 'message': 'RESET'}], 'BOOT_STOPPED')"
+  },
+  {
+   "name": "agent_kill_local_reset_alone_does_not_move",
+   "status": "PASS",
+   "detail": "(0, 0.0, False)"
+  },
+  {
+   "name": "moves_again_with_new_approval",
+   "status": "PASS",
+   "detail": "{'output_topic': '/cmd_vel_raw', 'output_gid': 'e3c8cce79c2d943dbc8a3e50000011030000000000000000', 'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'ready_to_submit': True, 'shutting_down': False, 'boot_id': 'a3524aec396745bb82a1ab88f83c3919', 'trips': 2, 'heartbeat_age_s': 0.046, 'gate_status_age_s': 0.024, 'control_loop_age_s': 0.059, 'agent_boot_id': '53cc0fa543a24f6980cddf2471aae507:0755dafb5217', 'nav_active': 1, 'nav_status_publishers': 1, 'nav_status_gid': 'f50903c221850db21021c5f7000014030000000000000000', 'nav_status_received': True, 'status_resubscriptions': 2, 'a"
+  },
+  {
+   "name": "cancel_confirmed_and_stops",
+   "status": "PASS",
+   "detail": "(('CANCELED', 'USER_CANCEL'), 0.0)"
+  }
+ ],
+ "results": {
+  "9331792af052": [
+   [
+    "REJECTED",
+    "LOCALIZATION_INVALID:NO_MAP_TF"
+   ]
+  ],
+  "261e69665938": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "GENERATION_CHANGED"
+   ],
+   [
+    "CANCELED",
+    "GENERATION_CHANGED"
+   ]
+  ],
+  "fc88c0ac2267": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELED",
+    ""
+   ]
+  ],
+  "cd238b071484": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL"
+   ]
+  ]
+ }
+}

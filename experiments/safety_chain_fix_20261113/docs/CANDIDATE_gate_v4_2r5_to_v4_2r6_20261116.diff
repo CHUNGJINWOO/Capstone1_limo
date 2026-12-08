@@ -1,0 +1,20 @@
+--- v4.2r5/nodes/stall_detector_node.py
++++ v4.2r6/nodes/stall_detector_node.py
+@@ -47,6 +47,8 @@
+ #     from the yaml (double), per-polygon max_points / time_before_collision / simulation_time_step; unsupported configuration = fault.
+ #   * shadow fail-closed: exception, point-count bound, compute overrun, unverifiable output (no fresh input / memory / model) -> fault.
+ #   * epoch state file: CREATED / LOADED / CORRUPT / READ_FAILED / WRITE_FAILED (fsync + atomic replace); corrupt or unwritable = no motion.
++# v4.2 r6 (after the Agent/Server contract probe): no arming and no auto-clear back to NORMAL while a fault epoch is not yet persisted
++#   (an unpersisted epoch is not a confirmed generation; r5 could show NORMAL with the previous epoch while fault_epoch_pending > 0).
+ # v4.2 r5 (after the SIGKILL crash test, runs/gate_v42_durability_20261115): the status publishes only a PERSISTED fault_epoch (publish-after-persist).
+ #   The stop and the fault state stay immediate; the published epoch follows the writer thread (fault_epoch_pending > 0 meanwhile). boot_id = full uuid4.
+ # v4.2 r4 (after runs gatev42/gatev42r2): fault-time epoch persistence runs on a background writer thread; the synchronous fsync blocked the
+@@ -995,6 +997,8 @@
+             'safety_chain': not chain_fault,
+             'fault_goal_ended': not blocked_goals,
+         }
++        if self.epoch_file:                            # r6: the generation must be persisted before motion is possible again
++            pe = self.published_epoch(); checks['epoch_persisted'] = pe is not None and pe == self.fault_epoch
+         if self.nav_evidence:                          # v4: no time-only arming
+             # v4.1: the 'never published' inference is only valid for a status publisher that appeared AFTER this Gate started (a pre-existing one may hold
+             # an active goal whose history is still in flight; measured up to 1.68 s after discovery). Pre-existing publisher: OBSERVED or operator attestation only.

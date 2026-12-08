@@ -1,0 +1,121 @@
+{
+ "scenario": "nav",
+ "summary": {
+  "PASS": 12,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "saved_map_loaded",
+   "status": "PASS",
+   "detail": "{'map_id': 'd5gz-map', 'map_version': 'r9a2a7d2ea7ca490d', 'live': False, 'content_hash': '7f3ad730f49558c4'}"
+  },
+  {
+   "name": "localization_unconfirmed_before_initial_pose",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'NO_MAP_TF', 'age_s': 1000000000.0, 'pose': None}"
+  },
+  {
+   "name": "goal_rejected_without_localization",
+   "status": "PASS",
+   "detail": "('REJECTED', 'LOCALIZATION_INVALID:NO_MAP_TF')"
+  },
+  {
+   "name": "initial_pose_gives_unconfirmed_state",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'UNCONFIRMED', 'age_s': 0.08, 'pose': [0.5309, -0.1338, -0.1445]}"
+  },
+  {
+   "name": "goal_rejected_while_unconfirmed",
+   "status": "PASS",
+   "detail": "('REJECTED', 'LOCALIZATION_INVALID:UNCONFIRMED')"
+  },
+  {
+   "name": "confirm_with_wrong_map_rejected",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'UNCONFIRMED', 'age_s': 0.08, 'pose': [0.5309, -0.1338, -0.1445]}"
+  },
+  {
+   "name": "localization_confirmed",
+   "status": "PASS",
+   "detail": "{'ok': True, 'reason': 'OK', 'age_s': 0.08, 'pose': [0.5309, -0.1338, -0.1445]}"
+  },
+  {
+   "name": "no_motion_during_localization",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': 'LOCALIZATION_INVALID:UNCONFIRMED'}"
+  },
+  {
+   "name": "stale_map_version_rejected",
+   "status": "PASS",
+   "detail": "('REJECTED', 'MAP_VERSION_MISMATCH')"
+  },
+  {
+   "name": "saved_map_goal_succeeded",
+   "status": "PASS",
+   "detail": "([((0.0, -0.0), ('SUCCEEDED', ''), 0.91)], [0.5569, -0.1351, -0.1354], [])"
+  },
+  {
+   "name": "cancel_moving_goal_canceled_and_stopped",
+   "status": "PASS",
+   "detail": "(('CANCELED', 'USER_CANCEL'), '5 ms', True, [0.0991, -0.0731, 2.6106])"
+  }
+ ],
+ "results": {
+  "81d344b5220d": [
+   [
+    "REJECTED",
+    "LOCALIZATION_INVALID:NO_MAP_TF"
+   ]
+  ],
+  "76ea5527d972": [
+   [
+    "REJECTED",
+    "LOCALIZATION_INVALID:UNCONFIRMED"
+   ]
+  ],
+  "646f8ad577ea": [
+   [
+    "REJECTED",
+    "MAP_VERSION_MISMATCH"
+   ]
+  ],
+  "897cf8fa27dd": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "c4bcf8da6a37": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL"
+   ]
+  ]
+ }
+}

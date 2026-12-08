@@ -1,0 +1,62 @@
+296a297,302
+>         # [d25 후보] 모두 기본 끔. 기존 판정은 그대로 두고 래치 조건을 '더하기만' 한다.
+>         self.declare_parameter('stall_ratio_window_sec', 0.0)        # >0: 최근 창에서 불일치 비율이 stall_ratio 이상이면 래치
+>         self.declare_parameter('stall_ratio', 0.8)
+>         self.declare_parameter('stall_blocked_wheel_mps', 0.0)       # >0: |명령|≥문턱인데 |바퀴|<이 값(바퀴 구속)도 비율 창으로 래치
+>         self.declare_parameter('stall_ratio_from_onset', False)      # True: 창의 가장 오래된 표본도 불일치여야 한다(확정 시간 1.5 s 유지)
+>         self.declare_parameter('stall_lowinfo_suppress', 0.0)        # >0: (비교용, 차단 약화) 전방 정보가 이 값 미만이면 속도형 래치 보류
+400a407,416
+>         self.ratio_window = float(self.get_parameter('stall_ratio_window_sec').value)
+>         self.ratio_need = float(self.get_parameter('stall_ratio').value)
+>         self.blocked_wheel = float(self.get_parameter('stall_blocked_wheel_mps').value)
+>         self.lowinfo = float(self.get_parameter('stall_lowinfo_suppress').value)
+>         if not (0.0 <= self.ratio_window <= 5.0 and 0.5 <= self.ratio_need <= 1.0 and 0.0 <= self.blocked_wheel < 0.06):
+>             raise ValueError('d25 후보 매개변수 범위 밖')
+>         self.ratio_hist = deque()
+>         self.ratio_onset = bool(self.get_parameter('stall_ratio_from_onset').value)
+>         self.fwd_info = None
+>         self.stall_cause = None
+1374a1391,1393
+>     def _lowinfo_hold(self):
+>         return self.lowinfo > 0.0 and self.fwd_info is not None and self.fwd_info < self.lowinfo
+> 
+1375a1395,1397
+>         if getattr(self, 'lowinfo', 0.0) > 0.0 and msg.ranges:
+>             import stall_motion
+>             self.fwd_info = stall_motion.forward_information(msg.ranges, msg.angle_min, msg.angle_increment, msg.range_min, msg.range_max)
+1654c1676
+<                 elif (t_now - self.pending_start_sim_t) >= self.confirm_dur:
+---
+>                 elif (t_now - self.pending_start_sim_t) >= self.confirm_dur and not self._lowinfo_hold():
+1700a1723,1753
+> 
+>         # [d25 후보] 2b. 비율 창(1틱 잡음에 초기화되지 않음)과 바퀴 구속. 기존 상태 전이는 바꾸지 않고, 조건이 차면 같은 래치를 건다.
+>         if self.ratio_window > 0.0:
+>             if self.state in (STATE_NORMAL, STATE_STALL_PENDING) and self.require_lidar_odom:
+>                 slow = (abs(cmd_vx) >= self.cmd_thresh and abs(self.wheel_vx) >= self.wheel_thresh and self.lidar_speed_short < self.lidar_stall_thresh)
+>                 stuck = self.blocked_wheel > 0.0 and abs(cmd_vx) >= self.cmd_thresh and abs(self.wheel_vx) < self.blocked_wheel
+>                 h = self.ratio_hist
+>                 h.append((t_now, slow, stuck))
+>                 while len(h) > 1 and t_now - h[1][0] >= self.ratio_window - 1e-6:
+>                     h.popleft()
+>                 if t_now - h[0][0] >= self.ratio_window - 1e-6 and abs(cmd_vx) >= self.cmd_thresh:
+>                     f_slow = sum(x[1] for x in h) / len(h)
+>                     f_stuck = sum(x[2] for x in h) / len(h)
+>                     cause = None
+>                     if stuck and f_stuck >= self.ratio_need and (h[0][2] or not self.ratio_onset):
+>                         cause = 'blocked_wheel'
+>                     elif slow and f_slow >= self.ratio_need and (h[0][1] or not self.ratio_onset) and not self._lowinfo_hold():
+>                         cause = 'ratio_speed'
+>                     if cause:
+>                         self.state = STATE_STALL_LATCHED
+>                         self.stall_cause = cause
+>                         self.stall_direction = 1.0 if cmd_vx >= 0.0 else -1.0
+>                         self.latched_sim_t = t_now
+>                         self.zero_cmd_start_sim_t = None
+>                         self.stall_event_count += 1
+>                         if self.stall_is_fault:
+>                             self.note_fault([f'stall:{cause} cmd_vx={cmd_vx:.3f} wheel_vx={self.wheel_vx:.3f} lidar_speed={self.lidar_speed_short:.3f}'], latch=True)
+>                         self.get_logger().error(f'[STALL LATCHED] {cause} cmd_vx={cmd_vx:.3f} wheel_vx={self.wheel_vx:.3f} lidar_speed={self.lidar_speed_short:.3f}')
+>                         h.clear()
+>             else:
+>                 self.ratio_hist.clear()

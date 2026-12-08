@@ -1,0 +1,198 @@
+{
+ "checks": [
+  [
+   "maps_registered",
+   true,
+   "{'A': 'saved-A#31e6ed44c828', 'B': 'saved-B#818eef45120d'}"
+  ],
+  [
+   "verify_refused_on_large_error",
+   true,
+   "(1, '검증 거절: 허용 오차 0.15 m 초과: w 0.4 m')"
+  ],
+  [
+   "verify_with_measurements",
+   true,
+   "(0, 'VERIFIED saved-A#31e6ed44c828')"
+  ],
+  [
+   "verify_render_png",
+   true,
+   "(0, '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d30_web_visitor_20261204_W1a0/guide_onboard_1204/runs/e2e_a1/map_a.png  (140x120 칸, 0.05 m/칸, 격자 1 m)')"
+  ],
+  [
+   "deployed_agent_ready_on_candidate_server",
+   true,
+   "onboard_nav"
+  ],
+  [
+   "verified_map_localized",
+   true,
+   "('CONFIRMED', 'VERIFIED')"
+  ],
+  [
+   "destination_registered",
+   true,
+   "(201, (None, None))"
+  ],
+  [
+   "far_destination_registered",
+   true,
+   "(201, (None, None))"
+  ],
+  [
+   "guide_service_open",
+   true,
+   "(200, (None, None), None)"
+  ],
+  [
+   "operator_cannot_issue_link",
+   true,
+   "(403, ('forbidden', 'only an admin may issue visitor links'))"
+  ],
+  [
+   "admin_issues_link",
+   true,
+   "(201, (None, None))"
+  ],
+  [
+   "unpublished_floor_hidden",
+   true,
+   "(200, [])"
+  ],
+  [
+   "unpublished_request_refused",
+   true,
+   "(404, ('unknown_destination', 'no such destination'))"
+  ],
+  [
+   "floor_published",
+   true,
+   "((0, 'campus   public=False illustration=False\\nb1       f1           R107       private'), (0, 'campus   public=False illustration=False\\nb1       f1           R107       PUBLIC'))"
+  ],
+  [
+   "destinations_available",
+   true,
+   "[{'destination_id': 'd_af92c4c8c2', 'name': 'Far desk', 'description': '', 'floor_id': 'f1', 'area_id': None, 'aliases': [], 'available': True, 'reason': None, 'reason_text': None, 'queue_length': 0}, {'destination_id': 'd_47cbb55fbd', 'name': 'Mock desk', 'description': '', 'floor_id': 'f1', 'area_"
+  ],
+  [
+   "G1_request_accepted",
+   true,
+   "(201, 'ACCEPTED', None)"
+  ],
+  [
+   "G1_completed_and_arrived",
+   true,
+   "(['ACCEPTED', 'COMPLETED', 'IN_PROGRESS'], 0.15, 17.0)"
+  ],
+  [
+   "G2_request_accepted",
+   true,
+   "(201, 'ACCEPTED', None)"
+  ],
+  [
+   "G2_cancel_stops_output",
+   true,
+   "(True, {'last_nonzero_s': 0.5, 'observed_s': 6, 'still_publishing': True, 'quiet_tail': True})"
+  ],
+  [
+   "G2_status_canceled",
+   true,
+   "('CANCELED', 'MISSION_CANCELED')"
+  ],
+  [
+   "G3_second_request_queued",
+   true,
+   "('QUEUED', 'ROBOT_BUSY')"
+  ],
+  [
+   "G3_latch_stops_output",
+   true,
+   "{'last_nonzero_s': 0.0, 'observed_s': 8, 'still_publishing': True, 'quiet_tail': True}"
+  ],
+  [
+   "G3_waiting_request_dropped",
+   true,
+   "('FAILED', 'ROBOT_BLOCKED')"
+  ],
+  [
+   "G3_active_request_not_running",
+   true,
+   "('CANCELED', 'MISSION_CANCELED')"
+  ],
+  [
+   "G3_new_request_refused_while_latched",
+   true,
+   "(201, 'UNAVAILABLE', 'ROBOT_NOT_READY')"
+  ],
+  [
+   "G3_no_auto_resume_after_release",
+   true,
+   "(0, {'reset': (True, 'RESET_TO_INIT'), 'r3': ('CANCELED', 'MISSION_CANCELED'), 'r4': ('FAILED', 'ROBOT_BLOCKED'), 'safety': {'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.06}, 'missions': ['C"
+  ],
+  [
+   "G4_refused_when_not_localized",
+   true,
+   "(201, 'UNAVAILABLE', 'ROBOT_NOT_LOCALIZED', 'CONVERGING')"
+  ],
+  [
+   "G5_refused_on_other_unverified_map",
+   true,
+   "(True, 'UNAVAILABLE', 'ROBOT_ON_OTHER_MAP')"
+  ],
+  [
+   "G6_refused_when_agent_gone",
+   true,
+   "(201, 'UNAVAILABLE', 'ROBOT_OFFLINE')"
+  ],
+  [
+   "G6_reconnect_runs_nothing",
+   true,
+   "0"
+  ],
+  [
+   "no_motor_topic_publisher",
+   true,
+   "0"
+  ],
+  [
+   "no_collision_in_model",
+   true,
+   "0"
+  ]
+ ],
+ "fail": 0,
+ "info": {
+  "G3_after_release": {
+   "reset": [
+    true,
+    "RESET_TO_INIT"
+   ],
+   "r3": [
+    "CANCELED",
+    "MISSION_CANCELED"
+   ],
+   "r4": [
+    "FAILED",
+    "ROBOT_BLOCKED"
+   ],
+   "safety": {
+    "state": "NORMAL",
+    "latched": false,
+    "reason": "",
+    "stall_suspect": false,
+    "authority": false,
+    "origin_fresh": false,
+    "motor_output": "LOCKED",
+    "age_s": 0.06
+   },
+   "missions": [
+    "CANCELED",
+    "CANCELED",
+    "SUCCEEDED"
+   ]
+  },
+  "collisions": 0
+ },
+ "real_robot": false
+}

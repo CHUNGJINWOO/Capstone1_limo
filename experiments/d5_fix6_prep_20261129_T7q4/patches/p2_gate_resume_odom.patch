@@ -1,0 +1,224 @@
+--- a/candidate/gate/goal_gate_core.py
++++ b/candidate/gate/goal_gate_core.py
+@@ -456,8 +456,12 @@
+             problem = mapping_readiness_problem(self.s, self.p)
+             if problem:
+                 return [('event', {'type': 'mapping_rejected', 'op': op, 'code': 'MAPPING_NOT_READY:' + problem})]
+-            if op == 'resume' and self.mapping not in ('PAUSED', 'PAUSE_REQUESTED'):
++            # RESUME은 정지가 **확인된** PAUSED에서만. PAUSE_REQUESTED는 아직 정지 증거가 없으므로 재개하지 않는다.
++            if op == 'resume' and self.mapping != 'PAUSED':
+                 return [('event', {'type': 'mapping_rejected', 'op': op, 'code': 'NOT_PAUSED'})]
++            # 같은 이유로 START도 정지 요청이 확인되기 전에는 받지 않는다(RESUME 금지를 START로 우회하지 못하게).
++            if op == 'start' and self.mapping in ('PAUSE_REQUESTED', 'STOP_REQUESTED'):
++                return [('event', {'type': 'mapping_rejected', 'op': op, 'code': 'STOP_NOT_CONFIRMED'})]
+             if self.state == CANCEL_UNCONFIRMED:
+                 return [('event', {'type': 'mapping_rejected', 'op': op, 'code': 'CANCEL_UNCONFIRMED'})]
+             if self.goal is not None and self.goal.req.source != 'frontier':
+--- a/candidate/gate/goal_gate_node.py
++++ b/candidate/gate/goal_gate_node.py
+@@ -44,6 +44,7 @@
+ TL = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+ REL20 = QoSProfile(depth=20, reliability=ReliabilityPolicy.RELIABLE)
+ TERMINAL = ('SUCCEEDED', 'ABORTED', 'CANCELED', 'REJECTED', 'INVALIDATED')
++ODOM_GAP_S = 0.5      # [s] 이보다 긴 odometry 수신 공백은 정지 증거의 연속성을 끊는다(신선도 상한 1.0 s보다 짧게)
+ NAV_STATUS = {4: 'SUCCEEDED', 5: 'CANCELED', 6: 'ABORTED'}
+ 
+ 
+@@ -159,6 +160,9 @@
+ 
+     def on_odom(self, m):
+         now = time.monotonic()
++        # 관측 공백(발행 중단·수신 지연·노드 정지) 동안 정지해 있었는지는 알 수 없다. 그 전의 정지 시간을 이어 세지 않는다.
++        if not self.odom_rx or now - self.odom_rx > ODOM_GAP_S:
++            self.still_since = None
+         self.odom_rx = now
+         v, w = m.twist.twist.linear, m.twist.twist.angular
+         if math.hypot(v.x, v.y) < 0.01 and abs(w.z) < 0.02:
+@@ -220,8 +224,10 @@
+                 if version == 'CONTENT_CHANGED':
+                     self.localization_confirmed = False
+                 info = MapInfo(self.saved_map_id, version, self.map_grid, False, self.map_hash)
+-        motion = {'odom_age_s': now - self.odom_rx if self.odom_rx else 1e9,
+-                  'stationary_s': now - self.still_since if self.still_since else 0.0}
++        # 지금 공백 중이면 정지 시간은 0이다(다음 수신 때 on_odom이 새로 시작한다).
++        odom_age = now - self.odom_rx if self.odom_rx else 1e9
++        motion = {'odom_age_s': odom_age,
++                  'stationary_s': now - self.still_since if self.still_since and odom_age <= ODOM_GAP_S else 0.0}
+         return {'sim_time': bool(self.get_parameter('use_sim_time').value),
+                 'central': central, 'edge': edge, 'map': info, 'costmap': self.costmap,
+                 'localization': self.localization(), 'motion': motion}
+--- a/candidate/fleet_control/server/fleet_server/static/distributed_ops_panel.js
++++ b/candidate/fleet_control/server/fleet_server/static/distributed_ops_panel.js
+@@ -226,7 +226,7 @@
+         if (unfinished) reasons.push('끝나지 않은 이동 임무 있음');
+       }
+       if (op === 'mapping_start' && !['IDLE', 'STOPPED'].includes(gate.mapping)) reasons.push('맵핑 상태 ' + (gate.mapping || 'UNKNOWN'));
+-      if (op === 'mapping_resume' && !['PAUSED', 'PAUSE_REQUESTED'].includes(gate.mapping)) reasons.push('일시 정지 상태 아님');
++      if (op === 'mapping_resume' && gate.mapping !== 'PAUSED') reasons.push('일시 정지 확인(PAUSED) 상태 아님');
+       if (op === 'save') {
+         if (!['IDLE', 'STOPPED', 'PAUSED'].includes(gate.mapping)) reasons.push('저장 전 PAUSE 또는 STOP 필요');
+         if (gate.state !== 'IDLE') reasons.push('목표 상태 ' + (gate.state || 'UNKNOWN'));
+--- /dev/null
++++ b/tests/test_fix6_gate.py
+@@ -0,0 +1,161 @@
++"""게이트 수정의 단위·결함 주입 시험(ROS 노드·DDS 없음, ROS 환경 source만 필요).
++③ PAUSE_REQUESTED에서 RESUME(과 START 우회) 금지  ④ odometry 관측 공백 뒤 연속 정지 증거 재설정."""
++import sys
++import unittest
++from pathlib import Path
++from types import SimpleNamespace
++from unittest import mock
++
++EXP = Path(__file__).resolve().parent.parent
++sys.path[:0] = [str(EXP / 'candidate/gate'), str(EXP / 'candidate/edge_link'), str(EXP / 'tests')]
++
++import goal_gate_node as node_mod                                # noqa: E402
++import test_d5_unit as u                                         # noqa: E402
++
++
++def codes(actions):
++    return [a[1].get('code') for a in actions if a[0] == 'event' and a[1].get('type') == 'mapping_rejected']
++
++
++class ResumeNeedsConfirmedPause(unittest.TestCase):
++    def setUp(self):
++        self.g = u.GoalGate()
++        self.t = 1.0
++        self.g.update(u.state(), self.t)
++        self.g.arm_request('admin', 'c1', self.t)
++        self.g.update(u.state(), self.t)
++        self.assertEqual(codes(self.g.mapping_op('start', self.t)), [])
++
++    def stationary(self, seconds=1.2):
++        self.t += seconds
++        self.g.update(u.state(motion={'stationary_s': seconds}), self.t)
++
++    def moving(self):
++        self.t += 0.2
++        self.g.update(u.state(motion={'stationary_s': 0.0}), self.t)
++
++    def test_resume_while_pause_requested_is_refused_and_explorer_stays_off(self):
++        self.g.mapping_op('pause', self.t)
++        self.moving()
++        self.assertEqual(self.g.mapping, 'PAUSE_REQUESTED')
++        actions = self.g.mapping_op('resume', self.t)
++        self.assertEqual(codes(actions), ['NOT_PAUSED'])
++        self.assertNotIn(('explore', True), actions)
++        self.assertEqual(self.g.mapping, 'PAUSE_REQUESTED')
++
++    def test_start_cannot_bypass_an_unconfirmed_pause_or_stop(self):
++        for op, state in (('pause', 'PAUSE_REQUESTED'), ('stop', 'STOP_REQUESTED')):
++            self.g.mapping_op(op, self.t)
++            actions = self.g.mapping_op('start', self.t)
++            self.assertEqual(codes(actions), ['STOP_NOT_CONFIRMED'], state)
++            self.assertNotIn(('explore', True), actions)
++            self.assertEqual(self.g.mapping, state)
++
++    def test_resume_after_confirmed_pause_and_start_after_confirmed_stop(self):
++        self.g.mapping_op('pause', self.t)
++        self.stationary()
++        self.assertEqual(self.g.mapping, 'PAUSED')
++        self.assertIn(('explore', True), self.g.mapping_op('resume', self.t))
++        self.g.mapping_op('stop', self.t)
++        self.stationary()
++        self.assertEqual(self.g.mapping, 'STOPPED')
++        self.assertEqual(codes(self.g.mapping_op('resume', self.t)), ['NOT_PAUSED'])
++        self.assertIn(('explore', True), self.g.mapping_op('start', self.t))
++
++    def test_disarm_then_rearm_cannot_resume_before_stationary_evidence(self):
++        self.g.disarm('OPERATOR_DISARM', self.t)
++        self.assertEqual(self.g.mapping, 'PAUSE_REQUESTED')
++        self.g.arm_request('admin', 'c1', self.t)
++        self.moving()
++        self.assertEqual(codes(self.g.mapping_op('resume', self.t)), ['NOT_PAUSED'])
++
++
++class Clock:
++    def __init__(self):
++        self.t = 100.0
++
++    def __call__(self):
++        return self.t
++
++
++def node():
++    n = object.__new__(node_mod.GateNode)
++    n.odom_rx, n.still_since, n.central, n.edge, n.map_grid, n.costmap = 0.0, None, None, None, None, None
++    n.central_rx = n.edge_rx = 0.0
++    n.localization = lambda: {'ok': False, 'reason': 'TEST', 'age_s': 1e9, 'pose': None}
++    n.get_parameter = lambda name: SimpleNamespace(value=False)
++    return n
++
++
++def odom(vx=0.0, wz=0.0):
++    vec = lambda x: SimpleNamespace(x=x, y=0.0, z=x)
++    return SimpleNamespace(twist=SimpleNamespace(twist=SimpleNamespace(linear=vec(vx), angular=vec(wz))))
++
++
++class OdomGapResetsStationaryEvidence(unittest.TestCase):
++    def setUp(self):
++        self.clock = Clock()
++        patcher = mock.patch.object(node_mod.time, 'monotonic', self.clock)
++        patcher.start()
++        self.addCleanup(patcher.stop)
++        self.n = node()
++
++    def feed(self, seconds, step=0.05, vx=0.0):
++        for _ in range(int(round(seconds / step))):
++            self.clock.t += step
++            self.n.on_odom(odom(vx))
++
++    def stationary(self):
++        return self.n.state()['motion']['stationary_s']
++
++    def test_continuous_stationary_accumulates(self):
++        self.feed(2.0)
++        self.assertGreater(self.stationary(), 1.8)
++
++    def test_gap_discards_earlier_evidence(self):
++        self.feed(2.0)
++        self.clock.t += 3.0                       # 발행 중단
++        self.assertEqual(self.stationary(), 0.0)  # 공백 중
++        self.n.on_odom(odom())                    # 한 번 다시 받음: 3 s 공백을 정지로 세지 않는다
++        self.assertEqual(self.stationary(), 0.0)
++        self.feed(0.5)
++        self.assertLess(self.stationary(), 1.0)
++        self.feed(0.7)
++        self.assertGreaterEqual(self.stationary(), 1.0)
++
++    def test_short_jitter_keeps_and_threshold_gap_resets(self):
++        self.feed(1.5)
++        self.clock.t += node_mod.ODOM_GAP_S - 0.01
++        self.n.on_odom(odom())
++        self.assertGreater(self.stationary(), 1.5)
++        self.clock.t += node_mod.ODOM_GAP_S + 0.01
++        self.n.on_odom(odom())
++        self.assertEqual(self.stationary(), 0.0)
++
++    def test_motion_and_nonfinite_speed_reset(self):
++        for vx in (0.2, float('nan'), float('inf')):
++            self.feed(1.5)
++            self.feed(0.05, vx=vx)
++            self.assertEqual(self.stationary(), 0.0, vx)
++
++    def test_first_message_after_start_is_not_evidence_of_past_stillness(self):
++        self.n.still_since = 1.0                  # 수신 이력이 없는데 남은 값
++        self.n.on_odom(odom())
++        self.assertEqual(self.stationary(), 0.0)
++
++    def test_pause_is_not_confirmed_across_a_gap(self):
++        g = u.GoalGate()
++        g.mapping = 'PAUSE_REQUESTED'
++        self.feed(0.6)
++        self.clock.t += 2.0
++        self.n.on_odom(odom())
++        g.update(u.state(motion=self.n.state()['motion']), self.clock.t)
++        self.assertEqual(g.mapping, 'PAUSE_REQUESTED')
++        self.assertEqual(g.save_allowed(), 'MAPPING_NOT_PAUSED:PAUSE_REQUESTED')
++        self.feed(1.1)
++        g.update(u.state(motion=self.n.state()['motion']), self.clock.t)
++        self.assertEqual(g.mapping, 'PAUSED')
++
++
++if __name__ == '__main__':
++    unittest.main(verbosity=1)

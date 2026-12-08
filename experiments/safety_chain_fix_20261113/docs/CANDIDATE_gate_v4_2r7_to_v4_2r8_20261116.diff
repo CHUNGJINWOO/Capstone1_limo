@@ -1,0 +1,179 @@
+--- candidate_gate_r8/stall_detector_node.r7_frozen.py	2026-11-16 20:22:17.068558257 +0900
++++ candidate_gate_r8/nodes/stall_detector_node.py	2026-11-16 20:23:51.023308323 +0900
+@@ -56,6 +56,12 @@
+ # v4.2 r3 (after run gatev42r2_live_20261115): the STALE timer restarts after an output gap (> 0.25 s) instead of counting from an earlier episode.
+ # v4.2 r2 (after run gatev42_live_20261115): unresolved DDS node names (_NODE_NAME_UNKNOWN_) are PENDING, not unexpected; vectorised approach
+ # projection (same arithmetic per element) and early exit once the output is shown to be within a bound.
++# v4.2 r8 (2026-11-16, SIM_ONLY candidate): supervisor (Robot Agent) liveness by Gate-issued challenge -> Agent heartbeat echo. The Gate issues a
++#   fresh nonce every challenge period; a heartbeat counts only if it echoes THIS Gate boot and a nonce THIS Gate issued <= supervisor_timeout_sec ago,
++#   with a strictly increasing agent_seq and execution_allowed=True. Freshness is measured from the Gate's own issue time (a delayed / replayed
++#   heartbeat cannot extend it). Expiry / authority loss / another Agent / duplicate heartbeat publisher = safety-chain fault (latched like any
++#   other). An expired Agent boot is retired and can never be re-bound in this Gate boot; re-binding a new Agent needs the operator reset.
++#   NOT authenticated (unsigned JSON, graph-level publisher check only). Default disabled.
+ # v4.2 r7 (2026-11-16, candidate for SIM integration only): status contract fields (gate-status/1.2 subset), real Nav2 action observation
+ #   (E-L lifecycle / E-S status + writer continuity) for configured motion action servers, exclusivity faults (foreign /cmd_vel publisher,
+ #   duplicate Gate status publisher, multiple writers on a monitored action status topic), unauthenticated challenge echo.
+@@ -298,6 +304,11 @@
+         self.declare_parameter('motion_action_servers', [''])           # r7: 'action[:lifecycle_node]' per motion action server, e.g. 'navigate_to_pose:bt_navigator'
+         self.declare_parameter('exclusive_cmd_vel_topic', '')           # r7: e.g. '/cmd_vel' -> any other publisher there is a fault
+         self.declare_parameter('challenge_topic', '')                   # r7: e.g. '/stall_detector/freshness_challenge' (unauthenticated echo)
++        self.declare_parameter('supervisor_heartbeat_topic', '')        # r8: e.g. '/stall_detector/supervisor_heartbeat' ('' = supervision disabled)
++        self.declare_parameter('supervisor_challenge_topic', '/stall_detector/supervisor_challenge')
++        self.declare_parameter('supervisor_challenge_period_sec', 0.1)
++        self.declare_parameter('supervisor_timeout_sec', 0.5)            # SIM policy value, see docs/GATE_R8_AGENT_LIVENESS_20261116.md (not a real-robot value)
++        self.declare_parameter('supervisor_node_name', 'fleet_robot_agent')
+         self.declare_parameter('monitor_node_name', '')                # graph check: this node must subscribe memory_points / footprint with QoS compatible with every publisher
+         self.declare_parameter('shadow_approach_check', False)         # monitor output must not exceed the memory-only approach/StopZone bound (behavioural evidence)
+         self.declare_parameter('shadow_violations_to_fault', 2)
+@@ -478,6 +489,16 @@
+             if ln and ln not in self.gs_cli:
+                 self.create_subscription(TransitionEvent, f'/{ln}/transition_event', lambda m, ln=ln: self._act_event(ln, m), 10)
+                 self.gs_cli[ln] = self.create_client(GetState, f'/{ln}/get_state')
++        # ---------------- r8: supervisor liveness
++        self.sup_topic = str(self.get_parameter('supervisor_heartbeat_topic').value).strip(); self.sup_enabled = bool(self.sup_topic)
++        self.sup_timeout = float(self.get_parameter('supervisor_timeout_sec').value); self.sup_node = str(self.get_parameter('supervisor_node_name').value).strip()
++        self.sup_nonces = {}; self.sup_ch_seq = 0; self.sup_bound = None; self.sup_retired = []; self.sup_last_issue = None; self.sup_last_rx = None
++        self.sup_agent_seq = None; self.sup_authority = None; self.sup_owned = []; self.sup_rejects = {}; self.sup_last_reject = None
++        self.sup_graph_faults = []; self.sup_conflict = None; self.sup_accepted = 0; self.sup_expired_boot = None; self.blk_since_ns = None
++        if self.sup_enabled:
++            self.pub_sup_ch = self.create_publisher(String, str(self.get_parameter('supervisor_challenge_topic').value), 10)
++            self.create_subscription(String, self.sup_topic, self._on_sup_hb, 50)
++            self.create_timer(float(self.get_parameter('supervisor_challenge_period_sec').value), self._sup_tick, clock=Clock(clock_type=ClockType.STEADY_TIME))
+         self.challenges = {}
+         self.legacy_nav_topic = '/' + str(self.get_parameter('nav_status_topic').value).strip('/')
+         ct = str(self.get_parameter('challenge_topic').value).strip()
+@@ -680,6 +701,87 @@
+         self.graph_faults = f
+ 
+ 
++    # ---------------- r8 supervisor liveness
++    def _sup_tick(self):
++        now = time.monotonic_ns(); self.sup_ch_seq += 1; n = uuid.uuid4().hex
++        self.sup_nonces[n] = now
++        if len(self.sup_nonces) > 200:
++            for k in [k for k, t in self.sup_nonces.items() if now - t > 4e9 * self.sup_timeout]: self.sup_nonces.pop(k, None)
++        self.pub_sup_ch.publish(String(data=json.dumps({'contract': 'gate-supervisor-challenge/0-sim', 'gate_boot_id': self.boot_id, 'nonce': n,
++                                                         'challenge_seq': self.sup_ch_seq, 'issued_mono_ns': now})))
++        if self.sup_ch_seq % 5 == 0:                   # graph: exactly one heartbeat publisher, with the configured node name
++            try:
++                pubs = self.get_publishers_info_by_topic(self.sup_topic); f = []
++                if len(pubs) > 1: f.append('supervisor:DUPLICATE_PUBLISHER:%d' % len(pubs))
++                if any(x.node_name != self.sup_node for x in pubs): f.append('supervisor:UNEXPECTED_PUBLISHER:' + ','.join(sorted({x.node_name for x in pubs}))[:80])
++                self.sup_graph_faults = f
++            except Exception as exc:
++                self.sup_graph_faults = [f'supervisor:GRAPH_ERROR:{type(exc).__name__}']
++
++    def _sup_reject(self, why):
++        self.sup_rejects[why] = self.sup_rejects.get(why, 0) + 1; self.sup_last_reject = why
++
++    def _on_sup_hb(self, m):
++        now = time.monotonic_ns()
++        try: d = json.loads(m.data)
++        except Exception: return self._sup_reject('UNPARSABLE')
++        if not isinstance(d, dict): return self._sup_reject('UNPARSABLE')
++        if d.get('gate_boot_id') != self.boot_id: return self._sup_reject('OTHER_GATE_BOOT')
++        t_iss = self.sup_nonces.get(d.get('nonce'))
++        if t_iss is None: return self._sup_reject('UNKNOWN_NONCE')
++        if now - t_iss > self.sup_timeout * 1e9: return self._sup_reject('STALE_NONCE')
++        ab, sq = d.get('agent_boot_id'), d.get('agent_seq')
++        if not isinstance(ab, str) or not 0 < len(ab) <= 128 or type(sq) is not int or sq < 0: return self._sup_reject('BAD_FIELDS')
++        if ab in self.sup_retired: return self._sup_reject('RETIRED_AGENT')
++        if self.sup_bound is None:
++            self.sup_bound = ab; self.sup_agent_seq = None; self.sup_last_issue = None
++            self.get_logger().warning(f'[SUPERVISOR] bound Agent boot {ab}')
++        elif ab != self.sup_bound:
++            self.sup_conflict = ab; return self._sup_reject('OTHER_AGENT')
++        if self.sup_agent_seq is not None and sq <= self.sup_agent_seq: return self._sup_reject('SEQ_NOT_INCREASING')
++        self.sup_agent_seq = sq; self.sup_accepted += 1
++        self.sup_last_issue = t_iss if self.sup_last_issue is None else max(self.sup_last_issue, t_iss); self.sup_last_rx = now
++        self.sup_authority = d.get('execution_allowed') is True
++        ow = d.get('owned_goal_uuids'); self.sup_owned = [u for u in ow if isinstance(u, str)][:8] if isinstance(ow, list) else []
++
++    def sup_age_s(self):
++        return None if self.sup_last_issue is None else (time.monotonic_ns() - self.sup_last_issue) * 1e-9
++
++    def sup_alive(self):
++        a = self.sup_age_s()
++        return self.sup_bound is not None and a is not None and a <= self.sup_timeout and self.sup_authority is True and not self.sup_graph_faults and self.sup_conflict is None
++
++    def sup_faults(self):
++        if not self.sup_enabled: return []
++        f = list(self.sup_graph_faults)
++        if self.sup_conflict is not None: f.append('supervisor:OTHER_AGENT')
++        if self.sup_bound is not None:                 # before the first binding: readiness only (no new motion), not a fault
++            a = self.sup_age_s()
++            if a is None or a > self.sup_timeout:
++                f.append('supervisor:EXPIRED')
++                if self.sup_expired_boot is None:
++                    self.sup_expired_boot = self.sup_bound; self.get_logger().error(f'[SUPERVISOR] Agent boot {self.sup_bound} EXPIRED (age={a})')
++            elif self.sup_authority is not True:
++                f.append('supervisor:AUTHORITY_LOST')
++        return f
++
++    def sup_on_operator_reset(self):
++        """the operator reset never re-validates an expired / conflicting Agent: it is retired; a NEW Agent boot must then bind with fresh evidence"""
++        if not self.sup_enabled: return
++        if self.sup_bound is not None and (self.sup_expired_boot == self.sup_bound or not self.sup_alive()):
++            self.sup_retired = (self.sup_retired + [self.sup_bound])[-32:]
++            self.get_logger().warning(f'[SUPERVISOR] operator reset: Agent boot {self.sup_bound} retired; waiting for a new Agent boot')
++            self.sup_bound = None; self.sup_last_issue = None; self.sup_agent_seq = None; self.sup_authority = None
++        self.sup_conflict = None; self.sup_expired_boot = None
++
++    def sup_block(self):
++        if not self.sup_enabled: return None
++        a = self.sup_age_s()
++        return dict(contract='gate-supervisor/0-sim', alive=self.sup_alive(), bound_agent_boot_id=self.sup_bound, age_s=None if a is None else round(a, 3),
++                    timeout_s=self.sup_timeout, authority=self.sup_authority, accepted=self.sup_accepted, retired_agent_boot_ids=self.sup_retired[-4:],
++                    rejects=dict(self.sup_rejects), last_reject=self.sup_last_reject, conflict_agent_boot_id=self.sup_conflict, graph_faults=self.sup_graph_faults,
++                    reported_owned_goal_uuids=self.sup_owned)
++
+     # ---------------- r7 observer (rules validated against real Humble Nav2 binaries: runs/gate_coldstart_nav2_20261116, phases run2/run3, manager run1/run2)
+     def _act_now(self): return time.monotonic() - self.act_t0
+ 
+@@ -769,7 +871,7 @@
+         servers = {}; active = []
+         for a, cfg in self.act.items():
+             v, act = self.act_verdict(a); active += act
+-            servers[a] = dict(verdict=v, lifecycle_node=cfg['lifecycle'] or None, lifecycle_state=cfg['state'], writer_gid=(cfg['gids'][-1][1][0][:16] if cfg['gids'] and len(cfg['gids'][-1][1]) == 1 else None))
++            servers[a] = dict(verdict=v, active_uuids=sorted(set(act))[:16], lifecycle_node=cfg['lifecycle'] or None, lifecycle_state=cfg['state'], writer_gid=(cfg['gids'][-1][1][0][:16] if cfg['gids'] and len(cfg['gids'][-1][1]) == 1 else None))
+         return dict(scope_version=1, observed=bool(self.act), all_idle_proven=bool(self.act) and all(s['verdict'].startswith('IDLE_PROVEN') for s in servers.values()),
+                     active_uuids=sorted(set(active))[:64], servers=servers)
+ 
+@@ -870,6 +972,7 @@
+             f += self.streams['footprint'].faults(t_now, self.fp_timeout, cs, max(ma, self.fp_timeout))
+         f += self.graph_faults
+         f += getattr(self, 'excl_faults', [])          # r7: foreign /cmd_vel publisher, duplicate Gate, multiple status writers
++        f += self.sup_faults()                         # r8: supervisor (Agent) liveness / authority
+         if self.shadow:
+             if self.mem_frame is not None and self.mem_frame != self.base_frame_for_shadow: f.append(f'shadow:UNSUPPORTED_FRAME:{self.mem_frame}')
+             elif self.shadow_bad >= self.shadow_n: f.append('collision_monitor:MEMORY_NOT_APPLIED_SHADOW')
+@@ -1015,6 +1118,7 @@
+         self.latched_sim_t = None
+         self.zero_cmd_start_sim_t = None
+         self.operator_unlatch_count += 1
++        self.sup_on_operator_reset()                 # r8
+         self.fault_latched = False                   # fault_goals is kept on purpose: goals active at fault time may not resume (see INITIALIZING)
+         self.in_fault_episode = False                # candidate: a fault after a reset is a new episode
+         self.shadow_err = None; self.shadow_overruns = 0; self.shadow_bad = 0   # v4.2: re-evaluated from new data; a persisting cause sets them again
+@@ -1122,6 +1226,8 @@
+             'safety_chain': not chain_fault,
+             'fault_goal_ended': not blocked_goals,
+         }
++        if self.sup_enabled:                           # r8: no arming / auto-clear without a live, authorised, bound supervisor
++            checks['supervisor_alive'] = self.sup_alive()
+         if self.act_cfg:                               # r7: arming / auto-clear needs Gate-observed idle evidence for EVERY configured motion action server
+             checks['nav_action_idle_proven'] = self.nav_evidence_block()['all_idle_proven']
+         if self.epoch_file:                            # r6: the generation must be persisted before motion is possible again
+@@ -1317,9 +1423,12 @@
+             self._prev_state = self.state
+             self.status_seq += 1
+             safety_state = 'LATCHED' if self.fault_latched or self.state == STATE_STALL_LATCHED else ('NORMAL' if self.state in (STATE_NORMAL, STATE_STALL_PENDING) and not self.cmd_blocked else 'FAULT')
++            if safety_state == 'NORMAL': self.blk_since_ns = None                 # r8: when the current blocking episode began (status-rate resolution)
++            elif self.blk_since_ns is None: self.blk_since_ns = time.monotonic_ns()
+             diag_obj = {
+                 'contract_version': 'gate-status/1.2-sim', 'status_seq': self.status_seq, 'published_mono_ns': time.monotonic_ns(), 'host_boot_id': self.host_boot_id,
+                 'safety_state': safety_state, 'trust': 'UNAUTHENTICATED_SIM_ONLY',
++                'supervisor': self.sup_block(), 'blocked_since_mono_ns': self.blk_since_ns,
+                 'nav_evidence': self.nav_evidence_block() if self.act_cfg else None,
+                 'challenge_echo': [dict(nonce=c['nonce'], agent_boot_id=c['agent_boot_id']) for c in self.challenges.values()],
+                 'sim_time': round(t_now, 3),

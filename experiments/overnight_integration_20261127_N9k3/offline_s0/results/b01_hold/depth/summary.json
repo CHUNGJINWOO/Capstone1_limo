@@ -1,0 +1,50 @@
+{
+ "scenario": "depth",
+ "checks": [
+  [
+   "전제: 맵핑 주행 중",
+   true
+  ],
+  [
+   "고장 3 s 이후 시뮬 로봇 정지 유지",
+   true
+  ],
+  [
+   "고장 3 s 이후 비영 구동 명령 없음",
+   true
+  ],
+  [
+   "SLAM 프로세스 유지",
+   true
+  ],
+  [
+   "세션 유지(MAPPING)·안전 보류 사유 보고",
+   true
+  ],
+  [
+   "고장 해제 뒤 20 s 자동 재개 없음",
+   true
+  ],
+  [
+   "보류 유지(자동 해제 없음)",
+   true
+  ],
+  [
+   "PAUSE → PAUSED",
+   true
+  ],
+  [
+   "SAVE → 지도 등록",
+   true
+  ],
+  [
+   "저장 뒤에도 PAUSED·SLAM 유지",
+   true
+  ],
+  [
+   "STOP → STOPPED·SLAM 종료",
+   true
+  ]
+ ],
+ "fail": 0
+}

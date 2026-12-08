@@ -1,0 +1,121 @@
+{
+ "depth_mode": "rvl",
+ "link_events": {},
+ "topics": {
+  "/scan": {
+   "budget_ms": 300,
+   "windows": {
+    "STEADY": {
+     "expected": 140,
+     "delivered": 138,
+     "loss_pct": 1.43,
+     "stale_discarded": 0,
+     "usable_pct": 98.57,
+     "age_ms": {
+      "p50": 1.24,
+      "p95": 1.99,
+      "p99": 2.47,
+      "max": 2.6
+     },
+     "jitter_p99_ms": 99.76,
+     "max_gap_ms": 200.2,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/imu": {
+   "budget_ms": 100,
+   "windows": {
+    "STEADY": {
+     "expected": 1400,
+     "delivered": 1398,
+     "loss_pct": 0.14,
+     "stale_discarded": 1,
+     "usable_pct": 99.79,
+     "age_ms": {
+      "p50": 0.88,
+      "p95": 33.29,
+      "p99": 72.64,
+      "max": 100.7
+     },
+     "jitter_p99_ms": 50.49,
+     "max_gap_ms": 110.2,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/odom": {
+   "budget_ms": 200,
+   "windows": {
+    "STEADY": {
+     "expected": 700,
+     "delivered": 700,
+     "loss_pct": 0.0,
+     "stale_discarded": 1,
+     "usable_pct": 99.86,
+     "age_ms": {
+      "p50": 1.24,
+      "p95": 53.92,
+      "p99": 136.53,
+      "max": 202.06
+     },
+     "jitter_p99_ms": 74.42,
+     "max_gap_ms": 221.0,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/ctrl": {
+   "budget_ms": 200,
+   "windows": {
+    "STEADY": {
+     "expected": 321,
+     "delivered": 321,
+     "loss_pct": 0.0,
+     "stale_discarded": 0,
+     "usable_pct": 100.0,
+     "age_ms": {
+      "p50": 1.03,
+      "p95": 1.81,
+      "p99": 63.49,
+      "max": 75.63
+     },
+     "jitter_p99_ms": 62.2,
+     "max_gap_ms": 125.2,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/depth": {
+   "budget_ms": 380,
+   "windows": {
+    "STEADY": {
+     "expected": 210,
+     "delivered": 5,
+     "loss_pct": 97.62,
+     "stale_discarded": 0,
+     "usable_pct": 2.38,
+     "age_ms": {
+      "p50": 5.21,
+      "p95": 5.91,
+      "p99": 5.91,
+      "max": 5.91
+     },
+     "jitter_p99_ms": 1066.49,
+     "max_gap_ms": 1133.2,
+     "integrity_fail": 0
+    }
+   }
+  }
+ },
+ "env": "FASTRTPS_DEFAULT_PROFILES_FILE=/home/USER_NAME/school/2026-2/Capstone1_limo_distributed_20261126/scripts/distributed/transport/fastdds_udp_tuned_hb.xml\nROS_DOMAIN_ID=220\nRMW_IMPLEMENTATION=rmw_fastrtps_cpp",
+ "central_logs_tail": {
+  "central.txt": "CENTRAL_DONE rows=2408 ctrl_sent=341 depth_decode_ms_p50=3.45 p99=5.07"
+ },
+ "central_crashed": false,
+ "net_diag": {
+  "snmp_error": "FileNotFoundError(2, 'No such file or directory')",
+  "qdisc_edge": null,
+  "qdisc_central": null
+ }
+}

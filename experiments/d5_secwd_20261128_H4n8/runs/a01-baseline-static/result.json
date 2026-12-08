@@ -1,0 +1,20 @@
+{
+ "scenario": "authz",
+ "summary": {
+  "PASS": 1,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "normal_central_chain_ready",
+   "status": "PASS",
+   "detail": "{'wd': {'t': 1795852981.6925154, 'kind': 'wd', 'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'last_fault': None, 'heartbeat_age_s': 0.021, 'agent_boot_id': '50ea707bfd3d4f6b83beb136840fb4c8:fca2db4db5a7', 'nav_active': None, 'forwarded': 10}, 'gate': ['NOT_ARMED']}"
+  },
+  {
+   "name": "driver_completed",
+   "status": "FAIL",
+   "detail": "KeyError('epoch')"
+  }
+ ],
+ "results": {}
+}

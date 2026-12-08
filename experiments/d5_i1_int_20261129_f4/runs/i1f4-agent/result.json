@@ -1,0 +1,128 @@
+{
+ "scenario": "i1_agent",
+ "summary": {
+  "PASS": 17,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "i1_view_online",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "rearm_via_web_api",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_a78204460d2c', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 87adc67b212e'})"
+  },
+  {
+   "name": "i1-agent_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail': None}, 'central_session_changed': Fals\")"
+  },
+  {
+   "name": "i1_agent_death_stops_motion",
+   "status": "PASS",
+   "detail": "498 ms"
+  },
+  {
+   "name": "i1_mission_unknown_not_success",
+   "status": "PASS",
+   "detail": "RECONCILIATION_REQUIRED"
+  },
+  {
+   "name": "i1_recover_refused_without_live_evidence",
+   "status": "PASS",
+   "detail": "(409, {'error': {'code': 'robot_not_ready', 'message': 'no proof that the Nav2 goal has ended (robot_not_ready); no new movement mission is allowed until there is'}})"
+  },
+  {
+   "name": "i1_agent_back_online",
+   "status": "PASS",
+   "detail": "None"
+  },
+  {
+   "name": "i1_no_motion_after_agent_restart",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "i1_unknown_not_closed_automatically",
+   "status": "PASS",
+   "detail": "RECONCILIATION_REQUIRED"
+  },
+  {
+   "name": "i1_new_mission_refused_while_unknown",
+   "status": "PASS",
+   "detail": "(409, {'error': {'code': 'central_goal_gate_not_ready', 'message': 'EDGE_NOT_READY:HOLD:EDGE_TIMEOUT_STOPPED:WATCHDOG_NOT_AUTHORIZED; NOT_ARMED:GENERATION_CHANGED; GATE_CONTEXT_INCOMPLETE:arm_id'}})"
+  },
+  {
+   "name": "i1_arm_refused_while_unknown",
+   "status": "PASS",
+   "detail": "(409, {'error': {'code': 'reconciliation_required', 'message': 'BLOCKED: PREVIOUS_MISSION_OUTCOME_UNKNOWN'}})"
+  },
+  {
+   "name": "i1_admin_recover_with_gate_evidence",
+   "status": "PASS",
+   "detail": "(200, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'CONFIRMED', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail': None}, 'central_session_changed': False, 'mission_id': 'm_a43272f7abfe', 'robot_id': 'limo', 'type': 'navigate_to_pose', 'goal': {'fr\", 'CANCELED')"
+  },
+  {
+   "name": "i1_recovery_causes_no_motion",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "i1_new_arm_has_new_id",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_c56b74ab6b0d', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed fb9891fa3c7b'}, '87adc67b212e', 'fb9891fa3c7b')"
+  },
+  {
+   "name": "i1_web_matches_gate:after_agent_recovery",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "name": "i1-agent-new_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail': None}, 'central_session_changed': Fals\")"
+  }
+ ],
+ "results": {
+  "c_c5a184139b5d": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELED",
+    ""
+   ]
+  ],
+  "c_b32656b53fb0": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL"
+   ]
+  ]
+ }
+}

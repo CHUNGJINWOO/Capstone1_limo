@@ -1,0 +1,34 @@
+{
+ "_note": "제안값이며 팀 승인 전이다. '*'는 값이 비어 있지 않으면 된다는 뜻. 판본마다 이름이 다르다.",
+ "r12": {
+  "enabled": "true",
+  "enable_auto_reverse": "false",
+  "enable_auto_rotate_recovery": "false",
+  "require_operator_unlatch": "true",
+  "input_exclusive_publishers": "fleet_motion_watchdog",
+  "reset_requires_preconditions": "true",
+  "reset_input_peer_topic": "/fleet/motion_watchdog/status",
+  "input_max_abs_linear_x": "*",
+  "input_max_abs_angular_z": "*",
+  "latch_safety_faults": "true",
+  "latch_icp_degraded": "true",
+  "stall_is_fault": "true",
+  "block_resume_of_fault_goals": "true",
+  "check_header_stamps": "true",
+  "epoch_state_file": "*",
+  "exclusive_cmd_vel_topic": "*"
+ },
+ "deployed": {
+  "enabled": "true",
+  "enable_auto_reverse": "false",
+  "enable_auto_rotate_recovery": "false",
+  "require_operator_unlatch": "true",
+  "input_exclusive_publishers": "fleet_motion_watchdog",
+  "input_writer_status_topic": "/fleet/motion_watchdog/status",
+  "reset_gating": "true",
+  "input_max_abs_linear_x": "*",
+  "input_max_abs_angular_z": "*",
+  "epoch_state_file": "*",
+  "exclusive_cmd_vel_topic": "*"
+ }
+}

@@ -1,0 +1,34 @@
+[
+ {
+  "name": "odom_lost",
+  "depth": false,
+  "verdict": "PASS",
+  "stop_latency_s": 0.341,
+  "gate_state_in_fault": "FAILSAFE_SENSOR_TIMEOUT",
+  "monitor_msgs_after_1s": 40,
+  "monitor_max_vx_after_1s": 0.15,
+  "gate_msgs_after_1s": 100,
+  "gate_max_vx_after_1s": 0.0,
+  "fault_reasons": [
+   "lidar_odom:STAMP_OLD",
+   "lidar_odom:STAMP_NOT_ADVANCING",
+   "wheel_odom:STAMP_OLD",
+   "wheel_odom:STAMP_NOT_ADVANCING",
+   "est_odom:STAMP_OLD",
+   "est_odom:STAMP_NOT_ADVANCING"
+  ],
+  "monitor_alive_end": true,
+  "gate_alive_end": true,
+  "gate_published_to_end": true,
+  "extra_failures": [],
+  "after_recovery": "zero",
+  "gate_state_after": "FAILSAFE_SENSOR_TIMEOUT",
+  "alive_after_recovery": true,
+  "alive_before_stop": {
+   "monitor": true,
+   "gate": true
+  },
+  "monitor_rc": 0,
+  "gate_rc": 0
+ }
+]

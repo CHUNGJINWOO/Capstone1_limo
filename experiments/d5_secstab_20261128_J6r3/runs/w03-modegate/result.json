@@ -1,0 +1,25 @@
+{
+ "scenario": "modegate",
+ "summary": {
+  "PASS": 2,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "FAIL",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "server_mode_transition_result_recorded",
+   "status": "PASS",
+   "detail": "{'post': (404, \"{'error': {'code': 'not_found', 'message': 'unknown endpoint'}}\"), 'view': \"{'error': {'code': 'not_found', 'message': 'unknown endpoint'}}\"}"
+  },
+  {
+   "name": "mode_gate_blocks_motion_without_server_mode",
+   "status": "PASS",
+   "detail": "{'mission': (409, \"{'error': {'code': 'central_goal_gate_not_ready', 'message': 'EDGE_NOT_READY:HOLD:ARM_TIMEOUT; NOT_ARMED; GATE_CONTEXT_I\"), 'final_nonzero': 0, 'edge_gate_nonzero': 0, 'wd': None}"
+  }
+ ],
+ "results": {}
+}

@@ -1,0 +1,258 @@
+{
+ "fixed2/R1_N1_missing_fwd_rep1": {
+  "variant": "fixed2",
+  "scenario": "R1_N1_missing_fwd",
+  "moved_total": 0.084,
+  "moved_after_event": 0.084,
+  "min_gap_m": 0.0275,
+  "contact": false,
+  "gate_states": [
+   "NORMAL",
+   "STALL_PENDING"
+  ],
+  "gate_fault_reasons": [],
+  "epoch_max": 0,
+  "epoch_series_changes": [
+   [
+    -7.56,
+    0
+   ]
+  ],
+  "latched_seen": false,
+  "fault_goals_seen": 0,
+  "boot_ids": [],
+  "gate_out_zero_after_event_s": 0.578,
+  "approach_polygon_points": [
+   0
+  ],
+  "event_t": 5.0,
+  "prediction": {
+   "blocked": false,
+   "gate_fault": null
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "proto/R1_N1_missing_fwd_rep1": {
+  "variant": "proto",
+  "scenario": "R1_N1_missing_fwd",
+  "moved_total": 0.0,
+  "moved_after_event": 0.0,
+  "min_gap_m": 0.0434,
+  "contact": false,
+  "gate_states": [
+   "FAILSAFE_SENSOR_TIMEOUT",
+   "NORMAL"
+  ],
+  "gate_fault_reasons": [
+   "collision_monitor:APPROACH_FOOTPRINT_MISSING",
+   "collision_monitor:MEMORY_BLOCK_NOT_APPLIED"
+  ],
+  "epoch_max": 1,
+  "epoch_series_changes": [
+   [
+    -7.64,
+    0
+   ],
+   [
+    5.02,
+    1
+   ]
+  ],
+  "latched_seen": true,
+  "fault_goals_seen": 1,
+  "boot_ids": [
+   "f10762439f63"
+  ],
+  "gate_out_zero_after_event_s": 0.021,
+  "approach_polygon_points": [
+   0
+  ],
+  "event_t": 5.0,
+  "prediction": {
+   "blocked": true,
+   "gate_fault": "APPROACH_FOOTPRINT_MISSING"
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "fixed2/R2_cut_while_driving_rep1": {
+  "variant": "fixed2",
+  "scenario": "R2_cut_while_driving",
+  "moved_total": 0.56,
+  "moved_after_event": 0.435,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "NORMAL",
+   "STALL_PENDING"
+  ],
+  "gate_fault_reasons": [],
+  "epoch_max": 0,
+  "epoch_series_changes": [
+   [
+    -7.63,
+    0
+   ]
+  ],
+  "latched_seen": false,
+  "fault_goals_seen": 0,
+  "boot_ids": [],
+  "gate_out_zero_after_event_s": null,
+  "approach_polygon_points": [
+   4
+  ],
+  "event_t": 6.0,
+  "prediction": {
+   "stop_after_event": false,
+   "gate_fault": null
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "proto/R2_cut_while_driving_rep1": {
+  "variant": "proto",
+  "scenario": "R2_cut_while_driving",
+  "moved_total": 0.207,
+  "moved_after_event": 0.082,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "FAILSAFE_SENSOR_TIMEOUT",
+   "NORMAL",
+   "STALL_PENDING"
+  ],
+  "gate_fault_reasons": [
+   "memory_points:NO_ARRIVAL"
+  ],
+  "epoch_max": 1,
+  "epoch_series_changes": [
+   [
+    -7.61,
+    0
+   ],
+   [
+    6.39,
+    1
+   ]
+  ],
+  "latched_seen": true,
+  "fault_goals_seen": 1,
+  "boot_ids": [
+   "4131a85b0714"
+  ],
+  "gate_out_zero_after_event_s": 0.387,
+  "approach_polygon_points": [
+   4
+  ],
+  "event_t": 6.0,
+  "prediction": {
+   "stop_after_event": true,
+   "gate_fault": "memory_points:NO_ARRIVAL"
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "fixed2/G_stall_reset_rep1": {
+  "variant": "fixed2",
+  "scenario": "G_stall_reset",
+  "moved_total": 0.661,
+  "moved_after_event": 0.392,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "INITIALIZING",
+   "NORMAL",
+   "STALL_LATCHED",
+   "STALL_PENDING"
+  ],
+  "gate_fault_reasons": [],
+  "epoch_max": 0,
+  "epoch_series_changes": [
+   [
+    -7.6,
+    0
+   ]
+  ],
+  "latched_seen": false,
+  "fault_goals_seen": 0,
+  "boot_ids": [],
+  "gate_out_zero_after_event_s": 1.923,
+  "approach_polygon_points": [
+   4
+  ],
+  "event_t": 3.0,
+  "moved_after_reset_or_restart": 0.395,
+  "moved_after_pause": 0.395,
+  "state_after_pause": [
+   "INITIALIZING",
+   "NORMAL",
+   "STALL_PENDING"
+  ],
+  "prediction": {
+   "epoch_max": 0,
+   "latched": false,
+   "fault_goals": false,
+   "resume_after_reset": true
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "proto/G_stall_reset_rep1": {
+  "variant": "proto",
+  "scenario": "G_stall_reset",
+  "moved_total": 0.266,
+  "moved_after_event": 0.003,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "INITIALIZING",
+   "NORMAL",
+   "STALL_LATCHED",
+   "STALL_PENDING"
+  ],
+  "gate_fault_reasons": [
+   "stall:PHYSICAL cmd_vx=0.150 wheel_vx=0.150 lidar_speed=0.000"
+  ],
+  "epoch_max": 1,
+  "epoch_series_changes": [
+   [
+    -7.59,
+    0
+   ],
+   [
+    4.95,
+    1
+   ]
+  ],
+  "latched_seen": true,
+  "fault_goals_seen": 1,
+  "boot_ids": [
+   "ab34092edc3d"
+  ],
+  "gate_out_zero_after_event_s": 1.946,
+  "approach_polygon_points": [
+   4
+  ],
+  "event_t": 3.0,
+  "moved_after_reset_or_restart": 0.0,
+  "moved_after_pause": 0.0,
+  "state_after_pause": [
+   "INITIALIZING"
+  ],
+  "prediction": {
+   "epoch_max": 1,
+   "latched": true,
+   "fault_goals": true,
+   "resume_after_reset": false
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ }
+}

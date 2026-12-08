@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.8)
+project(param_probe)
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+add_executable(param_probe probe.cpp)
+ament_target_dependencies(param_probe rclcpp)

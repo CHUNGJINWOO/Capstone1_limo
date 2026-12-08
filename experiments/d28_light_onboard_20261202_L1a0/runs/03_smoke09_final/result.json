@@ -1,0 +1,97 @@
+{
+ "checks": {
+  "nav_lifecycle_active": true,
+  "safety_normal": true,
+  "map_received": true,
+  "tf_odom_single_owner": true,
+  "tf_map_odom_present": true,
+  "single_output_publisher": true,
+  "no_motor_topic": true,
+  "explore_moved": true,
+  "no_deadlock_last_40s": false,
+  "map_grew": true,
+  "no_collision": true,
+  "no_low_obstacle_collision": true,
+  "no_unexpected_latch": true,
+  "safety_alive": true,
+  "map_saved": true,
+  "authority_hold_zero": true,
+  "authority_hold_no_latch": true,
+  "scan_loss_latched": true,
+  "stays_latched_after_recovery": true,
+  "reset_rearms": true,
+  "no_motion_after_reset": true
+ },
+ "lifecycle": {
+  "controller_server": "active",
+  "planner_server": "active",
+  "behavior_server": "active",
+  "bt_navigator": "active",
+  "velocity_smoother": "active",
+  "collision_monitor": "active"
+ },
+ "safety_first": {
+  "state": "NORMAL",
+  "latched": false,
+  "reason": "",
+  "reasons": [],
+  "motor_output": "LOCKED",
+  "stall_suspect": false,
+  "ages_s": {
+   "odom": 0.012,
+   "scan": 0.072,
+   "depth": 0.074,
+   "motion": 0.064
+  },
+  "authority": true,
+  "origin_fresh": false,
+  "require_authority": true,
+  "estop": false,
+  "output": "/cmd_vel_locked",
+  "vx": 0.0,
+  "wz": 0.0
+ },
+ "tf_publishers": [
+  "ekf_filter_node",
+  "slam_toolbox"
+ ],
+ "tf_edges_3s": {
+  "map->odom": 151,
+  "odom->base_footprint": 90
+ },
+ "cmd_vel_locked_publishers": [
+  "light_safety"
+ ],
+ "cpu_percent_one_core_laptop": {
+  "python3": 33.2,
+  "light_safety": 18.5,
+  "bt_navigator": 7.9,
+  "controller_server": 7.6,
+  "planner_server": 6.0,
+  "behavior_server": 5.0,
+  "collision_monitor": 4.9,
+  "lifecycle_manager_navigation": 4.9,
+  "ekf_filter_node": 4.6,
+  "velocity_smoother": 3.8,
+  "slam_toolbox": 2.8,
+  "static_tf_base_footprint_to_base_link": 0.2,
+  "static_tf_base_to_camera": 0.2
+ },
+ "cpu_total": 99.6,
+ "distance_m": 0.73,
+ "collisions": 0,
+ "low_collisions": 0,
+ "min_low_box_distance_m": 0.393,
+ "known_cells": [
+  1140,
+  6423
+ ],
+ "latched_during_explore": null,
+ "distance_last_40s_m": 0.0,
+ "scan_loss_latch_s": 0.4,
+ "reset": [
+  true,
+  "RESET_TO_INIT"
+ ],
+ "verdict": "FAIL"
+}

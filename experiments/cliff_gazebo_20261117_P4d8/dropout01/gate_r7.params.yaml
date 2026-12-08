@@ -1,0 +1,45 @@
+stall_detector_node:
+  ros__parameters:
+    a1_crosscheck_hold_sec: 0.15
+    approach_check_input_topic: /cmd_vel_pre_cm
+    approach_polygon_topic: /polygon_approach
+    block_resume_of_fault_goals: true
+    capture_goals_while_faulted: true
+    challenge_topic: /stall_detector/freshness_challenge
+    check_header_stamps: true
+    depth_mode: required
+    enable_auto_reverse: false
+    enable_auto_rotate_recovery: false
+    enabled: true
+    epoch_per_episode: true
+    epoch_state_file: /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/cliff_gazebo_20261117_P4d8/dropout01/gate_epoch_state.json
+    estimator_odom_topic: /odom_nav2
+    exclusive_cmd_vel_topic: /cmd_vel
+    footprint_topic: /collision_monitor/approach_footprint
+    goals_active_at_boot_are_fault_goals: true
+    latch_safety_faults: true
+    memory_points_timeout_sec: 0.25
+    memory_points_topic: /collision_monitor/memory_points
+    memory_status_topic: /collision_monitor/memory_status
+    monitor_node_name: collision_monitor
+    monitor_params_node: collision_monitor
+    motion_action_servers:
+    - navigate_to_pose:bt_navigator
+    - navigate_through_poses:bt_navigator
+    - follow_path:controller_server
+    - spin:behavior_server
+    - backup:behavior_server
+    nav_status_evidence_required: true
+    nav_status_publisher_nodes:
+    - bt_navigator
+    require_operator_unlatch: true
+    scan_slam_topic: /scan
+    sensor_timeout_sec: 0.38
+    shadow_approach_check: true
+    shadow_config_source: monitor_params
+    stall_is_fault: true
+    tf_checks:
+    - odom,base_footprint,1.0
+    - base_footprint,laser_link,0
+    - base_footprint,depth_camera_link,0
+    use_sim_time: true

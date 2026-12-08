@@ -1,0 +1,381 @@
+--- v4.1/nodes/stall_detector_node.py
++++ v4.2/nodes/stall_detector_node.py
+@@ -39,6 +39,14 @@
+ #   * F4 diagnostics contract v2: [.., 6]=valid beams, [7]=inlier ratio, [8]=residual median m, [9]=residual p90 m, [10]=beams. The ICP error value in the
+ #     status/log is now the measured residual (the baseline printed a constant 0.02). It only gates motion if use_icp_error_check is true (default false).
+ #   * The control loop runs on a STEADY clock so that zero commands keep flowing if /clock stops (use_sim_time); a stalled ROS clock is a fault.
++# CANDIDATE v4.2 (2026-11-15, experiments/safety_chain_fix_20261113/docs/CANDIDATE_gate_v4_1_to_v4_2_20261115.diff). Over v4.1:
++#   * no time-based arming at all: the 'never published' inference (v4/v4.1) and the v3 boot wait are removed. Nav2 evidence = a status sample received in
++#     THIS boot while every status publisher is TRANSIENT_LOCAL+RELIABLE and belongs to nav_status_publisher_nodes. Otherwise UNKNOWN = no motion.
++#   * the unverifiable Trigger attestation (/stall_detector/attest_nav_idle) is removed; attestation_mode 'none' (structured attestation = contract proposal only).
++#   * shadow model from the Collision Monitor's OWN parameters (GetParameters): approach vertices from the footprint topic (float32 Point32), StopZone vertices
++#     from the yaml (double), per-polygon max_points / time_before_collision / simulation_time_step; unsupported configuration = fault.
++#   * shadow fail-closed: exception, point-count bound, compute overrun, unverifiable output (no fresh input / memory / model) -> fault.
++#   * epoch state file: CREATED / LOADED / CORRUPT / READ_FAILED / WRITE_FAILED (fsync + atomic replace); corrupt or unwritable = no motion.
+ import json
+ import uuid
+ import math
+@@ -52,6 +60,8 @@
+ from rclpy.qos import QoSProfile, DurabilityPolicy, ReliabilityPolicy, qos_check_compatible, QoSCompatibility
+ import os
+ from action_msgs.msg import GoalStatusArray
++from rcl_interfaces.srv import GetParameters
++from rclpy.parameter import parameter_value_to_python
+ import tf2_ros
+ from rclpy.qos import qos_profile_sensor_data
+ from rclpy.parameter import Parameter
+@@ -100,6 +110,29 @@
+     return int(res.sum())
+ 
+ 
++def _collision_ratio(P, v, w, poly, max_points, tbc, step):
++    """Humble ApproachPolygon: pre-check points_inside >= max_points -> 0; else project by step until time > tbc, first time points_inside > max_points -> ratio"""
++    if _inside_count(P, poly) >= max_points: return 0.0
++    if abs(v) < 1e-9 and abs(w) < 1e-9: return 1.0
++    px = py = th = 0.0; vx, vy = v, 0.0; t = 0.0
++    while t <= tbc + 1e-12:
++        dth = w * step; c, s_ = math.cos(dth), math.sin(dth)
++        px += vx * step; py += vy * step; th += dth; vx, vy = vx * c - vy * s_, vx * s_ + vy * c
++        ct, st = math.cos(th), math.sin(th); dx, dy = P[:, 0] - px, P[:, 1] - py
++        if _inside_count(np.stack([dx * ct + dy * st, -dx * st + dy * ct], axis=1), poly) > max_points: return min(1.0, t / tbc)
++        t += step
++    return 1.0
++
++
++def _shadow_ratio(P, v, w, model):
++    """v4.2: speed ratio the monitor must apply because of these points alone. model = {'stop': [(poly, max_points)], 'approach': [(poly, max_points, tbc, step)]}.
++    StopZone: points_inside > max_points -> 0 (yaml double vertices). Approach: min over approach polygons (footprint-topic float32 vertices). 1.0 = no limit."""
++    if len(P) == 0: return 1.0
++    for poly, mp in model['stop']:
++        if _inside_count(P, poly) > mp: return 0.0
++    return min([1.0] + [_collision_ratio(P, v, w, poly, mp, tbc, step) for poly, mp, tbc, step in model['approach']])
++
++
+ def _memory_only_ratio(P, v, w, poly, max_points=1, tbc=1.0, step=0.05):
+     """speed ratio the Humble monitor must apply because of these memory points alone (StopZone + approach, same rectangle); 1.0 = no limit"""
+     if len(P) == 0: return 1.0
+@@ -207,7 +240,19 @@
+         self.declare_parameter('footprint_timeout_sec', 0.6)
+         self.declare_parameter('memory_points_timeout_sec', 0.0)       # 0 = sensor_timeout_sec (v3 behaviour)
+         self.declare_parameter('nav_status_evidence_required', False)  # arm only with an OBSERVED status or a matched transient-local status publisher; never on time alone
+-        self.declare_parameter('nav_match_settle_sec', 3.0)            # v4.1: 1.0 s was shorter than the measured late-joiner history delivery (1.68 s)
++        self.declare_parameter('nav_status_publisher_nodes', ['bt_navigator'])   # v4.2: every status publisher must be one of these nodes ([''] = any node; not recommended)
++        self.declare_parameter('attestation_mode', 'none')              # v4.2: 'none' = no attestation path (UNKNOWN blocks). The structured contract is a proposal only
++        self.declare_parameter('shadow_config_source', 'monitor_params')  # v4.2: 'monitor_params' (GetParameters on monitor_params_node) | 'fixed' (approach_polygon_expected)
++        self.declare_parameter('monitor_params_node', 'collision_monitor')
++        self.declare_parameter('monitor_params_refresh_sec', 2.0)
++        self.declare_parameter('monitor_params_timeout_sec', 3.0)       # no successful parameter read for this long -> shadow:CONFIG_UNAVAILABLE
++        self.declare_parameter('monitor_memory_source_check', True)     # the monitor must have an ENABLED pointcloud source on memory_points_topic
++        self.declare_parameter('shadow_max_points', 2000)               # bounded compute: more memory points than this -> shadow:TOO_MANY_POINTS (fault, not evaluated)
++        self.declare_parameter('shadow_budget_ms', 10.0)
++        self.declare_parameter('shadow_overruns_to_fault', 2)
++        self.declare_parameter('shadow_pair_window_sec', 0.15)          # a monitor output is compared only with inputs received this recently
++        self.declare_parameter('shadow_stale_sec', 0.3)                 # non-zero output that cannot be verified for this long -> shadow:STALE
++        self.declare_parameter('epoch_state_require_existing', False)   # True: a missing epoch file is an error (no motion) instead of CREATED
+         self.declare_parameter('monitor_node_name', '')                # graph check: this node must subscribe memory_points / footprint with QoS compatible with every publisher
+         self.declare_parameter('shadow_approach_check', False)         # monitor output must not exceed the memory-only approach/StopZone bound (behavioural evidence)
+         self.declare_parameter('shadow_violations_to_fault', 2)
+@@ -267,19 +312,37 @@
+         self.nav_boot_wait = float(g('nav_boot_wait_sec')); self.t_boot_mono = time.monotonic()
+         self.fp_topic = str(g('footprint_topic')).strip(); self.fp_timeout = float(g('footprint_timeout_sec')); self.streams['footprint'] = Stream('approach_footprint')
+         self.mp_timeout = float(g('memory_points_timeout_sec')) or self.sensor_timeout
+-        self.nav_evidence = bool(g('nav_status_evidence_required')); self.nav_settle = float(g('nav_match_settle_sec')); self.nav_pub_since = None; self.nav_pub_ok = False
+-        self.nav_pub_alive = False; self.nav_pub_absent_after_boot = False; self.nav_attested = False; self.nav_evidence_state = 'UNKNOWN'; self.nav_first_sample_after_pub_s = None
++        self.nav_evidence = bool(g('nav_status_evidence_required')); self.nav_pub_since = None; self.nav_pub_ok = False
++        self.nav_pub_alive = False; self.nav_evidence_state = 'UNKNOWN'; self.nav_first_sample_after_pub_s = None
++        self.nav_allowed = [x for x in g('nav_status_publisher_nodes') if x]; self.nav_pub_unexpected = []; self.nav_detail = 'NO_SAMPLE'
++        self.attestation_mode = str(g('attestation_mode'))
+         self.mon_node = str(g('monitor_node_name')).strip(); self.graph_faults = []
+         self.shadow = bool(g('shadow_approach_check')); self.shadow_n = int(g('shadow_violations_to_fault')); self.mem_pts = []; self.mem_frame = None; self.mon_in = []; self.shadow_bad = 0; self.shadow_last = None
+         self.shadow_poly = [(float(np.float32(x)), float(np.float32(y))) for x, y in self.ap_expected]; self.shadow_ms = 0.0; self.base_frame_for_shadow = str(g('shadow_base_frame'))
+-        self.epoch_file = str(g('epoch_state_file')).strip(); self.epoch_file_error = None
+-        if self.epoch_file:                           # v4: a restarted Gate never reports a lower epoch than any earlier boot
+-            try:
+-                prev = json.load(open(self.epoch_file))['epoch'] if os.path.exists(self.epoch_file) else 0
+-                if type(prev) is not int or prev < 0: raise ValueError(f'bad epoch {prev!r}')
++        self.shadow_src = str(g('shadow_config_source')); self.cm_node = str(g('monitor_params_node')).strip(); self.cm_refresh = float(g('monitor_params_refresh_sec'))
++        self.cm_timeout = float(g('monitor_params_timeout_sec')); self.cm_memsrc_check = bool(g('monitor_memory_source_check')); self.cm_cfg = None; self.cm_err = 'CONFIG_UNAVAILABLE'
++        self.cm_ok_mono = None; self.cm_boot_mono = time.monotonic(); self.cm_pending = False; self.fp_vertices = None; self.mem_arr = None
++        self.shadow_max_pts = int(g('shadow_max_points')); self.shadow_budget = float(g('shadow_budget_ms')); self.shadow_overrun_n = int(g('shadow_overruns_to_fault'))
++        self.shadow_pair_win = float(g('shadow_pair_window_sec')); self.shadow_stale = float(g('shadow_stale_sec')); self.shadow_err = None; self.shadow_overruns = 0
++        self.shadow_unver = None; self.shadow_unver_why = ''
++        if self.shadow and self.shadow_src == 'fixed':          # v4.1-equivalent geometry, but StopZone with double vertices
++            self.cm_cfg = dict(stop=[(list(self.ap_expected), 1)], approach_from_topic=[], approach=[(list(self.shadow_poly), 1, 1.0, 0.05)]); self.cm_err = None
++        self.epoch_file = str(g('epoch_state_file')).strip(); self.epoch_file_error = None; self.epoch_state = 'DISABLED'; self.epoch_prev_boot = None
++        if self.epoch_file:                           # v4.2: explicit outcomes. A Gate boot is an episode boundary (+1). Boot change invalidates goal authority anyway.
++            prev = None
++            if not os.path.exists(self.epoch_file):
++                if bool(g('epoch_state_require_existing')): self.epoch_file_error = 'MISSING'
++                else: prev = 0; self.epoch_state = 'CREATED'
++            else:
++                try:
++                    d = json.load(open(self.epoch_file))
++                    if not isinstance(d, dict) or type(d.get('epoch')) is not int or d['epoch'] < 0 or not isinstance(d.get('boot_id'), str): self.epoch_file_error = 'CORRUPT:fields'
++                    else: prev = d['epoch']; self.epoch_prev_boot = d['boot_id']; self.epoch_state = 'LOADED'
++                except (PermissionError, IsADirectoryError) as exc: self.epoch_file_error = f'READ_FAILED:{type(exc).__name__}'
++                except Exception as exc: self.epoch_file_error = f'CORRUPT:{type(exc).__name__}'
++            if prev is not None:
+                 self.fault_epoch = prev + 1; self._write_epoch()
+-            except Exception as exc:
+-                self.epoch_file_error = f'{type(exc).__name__}: {exc}'[:120]
++            if self.epoch_file_error: self.epoch_state = self.epoch_file_error.split(':')[0]
+         self.icp_valid = None; self.icp_ratio = None; self.icp_res_p90 = None; self.icp_contract = 1
+         self.clock_wall = time.monotonic(); self.clock_ros = None; self.clock_stalled = False
+ 
+@@ -348,11 +411,12 @@
+         if self.mp_topic:
+             self.create_subscription(PointCloud2, self.mp_topic, self.cb_memory_points, qos_profile_sensor_data)
+         if self.fp_topic:
+-            self.create_subscription(PolygonStamped, self.fp_topic, lambda m: self.streams['footprint'].on(self.now_s(), stamp_sec(m.header)), 10)
++            self.create_subscription(PolygonStamped, self.fp_topic, self.cb_footprint, 10)
++        if self.shadow and self.shadow_src == 'monitor_params':
++            self.cm_cli = self.create_client(GetParameters, f'/{self.cm_node}/get_parameters')
++            self.create_timer(self.cm_refresh, self.cm_fetch, clock=Clock(clock_type=ClockType.STEADY_TIME)); self.create_timer(0.5, self.cm_watch, clock=Clock(clock_type=ClockType.STEADY_TIME))
+         if self.mon_node or self.nav_evidence:
+             self.create_timer(0.5, self.graph_check, clock=Clock(clock_type=ClockType.STEADY_TIME))
+-        if self.nav_evidence:
+-            self.create_service(Trigger, '/stall_detector/attest_nav_idle', self.cb_attest_nav_idle)
+         if self.block_fault_goals:
+             self.create_subscription(GoalStatusArray, str(self.get_parameter('nav_status_topic').value), self.cb_nav_status,
+                                      QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL, reliability=ReliabilityPolicy.RELIABLE))
+@@ -395,20 +459,121 @@
+         self.streams['memory_points'].on(self.now_s(), stamp_sec(m.header))
+         if self.shadow:
+             self.mem_frame = m.header.frame_id
+-            P = np.array([(float(p[0]), float(p[1])) for p in point_cloud2_read_xy(m)], dtype=np.float64).reshape(-1, 2)
+-            self.mem_pts = (self.mem_pts + [P[np.abs(P[:, 0]) < 50] if len(P) else P])[-2:]
++            try:
++                if m.width * m.height > self.shadow_max_pts: self.shadow_err = f'TOO_MANY_POINTS:{m.width * m.height}'; return
++                P = np.array([(float(p[0]), float(p[1])) for p in point_cloud2_read_xy(m)], dtype=np.float64).reshape(-1, 2)
++            except Exception as exc:
++                self.shadow_err = f'ERROR:memory_points:{type(exc).__name__}'; return
++            self.mem_pts = (self.mem_pts + [P[np.abs(P[:, 0]) < 50] if len(P) else P])[-2:]; self.mem_arr = self.now_s()
++
++    def cb_footprint(self, m: PolygonStamped):
++        self.streams['footprint'].on(self.now_s(), stamp_sec(m.header))
++        self.fp_vertices = [(float(np.float32(p.x)), float(np.float32(p.y))) for p in m.polygon.points]   # Point32 = float32: the values the monitor uses (explicit rounding)
++
++    # ---------------------------------------------------------------- v4.2: Collision Monitor configuration (single source = the monitor's own parameters)
++    def cm_fetch(self):
++        if self.cm_pending or not self.cm_cli.service_is_ready(): return
++        self.cm_pending = True
++        f = self.cm_cli.call_async(GetParameters.Request(names=['polygons', 'observation_sources', 'base_shift_correction', 'base_frame_id'])); f.add_done_callback(self._cm_stage1)
++
++    def _vals(self, fut, names):
++        r = fut.result()
++        if r is None or len(r.values) != len(names): raise RuntimeError('no response')
++        return {n: (None if v.type == 0 else parameter_value_to_python(v)) for n, v in zip(names, r.values)}
++
++    def _cm_stage1(self, fut):
++        """common names -> per polygon type/action/enabled + per source type/topic/enabled (all declared by Humble 1.1.20 for every polygon / source)"""
++        try:
++            d = self._vals(fut, ['polygons', 'observation_sources', 'base_shift_correction', 'base_frame_id'])
++            polys, srcs = list(d['polygons'] or []), list(d['observation_sources'] or [])
++            names = [f'{p}.{k}' for p in polys for k in ('type', 'action_type', 'enabled')] + [f'{x}.{k}' for x in srcs for k in ('type', 'topic', 'enabled')]
++            f = self.cm_cli.call_async(GetParameters.Request(names=names)); f.add_done_callback(lambda f2: self._cm_stage2(f2, d, polys, srcs, names))
++        except Exception as exc:
++            self.cm_pending = False; self.cm_err = f'CONFIG_UNAVAILABLE:{type(exc).__name__}'
++
++    def _cm_stage2(self, fut, d, polys, srcs, names):
++        """Humble declares type-specific names only (approach with footprint_topic: no 'points'; stop: no time_before_collision): ask exactly those.
++        One undeclared name empties the whole reply (-> CONFIG_UNAVAILABLE, fail-closed)."""
++        try:
++            v = self._vals(fut, names); n2 = []
++            for p in polys:
++                at = v.get(f'{p}.action_type')
++                if at == 'stop': n2 += [f'{p}.points', f'{p}.max_points']
++                elif at == 'approach': n2 += [f'{p}.max_points', f'{p}.time_before_collision', f'{p}.simulation_time_step', f'{p}.footprint_topic']
++            if not n2: self.cm_pending = False; self._cm_set(self._cm_build(d, polys, srcs, v)); return
++            f = self.cm_cli.call_async(GetParameters.Request(names=n2)); f.add_done_callback(lambda f3: self._cm_stage3(f3, d, polys, srcs, v, n2))
++        except Exception as exc:
++            self.cm_pending = False; self.cm_err = f'CONFIG_UNAVAILABLE:{type(exc).__name__}'
++
++    def _cm_stage3(self, fut, d, polys, srcs, v, n2):
++        self.cm_pending = False
++        try: v = dict(v, **self._vals(fut, n2))
++        except Exception as exc: self.cm_err = f'CONFIG_UNAVAILABLE:{type(exc).__name__}'; return
++        self._cm_set(self._cm_build(d, polys, srcs, v))
++
++    def _cm_set(self, res):
++        cfg, err = res; self.cm_ok_mono = time.monotonic(); self.cm_cfg = None if err else cfg; self.cm_err = err
++
++    def _cm_build(self, d, polys, srcs, v):
++        """pure validation of the monitor configuration -> (model, error). v: parameter name -> python value (None = not declared / not set)."""
++        cfg = dict(stop=[], approach=[], approach_from_topic=[], ignored=[]); err = None
++        if d['base_shift_correction'] is not False: err = f"CONFIG_UNSUPPORTED:base_shift_correction={d['base_shift_correction']}"
++        elif d['base_frame_id'] != self.base_frame_for_shadow: err = f"CONFIG_UNSUPPORTED:base_frame_id={d['base_frame_id']}"
++        for p in polys:
++            if err: break
++            if v.get(f'{p}.enabled') is False: cfg['ignored'].append(p); continue
++            at, ty = v.get(f'{p}.action_type'), v.get(f'{p}.type')
++            if at == 'slowdown': cfg['ignored'].append(p); continue                   # a slowdown zone can only lower the output: never a false violation
++            if ty != 'polygon' or at not in ('stop', 'approach'): err = f'CONFIG_UNSUPPORTED:{p}:{ty}/{at}'; break
++            mp = v.get(f'{p}.max_points'); pts = v.get(f'{p}.points')
++            if type(mp) is not int: err = f'CONFIG_UNSUPPORTED:{p}:max_points={mp}'; break
++            if at == 'stop':
++                if not pts or len(pts) < 6 or len(pts) % 2: err = f'CONFIG_UNSUPPORTED:{p}:points'; break
++                cfg['stop'].append(([(float(pts[i]), float(pts[i + 1])) for i in range(0, len(pts), 2)], mp))   # yaml doubles, used as doubles by Humble
++            else:
++                tbc, st, ft = v.get(f'{p}.time_before_collision'), v.get(f'{p}.simulation_time_step'), v.get(f'{p}.footprint_topic')
++                if not isinstance(tbc, float) or not isinstance(st, float) or tbc <= 0 or st <= 0: err = f'CONFIG_UNSUPPORTED:{p}:tbc/step'; break
++                if not ft: err = f'CONFIG_UNSUPPORTED:{p}:approach_without_footprint_topic'; break   # not modelled (Humble then uses the costmap footprint)
++                if self.fp_topic and ft != self.fp_topic: err = f'CONFIG_UNSUPPORTED:{p}:footprint_topic={ft}'; break
++                cfg['approach_from_topic'].append((mp, tbc, st))
++        if not err and self.cm_memsrc_check and self.mp_topic:
++            if not any(v.get(f'{x}.type') == 'pointcloud' and v.get(f'{x}.topic') == self.mp_topic and v.get(f'{x}.enabled') is not False for x in srcs):
++                err = f'MEMORY_SOURCE_NOT_CONFIGURED:{self.mp_topic}'
++        return cfg, err
++
++    def cm_watch(self):
++        if self.cm_ok_mono is None:
++            if time.monotonic() - self.cm_boot_mono > self.cm_timeout and not (self.cm_err or '').startswith('CONFIG_UNSUPPORTED'): self.cm_err = self.cm_err or 'CONFIG_UNAVAILABLE'
++        elif time.monotonic() - self.cm_ok_mono > self.cm_timeout:
++            self.cm_err = 'CONFIG_UNAVAILABLE:stale'; self.cm_cfg = None; self.cm_pending = False
++
++    def shadow_model(self):
++        if self.cm_cfg is None: return None
++        ap = list(self.cm_cfg['approach'])
++        for mp, tbc, st in self.cm_cfg['approach_from_topic']:
++            if not self.fp_vertices or len(self.fp_vertices) < 3: return None
++            ap.append((self.fp_vertices, mp, tbc, st))
++        return dict(stop=self.cm_cfg['stop'], approach=ap)
+ 
+     def shadow_update(self, out: Twist):
+-        """v4: monitor output vs the memory-only bound for the latest two inputs / memory messages (lenient pairing)."""
+-        if not self.mon_in or not self.mem_pts or self.mem_frame != self.base_frame_for_shadow: return
+-        vi = max(abs(v) for _, v, _ in self.mon_in); wi = max(abs(w) for _, _, w in self.mon_in)
+-        if vi < 1e-6 and wi < 1e-6: self.shadow_bad = 0; return
+-        t0 = time.perf_counter(); _, v, w = self.mon_in[-1]
+-        r = max(_memory_only_ratio(P, v, w, self.shadow_poly) for P in self.mem_pts)
+-        if len(self.mon_in) > 1: r = max(r, max(_memory_only_ratio(P, self.mon_in[0][1], self.mon_in[0][2], self.shadow_poly) for P in self.mem_pts))
+-        self.shadow_ms = max(self.shadow_ms * 0.98, (time.perf_counter() - t0) * 1e3)
+-        bad = abs(out.linear.x) > r * vi + 0.005 or abs(out.angular.z) > r * wi + 0.01
+-        self.shadow_bad = self.shadow_bad + 1 if bad else 0; self.shadow_last = (round(r, 3), bool(bad))
++        """v4.2: monitor output vs the memory-only bound computed with the monitor's own configuration (lenient: last two inputs within the pairing window x
++        last two memory messages). A non-zero output that cannot be checked starts the STALE timer; exceptions / overruns are faults (fail-closed)."""
++        now = self.now_s(); vo, wo = abs(out.linear.x), abs(out.angular.z)
++        if vo < 1e-6 and wo < 1e-6: self.shadow_bad = 0; self.shadow_unver = None; return        # a zero output never exceeds a bound
++        model = self.shadow_model(); ins = [x for x in self.mon_in if now - x[0] <= self.shadow_pair_win]
++        why = ('no_model' if model is None else 'no_recent_input' if not ins else 'no_memory' if not self.mem_pts or self.mem_arr is None or now - self.mem_arr > self.mp_timeout
++               else 'frame' if self.mem_frame != self.base_frame_for_shadow else 'error' if self.shadow_err else '')
++        if why: self.shadow_unver = self.shadow_unver or now; self.shadow_unver_why = why; return
++        try:
++            t0 = time.perf_counter()
++            r = max(_shadow_ratio(P, v, w, model) for P in self.mem_pts for _, v, w in ins)
++            dt = (time.perf_counter() - t0) * 1e3
++        except Exception as exc:
++            self.shadow_err = f'ERROR:{type(exc).__name__}'; return
++        self.shadow_ms = max(self.shadow_ms * 0.98, dt); self.shadow_overruns = self.shadow_overruns + 1 if dt > self.shadow_budget else 0
++        vi = max(abs(v) for _, v, _ in ins); wi = max(abs(w) for _, _, w in ins)
++        bad = vo > r * vi + 0.005 or wo > r * wi + 0.01
++        self.shadow_bad = self.shadow_bad + 1 if bad else 0; self.shadow_last = (round(r, 3), bool(bad)); self.shadow_unver = None
+ 
+     def graph_check(self):
+         """v4: DDS graph evidence (configuration, not consumption): the monitor subscribes the expected topics with compatible QoS; Nav2 status publisher QoS."""
+@@ -425,24 +590,28 @@
+                 pubs = self.get_publishers_info_by_topic(str(self.get_parameter('nav_status_topic').value))
+                 alive = len(pubs) > 0; ok = alive and all(x.qos_profile.durability == DurabilityPolicy.TRANSIENT_LOCAL and x.qos_profile.reliability == ReliabilityPolicy.RELIABLE for x in pubs)
+                 if alive and self.nav_pub_since is None: self.nav_pub_since = time.monotonic()
+-                if not alive: self.nav_pub_since = None; self.nav_pub_absent_after_boot = True   # v4.1: a publisher seen to APPEAR after this boot
+-                self.nav_pub_alive, self.nav_pub_ok = alive, ok
++                if not alive: self.nav_pub_since = None
++                unexpected = sorted({x.node_name for x in pubs if self.nav_allowed and x.node_name not in self.nav_allowed})
++                if unexpected and not self.nav_pub_unexpected and self.nav_seen:
++                    self.nav_seen = False; self.get_logger().error(f'[NAV STATUS] unexpected status publisher(s) {unexpected}: earlier samples are no longer evidence')
++                self.nav_pub_alive, self.nav_pub_ok, self.nav_pub_unexpected = alive, ok, unexpected
+         except Exception as exc:
+             f.append(f'graph_check:ERROR:{type(exc).__name__}')
+         self.graph_faults = f
+ 
+-    def cb_attest_nav_idle(self, req, resp):
+-        """v4: explicit operator attestation that Nav2 has no active goal (only while INITIALIZING with no status evidence). Never called automatically."""
+-        if self.state != STATE_INITIALIZING or self.nav_evidence_state != 'UNKNOWN':
+-            resp.success = False; resp.message = f'refused: state={STATE_NAMES.get(self.state)} evidence={self.nav_evidence_state}'; return resp
+-        self.nav_attested = True; resp.success = True; resp.message = 'operator attested: no active Nav2 goal'; self.get_logger().warn('[NAV ATTESTED BY OPERATOR] ' + resp.message); return resp
+ 
+     def _write_epoch(self):
+         if not self.epoch_file: return
+         try:
+-            tmp = self.epoch_file + '.tmp'; json.dump({'epoch': self.fault_epoch, 'boot_id': self.boot_id, 'written': time.time()}, open(tmp, 'w')); os.replace(tmp, self.epoch_file)
++            tmp = self.epoch_file + '.tmp'
++            with open(tmp, 'w') as fh:
++                json.dump({'epoch': self.fault_epoch, 'boot_id': self.boot_id, 'written': time.time()}, fh); fh.flush(); os.fsync(fh.fileno())
++            os.replace(tmp, self.epoch_file)
++            dfd = os.open(os.path.dirname(os.path.abspath(self.epoch_file)), os.O_RDONLY)
++            try: os.fsync(dfd)
++            finally: os.close(dfd)
+         except Exception as exc:
+-            self.epoch_file_error = f'write {type(exc).__name__}: {exc}'[:120]
++            self.epoch_file_error = f"WRITE_FAILED:{type(exc).__name__}"
+ 
+     def cb_monitor_in(self, msg: Twist):
+         now = self.now_s(); st = self.streams['monitor_in']
+@@ -451,7 +620,10 @@
+         st.on(now)
+ 
+     def cb_nav_status(self, msg: GoalStatusArray):
+-        self.active_goals = {bytes(g.goal_info.goal_id.uuid) for g in msg.status_list if g.status in (1, 2, 3)}   # ACCEPTED, EXECUTING, CANCELING
++        act = {bytes(g.goal_info.goal_id.uuid) for g in msg.status_list if g.status in (1, 2, 3)}   # ACCEPTED, EXECUTING, CANCELING
++        if self.nav_pub_unexpected:                  # v4.2: cannot tell which publisher sent it -> never shrink the active set, never count as evidence
++            self.active_goals |= act; return
++        self.active_goals = act
+         if not self.nav_seen:
+             self.nav_seen = True
+             if self.nav_pub_since is not None: self.nav_first_sample_after_pub_s = round(time.monotonic() - self.nav_pub_since, 3)
+@@ -496,7 +668,13 @@
+         if self.shadow:
+             if self.mem_frame is not None and self.mem_frame != self.base_frame_for_shadow: f.append(f'shadow:UNSUPPORTED_FRAME:{self.mem_frame}')
+             elif self.shadow_bad >= self.shadow_n: f.append('collision_monitor:MEMORY_NOT_APPLIED_SHADOW')
++            if self.cm_err: f.append(('collision_monitor:' if self.cm_err.startswith('MEMORY_SOURCE') else 'shadow:') + self.cm_err)
++            if self.shadow_err: f.append('shadow:' + self.shadow_err)
++            if self.shadow_overruns >= self.shadow_overrun_n: f.append('shadow:OVERRUN')
++            out_live = self.last_cmd_sim_t is not None and t_now - self.last_cmd_sim_t <= 0.25 and (abs(self.latest_cmd.linear.x) > 1e-6 or abs(self.latest_cmd.angular.z) > 1e-6)
++            if self.shadow_unver is not None and out_live and t_now - self.shadow_unver > self.shadow_stale: f.append(f'shadow:STALE:{self.shadow_unver_why}')
+         if self.epoch_file_error: f.append('epoch_state:' + self.epoch_file_error)
++        if self.nav_evidence and self.nav_pub_unexpected and self.fault_goals: f.append('nav_status:UNEXPECTED_PUBLISHER')   # fault goals cannot be cleared by such samples
+         if self.ap_topic:                            # R1: evidence from the monitor itself. It publishes its approach polygon once per processed command
+             if self.ap_in_topic:                     # v2: the monitor publishes its polygon for every processed INPUT, whatever its output
+                 flowing = self.ap_in_last is not None and self.ap_in_last[1] and t_now - self.ap_in_last[0] <= 0.25
+@@ -634,6 +812,7 @@
+         self.operator_unlatch_count += 1
+         self.fault_latched = False                   # fault_goals is kept on purpose: goals active at fault time may not resume (see INITIALIZING)
+         self.in_fault_episode = False                # candidate: a fault after a reset is a new episode
++        self.shadow_err = None; self.shadow_overruns = 0; self.shadow_bad = 0   # v4.2: re-evaluated from new data; a persisting cause sets them again
+         resp.success = True
+         resp.message = f"Latch cleared by operator ({prev_state_name} -> INITIALIZING; re-arms when sensors are healthy)."
+         self.get_logger().info(f"[OPERATOR RESET] {resp.message}")
+@@ -741,11 +920,13 @@
+         if self.nav_evidence:                          # v4: no time-only arming
+             # v4.1: the 'never published' inference is only valid for a status publisher that appeared AFTER this Gate started (a pre-existing one may hold
+             # an active goal whose history is still in flight; measured up to 1.68 s after discovery). Pre-existing publisher: OBSERVED or operator attestation only.
+-            inferred = (not self.nav_seen) and self.nav_pub_absent_after_boot and self.nav_pub_ok and self.nav_pub_since is not None and time.monotonic() - self.nav_pub_since >= self.nav_settle
+-            self.nav_evidence_state = 'OBSERVED' if (self.nav_seen and self.nav_pub_alive) else ('NO_GOAL_EVER_INFERRED' if inferred else ('OPERATOR_ATTESTED' if self.nav_attested else 'UNKNOWN'))
+-            checks['nav_status_evidence'] = self.nav_evidence_state != 'UNKNOWN'
+-        elif self.boot_goals and self.block_fault_goals:   # v3: the boot-goal capture must happen BEFORE the first arming (late-joining status delivery took ~2 s in the mock graph)
+-            checks['nav_status_seen_or_boot_wait'] = self.nav_seen or (time.monotonic() - self.t_boot_mono) > self.nav_boot_wait
++            # v4.2: NO inference and NO timeout. Evidence = a sample received in this boot while every publisher is an allowed TRANSIENT_LOCAL+RELIABLE node.
++            self.nav_detail = ('NO_PUBLISHER' if not self.nav_pub_alive else 'UNEXPECTED_PUBLISHER:' + ','.join(self.nav_pub_unexpected) if self.nav_pub_unexpected
++                               else 'PUBLISHER_QOS' if not self.nav_pub_ok else 'NO_SAMPLE' if not self.nav_seen else '')
++            self.nav_evidence_state = 'UNKNOWN' if self.nav_detail else 'OBSERVED'
++            checks['nav_status_evidence'] = self.nav_evidence_state == 'OBSERVED'
++        elif self.boot_goals and self.block_fault_goals:   # v4.2: no boot-wait timeout either
++            checks['nav_status_seen'] = self.nav_seen
+ 
+         if self.state == STATE_INITIALIZING:
+             # Arm only once, when all required inputs exist, are fresh and healthy,
+@@ -949,9 +1130,14 @@
+                 'fault_epoch': self.fault_epoch,
+                 'gate_boot_id': self.boot_id, 'fault_id': f'{self.boot_id}:{self.fault_epoch}', 'in_fault_episode': bool(self.in_fault_episode),
+                 'boot_id': self.boot_id,                                      # v4: field name the Agent safety_protocol reads
++                'generation': {'gate_boot_id': self.boot_id, 'fault_epoch': self.fault_epoch}, 'epoch_state': self.epoch_state,
++                'nav_status_detail': self.nav_detail if self.nav_evidence else None, 'nav_status_unexpected_publishers': self.nav_pub_unexpected,
++                'attestation': 'NOT_IMPLEMENTED' if self.attestation_mode == 'none' else self.attestation_mode,
+                 'nav_status_evidence': self.nav_evidence_state if self.nav_evidence else None, 'nav_first_sample_after_pub_s': self.nav_first_sample_after_pub_s,
+                 'reconciliation_required': bool(self.state == STATE_INITIALIZING and (('nav_status_evidence' in checks and not checks['nav_status_evidence']) or blocked_goals)),
+-                'shadow': None if not self.shadow else {'last': self.shadow_last, 'violations': self.shadow_bad, 'ms_peak': round(self.shadow_ms, 3)},
++                'shadow': None if not self.shadow else {'last': self.shadow_last, 'violations': self.shadow_bad, 'ms_peak': round(self.shadow_ms, 3), 'config_error': self.cm_err,
++                                                        'error': self.shadow_err, 'overruns': self.shadow_overruns, 'unverifiable': self.shadow_unver_why if self.shadow_unver is not None else None,
++                                                        'model': None if self.cm_cfg is None else {'stop': len(self.cm_cfg['stop']), 'approach': len(self.cm_cfg['approach']) + len(self.cm_cfg['approach_from_topic']), 'ignored': self.cm_cfg['ignored']}},
+                 'fault_goals_blocking': len(self.fault_goals) if self.block_fault_goals else 0,
+                 'not_ready': [k for k, ok in checks.items() if not ok],
+                 'icp_contract': self.icp_contract,

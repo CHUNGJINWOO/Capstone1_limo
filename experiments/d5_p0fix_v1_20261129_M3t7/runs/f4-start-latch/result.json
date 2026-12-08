@@ -1,0 +1,60 @@
+{
+ "scenario": "start_latch",
+ "summary": {
+  "PASS": 10,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "agent_online",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "name": "lease_for_wait_check",
+   "status": "PASS",
+   "detail": "(200, \"{'robot_id': 'limo', 'owner': 'admin', 'epoch': 1, 'lease_id': 'lease_1', 'acquired_at': 1795923245.9857047, 'expires_at': 1795923545.9857047, 'ttl_s': 300.0, 'note': '', 'remaining_s': 300.0}\")"
+  },
+  {
+   "name": "waiting_state_published",
+   "status": "PASS",
+   "detail": "{'depth': {'ready': False, 'reason': 'WAIT_EDGE_SESSION', 'last_stamp_ns': 0, 'drive_authority': False}, 'gate': ['CENTRAL_BLOCKED:WAIT_EDGE_SESSION', 'LOCALIZATION_INVALID:NO_MAP_TF', 'MAP_UNAVAILABLE', 'COSTMAP_UNAVAILABLE', 'NOT_ARMED']}"
+  },
+  {
+   "name": "drive_blocked_while_waiting",
+   "status": "PASS",
+   "detail": "{'arm': \"{'command_id': 'c_87d7fc1f08cd', 'type': 'distributed_op', 'status': 'FAILED', 'detail': 'CENTRAL_BLOCKED:WAIT_EDGE_SESSION'}\", 'gate': ['CENTRAL_BLOCKED:WAIT_EDGE_SESSION', 'LOCALIZATION_INVALID:NO_MAP_TF', 'MAP_UNAVAILABLE', 'COSTMAP_UNAVAILABLE', 'NOT_ARMED'], 'nonzero': 0}"
+  },
+  {
+   "name": "still_waiting_before_injection",
+   "status": "PASS",
+   "detail": "{'ready': False, 'reason': 'WAIT_EDGE_SESSION', 'last_stamp_ns': 0, 'drive_authority': False}"
+  },
+  {
+   "name": "latch_ends_wait_without_timeout",
+   "status": "PASS",
+   "detail": "{'after_injection_s': 0.41, 'limit_s': 2.0}"
+  },
+  {
+   "name": "latched_for_expected_reason",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "name": "no_motion_after_latch",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "graph_closed_with_recorded_reason",
+   "status": "PASS",
+   "detail": "{'error': 'DEPTH_DELIVERY_CLOCK_LATCHED', 'died': \"[ERROR] [python3-3]: process has died [pid 219, exit code 3, cmd '/usr/bin/python3 -s -B /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d5_p0fix_v1_202611\"}"
+  },
+  {
+   "name": "no_reopen_after_latch",
+   "status": "PASS",
+   "detail": "{'arm': \"{'error': {'code': 'central_offline', 'message': 'Central 상태 보고가 없습니다'}}\", 'nonzero': 0, 'processes_started': 16}"
+  }
+ ],
+ "results": {}
+}

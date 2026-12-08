@@ -1,0 +1,9 @@
+21:44:32 START
+21:46:52 vnet ws1202b_contract scen=i1_contract rc=1 LEAK_CHECK=0 rc=1 RAW_PRESERVE=OK files=4 archive=local_da  PASS=36 FAIL=1
+[FAIL] i1-cancel_moving (409, "{'error': {'code': 'reconciliation_required', 'message': 'DRIVE_AUTHORITY_REVOKE_PENDING — 이전 이동의 결과가 확인되기 전에는 새 임무를 받지 않습니다'}}")
+21:47:20 vnet ws1202b_vsave scen=vsave rc=0 LEAK_CHECK=0 rc=0 RAW_PRESERVE=OK files=7 archive=local_da  PASS=27 FAIL=0
+21:50:03 vnet ws1202b_ta scen=ta rc=0 LEAK_CHECK=0 rc=0 RAW_PRESERVE=OK files=4 archive=local_da  PASS=50 FAIL=0
+21:50:50 vnet ws1202b_tablip scen=ta_blip rc=0 LEAK_CHECK=0 rc=0 RAW_PRESERVE=OK files=4 archive=local_da  PASS=8 FAIL=0
+21:52:25 vnet ws1202b_replay scen=replay rc=0 LEAK_CHECK=0 rc=0 RAW_PRESERVE=OK files=5 archive=local_da  PASS=12 FAIL=0
+21:53:05 vnet ws1202b_delayed scen=delayed rc=0 LEAK_CHECK=0 rc=0 RAW_PRESERVE=OK files=4 archive=local_da  PASS=4 FAIL=0
+21:53:05 DONE

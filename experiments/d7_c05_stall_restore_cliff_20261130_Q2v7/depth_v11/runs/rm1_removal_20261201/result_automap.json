@@ -1,0 +1,76 @@
+{
+ "scenario": "automap",
+ "plan": "removal",
+ "summary": {
+  "PASS": 9,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "gazebo_gt_and_gate_observed",
+   "status": "PASS",
+   "detail": "([0.0, -0.0, -0.0, 0.0, 0.0], ['INITIALIZING:None'])"
+  },
+  {
+   "name": "no_motion_before_arm",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "depth_check_floor_and_rate",
+   "status": "PASS",
+   "detail": "{'verdict': 'MEASURED', 'flags': [], 'cloud': {'count': 49, 'hz': 6.04, 'age_median_s': 0.08, 'age_max_s': 0.1}, 'floor': {'height_c_m': 0.0, 'slope_forward_deg': 0.0, 'slope_left_deg': 0.0, 'residual_p95_m': 0.0002, 'inlier_points': 10591.0}, 'front': {'front_points': 12995.0, 'front_band_points': 0.0, 'front_band_nearest_x_m': None, 'camera_height_m': 0.175}}"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': None}"
+  },
+  {
+   "name": "nudge_goal_before_mapping",
+   "status": "PASS",
+   "detail": "{'attempts': [(0.6, ('SUCCEEDED', ''))], 'moved_m': 0.52}"
+  },
+  {
+   "name": "removal_h08_marked",
+   "status": "PASS",
+   "detail": "{'local_global': (49, 49), 'before': (0, 0)}"
+  },
+  {
+   "name": "removal_h08_cleared_by_camera",
+   "status": "PASS",
+   "detail": "{'removed': True, 'local_global_after_15s': (0, 0), 'first_zero_s': 1.0}"
+  },
+  {
+   "name": "removal_h40_marked",
+   "status": "PASS",
+   "detail": "{'local_global': (7, 7), 'before': (0, 0)}"
+  },
+  {
+   "name": "removal_h40_cleared_by_camera",
+   "status": "FAIL",
+   "detail": "{'removed': True, 'local_global_after_15s': (7, 5), 'first_zero_s': None}"
+  }
+ ],
+ "results": {
+  "86e80c1e8e43": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ]
+ }
+}

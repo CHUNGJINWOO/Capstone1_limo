@@ -1,0 +1,177 @@
+--- fixed2/nodes/stall_detector_node.py	2026-11-14 10:24:15.178846096 +0900
++++ CANDIDATE_v3/nodes/stall_detector_node.py	2026-11-15 15:45:08.448837095 +0900
+@@ -40,6 +40,7 @@
+ #     status/log is now the measured residual (the baseline printed a constant 0.02). It only gates motion if use_icp_error_check is true (default false).
+ #   * The control loop runs on a STEADY clock so that zero commands keep flowing if /clock stops (use_sim_time); a stalled ROS clock is a fault.
+ import json
++import uuid
+ import math
+ import struct
+ import time
+@@ -53,7 +54,7 @@
+ import tf2_ros
+ from rclpy.qos import qos_profile_sensor_data
+ from rclpy.parameter import Parameter
+-from geometry_msgs.msg import Twist
++from geometry_msgs.msg import Twist, PolygonStamped
+ from nav_msgs.msg import Odometry
+ from sensor_msgs.msg import LaserScan, PointCloud2, PointField
+ from std_msgs.msg import Float32MultiArray, String
+@@ -156,6 +157,19 @@
+         self.declare_parameter('block_resume_of_fault_goals', False)
+         self.declare_parameter('nav_status_topic', '/navigate_to_pose/_action/status')
+         self.declare_parameter('use_icp_error_check', False)
++        # ---- CANDIDATE fixed4 (2026-11-15, proposal; every switch defaults OFF = fixed2 behaviour)
++        self.declare_parameter('stall_is_fault', False)                # STALL_LATCHED entry goes through note_fault (epoch, latch, fault goals)
++        self.declare_parameter('epoch_per_episode', False)             # fault_epoch +1 only when a fault is entered from a non-fault state
++        self.declare_parameter('capture_goals_while_faulted', False)   # goals that become active while faulted/latched are fault goals too (R3)
++        self.declare_parameter('approach_polygon_topic', '')           # R1: the Collision Monitor's OWN approach polygon output (e.g. /polygon_approach)
++        self.declare_parameter('approach_polygon_expected', [0.19, 0.14, 0.19, -0.14, -0.19, -0.14, -0.19, 0.14])
++        self.declare_parameter('approach_polygon_tolerance_m', 0.01)
++        self.declare_parameter('approach_polygon_timeout_sec', 0.5)
++        self.declare_parameter('approach_check_input_topic', '')       # v2: evaluate the polygon while the MONITOR INPUT carries motion (also when its output is zero)
++        self.declare_parameter('memory_points_topic', '')              # R2: heartbeat of the topic the monitor's memory source reads
++        self.declare_parameter('a1_crosscheck_hold_sec', 0.0)
++        self.declare_parameter('goals_active_at_boot_are_fault_goals', False)
++        self.declare_parameter('nav_boot_wait_sec', 5.0)               # v3: with boot-goal capture, do not arm before the first Nav2 status (or this long without any)   # after a Gate (re)start, goals already active in the first status are not resumable          # R2: > 0 enables the A1 cross-check (memory says the approach pre-check is met, monitor output is non-zero)
+ 
+         self.enabled = bool(self.get_parameter('enabled').value)
+         self.enable_auto_reverse = bool(self.get_parameter('enable_auto_reverse').value)
+@@ -200,6 +214,14 @@
+         if self.tf_specs:
+             self.tf_buffer = tf2_ros.Buffer(); self.tf_listener = tf2_ros.TransformListener(self.tf_buffer, self)
+         self.fault_latched = False; self.fault_epoch = 0; self.last_fault_reasons = []; self.fault_goals = set(); self.active_goals = set()
++        self.boot_id = uuid.uuid4().hex[:12]; self.in_fault_episode = False                                  # candidate: (gate_boot_id, fault_epoch) identifies a fault across restarts
++        self.stall_is_fault = bool(g('stall_is_fault')); self.epoch_per_episode = bool(g('epoch_per_episode')); self.capture_goals = bool(g('capture_goals_while_faulted'))
++        self.ap_topic = str(g('approach_polygon_topic')).strip(); _ap = [float(v) for v in g('approach_polygon_expected')]; self.ap_expected = [(_ap[i], _ap[i + 1]) for i in range(0, len(_ap) - 1, 2)]
++        self.ap_tol = float(g('approach_polygon_tolerance_m')); self.ap_timeout = float(g('approach_polygon_timeout_sec')); self.ap_last = None; self.ap_motion_since = None
++        self.mp_topic = str(g('memory_points_topic')).strip(); self.a1_hold = float(g('a1_crosscheck_hold_sec')); self.a1_met = None; self.a1_bad_since = None
++        self.ap_in_topic = str(g('approach_check_input_topic')).strip(); self.ap_in_last = None    # (arrival, moving?)
++        self.streams['memory_points'] = Stream('memory_points'); self.boot_goals = bool(g('goals_active_at_boot_are_fault_goals')); self.nav_seen = False
++        self.nav_boot_wait = float(g('nav_boot_wait_sec')); self.t_boot_mono = time.monotonic()
+         self.icp_valid = None; self.icp_ratio = None; self.icp_res_p90 = None; self.icp_contract = 1
+         self.clock_wall = time.monotonic(); self.clock_ros = None; self.clock_stalled = False
+ 
+@@ -261,6 +283,12 @@
+             self.create_subscription(String, self.memory_status_topic, self.cb_memory_status, 10)
+         if self.monitor_input_topic:
+             self.create_subscription(Twist, self.monitor_input_topic, self.cb_monitor_in, 10)
++        if self.ap_in_topic:
++            self.create_subscription(Twist, self.ap_in_topic, lambda m: setattr(self, 'ap_in_last', (self.now_s(), abs(m.linear.x) > 0.02 or abs(m.angular.z) > 0.05)), 10)
++        if self.ap_topic:
++            self.create_subscription(PolygonStamped, self.ap_topic, lambda m: setattr(self, 'ap_last', (self.now_s(), [(p.x, p.y) for p in m.polygon.points])), 10)
++        if self.mp_topic:
++            self.create_subscription(PointCloud2, self.mp_topic, lambda m: self.streams['memory_points'].on(self.now_s(), stamp_sec(m.header)), qos_profile_sensor_data)
+         if self.block_fault_goals:
+             self.create_subscription(GoalStatusArray, str(self.get_parameter('nav_status_topic').value), self.cb_nav_status,
+                                      QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL, reliability=ReliabilityPolicy.RELIABLE))
+@@ -292,6 +320,8 @@
+             return                                   # unparsable status is not a heartbeat
+         self.streams['memory_status'].on(self.now_s(), d.get('stamp'))
+         self.mem_state = d.get('state'); self.mem_reason = str(d.get('reason', ''))[:80]; self.mem_depth_age = d.get('depth_proc_age_s')
++        mb = d.get('memory_block_points')                                                                     # candidate: A1 (fixed3) diagnostic, only used by the cross-check
++        self.a1_met = (self.now_s(), bool(mb.get('approach_precheck_met_by_memory'))) if isinstance(mb, dict) and 'error' not in mb else None
+ 
+     def cb_monitor_in(self, msg: Twist):
+         now = self.now_s(); st = self.streams['monitor_in']
+@@ -301,6 +331,10 @@
+ 
+     def cb_nav_status(self, msg: GoalStatusArray):
+         self.active_goals = {bytes(g.goal_info.goal_id.uuid) for g in msg.status_list if g.status in (1, 2, 3)}   # ACCEPTED, EXECUTING, CANCELING
++        if not self.nav_seen:
++            self.nav_seen = True
++            if self.boot_goals and self.active_goals:                                                         # candidate: a restart forgets fault_goals; do not let them resume
++                self.fault_goals |= set(self.active_goals); self.get_logger().error(f'[BOOT] {len(self.active_goals)} Nav2 goal(s) already active at Gate start: treated as fault goals')
+ 
+     def safety_chain_faults(self, t_now, want_motion):
+         """Reasons why the safety functions behind this Gate cannot be trusted right now. Empty list = healthy."""
+@@ -332,6 +366,28 @@
+             live = mi.arr is not None and t_now - mi.arr <= 0.25 and self.monitor_in_since is not None and t_now - self.monitor_in_since > self.monitor_timeout
+             if live and (mo.arr is None or t_now - mo.arr > self.monitor_timeout):
+                 f.append('collision_monitor:NO_OUTPUT_WHILE_INPUT_LIVE')
++        if self.mp_topic:                            # R2: MISSING = never received (miswired), NO_ARRIVAL = stopped, STAMP_NOT_ADVANCING = frozen stamps
++            f += self.streams['memory_points'].faults(t_now, self.sensor_timeout, cs, ma)
++        if self.ap_topic:                            # R1: evidence from the monitor itself. It publishes its approach polygon once per processed command
++            if self.ap_in_topic:                     # v2: the monitor publishes its polygon for every processed INPUT, whatever its output
++                flowing = self.ap_in_last is not None and self.ap_in_last[1] and t_now - self.ap_in_last[0] <= 0.25
++            else:
++                flowing = want_motion and self.last_cmd_sim_t is not None and t_now - self.last_cmd_sim_t <= 0.25
++            if not flowing: self.ap_motion_since = None
++            else:
++                self.ap_motion_since = self.ap_motion_since or t_now
++                if self.ap_last is None or t_now - self.ap_last[0] > self.ap_timeout:
++                    if t_now - self.ap_motion_since > self.ap_timeout: f.append('collision_monitor:APPROACH_POLYGON_NOT_PUBLISHED')
++                elif len(self.ap_last[1]) < 3: f.append('collision_monitor:APPROACH_FOOTPRINT_MISSING')
++                elif len(self.ap_last[1]) != len(self.ap_expected) or any(math.hypot(px - ex, py - ey) > self.ap_tol for (px, py), (ex, ey) in zip(self.ap_last[1], self.ap_expected)):
++                    f.append('collision_monitor:APPROACH_FOOTPRINT_UNEXPECTED')
++        if self.a1_hold > 0.0:                       # R2: memory alone meets the monitor's approach pre-check, yet the monitor keeps passing a non-zero command
++            met = self.a1_met is not None and self.a1_met[1] and t_now - self.a1_met[0] <= 0.2
++            out_live = self.last_cmd_sim_t is not None and t_now - self.last_cmd_sim_t <= 0.1 and (abs(self.latest_cmd.linear.x) > 1e-3 or abs(self.latest_cmd.angular.z) > 1e-3)
++            if met and out_live:
++                self.a1_bad_since = self.a1_bad_since or t_now
++                if t_now - self.a1_bad_since >= self.a1_hold: f.append('collision_monitor:MEMORY_BLOCK_NOT_APPLIED')
++            else: self.a1_bad_since = None
+         f += self.tf_faults
+         if self.clock_stalled:
+             f.append('ros_clock:STALLED')
+@@ -447,6 +503,7 @@
+         self.zero_cmd_start_sim_t = None
+         self.operator_unlatch_count += 1
+         self.fault_latched = False                   # fault_goals is kept on purpose: goals active at fault time may not resume (see INITIALIZING)
++        self.in_fault_episode = False                # candidate: a fault after a reset is a new episode
+         resp.success = True
+         resp.message = f"Latch cleared by operator ({prev_state_name} -> INITIALIZING; re-arms when sensors are healthy)."
+         self.get_logger().info(f"[OPERATOR RESET] {resp.message}")
+@@ -531,6 +588,8 @@
+         )
+         chain_faults = self.safety_chain_faults(t_now, want_motion)
+         chain_fault = bool(chain_faults)
++        if self.capture_goals and self.block_fault_goals and (self.fault_latched or self.state in (STATE_FAILSAFE_SENSOR_TIMEOUT, STATE_FAILSAFE_ICP_DEGRADED, STATE_STALL_LATCHED)):
++            self.fault_goals |= self.active_goals    # candidate (R3): a goal that appears while faulted may not drive after the reset either
+         self.fault_goals &= self.active_goals         # a fault-time goal that is no longer active can never block again
+         blocked_goals = bool(self.block_fault_goals and self.fault_goals)
+ 
+@@ -549,6 +608,8 @@
+             'safety_chain': not chain_fault,
+             'fault_goal_ended': not blocked_goals,
+         }
++        if self.boot_goals and self.block_fault_goals:   # v3: the boot-goal capture must happen BEFORE the first arming (late-joining status delivery took ~2 s in the mock graph)
++            checks['nav_status_seen_or_boot_wait'] = self.nav_seen or (time.monotonic() - self.t_boot_mono) > self.nav_boot_wait
+ 
+         if self.state == STATE_INITIALIZING:
+             # Arm only once, when all required inputs exist, are fresh and healthy,
+@@ -635,6 +696,8 @@
+                     self.latched_sim_t = t_now
+                     self.zero_cmd_start_sim_t = None
+                     self.stall_event_count += 1
++                    if self.stall_is_fault:          # candidate: fixed2 never recorded a stall as a fault (no epoch, no latch flag, no fault goals)
++                        self.note_fault([f'stall:PHYSICAL cmd_vx={cmd_vx:.3f} wheel_vx={self.wheel_vx:.3f} lidar_speed={self.lidar_speed_short:.3f}'], latch=True)
+                     self.get_logger().error(
+                         f"[STALL LATCHED] Physical stall confirmed after {t_now - self.pending_start_sim_t:.3f}s "
+                         f"(cmd_vx={cmd_vx:.3f}, wheel_vx={self.wheel_vx:.3f}, lidar_speed={self.lidar_speed_short:.3f}). "
+@@ -676,6 +739,7 @@
+                     elif cmd_vx > 0.04 and backed_dist < 0.03:
+                         self.state = STATE_STALL_LATCHED
+ 
++        if self.state == STATE_NORMAL: self.in_fault_episode = False     # candidate: a fault episode ends only when the Gate is NORMAL again
+         # 3. Compute gated /cmd_vel output
+         out = Twist()
+         self.cmd_blocked = False
+@@ -747,6 +811,7 @@
+                 'last_fault_reasons': self.last_fault_reasons[:8],
+                 'fault_latched': bool(self.fault_latched),
+                 'fault_epoch': self.fault_epoch,
++                'gate_boot_id': self.boot_id, 'fault_id': f'{self.boot_id}:{self.fault_epoch}', 'in_fault_episode': bool(self.in_fault_episode),
+                 'fault_goals_blocking': len(self.fault_goals) if self.block_fault_goals else 0,
+                 'not_ready': [k for k, ok in checks.items() if not ok],
+                 'icp_contract': self.icp_contract,
+@@ -766,7 +831,8 @@
+ 
+     def note_fault(self, reasons, latch):
+         """Called once when a FAILSAFE state is entered."""
+-        self.fault_epoch += 1; self.last_fault_reasons = list(reasons)
++        if not (self.epoch_per_episode and self.in_fault_episode): self.fault_epoch += 1   # candidate: with epoch_per_episode a fault-to-fault change keeps the epoch
++        self.in_fault_episode = True; self.last_fault_reasons = list(reasons)
+         if latch:
+             self.fault_latched = True
+             if self.block_fault_goals:

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- D1 시험 전용: E5 의 cyclone_frag1200 은 FragmentSize 만 낮추고 MaxMessageSize 가 14720 B 라 *여러 조각이 한 UDP 데이터그램에 묶여* 여전히 IP 단편화됐다(패킷 캡처로 확인).
+     이 사본은 MaxMessageSize 를 경로 MTU 1280 안(1250 B)으로 낮추고 FragmentSize 를 1100 B 로 둔다. -->
+<CycloneDDS xmlns="https://cdds.io/config"><Domain Id="any"><General><MaxMessageSize>1250B</MaxMessageSize></General><Internal><FragmentSize>1100B</FragmentSize></Internal></Domain></CycloneDDS>

@@ -1,0 +1,16 @@
+--- a/candidate/gate/goal_gate_core.py
++++ b/candidate/gate/goal_gate_core.py
+@@ -480,8 +480,12 @@
+             problem = mapping_readiness_problem(self.s, self.p)
+             if problem:
+                 return [('event', {'type': 'mapping_rejected', 'op': op, 'code': 'MAPPING_NOT_READY:' + problem})]
+-            if op == 'resume' and self.mapping not in ('PAUSED', 'PAUSE_REQUESTED'):
++            # RESUME은 정지가 **확인된** PAUSED에서만. PAUSE_REQUESTED는 아직 정지 증거가 없으므로 재개하지 않는다.
++            if op == 'resume' and self.mapping != 'PAUSED':
+                 return [('event', {'type': 'mapping_rejected', 'op': op, 'code': 'NOT_PAUSED'})]
++            # 같은 이유로 START도 정지 요청이 확인되기 전에는 받지 않는다(RESUME 금지를 START로 우회하지 못하게).
++            if op == 'start' and self.mapping in ('PAUSE_REQUESTED', 'STOP_REQUESTED'):
++                return [('event', {'type': 'mapping_rejected', 'op': op, 'code': 'STOP_NOT_CONFIRMED'})]
+             if self.state == CANCEL_UNCONFIRMED:
+                 return [('event', {'type': 'mapping_rejected', 'op': op, 'code': 'CANCEL_UNCONFIRMED'})]
+             if self.goal is not None and self.goal.req.source != 'frontier':

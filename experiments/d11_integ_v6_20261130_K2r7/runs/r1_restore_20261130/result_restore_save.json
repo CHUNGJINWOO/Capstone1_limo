@@ -1,0 +1,151 @@
+{
+ "scenario": "restore_save",
+ "summary": {
+  "PASS": 14,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "save_no_motion_before_arm",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': None}"
+  },
+  {
+   "name": "save_mapping_start_running",
+   "status": "PASS",
+   "detail": "('RUNNING', [{'t_mono': 62872.003, 'type': 'authority', 'authorize': False, 'authorization_id': None, 'request_id': None, 'gate_seq': 1, 'gate_t_mono': 62872.002789, 'gate_t_wall': 1796023785.289796, 'gate_boot': 'b10d308c24df', 'binding': {'central_session': None, 'edge_boot': None, 'edge_session': None, 'edge_epoch': None, 'fault_epoch': 1, 'arm_id': None, 'armed': False}}, {'t_mono': 62886.403, 'type': 'armed', 'arm_id': 'ea49b5d21aee', 'code': 'OK', 'request_id': 'd8cb1a17d822', 'gate_seq': 2, 'gate_t_mono': 62886.402926, 'gate_t_wall': 1796023799.689932, 'gate_boot': 'b10d308c24df', 'bind"
+  },
+  {
+   "name": "save_frontier_goal_succeeded",
+   "status": "PASS",
+   "detail": "{'REJECTED:FRONTIER_NO_SAFE_APPROACH': 4, 'SUCCEEDED:': 2, 'ACTIVE:': 1}"
+  },
+  {
+   "name": "save_map_grew_while_exploring",
+   "status": "PASS",
+   "detail": "{'known_start': 994, 'known_end': 17884, 'gt_distance_m': 4.13, 'latches': ['STALL_PENDING:None'], 'mapping': 'RUNNING'}"
+  },
+  {
+   "name": "save_paused_and_still",
+   "status": "PASS",
+   "detail": "('PAUSED', 0, 0.0)"
+  },
+  {
+   "name": "save_map_and_posegraph_saved",
+   "status": "PASS",
+   "detail": "{'map_saver_ok': True, 'serialize_result': 0, 'sizes': {'map.pgm': 52389, 'map.yaml': 122, 'graph.posegraph': 5133494, 'graph.data': 149012}}"
+  },
+  {
+   "name": "save_pose_and_scan_recorded",
+   "status": "PASS",
+   "detail": "{'pose': [2.9193, 0.2526, -0.0821], 'gt': [2.9019, 0.2485, -0.1086, 0.0, 0.0], 'pose_error': {'xy_m': 0.018, 'yaw_deg': 1.52}}"
+  },
+  {
+   "name": "save_checkpoint_confirmed",
+   "status": "PASS",
+   "detail": "{'confirmed_dirs': ['236eda02b823461e931ed344ca64c548/ckpt_000001', '236eda02b823461e931ed344ca64c548/ckpt_000002', '236eda02b823461e931ed344ca64c548/ckpt_000003', '236eda02b823461e931ed344ca64c548/ckpt_000004'], 'consecutive_failures': 0, 'last_confirmed_dir': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d11_integ_v6_20261130_K2r7/runs/r1_restore_20261130/ckpt1/236eda02b823461e931ed344ca64c548/ckpt_000004'}"
+  },
+  {
+   "name": "save_baseline_usable",
+   "status": "PASS",
+   "detail": "{'scores': {'beams': 243, 'known_fraction': 0.9424, 'hit_fraction': 0.9913, 'through_fraction': 0.1193, 'score': 0.8227}, 'absolute': 'MISALIGNED'}"
+  },
+  {
+   "name": "save_copy_hashes_match",
+   "status": "PASS",
+   "detail": "{'map.pgm': 'b6eea11ebc2f6c3139b5163f418b1c70414ccb148d6f57c9ce018e55695bbbcb', 'map.yaml': '8f426af921e2d6cc3142f7c18b43f0fbe4bfafb6d08bc23f85f68ce1ea134771', 'graph.posegraph': '442bcb742363c95ad9373e0aa57f5011134aa4c5d667fd4c04e5327048a89487', 'graph.data': 'c51cdaf3ec0447f51137e8753be9f371a06a604cae232841234e366ada360538'}"
+  },
+  {
+   "name": "save_stop_stopped",
+   "status": "PASS",
+   "detail": "STOPPED"
+  },
+  {
+   "name": "save_no_motion_after_stop",
+   "status": "PASS",
+   "detail": "(0, 0.0)"
+  }
+ ],
+ "results": {
+  "frontier-9d576687d89bde6f": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-653ad5eceea08fb9": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-d33c02c24299a6e4": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-dcb43e5e7036d096": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-bcda16ea39df5cb7": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-329811ab3fdc2fc9": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-cee10ea273f27929": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "MAPPING_PAUSE"
+   ],
+   [
+    "CANCELED",
+    "MAPPING_PAUSE"
+   ]
+  ]
+ }
+}

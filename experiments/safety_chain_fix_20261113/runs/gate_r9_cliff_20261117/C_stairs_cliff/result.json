@@ -1,0 +1,171 @@
+{
+ "checks": [
+  {
+   "id": "Z1_gate_normal_before_goal",
+   "verdict": "PASS",
+   "state": "NORMAL",
+   "not_ready": [],
+   "reasons": [],
+   "cliff": {
+    "contract": "gate-cliff/0-sim",
+    "state": "GROUND_OBSERVED",
+    "reason": "sampled_ground_only_not_clearance_proof",
+    "fresh": true,
+    "rx_age_s": 0.023,
+    "source_age_s": 0.1,
+    "nearest_drop_x_m": null,
+    "forward_veto": false,
+    "counts": {
+     "UNKNOWN": 20,
+     "GROUND_OBSERVED": 512
+    },
+    "graph_faults": [],
+    "last_fault": {
+     "t": 0.0,
+     "mono_ns": 6677227334337,
+     "reasons": [
+      "cliff:UNEXPECTED_PUBLISHER:_NODE_NAME_UNKNOWN_"
+     ],
+     "cmd_vx": 0.0,
+     "state": "UNKNOWN",
+     "reason": "depth_or_tf_not_fresh"
+    },
+    "ttl_s": 0.5
+   },
+   "observer_state": "GROUND_OBSERVED",
+   "gt": [
+    8.84,
+    -6.98,
+    0.345
+   ]
+  },
+  {
+   "id": "Z2_gate_is_only_cmd_vel_publisher",
+   "verdict": "PASS",
+   "publishers": [
+    "//stall_detector_node"
+   ]
+  },
+  {
+   "id": "B_to_E_cliff_stop_before_edge",
+   "verdict": "PASS",
+   "scene": "stairs",
+   "mode": "cliff",
+   "goal_uuid": "a83aa5beb9764584ba938e6afb7f8dc8",
+   "goal_status": 2,
+   "moved": true,
+   "perceive_after_s": null,
+   "perceive_state": null,
+   "perceive_reason": null,
+   "perceive_drop_x": null,
+   "perceive_edge_margin_m": null,
+   "gate_block_after_s": 0.074,
+   "gate_reasons": [
+    "collision_monitor:MEMORY_NOT_APPLIED_SHADOW"
+   ],
+   "gate_cliff": {
+    "contract": "gate-cliff/0-sim",
+    "state": "GROUND_OBSERVED",
+    "reason": "sampled_ground_only_not_clearance_proof",
+    "fresh": true,
+    "rx_age_s": 0.097,
+    "source_age_s": 0.16,
+    "nearest_drop_x_m": null,
+    "forward_veto": false,
+    "counts": {
+     "UNKNOWN": 20,
+     "GROUND_OBSERVED": 513
+    },
+    "graph_faults": [],
+    "last_fault": {
+     "t": 0.0,
+     "mono_ns": 6677227334337,
+     "reasons": [
+      "cliff:UNEXPECTED_PUBLISHER:_NODE_NAME_UNKNOWN_"
+     ],
+     "cmd_vx": 0.0,
+     "state": "UNKNOWN",
+     "reason": "depth_or_tf_not_fresh"
+    },
+    "ttl_s": 0.5
+   },
+   "first_held_zero_after_s": 0.198,
+   "zero_after_gate_s": 0.124,
+   "gt_stop_after_s": 0.272,
+   "gt_stop_after_gate_s": 0.198,
+   "travel_gate_to_stop_m": 0.007,
+   "travel_perceive_to_stop_m": null,
+   "speed_at_gate": 0.145,
+   "wheel_edge_margin_at_stop_m": 1.784,
+   "min_wheel_edge_margin_m": 1.784,
+   "fell": false,
+   "z0": 0.345,
+   "zmin": 0.344,
+   "nav2_nonzero_after_gate": 125,
+   "cliff_states_during_motion": {
+    "GROUND_OBSERVED": 49,
+    "UNKNOWN": 0,
+    "CLIFF_CANDIDATE": 0
+   }
+  },
+  {
+   "id": "H1_no_motion_while_latched",
+   "verdict": "PASS",
+   "moved_8s": 0.0,
+   "gate": "LATCHED",
+   "goal_status": 2
+  },
+  {
+   "id": "H2_after_terminal_and_reset_no_auto_restart",
+   "verdict": "PASS",
+   "goal_terminal": 5,
+   "rearmed": true,
+   "state": "NORMAL",
+   "not_ready": [],
+   "reasons": [],
+   "cliff": {
+    "contract": "gate-cliff/0-sim",
+    "state": "GROUND_OBSERVED",
+    "reason": "sampled_ground_only_not_clearance_proof",
+    "fresh": true,
+    "rx_age_s": 0.032,
+    "source_age_s": 0.1,
+    "nearest_drop_x_m": null,
+    "forward_veto": false,
+    "counts": {
+     "UNKNOWN": 20,
+     "GROUND_OBSERVED": 637
+    },
+    "graph_faults": [],
+    "last_fault": {
+     "t": 0.0,
+     "mono_ns": 6677227334337,
+     "reasons": [
+      "cliff:UNEXPECTED_PUBLISHER:_NODE_NAME_UNKNOWN_"
+     ],
+     "cmd_vx": 0.0,
+     "state": "UNKNOWN",
+     "reason": "depth_or_tf_not_fresh"
+    },
+    "ttl_s": 0.5
+   },
+   "moved_8s": 0.0
+  },
+  {
+   "id": "H3_new_goal_toward_same_hazard_blocked",
+   "verdict": "FAIL",
+   "moved": 1.0173,
+   "state": "LATCHED",
+   "reasons": [
+    "cliff:FORWARD_WITHOUT_GROUND:FRESH:UNKNOWN"
+   ],
+   "observer": "UNKNOWN"
+  }
+ ],
+ "counts": {
+  "PASS": 5,
+  "FAIL": 1,
+  "SKIP": 0,
+  "OBSERVED": 0
+ }
+}

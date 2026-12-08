@@ -1,0 +1,75 @@
+{
+ "scenario": "wd_safetykill",
+ "summary": {
+  "PASS": 10,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "fleet_distributed_view_online",
+   "status": "PASS",
+   "detail": "['CENTRAL_BLOCKED:WAIT_EDGE_SESSION', 'LOCALIZATION_INVALID:NO_MAP_TF', 'MAP_UNAVAILABLE', 'COSTMAP_UNAVAILABLE', 'NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:edge_boot,edge_session,edge_epoch,map_id,map_version,arm_id']"
+  },
+  {
+   "name": "chain_ready_watchdog_authorized",
+   "status": "PASS",
+   "detail": "{'wd': {'t': 1795874510.6505244, 'kind': 'wd', 'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'last_fault': None, 'heartbeat_age_s': 0.022, 'agent_boot_id': 'b4256116c532434c9761be8ba86fea51:933833016ee2', 'nav_active': None, 'forwarded': 190}, 'safety': {'t': 1795874510.6185226, 'kind': 'gate', 'state': 'NORMAL', 'cmd_blocked': False, 'fault_latched': False, 'fault_reasons': []}, 'relay': {'t': 1795874510.226858, 'kind': 'relay', 'accepted': 126, 'stale_token': 0, 'replayed': 0, 'no_agent': 0, 'bad': 0, 'cancel_timeout': 3}, 'gate': ['NOT_ARMED']}"
+  },
+  {
+   "name": "arm_succeeded",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_7f23f8e0ebf5', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 8fb5da7bc646'})"
+  },
+  {
+   "name": "no_motion_before_mission",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "final_output_moving_through_full_chain",
+   "status": "PASS",
+   "detail": "{'mission': (201, 'EXECUTING'), 'final_nonzero': 17, 'raw_nonzero': 18}"
+  },
+  {
+   "name": "single_expected_writers",
+   "status": "PASS",
+   "detail": "{'/fleet/nav_cmd_vel': ['edge_command_gate'], '/cmd_vel_raw': ['fleet_motion_watchdog'], '/cmd_vel_locked': ['stall_detector_node'], '/fleet/agent_heartbeat': ['d5_edge_supervision']}"
+  },
+  {
+   "name": "safetykill_final_output_stops_within_limit",
+   "status": "PASS",
+   "detail": "{'last_nonzero_ms': 19, 'limit_ms': 600, 'basis': '같음(최종 writer 소멸)', 'watchdog_first_non_authorized': (631, 'FAILSAFE', 'SAFETY_GATE_STATUS_LOST'), 'safety': {'t': 1795874515.8209817, 'kind': 'gate', 'state': 'NORMAL', 'cmd_blocked': False, 'fault_latched': False, 'fault_reasons': []}, 'edge': 'LINK_LOST'}"
+  },
+  {
+   "name": "safetykill_timeline_recorded",
+   "status": "PASS",
+   "detail": "{'last_heartbeat_ms': 6008, 'last_edge_gate_nonzero_ms': 598, 'last_watchdog_nonzero_ms': 518, 'last_safety_gate_nonzero_ms': 19, 'last_wheel_nonzero_ms': 19, 'watchdog_first_block_ms': 631, 'safety_first_block_ms': None}"
+  },
+  {
+   "name": "safetykill_stays_zero",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "safetykill_no_resume_without_new_request",
+   "status": "PASS",
+   "detail": "{'final_nonzero_after_recovery': 0, 'watchdog_state': ['LOCKED'], 'mission': 'CANCELED'}"
+  }
+ ],
+ "results": {
+  "c_10c00f6b73d3": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELED",
+    ""
+   ]
+  ]
+ }
+}

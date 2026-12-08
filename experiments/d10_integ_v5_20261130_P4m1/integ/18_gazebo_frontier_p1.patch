@@ -1,0 +1,26 @@
+--- a/tests/gazebo/run_gazebo.sh
++++ b/tests/gazebo/run_gazebo.sh
+@@ -4,6 +4,8 @@
+ #   D5_NAV_PROFILE=base|o6 · D5_AMCL_PARAMS="alpha1=0.4,..." (진단 A/B) · D5_DIAG=1(AMCL 진단 기록)
+ #   D5_LOC_ONLY=1: 2단계에서 저장 지도 목표 주행 대신 위치추정만 확인(driver_gz.py loconly, 로봇 정지)
+ #   D5_CHECKPOINT=1: 1단계 맵핑 중 주기 체크포인트를 $OUT/ckpt에 저장(기본 끔)
++#   D5_FRONTIER_EXE=<절대 경로> + D5_FRONTIER_SHA=<64자리>: 1단계 탐색에 P1 후보(frontier:=p1)를 쓴다(기본: 기존 explore_lite).
++#   해시 확인은 d5_central.launch.py가 한다(다르면 시작 거부). 둘 중 하나만 주면 실행하지 않는다.
+ #   Edge netns(lo): 기존 dist_sim edge_gazebo.launch.py(Gazebo LIMO + 기존 Safety Gate r12 + 실제 C++ Edge Gate) · 관측 노드 · central_net
+ #   Local netns(D3 runner): 1단계 맵핑(SLAM+Nav2+explore+게이트) → 2단계 저장 지도 재로드(AMCL). 두 단계 사이 Edge·central_net은 유지.
+ # 호스트 NIC·실차 접속 없음. Gazebo transport는 127.0.0.1·전용 IGN_PARTITION. 이 실행이 만든 프로세스만 정리하고 잔류를 보고한다.
+@@ -90,7 +92,13 @@
+ RC=0
+ if [ "$STAGE" = full ]; then
+   CKPT=(); [ "${D5_CHECKPOINT:-0}" = 1 ] && CKPT=(checkpoint:=true "checkpoint_dir:=$OUT/ckpt")
+-  local_run "$RUN_ID-map" map mode:=gazebo_distributed explore:=true require_safety_status:=true safety_profile:=gazebo "nav_profile:=$PROFILE" "${CKPT[@]}" || RC=1
++  FRONT=()
++  if [ -n "${D5_FRONTIER_EXE:-}${D5_FRONTIER_SHA:-}" ]; then
++    [ -n "${D5_FRONTIER_EXE:-}" ] && [ -n "${D5_FRONTIER_SHA:-}" ] || { echo "D5_FRONTIER_EXE와 D5_FRONTIER_SHA는 함께" >&2; exit 2; }
++    FRONT=(frontier:=p1 "frontier_executable:=$D5_FRONTIER_EXE" "frontier_sha256:=$D5_FRONTIER_SHA")
++    echo "frontier=p1 exe=$D5_FRONTIER_EXE sha256=$(sha256sum "$D5_FRONTIER_EXE" | cut -d' ' -f1)" >> "$OUT/env.txt"
++  fi
++  local_run "$RUN_ID-map" map mode:=gazebo_distributed explore:=true require_safety_status:=true safety_profile:=gazebo "nav_profile:=$PROFILE" "${CKPT[@]}" "${FRONT[@]}" || RC=1
+ fi
+ if [ -f "$OUT/saved_map.json" ] && [ "${D5_SKIP_NAV:-0}" != 1 ]; then
+   Y=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["yaml"])' "$OUT/saved_map.json")

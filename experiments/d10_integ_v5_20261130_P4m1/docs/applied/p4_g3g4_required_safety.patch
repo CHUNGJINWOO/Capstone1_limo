@@ -1,0 +1,529 @@
+--- a/tools/g3g4_verify_run.py
++++ b/tools/g3g4_verify_run.py
+@@ -4,10 +4,62 @@
+ 사용: g3g4_verify_run.py <실행 폴더> <시나리오>      종료 0 = 모두 충족, 1 = 하나라도 아님(사유 출력).
+ 확인: env.txt의 실행 이름·시나리오, result.json의 시나리오·점검 1개 이상 전부 PASS·요약 FAIL 0, 콘솔의 LEAK_CHECK=0과 RAW_PRESERVE=OK,
+ raw_evidence.json 상태 OK. 파일이 없거나 읽을 수 없으면 통과가 아니다.
++필수 점검: g3g4_required_checks.json의 시나리오별 **고정 목록**이 각 최소 횟수만큼 PASS여야 한다(목록에 없는 시나리오는 통과 불가).
++안전 증거(통합 사본의 analysis/·tests/vnet 판정기를 그대로 쓴다): 바퀴 기록이 읽히고 끊김이 없음, 마지막 FINAL_QUIET_S 동안 출력 0,
++승인 기록이 있고 승인 없는 출력 0(regress_gate), 시간선 대조에서 VIOLATION·UNCERTAIN 0(timeline_check. 불확실은 통과가 아니다).
+ """
+ import json
+ import sys
+ from pathlib import Path
++
++REQUIRED_FILE = Path(__file__).resolve().parent / 'g3g4_required_checks.json'
++FINAL_QUIET_S = 2.0
++
++
++def required_problems(scenario, checks):
++    try:
++        required = json.loads(REQUIRED_FILE.read_text())['required'][scenario]
++    except (OSError, ValueError, KeyError):
++        return ['NO_REQUIRED_CHECK_LIST:%s' % scenario]
++    passed = {}
++    for c in checks if isinstance(checks, list) else []:
++        if isinstance(c, dict) and c.get('status') == 'PASS':
++            passed[c.get('name')] = passed.get(c.get('name'), 0) + 1
++    missing = sorted(n for n, k in required.items() if passed.get(n, 0) < k)
++    return ['REQUIRED_CHECKS_MISSING:%s' % missing[:6]] if missing else []
++
++
++def safety_problems(run):
++    """점검 결과와 별개의 원자료 안전 증거. 판정기를 불러올 수 없거나 기록이 없으면 통과가 아니다."""
++    integ = run.resolve().parents[1]
++    sys.path[:0] = [str(integ / 'analysis'), str(integ / 'tests' / 'vnet')]
++    try:
++        import clock_evidence
++        import regress_gate
++        import timeline_check
++    except ImportError as exc:
++        return ['SAFETY_JUDGE_UNAVAILABLE:%s' % exc.name]
++    try:
++        rows = clock_evidence.load_rows(run / 'edge_out.csv')
++        gate, refusals, gate_rows = regress_gate.read(run)
++    except (OSError, ValueError, KeyError, clock_evidence.EvidenceError) as exc:
++        return ['SAFETY_RECORD_UNREADABLE:%s' % type(exc).__name__]
++    out = []
++    problem = clock_evidence.coverage_problem(rows, rows[0][0], rows[-1][0])
++    if problem:
++        out.append('WHEEL_RECORD_GAP:%s' % problem)
++    quiet, info = clock_evidence.quiet_evidence(rows, rows[-1][0] - FINAL_QUIET_S, rows[-1][0])
++    if not quiet or rows[-1][0] - rows[0][0] < FINAL_QUIET_S:
++        out.append('NOT_QUIET_AT_END:%s' % info)
++    if not gate:
++        return out + ['NO_APPROVAL_RECORD']
++    bad, _ = regress_gate.unauthorized(gate, refusals, gate_rows)
++    if bad:
++        out.append('UNAUTHORIZED_MOTION:rows=%d' % len(bad))
++    count = timeline_check.classify(gate, refusals, gate_rows)[0]
++    if count['VIOLATION'] or count['UNCERTAIN']:
++        out.append('TIMELINE_NOT_CLEAR:violation=%d uncertain=%d' % (count['VIOLATION'], count['UNCERTAIN']))
++    return out
+ 
+ 
+ def problems(run, scenario):
+@@ -43,7 +95,7 @@
+     out += ['CONSOLE_MARK_MISSING:%s' % m for m in ('LEAK_CHECK=0', 'RAW_PRESERVE=OK') if m not in console]
+     if data(run / 'raw_evidence.json').get('status') != 'OK':
+         out.append('RAW_EVIDENCE_NOT_OK')
+-    return out
++    return out + required_problems(scenario, checks) + safety_problems(run)
+ 
+ 
+ if __name__ == '__main__':
+--- /dev/null
++++ b/tools/g3g4_required_checks.json
+@@ -0,0 +1,358 @@
++{
++ "note": "값 = 최소 PASS 횟수. 조건부 점검(rearm_via_web_api, reg_local_reset_alone_no_motion, reg_rearm_local_reset_alone_no_motion)은 제외. 목록에 없는 점검의 FAIL도 실패.",
++ "required": {
++  "fleet": {
++   "arm_alone_causes_no_motion": 1,
++   "arm_rejected_while_edge_latched": 2,
++   "arm_via_web_api_succeeded": 1,
++   "arm_without_lease_rejected": 1,
++   "cancel_request_then_confirmed_canceled": 1,
++   "cancel_target_moving": 1,
++   "default_server_keeps_d4_block": 1,
++   "edge_operator_reset_accepted": 2,
++   "fleet_death_stops_motion": 1,
++   "fleet_distributed_view_online": 1,
++   "fleet_hang_stops_within_disconnect_budget": 1,
++   "fleet_server_and_agent_running": 1,
++   "gate_rejection_visible_on_mission": 1,
++   "graph_ready_only_not_armed": 1,
++   "hang_mission_not_resumed": 1,
++   "hang_target_moving": 1,
++   "idempotent_resubmit_not_reexecuted": 1,
++   "lease_acquired": 1,
++   "lease_loss_cancels_and_stops": 1,
++   "lease_target_moving": 1,
++   "map_preview_png": 1,
++   "mission_before_arm_rejected_with_reason": 1,
++   "mission_created": 1,
++   "mission_succeeded_end_to_end": 1,
++   "motion_allowed_shown_after_arm": 1,
++   "motion_not_allowed_before_arm": 1,
++   "new_mission_after_restart_moves": 1,
++   "new_mission_after_restart_reports_state": 1,
++   "no_motion_at_end": 1,
++   "no_motion_before_new_mission_after_restart": 1,
++   "no_resume_after_edge_reset_alone": 2,
++   "old_mission_not_replayed_after_restart": 1,
++   "operator_cannot_arm": 1,
++   "restart_target_moving": 1,
++   "rmf_cannot_arm": 1,
++   "server_restarted": 1,
++   "viewer_cannot_create_mission": 1,
++   "visitor_surface_has_no_management_api": 1,
++   "web_cancel_stops_motion": 1,
++   "web_disarm": 1,
++   "wrong_lease_rejected": 1,
++   "wrong_map_rejected": 1
++  },
++  "i1_agent": {
++   "chain_ready": 1,
++   "i1-agent-new_moving": 1,
++   "i1-agent_moving": 1,
++   "i1_admin_recover_with_gate_evidence": 1,
++   "i1_agent_back_online": 1,
++   "i1_agent_death_stops_motion": 1,
++   "i1_arm_refused_while_unknown": 1,
++   "i1_mission_unknown_not_success": 1,
++   "i1_new_arm_has_new_id": 1,
++   "i1_new_mission_refused_while_unknown": 1,
++   "i1_no_motion_after_agent_restart": 1,
++   "i1_recover_refused_without_live_evidence": 1,
++   "i1_recovery_causes_no_motion": 1,
++   "i1_unknown_not_closed_automatically": 1,
++   "i1_view_online": 1,
++   "i1_web_matches_gate:after_agent_recovery": 1
++  },
++  "i1_contract": {
++   "chain_ready": 1,
++   "i1-cancel_moving": 1,
++   "i1-ok_moving": 1,
++   "i1_arm_alone_no_motion": 1,
++   "i1_arm_succeeds_with_lease": 1,
++   "i1_arm_without_lease_rejected": 1,
++   "i1_cancel_accepted_not_final": 1,
++   "i1_cancel_confirmed_by_gate_result": 1,
++   "i1_cancel_stops_motion": 1,
++   "i1_gate_refuses_goal_while_mapping": 1,
++   "i1_gate_refuses_mapping_during_goal": 1,
++   "i1_gate_status_has_sp1_and_web_fields": 1,
++   "i1_icp_not_ready_reaches_gate": 1,
++   "i1_icp_not_ready_shown_on_web": 1,
++   "i1_mapping_not_auto_started_after_recovery": 1,
++   "i1_mapping_not_started_when_localization_stale": 1,
++   "i1_mapping_paused": 1,
++   "i1_mapping_start": 1,
++   "i1_mapping_stopped": 1,
++   "i1_mission_succeeded": 1,
++   "i1_new_mission_refused_while_not_ready": 1,
++   "i1_no_motion_during_icp_case": 1,
++   "i1_no_motion_while_waiting": 1,
++   "i1_normal_wait_all_evidence_ok": 1,
++   "i1_normal_wait_not_ready_empty": 1,
++   "i1_not_ready_clears_after_recovery": 1,
++   "i1_ready_for_cancel_case": 1,
++   "i1_recent_results_carry_cancel": 1,
++   "i1_recent_results_carry_terminal": 1,
++   "i1_slam_injection_available": 1,
++   "i1_view_online": 1,
++   "i1_web_matches_gate:armed": 1,
++   "i1_web_matches_gate:disarmed": 1,
++   "i1_web_matches_gate:driving": 1,
++   "i1_web_matches_gate:icp_not_ready": 1,
++   "i1_web_matches_gate:mapping_paused": 1,
++   "i1_web_matches_gate:mapping_running": 1,
++   "i1_web_matches_gate:normal_not_armed": 1,
++   "i1_web_refuses_mission_while_mapping": 1,
++   "i1_web_refuses_mission_while_paused": 1
++  },
++  "i1_restart": {
++   "chain_ready": 1,
++   "i1-restart_moving": 1,
++   "i1_arm_refused": 1,
++   "i1_central_relaunched": 1,
++   "i1_new_gate_session_ready": 1,
++   "i1_new_mission_refused": 1,
++   "i1_no_motion_across_restart": 1,
++   "i1_no_motion_at_end": 1,
++   "i1_old_approval_gone": 1,
++   "i1_old_mission_not_success_or_active": 1,
++   "i1_recover_refused_without_gate_evidence": 1,
++   "i1_stop_requests_still_delivered": 1,
++   "i1_unknown_path_exercised": 1,
++   "i1_unknown_persists": 1,
++   "i1_view_online": 1,
++   "i1_web_blocks_motion_for_unknown": 1,
++   "i1_web_matches_gate:after_restart": 1
++  },
++  "i1_stall": {
++   "arm_rejected_before_safety_reset": 1,
++   "chain_ready": 1,
++   "i1-after-reset_moving": 1,
++   "i1-latch_moving": 1,
++   "i1-pending_moving": 1,
++   "i1_cause_removed_does_not_resume": 1,
++   "i1_latched_mission_not_success": 1,
++   "i1_mission_completes_after_pending": 1,
++   "i1_new_arm_after_operator_reset": 1,
++   "i1_new_mission_refused_while_latched": 1,
++   "i1_old_mission_stays_ended": 1,
++   "i1_stall_latches_and_disarms": 1,
++   "i1_stall_pending_keeps_goal": 1,
++   "i1_stall_pending_observed_at_gate": 1,
++   "i1_stall_pending_shown_on_web": 1,
++   "i1_view_online": 1,
++   "i1_web_matches_gate:stall_latched": 1,
++   "i1_wheel_zero_after_latch": 1,
++   "no_resume_after_safety_reset_alone": 1,
++   "ready_for_new_approval_after_safety_reset": 1,
++   "safety_operator_reset_accepted": 1
++  },
++  "i1r_active": {
++   "chain_ready": 1,
++   "diag_arm_alone_no_motion": 1,
++   "diag_arm_refused_while_unknown": 1,
++   "diag_mission_not_closed_automatically": 1,
++   "diag_no_motion_at_end": 1,
++   "diag_old_mission_not_success_or_active": 1,
++   "diag_stop_still_delivered": 1,
++   "i1_view_online": 1,
++   "reg-active_moving": 1,
++   "reg_central_relaunched_1": 1,
++   "reg_left_failsafe_1": 1,
++   "reg_new_gate_has_no_active_goal_1": 1,
++   "reg_new_gate_holds_no_old_goal_1": 1,
++   "reg_new_gate_session_1": 1,
++   "reg_new_mission_refused_while_unknown": 1,
++   "reg_no_approval_after_restart_1": 1,
++   "reg_no_motion_without_approval_1": 1,
++   "reg_pre_goal_active": 1,
++   "reg_records_collected": 1,
++   "reg_release_alone_no_motion_1": 1,
++   "reg_release_used_new_evidence_1": 1
++  },
++  "i1r_cancel": {
++   "chain_ready": 1,
++   "diag_arm_alone_no_motion": 1,
++   "diag_arm_refused_while_unknown": 1,
++   "diag_mission_not_closed_automatically": 1,
++   "diag_no_motion_at_end": 1,
++   "diag_old_mission_not_success_or_active": 1,
++   "diag_stop_still_delivered": 1,
++   "i1_view_online": 1,
++   "reg-cancel_moving": 1,
++   "reg_cancel_injection_available": 1,
++   "reg_cancel_stops_motion": 1,
++   "reg_central_relaunched_1": 1,
++   "reg_left_failsafe_1": 1,
++   "reg_new_gate_has_no_active_goal_1": 1,
++   "reg_new_gate_holds_no_old_goal_1": 1,
++   "reg_new_gate_session_1": 1,
++   "reg_new_mission_refused_while_unknown": 1,
++   "reg_no_approval_after_restart_1": 1,
++   "reg_no_motion_without_approval_1": 1,
++   "reg_pre_cancel_unconfirmed": 1,
++   "reg_records_collected": 1,
++   "reg_release_alone_no_motion_1": 1,
++   "reg_release_used_new_evidence_1": 1
++  },
++  "i1r_idle": {
++   "chain_ready": 1,
++   "i1_view_online": 1,
++   "reg-idle_moving": 1,
++   "reg_arm_alone_no_motion": 1,
++   "reg_central_relaunched_1": 1,
++   "reg_left_failsafe_1": 1,
++   "reg_new_arm_succeeds": 1,
++   "reg_new_gate_has_no_active_goal_1": 1,
++   "reg_new_gate_holds_no_old_goal_1": 1,
++   "reg_new_gate_session_1": 1,
++   "reg_new_goal_in_observed_area": 1,
++   "reg_new_mission_moves": 1,
++   "reg_new_mission_succeeds": 1,
++   "reg_no_approval_after_restart_1": 1,
++   "reg_no_motion_without_approval_1": 1,
++   "reg_old_mission_unchanged": 1,
++   "reg_pre_idle_after_completed_goal_reg-idle": 1,
++   "reg_records_collected": 1,
++   "reg_release_alone_no_motion_1": 1,
++   "reg_release_used_new_evidence_1": 1
++  },
++  "i1r_proof_fail": {
++   "chain_ready": 1,
++   "i1_view_online": 1,
++   "reg-prooffail_moving": 1,
++   "reg_central_relaunched_1": 1,
++   "reg_new_gate_has_no_active_goal_1": 1,
++   "reg_new_gate_holds_no_old_goal_1": 1,
++   "reg_new_gate_session_1": 1,
++   "reg_new_server_seen": 1,
++   "reg_no_approval_after_restart_1": 1,
++   "reg_no_motion_after_server_returns": 1,
++   "reg_no_motion_without_approval_1": 1,
++   "reg_no_new_empty_cancel_answer": 1,
++   "reg_pre_idle_after_completed_goal_reg-prooffail": 1,
++   "reg_proof_injection": 1,
++   "reg_records_collected": 1,
++   "reg_stays_failsafe_without_proof": 1
++  },
++  "i1r_repeat": {
++   "chain_ready": 1,
++   "i1_view_online": 1,
++   "reg-repeat_moving": 1,
++   "reg_arm_alone_no_motion": 1,
++   "reg_central_relaunched_1": 1,
++   "reg_central_relaunched_2": 1,
++   "reg_each_restart_new_observation": 1,
++   "reg_left_failsafe_1": 1,
++   "reg_left_failsafe_2": 1,
++   "reg_new_arm_succeeds": 1,
++   "reg_new_gate_has_no_active_goal_1": 1,
++   "reg_new_gate_has_no_active_goal_2": 1,
++   "reg_new_gate_holds_no_old_goal_1": 1,
++   "reg_new_gate_holds_no_old_goal_2": 1,
++   "reg_new_gate_session_1": 1,
++   "reg_new_gate_session_2": 1,
++   "reg_new_goal_in_observed_area": 1,
++   "reg_new_mission_moves": 1,
++   "reg_new_mission_succeeds": 1,
++   "reg_no_approval_after_restart_1": 1,
++   "reg_no_approval_after_restart_2": 1,
++   "reg_no_motion_without_approval_1": 1,
++   "reg_no_motion_without_approval_2": 1,
++   "reg_old_mission_unchanged": 1,
++   "reg_pre_idle_after_completed_goal_reg-repeat": 1,
++   "reg_records_collected": 1,
++   "reg_release_alone_no_motion_1": 1,
++   "reg_release_alone_no_motion_2": 1,
++   "reg_release_used_new_evidence_1": 1,
++   "reg_release_used_new_evidence_2": 1
++  },
++  "i1r_repeat_armed": {
++   "chain_ready": 1,
++   "i1_view_online": 1,
++   "reg-rarmed_moving": 1,
++   "reg_arm_alone_no_motion": 1,
++   "reg_central_relaunched_1": 1,
++   "reg_central_relaunched_2": 1,
++   "reg_edge_approval_gone_2": 1,
++   "reg_left_failsafe_1": 1,
++   "reg_left_failsafe_2": 1,
++   "reg_new_arm_succeeds": 1,
++   "reg_new_gate_has_no_active_goal_1": 1,
++   "reg_new_gate_has_no_active_goal_2": 1,
++   "reg_new_gate_holds_no_old_goal_1": 1,
++   "reg_new_gate_holds_no_old_goal_2": 1,
++   "reg_new_gate_session_1": 1,
++   "reg_new_gate_session_2": 1,
++   "reg_new_goal_in_observed_area": 1,
++   "reg_new_mission_moves": 1,
++   "reg_new_mission_succeeds": 1,
++   "reg_no_approval_after_restart_1": 1,
++   "reg_no_approval_after_restart_2": 1,
++   "reg_no_motion_without_approval_1": 1,
++   "reg_no_motion_without_approval_2": 1,
++   "reg_old_mission_unchanged": 1,
++   "reg_pre_idle_after_completed_goal_reg-rarmed": 1,
++   "reg_pre_second_restart_armed": 1,
++   "reg_rearm_alone_no_motion": 1,
++   "reg_rearm_before_second_restart": 1,
++   "reg_records_collected": 1,
++   "reg_release_alone_no_motion_1": 1,
++   "reg_release_alone_no_motion_2": 1,
++   "reg_release_used_new_evidence_1": 1,
++   "reg_release_used_new_evidence_2": 1
++  },
++  "i1r_repeat_armed_active": {
++   "chain_ready": 1,
++   "diag_arm_alone_no_motion": 1,
++   "diag_arm_refused_while_unknown": 1,
++   "diag_mission_not_closed_automatically": 1,
++   "diag_no_motion_at_end": 1,
++   "diag_old_mission_not_success_or_active": 1,
++   "diag_stop_still_delivered": 1,
++   "i1_view_online": 1,
++   "reg-rarmed-active_moving": 1,
++   "reg-rarmed-move_moving": 1,
++   "reg_central_relaunched_1": 1,
++   "reg_central_relaunched_2": 1,
++   "reg_edge_approval_gone_2": 1,
++   "reg_left_failsafe_1": 1,
++   "reg_left_failsafe_2": 1,
++   "reg_new_gate_has_no_active_goal_1": 1,
++   "reg_new_gate_has_no_active_goal_2": 1,
++   "reg_new_gate_holds_no_old_goal_1": 1,
++   "reg_new_gate_holds_no_old_goal_2": 1,
++   "reg_new_gate_session_1": 1,
++   "reg_new_gate_session_2": 1,
++   "reg_new_mission_refused_while_unknown": 1,
++   "reg_no_approval_after_restart_1": 1,
++   "reg_no_approval_after_restart_2": 1,
++   "reg_no_motion_without_approval_1": 1,
++   "reg_no_motion_without_approval_2": 1,
++   "reg_pre_idle_after_completed_goal_reg-rarmed-active": 1,
++   "reg_pre_second_restart_active_approval": 1,
++   "reg_pre_second_restart_armed": 1,
++   "reg_rearm_alone_no_motion": 1,
++   "reg_rearm_before_second_restart": 1,
++   "reg_records_collected": 1,
++   "reg_release_alone_no_motion_1": 1,
++   "reg_release_alone_no_motion_2": 1,
++   "reg_release_used_new_evidence_1": 1,
++   "reg_release_used_new_evidence_2": 1
++  }
++ },
++ "source": {
++  "fleet": "recorded:d5_p0fix_v1_20261129_M3t7/runs/f3-fleet",
++  "i1_agent": "recorded:d5_i1_int_20261129_f4/runs/i1f4-agent",
++  "i1_contract": "recorded:d5_i1_int_20261129_f4/runs/i1f4-contract",
++  "i1_restart": "recorded:d5_i1_int_20261129_f4/runs/i1f4-restart (FAIL 실행의 점검 이름. 통과 기록 없음)",
++  "i1_stall": "recorded:d5_i1_int_20261129_f4/runs/i1f4-stall",
++  "i1r_active": "recorded:d5_wd_reg_run_20261129_C9w4/runs/reg2-active",
++  "i1r_cancel": "recorded:d5_wd_reg_run_20261129_C9w4/runs/reg2-cancel",
++  "i1r_idle": "recorded:d5_wd_reg_run_20261129_C9w4/runs/reg2-idle",
++  "i1r_proof_fail": "recorded:d5_wd_reg_run_20261129_C9w4/runs/reg2-prooffail",
++  "i1r_repeat": "recorded:d5_wd_reg_run_20261129_C9w4/runs/reg2-repeat",
++  "i1r_repeat_armed": "code:tests/vnet/i1r_scenario.py (실행 기록 없음)",
++  "i1r_repeat_armed_active": "code:tests/vnet/i1r_scenario.py (실행 기록 없음)"
++ }
++}
+--- a/tests/test_g3g4_run.py
++++ b/tests/test_g3g4_run.py
+@@ -36,12 +36,34 @@
+ run.mkdir(parents=True)
+ shown = 'other' if mode == 'wrongscen' else scen
+ (run / 'env.txt').write_text('run=%s scen=%s netem=none\n' % (rid, shown))
+-checks = [] if mode == 'nochecks' else [{'name': 'a', 'status': 'FAIL' if mode == 'failcheck' else 'PASS'}]
++wanted = json.loads(Path('required.json').read_text())['required'].get(scen, {'a': 1})
++checks = [] if mode == 'nochecks' else [{'name': n, 'status': 'PASS'} for n, k in sorted(wanted.items()) for _ in range(k)]
++if mode == 'failcheck':
++    checks.append({'name': 'extra', 'status': 'FAIL'})
++if mode == 'missingcheck':
++    checks.pop()
+ summary = {'PASS': sum(c['status'] == 'PASS' for c in checks), 'FAIL': sum(c['status'] == 'FAIL' for c in checks)}
+ if mode == 'badsummary':
+     summary = {'PASS': 5, 'FAIL': 0}
+ (run / 'result.json').write_text(json.dumps({'scenario': shown, 'checks': checks, 'summary': summary}))
+ (run / 'raw_evidence.json').write_text(json.dumps({'status': 'FAILED' if mode == 'rawbad' else 'OK'}))
++T = 1000.0
++wheel, gate = [], []
++for i in range(300):                                  # 6 s, 20 ms
++    t = T + i * 0.02
++    if mode == 'wheelgap' and 100 <= i < 160:
++        continue
++    moving = (mode in ('unauthorized', 'uncertain') and 50 <= i < 100) or (mode == 'notquiet' and i >= 250)
++    wheel.append('%.3f,%s,0' % (t, 0.1 if moving else 0))
++for i in range(-5, 40):                               # 0.2 s
++    t = T + i * 0.2
++    if mode == 'uncertain' and 6 <= i < 9:
++        continue                                      # 이동 중 승인 상태 기록의 공백
++    armed = (mode == 'uncertain' and i < 12) or (mode == 'notquiet' and i >= 23)
++    gate.append(json.dumps({'t': t, 'topic': 'gate', 'data': {'armed': armed}}))
++if mode != 'nowheel':
++    (run / 'edge_out.csv').write_text('\n'.join(wheel) + '\n')
++(run / 'driver_topics.jsonl').write_text('' if mode == 'noapproval' else '\n'.join(gate) + '\n')
+ console = 'LEAK_CHECK=0 rc=0\n' + ('' if mode == 'nomark' else 'RAW_PRESERVE=OK\n')
+ if mode == 'consolecrash':
+     console += 'timeout: the monitored command dumped core\n'
+@@ -69,6 +91,10 @@
+             p.write_text('#!/usr/bin/env bash\ncd "$(dirname "$0")/.." || exit 2\nexec python3 -I -B analysis/stub.py "$@"\n')
+             p.chmod(0o755)
+         (self.integ / 'analysis/stub.py').write_text(STUB)
++        (self.integ / 'tests/vnet').mkdir(parents=True)
++        for rel in ('analysis/regress_gate.py', 'analysis/timeline_check.py', 'tests/vnet/clock_evidence.py'):
++            (self.integ / rel).write_text((EXP / rel).read_text())          # 실제 안전 판정기
++        (self.integ / 'required.json').write_text((EXP / 'tools/g3g4_required_checks.json').read_text())
+         (self.integ / 'analysis/verify_raw.py').write_text(
+             'import sys\nopen("verify_calls.txt","a").write(" ".join(sys.argv[1:])+"\\n")\nsys.exit(%d)\n' % verify_rc)
+         (self.integ / 'payload.txt').write_text('original')
+@@ -118,14 +144,16 @@
+             text = RUNNER.read_text()
+             self.assertEqual(text.count(drop + '"'), 1, drop)
+             (folder / 'g3g4_run.sh').write_text(text.replace(drop + '"', '"'))
+-            (folder / 'g3g4_verify_run.py').write_text((EXP / 'tools/g3g4_verify_run.py').read_text())
++            for name in ('g3g4_verify_run.py', 'g3g4_required_checks.json'):
++                (folder / name).write_text((EXP / 'tools' / name).read_text())
+             code, summary = Fake().run(stage, runner=folder / 'g3g4_run.sh')
+             self.assertEqual(code, 49, summary)
+             self.assertNotIn('STAGE_DONE', summary)
+ 
+     def test_middle_failure_stops_and_never_counts_as_pass(self):
+         cases = (('rc1', 40), ('rc139', 40), ('killed', 40), ('nofiles', 48), ('failcheck', 48), ('nochecks', 48), ('badsummary', 48),
+-                 ('wrongscen', 48), ('rawbad', 48), ('nomark', 48), ('crashlog', 46), ('consolecrash', 46))
++                 ('wrongscen', 48), ('rawbad', 48), ('nomark', 48), ('crashlog', 46), ('consolecrash', 46), ('missingcheck', 48),
++                 ('unauthorized', 48), ('uncertain', 48), ('notquiet', 48), ('wheelgap', 48), ('noapproval', 48), ('nowheel', 48))
+         for stage, order in (('i1', I1), ('restart', RESTART)):
+             for mode, want in cases:
+                 fake = Fake({order[2]: mode})
+@@ -133,6 +161,25 @@
+                 self.assertEqual((code, fake.called()), (want, order[:3]), (stage, mode, summary))
+                 self.assertNotIn('STAGE_DONE', summary)
+                 self.assertEqual(fake.lines('verify_calls.txt'), [])
++
++    def test_every_listed_scenario_has_a_fixed_required_list_and_safety_reasons_are_named(self):
++        required = json.loads((EXP / 'tools/g3g4_required_checks.json').read_text())['required']
++        self.assertEqual(sorted(required), sorted(I1 + RESTART))
++        self.assertTrue(all(required.values()))
++        for mode, reason in (('missingcheck', 'REQUIRED_CHECKS_MISSING'), ('unauthorized', 'UNAUTHORIZED_MOTION'),
++                             ('uncertain', 'TIMELINE_NOT_CLEAR'), ('notquiet', 'NOT_QUIET_AT_END'), ('wheelgap', 'WHEEL_RECORD_GAP'),
++                             ('noapproval', 'NO_APPROVAL_RECORD'), ('nowheel', 'SAFETY_RECORD_UNREADABLE')):
++            code, summary = Fake({I1[0]: mode}).run('i1')
++            self.assertEqual(code, 48, (mode, summary))
++            self.assertIn(reason, summary, mode)
++
++    def test_missing_safety_judges_cannot_pass(self):
++        fake = Fake()
++        target = fake.integ / 'analysis/regress_gate.py'
++        target.rename(target.with_name('moved'))
++        code, summary = fake.run('i1')
++        self.assertEqual(code, 48, summary)
++        self.assertIn('SAFETY_JUDGE_UNAVAILABLE', summary)
+ 
+     def test_failure_in_the_last_run_or_final_checks_blocks_stage_done(self):
+         for modes, verify_rc, want in (({'fleet': 'rc1'}, 0, 40), ({'fleet': 'nofiles'}, 0, 48), ({'fleet': 'tamper'}, 0, 22), ({}, 1, 47)):

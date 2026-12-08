@@ -1,0 +1,53 @@
+--- analysis/g2_run.sh	2026-11-29 16:44:48.278509283 +0900
++++ analysis/g2_run.sh	2026-11-29 17:18:18.104296888 +0900
+@@ -19,12 +19,13 @@
+ sha256sum -c --quiet baseline/ingest_binary.sha256 >> "$OUT/baseline_before.log" 2>&1 || stop baseline "ingest binary mismatch" 22
+ echo "G2_START $(date -Is)" >> "$OUT/summary.txt"
+ DIST="$I/../../../Capstone1_limo_distributed_20261126/capstone_ws/install/dist"
+-# iso <로그> <제한 s> <명령>: 공용 잠금을 잡고 격리 이름공간에서 실행
++# iso <로그> <제한 s> <명령>: 공용 잠금을 잡고 격리 이름공간에서 실행. tmpfs 크기를 줄이지 않는다(판정기의 디스크 여유 하한 5 GB —
++# 2026-11-29 u5a에서 256 MB로 줄여 s4c_gate 단위 시험이 종료 25로 실패했다).
+ iso() {
+   local log="$1" limit="$2"; shift 2
+   ( exec 9>>"$LOCK"; flock -n 9 || exit 27
+     env -i HOME=/tmp TMPDIR=/tmp PYTHONDONTWRITEBYTECODE=1 PATH=/usr/bin:/bin LANG=C.UTF-8 \
+-      nice -n 10 timeout --kill-after=10 "$limit" unshare -rnm bash -c "mount -t tmpfs -o size=256m tmpfs /tmp && ip link set lo up && cd '$I' && $*" 9>&- ) > "$OUT/$log" 2>&1
++      nice -n 10 timeout --kill-after=10 "$limit" unshare -rnm bash -c "mount -t tmpfs tmpfs /tmp && ip link set lo up && cd '$I' && $*" 9>&- ) > "$OUT/$log" 2>&1
+ }
+ ROSDIST="set +u; source /opt/ros/humble/setup.bash; source '$DIST/setup.bash'; export PYTHONDONTWRITEBYTECODE=1;"
+ # 1) 재현: 수정 전 게이트에서는 정확히 이 시험들이 실패해야 한다(다른 실패·전부 통과는 재현 불성립)
+--- tests/test_clock_channel.py	2026-11-29 15:50:21.130775286 +0900
++++ tests/test_clock_channel.py	2026-11-29 17:18:18.104296888 +0900
+@@ -14,6 +14,7 @@
+ import types
+ import unittest
+ from pathlib import Path
++from unittest.mock import patch
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ for p in ('candidate/clock_sync', 'candidate/gate', 'candidate/edge_link'):
+@@ -21,6 +22,7 @@
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
+ 
+ import central_net                                              # noqa: E402
++import deploy_guard                                             # noqa: E402
+ from sync_monitor import sign_clock_health                      # noqa: E402
+ import clock_channel                                            # noqa: E402
+ import clock_link                                               # noqa: E402
+@@ -374,8 +376,14 @@
+         try:
+             on = types.SimpleNamespace(a=types.SimpleNamespace(allow_synthetic_clock=True))
+             off = types.SimpleNamespace(a=types.SimpleNamespace(allow_synthetic_clock=False))
+-            self.assertEqual((CN.test_fault_mode(on, 'D5_TEST_DROP_REVOKE'), CN.test_fault_mode(off, 'D5_TEST_DROP_REVOKE')),
+-                             ('all', ''))
++            both = lambda: (CN.test_fault_mode(on, 'D5_TEST_DROP_REVOKE'), CN.test_fault_mode(off, 'D5_TEST_DROP_REVOKE'))
++            # D6-HOOK-1(A4): 합성 시계 옵션만으로는 켜지지 않는다. 배포 검사를 통과한 시험 프로파일까지 필요하다.
++            with patch.dict(deploy_guard._state, {'checked': False, 'profile': None, 'test_hooks': False}):
++                self.assertEqual(both(), ('', ''))
++                deploy_guard.enforce('central_net', 'mock', {'allow_synthetic_clock': True}, environ={}, argv=[])
++                self.assertEqual(both(), ('all', ''))
++            with patch.dict(deploy_guard._state, {'checked': True, 'profile': 'real_drive', 'test_hooks': False}):
++                self.assertEqual(both(), ('', ''))
+         finally:
+             del os.environ['D5_TEST_DROP_REVOKE']
+ 

@@ -1,0 +1,78 @@
+{
+ "checks": {
+  "nav_lifecycle_active": false,
+  "safety_normal": true,
+  "map_received": true,
+  "tf_odom_single_owner": true,
+  "tf_map_odom_present": true,
+  "single_output_publisher": true,
+  "no_motor_topic": true,
+  "explore_moved": false,
+  "map_grew": false,
+  "no_collision": true,
+  "no_low_obstacle_collision": true,
+  "no_unexpected_latch": true,
+  "safety_alive": true,
+  "map_saved": true,
+  "scan_loss_latched": true,
+  "stays_latched_after_recovery": true,
+  "reset_rearms": true,
+  "no_motion_after_reset": true
+ },
+ "lifecycle": {},
+ "safety_first": {
+  "state": "NORMAL",
+  "latched": false,
+  "reason": "",
+  "reasons": [],
+  "motor_output": "LOCKED",
+  "stall_suspect": false,
+  "ages_s": {
+   "odom": 0.008,
+   "scan": 0.027,
+   "motion": 0.02,
+   "depth": 0.067
+  },
+  "estop": false,
+  "output": "/cmd_vel_locked",
+  "vx": 0.0,
+  "wz": 0.0
+ },
+ "tf_publishers": [
+  "ekf_filter_node",
+  "slam_toolbox"
+ ],
+ "tf_edges_3s": {
+  "odom->base_footprint": 90,
+  "map->odom": 150
+ },
+ "cmd_vel_locked_publishers": [
+  "light_safety"
+ ],
+ "cpu_percent_one_core_laptop": {
+  "python3": 11.9,
+  "light_safety": 6.9,
+  "lidar_scan_matcher_odom_node": 5.7,
+  "ekf_filter_node": 2.4,
+  "slam_toolbox": 1.6,
+  "static_tf_base_footprint_to_base_link": 0.1,
+  "static_tf_base_to_camera": 0.1,
+  "lifecycle_manager_navigation": 0.1
+ },
+ "cpu_total": 28.8,
+ "distance_m": 0.0,
+ "collisions": 0,
+ "low_collisions": 0,
+ "min_low_box_distance_m": 1.03,
+ "known_cells": [
+  1140,
+  1140
+ ],
+ "latched_during_explore": null,
+ "scan_loss_latch_s": 0.38,
+ "reset": [
+  true,
+  "RESET_TO_INIT"
+ ],
+ "verdict": "FAIL"
+}

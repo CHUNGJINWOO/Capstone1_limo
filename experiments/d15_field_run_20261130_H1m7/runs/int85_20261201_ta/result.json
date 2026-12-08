@@ -1,0 +1,293 @@
+{
+ "scenario": "ta",
+ "summary": {
+  "PASS": 50,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "reprove_enabled",
+   "status": "PASS",
+   "detail": "{'hold': 10.0, 'cuts': 0}"
+  },
+  {
+   "name": "wheel_odom_is_gate_stationary_source",
+   "status": "PASS",
+   "detail": "{'messages': 105, 'subscribers': ['d5_test_driver', 'd5_goal_gate'], 'gate_on_lidar_odom': []}"
+  },
+  {
+   "name": "ta1_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail'\", 13)"
+  },
+  {
+   "name": "drive_closed_without_latch",
+   "status": "PASS",
+   "detail": "{'after_s': 0.6, 'reason': 'CLOCK_OFFSET_EXCEEDS_LIMIT', 'net_latched': None, 'reproving': 'CLOCK_OFFSET_EXCEEDS_LIMIT'}"
+  },
+  {
+   "name": "drive_wheels_zero_within_1s_of_cut",
+   "status": "PASS",
+   "detail": "{'window_s': 0.508, 'nonzero': 0, 'observation': 'continuous'}"
+  },
+  {
+   "name": "drive_gate_disarmed",
+   "status": "PASS",
+   "detail": "{'armed': False, 'gate': {'ok': False, 'reason': 'CLOCK_OFFSET_EXCEEDS_LIMIT', 'latched': False}}"
+  },
+  {
+   "name": "drive_edge_session_alive_not_latched",
+   "status": "PASS",
+   "detail": "{'binder_state': 'STANDBY', 'binder_reason': 'AUTHORITY_ENDED', 'edge_state': 'DRIVING', 'edge_fault_epoch': 1, 'active_authorization_id': None}"
+  },
+  {
+   "name": "drive_stays_closed_while_delayed",
+   "status": "PASS",
+   "detail": "CLOCK_OFFSET_EXCEEDS_LIMIT"
+  },
+  {
+   "name": "drive_reopens_after_continuous_ok",
+   "status": "PASS",
+   "detail": "{'after_restore_s': 10.45, 'latched': None}"
+  },
+  {
+   "name": "drive_new_sensor_epoch_once",
+   "status": "PASS",
+   "detail": "[{'cuts': 1, 'epoch': 2, 'since_ns': 1796091097629627964}]"
+  },
+  {
+   "name": "drive_no_scan_accepted_while_closed",
+   "status": "PASS",
+   "detail": "{'count': 0, 'window_s': 18.0}"
+  },
+  {
+   "name": "drive_scans_resume_none_older_than_new_epoch",
+   "status": "PASS",
+   "detail": "{'after': 51, 'older': 0}"
+  },
+  {
+   "name": "drive_map_published_after_reopen",
+   "status": "PASS",
+   "detail": "36"
+  },
+  {
+   "name": "drive_central_session_kept_continuity_advanced",
+   "status": "PASS",
+   "detail": "{'before': {'boot_id': '1263137431137610110', 'session_id': 'edge-1263137431137610110', 'epoch': 1, 'fault_epoch': 1, 'binder': 'ACTIVE', 'binder_reason': 'OK', 'state': 'DRIVING'}, 'after': {'boot_id': '1263137431137610110', 'session_id': 'edge-1263137431137610110', 'epoch': 2, 'fault_epoch': 1, 'binder': 'STANDBY', 'binder_reason': 'AUTHORITY_ENDED', 'state': 'DRIVING'}}"
+  },
+  {
+   "name": "drive_no_auto_resume_after_reopen",
+   "status": "PASS",
+   "detail": "{'gate': ['NOT_ARMED:EDGE_CLOCK_SYNC:CLOCK_OFFSET_EXCEEDS_LIMIT'], 'window_s': 33.033, 'nonzero': 0, 'observation': 'continuous'}"
+  },
+  {
+   "name": "drive_old_mission_not_active",
+   "status": "PASS",
+   "detail": "CANCELED"
+  },
+  {
+   "name": "drive_ready_again_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED:EDGE_CLOCK_SYNC:CLOCK_OFFSET_EXCEEDS_LIMIT']"
+  },
+  {
+   "name": "drive_no_motion_from_arm_alone",
+   "status": "PASS",
+   "detail": "{'arm': 'SUCCEEDED', 'window_s': 3.012, 'nonzero': 0, 'observation': 'continuous'}"
+  },
+  {
+   "name": "drive_new_arm_succeeds_without_edge_reset",
+   "status": "PASS",
+   "detail": "{'command_id': 'c_041bc2b48d4c', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed e956935eb3de'}"
+  },
+  {
+   "name": "drive_new_mission_moves",
+   "status": "PASS",
+   "detail": "{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail'"
+  },
+  {
+   "name": "drive_new_mission_succeeds",
+   "status": "PASS",
+   "detail": "SUCCEEDED"
+  },
+  {
+   "name": "mapping_running_before_fault",
+   "status": "PASS",
+   "detail": "(\"{'command_id': 'c_2436cb757bbc', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'mapping RUNNING'}\", 'RUNNING')"
+  },
+  {
+   "name": "mapping_closed_without_latch",
+   "status": "PASS",
+   "detail": "{'after_s': 0.59, 'reason': 'CLOCK_OFFSET_EXCEEDS_LIMIT', 'net_latched': None, 'reproving': 'CLOCK_OFFSET_EXCEEDS_LIMIT'}"
+  },
+  {
+   "name": "mapping_wheels_zero_within_1s_of_cut",
+   "status": "PASS",
+   "detail": "{'window_s': 0.562, 'nonzero': 0, 'observation': 'continuous'}"
+  },
+  {
+   "name": "mapping_gate_disarmed",
+   "status": "PASS",
+   "detail": "{'armed': False, 'gate': {'ok': False, 'reason': 'CLOCK_OFFSET_EXCEEDS_LIMIT', 'latched': False}}"
+  },
+  {
+   "name": "mapping_edge_session_alive_not_latched",
+   "status": "PASS",
+   "detail": "{'binder_state': 'STANDBY', 'binder_reason': 'AUTHORITY_ENDED', 'edge_state': 'DRIVING', 'edge_fault_epoch': 1, 'active_authorization_id': None}"
+  },
+  {
+   "name": "mapping_stays_closed_while_delayed",
+   "status": "PASS",
+   "detail": "CLOCK_OFFSET_EXCEEDS_LIMIT"
+  },
+  {
+   "name": "mapping_reopens_after_continuous_ok",
+   "status": "PASS",
+   "detail": "{'after_restore_s': 10.4, 'latched': None}"
+  },
+  {
+   "name": "mapping_new_sensor_epoch_once",
+   "status": "PASS",
+   "detail": "[{'cuts': 2, 'epoch': 3, 'since_ns': 1796091144200300552}]"
+  },
+  {
+   "name": "mapping_no_scan_accepted_while_closed",
+   "status": "PASS",
+   "detail": "{'count': 0, 'window_s': 18.0}"
+  },
+  {
+   "name": "mapping_scans_resume_none_older_than_new_epoch",
+   "status": "PASS",
+   "detail": "{'after': 51, 'older': 0}"
+  },
+  {
+   "name": "mapping_map_published_after_reopen",
+   "status": "PASS",
+   "detail": "83"
+  },
+  {
+   "name": "mapping_central_session_kept_continuity_advanced",
+   "status": "PASS",
+   "detail": "{'before': {'boot_id': '1263137431137610110', 'session_id': 'edge-1263137431137610110', 'epoch': 2, 'fault_epoch': 1, 'binder': 'STANDBY', 'binder_reason': 'AUTHORITY_ENDED', 'state': 'DRIVING'}, 'after': {'boot_id': '1263137431137610110', 'session_id': 'edge-1263137431137610110', 'epoch': 3, 'fault_epoch': 1, 'binder': 'STANDBY', 'binder_reason': 'AUTHORITY_ENDED', 'state': 'DRIVING'}}"
+  },
+  {
+   "name": "mapping_paused_confirmed_after_reopen",
+   "status": "PASS",
+   "detail": "PAUSED"
+  },
+  {
+   "name": "mapping_no_auto_resume",
+   "status": "PASS",
+   "detail": "('PAUSED', False)"
+  },
+  {
+   "name": "mapping_resume_refused_without_new_arm",
+   "status": "PASS",
+   "detail": "(\"{'error': {'code': 'drive_blocked', 'message': 'BLOCKED: NOT_ARMED'}}\", 'PAUSED')"
+  },
+  {
+   "name": "mapping_resumes_after_new_arm",
+   "status": "PASS",
+   "detail": "('SUCCEEDED', 'SUCCEEDED', 'RUNNING')"
+  },
+  {
+   "name": "map_save_after_two_interruptions",
+   "status": "PASS",
+   "detail": "{'status': 'SUCCEEDED', 'detail': 'saved /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d15_field_run_20261130_H1m7/candidate/central/runs/int85_20261201_ta/maps/ta_after_reprove · Registry 미등록(층 미지정)'}"
+  },
+  {
+   "name": "two_interruptions_counted",
+   "status": "PASS",
+   "detail": "2"
+  },
+  {
+   "name": "b1_mapping_running_before_cut",
+   "status": "PASS",
+   "detail": "RUNNING"
+  },
+  {
+   "name": "b1_cut_closed",
+   "status": "PASS",
+   "detail": "CLOCK_OFFSET_EXCEEDS_LIMIT"
+  },
+  {
+   "name": "b1_revoked_on_release_during_cut",
+   "status": "PASS",
+   "detail": "['drive_authority_revoked', 'lease_released']"
+  },
+  {
+   "name": "b1_clock_reopens",
+   "status": "PASS",
+   "detail": "OK"
+  },
+  {
+   "name": "b1_revoke_confirmed_after_reopen",
+   "status": "PASS",
+   "detail": "{'events': ['drive_authority_revoke_confirmed', 'drive_authority_revoked', 'lease_released'], 'mapping': 'PAUSED'}"
+  },
+  {
+   "name": "b1_no_motion_no_auto_resume",
+   "status": "PASS",
+   "detail": "{'mapping': 'PAUSED', 'window_s': 19.977, 'nonzero': 0, 'observation': 'continuous'}"
+  },
+  {
+   "name": "b1_new_lease_arm_resume",
+   "status": "PASS",
+   "detail": "(\"{'command_id': 'c_2c3f207f942d', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 5332c52f825d'}\", \"{'command_id': 'c_5ea5625e98db', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'mapping RUNNING'}\", 'RUNNING')"
+  },
+  {
+   "name": "anomaly_during_interruption_latches",
+   "status": "PASS",
+   "detail": "{'latched': 'EDGE_CLOCK_UNSYNCED', 'after_s': 0.8}"
+  },
+  {
+   "name": "anomaly_latch_survives_restore",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'EDGE_CLOCK_UNSYNCED', 'latched': True}"
+  },
+  {
+   "name": "anomaly_arm_refused_no_motion",
+   "status": "PASS",
+   "detail": "{'arm': \"{'command_id': 'c_34b1104d771f', 'type': 'distributed_op', 'status': 'FAILED', 'detail': 'CENTRAL_BLOCKED:EDGE_DISCONNECTED'}\", 'window_s': 18.588, 'nonzero': 0, 'observation': 'continuous'}"
+  }
+ ],
+ "results": {
+  "c_a72046219a06": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_CLOCK_SYNC:CLOCK_OFFSET_EXCEEDS_LIMIT"
+   ],
+   [
+    "CANCELED",
+    "EDGE_CLOCK_SYNC:CLOCK_OFFSET_EXCEEDS_LIMIT"
+   ]
+  ],
+  "c_8ed990576ea0": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ]
+ }
+}

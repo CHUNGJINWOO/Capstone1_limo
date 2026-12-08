@@ -1,0 +1,25 @@
+{
+ "scenario": "recover",
+ "summary": {
+  "PASS": 0,
+  "FAIL": 3
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "FAIL",
+   "detail": "['CENTRAL_BLOCKED:WAIT_EDGE_SESSION', 'LOCALIZATION_INVALID:NO_MAP_TF', 'MAP_UNAVAILABLE', 'COSTMAP_UNAVAILABLE', 'NOT_ARMED']"
+  },
+  {
+   "name": "recover_moving",
+   "status": "FAIL",
+   "detail": "(400, \"{'error': {'code': 'map_binding_required', 'message': 'valid map_id and map_version required'}}\", 0)"
+  },
+  {
+   "name": "nonzero_output_before_fault",
+   "status": "FAIL",
+   "detail": "{'rows_last_0p5s': 0}"
+  }
+ ],
+ "results": {}
+}

@@ -1,0 +1,19 @@
+stall_detector_node:
+  ros__parameters:
+    block_resume_of_fault_goals: true
+    check_header_stamps: true
+    depth_mode: required
+    enable_auto_reverse: false
+    enable_auto_rotate_recovery: false
+    enabled: true
+    estimator_odom_topic: /odom_nav2
+    latch_safety_faults: true
+    memory_status_topic: /collision_monitor/memory_status
+    require_operator_unlatch: true
+    scan_slam_topic: /scan
+    sensor_timeout_sec: 0.38
+    tf_checks:
+    - odom,base_footprint,1.0
+    - base_footprint,laser_link,0
+    - base_footprint,depth_camera_link,0
+    use_sim_time: true

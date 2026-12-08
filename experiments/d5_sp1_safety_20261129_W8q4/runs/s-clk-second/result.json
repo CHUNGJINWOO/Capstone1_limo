@@ -1,0 +1,79 @@
+{
+ "scenario": "clk_second",
+ "summary": {
+  "PASS": 10,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "clk_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'mission_id': 'm_7bfa1d8ef717', 'robot_id': 'limo', 'type': 'navigate_to_pose', 'goal': {'frame_id': 'map', 'x': 0.8, 'y': 0.05, 'yaw_rad': 0.0}, 'status': 'QU\", 14)"
+  },
+  {
+   "name": "nonzero_output_before_fault",
+   "status": "PASS",
+   "detail": "{'rows_last_0p5s': 14, 'mission': 'EXECUTING'}"
+  },
+  {
+   "name": "detected_with_expected_reason",
+   "status": "PASS",
+   "detail": "{'detect_ms': 856, 'reason': 'EDGE_SESSION_CHANGED', 'limit_ms': 1600, 'basis': '같은 키의 두 번째 보고기', 'process_note': None}"
+  },
+  {
+   "name": "final_wheel_zero_after_detection",
+   "status": "PASS",
+   "detail": "{'last_nonzero_ms': 873, 'after_detect_ms': 17}"
+  },
+  {
+   "name": "gate_disarmed_fail_closed",
+   "status": "PASS",
+   "detail": "{'disarm_ms': 848, 'gate': \"('SAFETY_GENERATION_CHANGED', ['NOT_ARMED:SAFETY_GENERATION_CHANGED'])\"}"
+  },
+  {
+   "name": "timeline",
+   "status": "PASS",
+   "detail": "{'inject_ms': 0, 'detect_ms': 856, 'gate_disarm_ms': 848, 'last_edge_gate_nonzero_ms': 830, 'last_wheel_nonzero_ms': 873}"
+  },
+  {
+   "name": "no_resume_after_cause_removed",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'gate': ['CENTRAL_BLOCKED:RESTART_REQUIRED', 'NOT_ARMED:SAFETY_GENERATION_CHANGED'], 'mission': 'CANCELED'}"
+  },
+  {
+   "name": "new_arm_rejected_until_central_restart",
+   "status": "PASS",
+   "detail": "{'arm': (409, None, 'None'), 'mission': (400, \"{'error': {'code': 'map_binding_required', 'message': 'valid map_id and map_version required'}}\"), 'nonzero': 0}"
+  },
+  {
+   "name": "local_reset_does_not_clear_central_latch",
+   "status": "PASS",
+   "detail": "{'arm': (None, 'None'), 'nonzero': 0}"
+  }
+ ],
+ "results": {
+  "c_4fb417f4c39d": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "SAFETY_GENERATION_CHANGED"
+   ],
+   [
+    "CANCELED",
+    "SAFETY_GENERATION_CHANGED"
+   ]
+  ]
+ }
+}

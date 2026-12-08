@@ -1,0 +1,40 @@
+--- a/tests/vnet/driver.py
++++ b/tests/vnet/driver.py
+@@ -489,6 +489,9 @@
+         elif SCEN.startswith('wd_'):
+             import wd_scenario                       # Fleet을 먼저 띄워야 Watchdog가 허가되므로 d.ready() 전에 실행한다
+             wd_scenario.run(d, OUT, SCEN[3:])
++        elif SCEN.startswith('i1d_'):
++            import i1d_scenario                      # I-1 진단: Central 재시작 3조건 관측(제품 코드 변경 없음)
++            i1d_scenario.run(d, OUT, SCEN[4:])
+         elif SCEN.startswith('i1_'):
+             import i1_scenario                       # I-1: 게이트 ↔ 웹 인터페이스·상태 계약(Fleet을 띄운 뒤 준비 확인)
+             i1_scenario.run(d, OUT, SCEN[3:])
+--- a/tests/vnet/local_side.sh
++++ b/tests/vnet/local_side.sh
+@@ -11,7 +11,7 @@
+ if [ "${D5_DIAG:-0}" = 1 ] && [ -f "$OUT/saved_map.json" ] && [ -f "$HERE/amcl_diag.py" ]; then
+   setsid python3 -s -u "$HERE/amcl_diag.py" "$OUT" "$SCEN" > "$OUT/diag_$SCEN.log" 2>&1 & DG=$!
+ fi
+-if [ "$SCEN" = recover ] || [ "$SCEN" = i1_restart ]; then
++if [ "$SCEN" = recover ] || [ "$SCEN" = i1_restart ] || [ "${SCEN#i1d_}" != "$SCEN" ]; then
+   # 드라이버가 $OUT/restart_central을 만들면 launch 그룹을 내리고, 새 IPC 경로(…/s2)·새 run_dir(…_r2)로 다시 띄운다.
+   # central_local은 이미 있는 소켓 경로를 거부하고, launch는 이전 실행 폴더의 파일을 덮어쓰지 않는다.
+   python3 -s -u "$DRIVER" "$OUT" "$SCEN" > >(tee "$OUT/driver.log") 2>&1 & DP=$!
+--- a/tests/vnet/wd_observer.py
++++ b/tests/vnet/wd_observer.py
+@@ -30,7 +30,13 @@
+             rec(kind, **{k: d.get(k) for k in keys})
+         return on
+     n.create_subscription(String, '/fleet/motion_watchdog/status',
+-                          js('wd', ('state', 'reason', 'last_fault', 'heartbeat_age_s', 'agent_boot_id', 'nav_active', 'forwarded')), 10)
++                          js('wd', ('state', 'reason', 'last_fault', 'heartbeat_age_s', 'agent_boot_id', 'nav_active', 'forwarded',
++                                    # 진단 계측: Watchdog가 이미 발행하는 유휴 증명 입력(구독 권한·발행 내용 변화 없음)
++                                    'boot_id', 'ready_to_submit', 'trips', 'rearms', 'nav_status_publishers', 'nav_status_gid',
++                                    'nav_status_received', 'status_resubscriptions', 'agent_goal_uuids', 'foreign_goal_uuids',
++                                    'idle_proof_age_s', 'last_cancel_return_code', 'cancel_requests', 'cancel_empty',
++                                    'cancel_nonempty', 'cancel_rc_nonzero', 'cancel_timeouts', 'gate_status_age_s',
++                                    'control_loop_age_s')), 10)
+     n.create_subscription(String, '/stall_detector/status_json', js('gate', ('state', 'cmd_blocked', 'fault_latched', 'fault_reasons')), 10)
+     n.create_subscription(String, '/edge/supervision_status', js('relay', ('accepted', 'stale_token', 'replayed', 'no_agent', 'bad', 'cancel_timeout')), 10)
+     n.create_subscription(Twist, '/cmd_vel_raw', lambda m: (abs(m.linear.x) > 1e-4 or abs(m.angular.z) > 1e-4) and rec('raw', v=m.linear.x, w=m.angular.z), 50)

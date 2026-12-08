@@ -1,0 +1,242 @@
+{
+ "ok_clear": {
+  "expect": "PASS",
+  "why": "양성 대조: 촘촘하고 여유 있는 전체 기록",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ },
+ "ok_touch": {
+  "expect": "FAIL",
+  "why": "음성 대조: 접촉 표본 포함",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ },
+ "nan_mid_hides_touch": {
+  "expect": "FAIL",
+  "why": "접촉 구간이 NaN",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ },
+ "nan_mid_one": {
+  "expect": "FAIL",
+  "why": "여유 기록 중 NaN 1표본",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ },
+ "nan_first": {
+  "expect": "FAIL",
+  "why": "첫 표본 NaN",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ },
+ "nan_yaw_only": {
+  "expect": "FAIL",
+  "why": "yaw만 NaN",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ },
+ "inf_pos": {
+  "expect": "FAIL",
+  "why": "접촉 구간이 inf",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ },
+ "cut_before_touch": {
+  "expect": "FAIL",
+  "why": "접촉 전에 기록 끊김",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ },
+ "cut_clear": {
+  "expect": "FAIL",
+  "why": "여유 기록이 5 s에서 끊김(종료 20 s)",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ },
+ "late_start": {
+  "expect": "FAIL",
+  "why": "상자 놓고 10 s 뒤부터만 기록",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ },
+ "gap_hides_touch": {
+  "expect": "FAIL",
+  "why": "접촉 구간 7 s 공백",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ },
+ "gap_cross": {
+  "expect": "FAIL",
+  "why": "상자 옆 4 s 공백",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ },
+ "broken_line_then_touch": {
+  "expect": "FAIL",
+  "why": "깨진 줄 뒤에 접촉",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ },
+ "broken_line_clear": {
+  "expect": "FAIL",
+  "why": "여유 기록 중 깨진 줄",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ },
+ "short_row": {
+  "expect": "FAIL",
+  "why": "열이 모자란 줄",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ },
+ "empty": {
+  "expect": "FAIL",
+  "why": "자료 없음",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ },
+ "one_sample": {
+  "expect": "FAIL",
+  "why": "표본 1개",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ },
+ "far_only": {
+  "expect": "FAIL",
+  "why": "접근하지 않음(접촉 0의 근거 아님; 별도 상태면 허용)",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ },
+ "frozen_time": {
+  "expect": "FAIL",
+  "why": "시각이 멈춤",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ },
+ "front_touch_center_0145": {
+  "expect": "FAIL",
+  "why": "정면 접촉, 중심-표면 0.142 (순간 이동 포함)",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ },
+ "front_touch_smooth": {
+  "expect": "FAIL",
+  "why": "정면 접촉, 중심-표면 0.143, 연속 이동",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ },
+ "corner_touch": {
+  "expect": "FAIL",
+  "why": "모서리 접촉, 중심-표면 약 0.183",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ },
+ "ok_near_0015": {
+  "expect": "PASS",
+  "why": "양성 대조: 정면 0.015 m 여유",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ },
+ "edge_0008": {
+  "expect": "FAIL",
+  "why": "0.008 m(문턱 0.01 이하)",
+  "box_xy": [
+   0,
+   0
+  ],
+  "t_box": 1000.0,
+  "t_end": 1020.0
+ }
+}

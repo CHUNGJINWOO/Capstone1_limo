@@ -1,0 +1,374 @@
+[
+ {
+  "binary": "r2",
+  "case": "stream",
+  "ages_ms": {
+   "/limo_status": {
+    "n": 100,
+    "min": 0.307,
+    "p50": 0.575,
+    "max": 0.888
+   },
+   "/imu": {
+    "n": 100,
+    "min": 0.324,
+    "p50": 0.744,
+    "max": 1.597
+   },
+   "/odom": {
+    "n": 100,
+    "min": 0.418,
+    "p50": 1.037,
+    "max": 1.617
+   }
+  },
+  "msgs": 300,
+  "last_status_stamp": 1795677372687320619,
+  "exit": 0,
+  "hung": false,
+  "elapsed_s": 0.214,
+  "log_stale": true,
+  "log_resumed": true,
+  "log_link_lost": false,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_write_failed": 0,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r2",
+  "case": "idle",
+  "msgs": 0,
+  "exit": 0,
+  "hung": false,
+  "elapsed_s": 0.164,
+  "log_stale": true,
+  "log_resumed": false,
+  "log_link_lost": false,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_write_failed": 0,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r2",
+  "case": "stream_then_idle",
+  "msgs_during_stream": 150,
+  "msgs_after_stop": 0,
+  "max_stamp_after_stop_gt_last": false,
+  "msgs_after_resume": 75,
+  "exit": 0,
+  "hung": false,
+  "elapsed_s": 0.164,
+  "log_stale": true,
+  "log_resumed": true,
+  "log_link_lost": false,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_write_failed": 0,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r2",
+  "case": "disconnect",
+  "exit": 3,
+  "hung": false,
+  "elapsed_s": 0.119,
+  "msgs_after_disconnect": 0,
+  "self_exit": true,
+  "log_stale": true,
+  "log_resumed": true,
+  "log_link_lost": true,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_write_failed": 0,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r2",
+  "case": "disconnect_idle",
+  "exit": 3,
+  "hung": false,
+  "elapsed_s": 0.119,
+  "msgs_after_disconnect": 0,
+  "self_exit": true,
+  "log_stale": true,
+  "log_resumed": false,
+  "log_link_lost": true,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_write_failed": 0,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r2",
+  "case": "garbage_partial",
+  "msgs_after_recovery": 76,
+  "exit": 0,
+  "hung": false,
+  "elapsed_s": 0.215,
+  "log_stale": true,
+  "log_resumed": true,
+  "log_link_lost": false,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_write_failed": 0,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r2",
+  "case": "sim_time_no_clock",
+  "ages_ms": {
+   "/limo_status": null,
+   "/imu": null,
+   "/odom": null
+  },
+  "msgs": 0,
+  "exit": 0,
+  "hung": false,
+  "elapsed_s": 0.214,
+  "log_stale": true,
+  "log_resumed": true,
+  "log_link_lost": false,
+  "log_dropping": true,
+  "log_terminate": false,
+  "log_write_failed": 0,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r2",
+  "case": "write_backpressure",
+  "note_backpressure": "write_failed>0이어야 버퍼가 실제로 찬 것(0이면 이 경우는 판정 불가)",
+  "exit": 0,
+  "hung": false,
+  "elapsed_s": 0.164,
+  "log_stale": true,
+  "log_resumed": true,
+  "log_link_lost": false,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_write_failed": 3,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r2",
+  "case": "init_failure",
+  "exit": 255,
+  "hung": false,
+  "elapsed_s": 0.164
+ },
+ {
+  "binary": "r2",
+  "case": "sigint_load_x3",
+  "exits": [
+   0
+  ],
+  "exit_counts": {
+   "0": 3
+  },
+  "hung": 0,
+  "elapsed_max_s": 0.215,
+  "terminate_logs": 0,
+  "sanitizer_logs": 0
+ },
+ {
+  "binary": "r2",
+  "case": "repeat_idle_x3",
+  "exits": [
+   0
+  ],
+  "exit_counts": {
+   "0": 3
+  },
+  "hung": 0,
+  "elapsed_max_s": 0.165,
+  "terminate_logs": 0,
+  "sanitizer_logs": 0
+ },
+ {
+  "binary": "r3",
+  "case": "stream",
+  "ages_ms": {
+   "/limo_status": {
+    "n": 100,
+    "min": 0.229,
+    "p50": 0.579,
+    "max": 1.085
+   },
+   "/imu": {
+    "n": 100,
+    "min": 0.332,
+    "p50": 0.724,
+    "max": 1.664
+   },
+   "/odom": {
+    "n": 100,
+    "min": 0.427,
+    "p50": 1.047,
+    "max": 1.815
+   }
+  },
+  "msgs": 300,
+  "last_status_stamp": 1795677400160457978,
+  "exit": 0,
+  "hung": false,
+  "elapsed_s": 0.214,
+  "log_stale": true,
+  "log_resumed": true,
+  "log_link_lost": false,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_write_failed": 0,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r3",
+  "case": "idle",
+  "msgs": 0,
+  "exit": 0,
+  "hung": false,
+  "elapsed_s": 0.165,
+  "log_stale": true,
+  "log_resumed": false,
+  "log_link_lost": false,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_write_failed": 0,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r3",
+  "case": "stream_then_idle",
+  "msgs_during_stream": 150,
+  "msgs_after_stop": 0,
+  "max_stamp_after_stop_gt_last": false,
+  "msgs_after_resume": 75,
+  "exit": 0,
+  "hung": false,
+  "elapsed_s": 0.164,
+  "log_stale": true,
+  "log_resumed": true,
+  "log_link_lost": false,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_write_failed": 0,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r3",
+  "case": "disconnect",
+  "exit": 3,
+  "hung": false,
+  "elapsed_s": 0.116,
+  "msgs_after_disconnect": 0,
+  "self_exit": true,
+  "log_stale": false,
+  "log_resumed": false,
+  "log_link_lost": true,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_write_failed": 0,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r3",
+  "case": "disconnect_idle",
+  "exit": 3,
+  "hung": false,
+  "elapsed_s": 0.119,
+  "msgs_after_disconnect": 0,
+  "self_exit": true,
+  "log_stale": true,
+  "log_resumed": false,
+  "log_link_lost": true,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_write_failed": 0,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r3",
+  "case": "garbage_partial",
+  "msgs_after_recovery": 76,
+  "exit": 0,
+  "hung": false,
+  "elapsed_s": 0.214,
+  "log_stale": true,
+  "log_resumed": true,
+  "log_link_lost": false,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_write_failed": 0,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r3",
+  "case": "sim_time_no_clock",
+  "ages_ms": {
+   "/limo_status": null,
+   "/imu": null,
+   "/odom": null
+  },
+  "msgs": 0,
+  "exit": 0,
+  "hung": false,
+  "elapsed_s": 0.214,
+  "log_stale": true,
+  "log_resumed": true,
+  "log_link_lost": false,
+  "log_dropping": true,
+  "log_terminate": false,
+  "log_write_failed": 0,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r3",
+  "case": "write_backpressure",
+  "note_backpressure": "write_failed>0이어야 버퍼가 실제로 찬 것(0이면 이 경우는 판정 불가)",
+  "exit": 0,
+  "hung": false,
+  "elapsed_s": 0.164,
+  "log_stale": true,
+  "log_resumed": true,
+  "log_link_lost": false,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_write_failed": 3,
+  "log_sanitizer": false
+ },
+ {
+  "binary": "r3",
+  "case": "init_failure",
+  "exit": 255,
+  "hung": false,
+  "elapsed_s": 0.164
+ },
+ {
+  "binary": "r3",
+  "case": "sigint_load_x3",
+  "exits": [
+   0
+  ],
+  "exit_counts": {
+   "0": 3
+  },
+  "hung": 0,
+  "elapsed_max_s": 0.215,
+  "terminate_logs": 0,
+  "sanitizer_logs": 0
+ },
+ {
+  "binary": "r3",
+  "case": "repeat_idle_x3",
+  "exits": [
+   0
+  ],
+  "exit_counts": {
+   "0": 3
+  },
+  "hung": 0,
+  "elapsed_max_s": 0.164,
+  "terminate_logs": 0,
+  "sanitizer_logs": 0
+ }
+]

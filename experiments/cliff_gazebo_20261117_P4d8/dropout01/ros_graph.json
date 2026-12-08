@@ -1,0 +1,101 @@
+{
+  "/camera/depth_image": {
+    "types": [
+      "sensor_msgs/msg/Image"
+    ],
+    "publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "qos": "QoSProfile(history=HistoryPolicy.UNKNOWN, depth=0, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.VOLATILE, lifespan=Infinite, deadline=Infinite, liveliness=LivelinessPolicy.AUTOMATIC, liveliness_lease_duration=Infinite, avoid_ros_namespace_conventions=False)"
+      }
+    ],
+    "subscribers": [
+      {
+        "node": "depth_to_pointcloud_fixed_node",
+        "namespace": "/",
+        "qos": "QoSProfile(history=HistoryPolicy.UNKNOWN, depth=0, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.VOLATILE, lifespan=Infinite, deadline=Infinite, liveliness=LivelinessPolicy.AUTOMATIC, liveliness_lease_duration=Infinite, avoid_ros_namespace_conventions=False)"
+      },
+      {
+        "node": "sim_model_camera_adapter",
+        "namespace": "/",
+        "qos": "QoSProfile(history=HistoryPolicy.UNKNOWN, depth=0, reliability=ReliabilityPolicy.BEST_EFFORT, durability=DurabilityPolicy.VOLATILE, lifespan=Infinite, deadline=Infinite, liveliness=LivelinessPolicy.AUTOMATIC, liveliness_lease_duration=Infinite, avoid_ros_namespace_conventions=False)"
+      }
+    ]
+  },
+  "/camera/depth/camera_info": {
+    "types": [],
+    "publishers": [],
+    "subscribers": []
+  },
+  "/camera/camera_info": {
+    "types": [
+      "sensor_msgs/msg/CameraInfo"
+    ],
+    "publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "qos": "QoSProfile(history=HistoryPolicy.UNKNOWN, depth=0, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.VOLATILE, lifespan=Infinite, deadline=Infinite, liveliness=LivelinessPolicy.AUTOMATIC, liveliness_lease_duration=Infinite, avoid_ros_namespace_conventions=False)"
+      }
+    ],
+    "subscribers": [
+      {
+        "node": "sim_model_camera_adapter",
+        "namespace": "/",
+        "qos": "QoSProfile(history=HistoryPolicy.UNKNOWN, depth=0, reliability=ReliabilityPolicy.BEST_EFFORT, durability=DurabilityPolicy.VOLATILE, lifespan=Infinite, deadline=Infinite, liveliness=LivelinessPolicy.AUTOMATIC, liveliness_lease_duration=Infinite, avoid_ros_namespace_conventions=False)"
+      }
+    ]
+  },
+  "/sim/cliff/depth_image": {
+    "types": [
+      "sensor_msgs/msg/Image"
+    ],
+    "publishers": [
+      {
+        "node": "sim_model_camera_adapter",
+        "namespace": "/",
+        "qos": "QoSProfile(history=HistoryPolicy.UNKNOWN, depth=0, reliability=ReliabilityPolicy.BEST_EFFORT, durability=DurabilityPolicy.VOLATILE, lifespan=Infinite, deadline=Infinite, liveliness=LivelinessPolicy.AUTOMATIC, liveliness_lease_duration=Infinite, avoid_ros_namespace_conventions=False)"
+      }
+    ],
+    "subscribers": [
+      {
+        "node": "cliff_observer_sim_only",
+        "namespace": "/",
+        "qos": "QoSProfile(history=HistoryPolicy.UNKNOWN, depth=0, reliability=ReliabilityPolicy.BEST_EFFORT, durability=DurabilityPolicy.VOLATILE, lifespan=Infinite, deadline=Infinite, liveliness=LivelinessPolicy.AUTOMATIC, liveliness_lease_duration=Infinite, avoid_ros_namespace_conventions=False)"
+      }
+    ]
+  },
+  "/sim/cliff/camera_info": {
+    "types": [
+      "sensor_msgs/msg/CameraInfo"
+    ],
+    "publishers": [
+      {
+        "node": "sim_model_camera_adapter",
+        "namespace": "/",
+        "qos": "QoSProfile(history=HistoryPolicy.UNKNOWN, depth=0, reliability=ReliabilityPolicy.BEST_EFFORT, durability=DurabilityPolicy.VOLATILE, lifespan=Infinite, deadline=Infinite, liveliness=LivelinessPolicy.AUTOMATIC, liveliness_lease_duration=Infinite, avoid_ros_namespace_conventions=False)"
+      }
+    ],
+    "subscribers": [
+      {
+        "node": "cliff_observer_sim_only",
+        "namespace": "/",
+        "qos": "QoSProfile(history=HistoryPolicy.UNKNOWN, depth=0, reliability=ReliabilityPolicy.BEST_EFFORT, durability=DurabilityPolicy.VOLATILE, lifespan=Infinite, deadline=Infinite, liveliness=LivelinessPolicy.AUTOMATIC, liveliness_lease_duration=Infinite, avoid_ros_namespace_conventions=False)"
+      }
+    ]
+  },
+  "/cliff_detection/sim_observation": {
+    "types": [
+      "std_msgs/msg/String"
+    ],
+    "publishers": [
+      {
+        "node": "cliff_observer_sim_only",
+        "namespace": "/",
+        "qos": "QoSProfile(history=HistoryPolicy.UNKNOWN, depth=0, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.VOLATILE, lifespan=Infinite, deadline=Infinite, liveliness=LivelinessPolicy.AUTOMATIC, liveliness_lease_duration=Infinite, avoid_ros_namespace_conventions=False)"
+      }
+    ],
+    "subscribers": []
+  }
+}

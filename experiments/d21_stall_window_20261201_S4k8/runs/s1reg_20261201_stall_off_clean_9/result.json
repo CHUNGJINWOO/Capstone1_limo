@@ -1,0 +1,70 @@
+{
+ "scenario": "i1_stall",
+ "summary": {
+  "PASS": 9,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "i1_view_online",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "rearm_via_web_api",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_8b75bd5cd7d6', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 1055f64c62b3'})"
+  },
+  {
+   "name": "i1-pending_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail': None}, 'central_session_changed': Fals\")"
+  },
+  {
+   "name": "i1_stall_pending_observed_at_gate",
+   "status": "PASS",
+   "detail": "13"
+  },
+  {
+   "name": "i1_stall_pending_shown_on_web",
+   "status": "PASS",
+   "detail": "0이면 Agent 주기 안에 관측하지 못한 것(미검증)"
+  },
+  {
+   "name": "i1_stall_pending_keeps_goal",
+   "status": "PASS",
+   "detail": "{'armed': True, 'mission': 'EXECUTING', 'invalidation': None}"
+  },
+  {
+   "name": "i1_mission_completes_after_pending",
+   "status": "PASS",
+   "detail": "('SUCCEEDED', 'SUCCEEDED')"
+  },
+  {
+   "name": "i1-latch_moving",
+   "status": "PASS",
+   "detail": "(409, \"{'error': {'code': 'central_goal_busy', 'message': 'Central 게이트에 활성 목표가 있습니다'}}\")"
+  }
+ ],
+ "results": {
+  "c_cc3c64fab35a": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ]
+ }
+}

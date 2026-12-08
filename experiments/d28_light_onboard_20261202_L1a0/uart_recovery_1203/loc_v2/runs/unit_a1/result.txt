@@ -1,0 +1,20 @@
+.........F........                                                       [100%]
+=================================== FAILURES ===================================
+______________________ test_second_gap_discards_evidence _______________________
+
+    def test_second_gap_discards_evidence():
+        v, t = nav_lost()
+        pose(v, t)
+        t = nrun(v, t, 0.2, {'wheel': 1.0, 'imu': 0.01})
+        nrun(v, t, 5.0)
+>       assert v.state == V.INVALID and v.pose_stamp is None and v.epoch == 2
+E       AssertionError: assert ('INVALID' == 'INVALID'
+E         
+E           INVALID and None is None and 1 == 2)
+E        +  where None = <validity.Validity object at 0x750739b5c8b0>.pose_stamp
+E        +  and   1 = <validity.Validity object at 0x750739b5c8b0>.epoch
+
+loc_v2/tests/test_validity_v2.py:147: AssertionError
+=========================== short test summary info ============================
+FAILED loc_v2/tests/test_validity_v2.py::test_second_gap_discards_evidence - ...
+1 failed, 17 passed in 0.40s

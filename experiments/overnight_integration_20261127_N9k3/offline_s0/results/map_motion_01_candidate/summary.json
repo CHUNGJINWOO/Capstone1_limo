@@ -1,0 +1,134 @@
+{
+ "checks": [
+  [
+   "준비: 온라인·Gate NORMAL·Watchdog 허가",
+   true
+  ],
+  [
+   "lease 없이 MAPPING 모드 요청 거부",
+   true
+  ],
+  [
+   "operator lease 획득",
+   true
+  ],
+  [
+   "모드 전환 전 START 거부",
+   true
+  ],
+  [
+   "viewer 역할은 모드 변경 불가",
+   true
+  ],
+  [
+   "MAPPING 모드 요청 접수",
+   true
+  ],
+  [
+   "MAPPING 모드 전환 ACTIVE",
+   true
+  ],
+  [
+   "START 접수",
+   true
+  ],
+  [
+   "START → MAPPING",
+   true
+  ],
+  [
+   "START 5 s 뒤에도 MAPPING 유지",
+   false
+  ],
+  [
+   "웹 지도 수신(map.json version·meta)",
+   true
+  ],
+  [
+   "웹 지도 PNG",
+   true
+  ],
+  [
+   "웹 로봇 위치",
+   true
+  ],
+  [
+   "탐색 종료 시점에도 세션 유지(MAPPING 또는 정상 종료)",
+   false
+  ],
+  [
+   "MAPPING 중 SAVE 거부(PAUSE 먼저)",
+   true
+  ],
+  [
+   "PAUSE 접수",
+   false
+  ],
+  [
+   "PAUSE → PAUSED",
+   false
+  ],
+  [
+   "PAUSE 결과에 정지 증거",
+   false
+  ],
+  [
+   "SAVE 접수",
+   false
+  ],
+  [
+   "SAVE → 지도 등록",
+   false
+  ],
+  [
+   "SAVE 뒤에도 PAUSED 유지",
+   false
+  ],
+  [
+   "자동 RESUME 없음(6 s 뒤에도 PAUSED)",
+   false
+  ],
+  [
+   "RESUME 접수",
+   false
+  ],
+  [
+   "RESUME → MAPPING",
+   false
+  ],
+  [
+   "STOP 접수",
+   false
+  ],
+  [
+   "STOP → 종료 상태",
+   false
+  ],
+  [
+   "STOP 뒤 활성 Nav2 goal 0",
+   true
+  ],
+  [
+   "STOP 뒤 slam_toolbox·frontier 노드 없음",
+   true
+  ],
+  [
+   "PAUSED 동안 활성 goal 0",
+   true
+  ],
+  [
+   "PAUSED 동안 시뮬 로봇 정지",
+   true
+  ],
+  [
+   "/cmd_vel 발행자 없음·driver 입력 발행자 = Gate(allow-motor) 또는 없음(잠금)",
+   true
+  ]
+ ],
+ "max_abs_cmd": {
+  "/cmd_vel_locked": [
+   0.125,
+   0.5
+  ]
+ }
+}

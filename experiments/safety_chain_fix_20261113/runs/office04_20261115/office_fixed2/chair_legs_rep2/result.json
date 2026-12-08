@@ -1,0 +1,74 @@
+{
+ "variant": "fixed2",
+ "scenario": "chair_legs",
+ "rep": "2",
+ "supervisor": true,
+ "note": null,
+ "distance_gt_m": 2.764,
+ "final_pose_world": [
+  12.578,
+  -7.529,
+  0.838
+ ],
+ "final_dist_to_goal_m": 0.899,
+ "yaw_travel_rad": 2.57,
+ "goal_events": [
+  [
+   0.0008,
+   "7c6e2866",
+   2
+  ]
+ ],
+ "goal_terminal": {
+  "SUCCEEDED": 0,
+  "CANCELED": 0,
+  "ABORTED": 0
+ },
+ "time_to_first_success_s": null,
+ "min_body_gap_gt_m": {
+  "leg1": 0.5062,
+  "leg2": 0.2119,
+  "leg3": 0.7441,
+  "leg4": 0.4483
+ },
+ "geometric_overlap": false,
+ "physical_contact": "UNVERIFIED (no contact sensor in this test)",
+ "stop_episodes": [
+  {
+   "start": 10.01,
+   "duration_s": 31.2,
+   "cause": "NORMAL_STOP (monitor / no memory block reported)",
+   "open_at_end": false
+  },
+  {
+   "start": 45.5,
+   "duration_s": 31.7,
+   "cause": "NORMAL_STOP (monitor / no memory block reported)",
+   "open_at_end": false
+  }
+ ],
+ "gate_state_changes": [
+  [
+   0.1388,
+   "STALL_PENDING",
+   [],
+   false
+  ],
+  [
+   0.3381,
+   "NORMAL",
+   [],
+   false
+  ]
+ ],
+ "mem_block_events": [],
+ "supervisor_events": [],
+ "injections": [],
+ "cm_gap_while_moving_s": {
+  "n": 49,
+  "median": 0.013,
+  "p99": 0.014,
+  "max": 0.014,
+  "over_watchdog_0p25": 0
+ }
+}

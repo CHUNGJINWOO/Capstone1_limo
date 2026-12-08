@@ -1,0 +1,144 @@
+--- a/candidate/fleet_control/server/fleet_server/static/app.js
++++ b/candidate/fleet_control/server/fleet_server/static/app.js
+@@ -1389,6 +1389,10 @@
+         return f ? { building: (b && (b.name || b.building_id)) || '', level: f.level_name || f.floor_id, floorId: f.floor_id } : null;
+       },
+       refresh: async () => { await fetchRegistryHierarchy(); },
++      onMapStatusChanged: async (mapVersionId) => {      // 승인·폐기·격리 뒤: 목록의 상태 글자와 선택한 지도의 미리보기를 다시 읽는다
++        await fetchFloorMaps(registryState.selectedFloorId);
++        if (registryState.selectedMapVersionId === mapVersionId) await selectRegistryMapVersion(mapVersionId);
++      },
+     });
+   }
+ 
+--- a/candidate/fleet_control/server/fleet_server/static/registry_upload.js
++++ b/candidate/fleet_control/server/fleet_server/static/registry_upload.js
+@@ -590,11 +590,14 @@
+         const body = action === 'approve' ? { evaluation_id: view.latest_evaluation.evaluation_id, reason, request_id: requestId } : { reason };
+         const r = await post(path, body, action === 'approve' ? null : requestId);
+         const error = (r.body && r.body.error) || {};
+-        await showApproval(mapVersionId, r.status === 200 ? '서버가 요청을 처리했습니다.' : `거부됨 (HTTP ${r.status} ${error.code || ''}) ${error.message || ''}`);
++        const outcome = r.status === 200 ? '서버가 요청을 처리했습니다.' : `거부됨 (HTTP ${r.status} ${error.code || ''}) ${error.message || ''}`;
++        // 상태가 바뀌면(응답을 못 받았어도 바뀌었을 수 있다) 지도 목록·미리보기·이력을 서버에서 다시 읽는다. 폐기한 지도가 VERIFIED로 남지 않게.
++        try { if (ctx.onMapStatusChanged) await ctx.onMapStatusChanged(mapVersionId); } catch (_) {}
++        if (ctx.getSelection().mapVersionId === mapVersionId) await showHistory(outcome);
+       }));
+     }
+ 
+-    $('regHistBtn').onclick = async () => {
++    async function showHistory(message) {
+       const sel = ctx.getSelection();
+       const out = $('regHistBody');
+       if (!sel.mapVersionId || sel.mapVersionId === '__live__') {
+@@ -621,11 +624,12 @@
+           + (h.length ? h.map((x) => `<tr><td>${esc(x.seq)}</td><td>${esc(formatTs(x.ts))}</td><td>${esc(x.from_status)} → ${esc(x.to_status)}</td><td>${esc(x.actor)} (${esc(x.actor_role)})</td><td>${esc(x.reason)}</td></tr>`).join('') : '<tr><td colspan="5" class="muted">이력 없음</td></tr>')
+           + '</tbody></table>';
+         out.innerHTML = html;
+-        await showApproval(sel.mapVersionId);
++        await showApproval(sel.mapVersionId, message);
+       } catch (e) {
+-        out.innerHTML = '<div class="bad small">서버에 연결할 수 없습니다.</div>';
++        out.innerHTML = `<div class="bad small">서버에 연결할 수 없습니다.${message ? ' · ' + esc(message) : ''}</div>`;
+       }
+-    };
++    }
++    $('regHistBtn').onclick = () => showHistory();
+ 
+     update();
+     return { update };
+--- a/candidate/fleet_control/server/fleet_server/static/state_helpers.js
++++ b/candidate/fleet_control/server/fleet_server/static/state_helpers.js
+@@ -295,6 +295,16 @@
+     UNCONFIRMED: '정지 확인 안 됨 · 현장 비상정지를 사용하세요' };
+ 
+   // Map coordinate helpers (supports non-zero origin_yaw and view pan/zoom/rotation)
++  /** 저장 지도 미리보기의 검증 상태 문구. VERIFIED만 '검증됨'이며 모르는 상태·격리는 검증됨으로 보이지 않는다. */
++  const MAP_STATUS_TEXT = { VERIFIED: '검증됨(VERIFIED)', UNVERIFIED: '미검증(UNVERIFIED · 로봇 활성화 불가)', REJECTED: '거부됨(REJECTED)',
++    REVOKED: '검증 폐기(REVOKED · 사용 불가)' };
++  function mapStatusLabel(status, quarantine) {
++    const known = Object.prototype.hasOwnProperty.call(MAP_STATUS_TEXT, status);
++    const text = known ? MAP_STATUS_TEXT[status] : `상태 확인 불가(${status || 'UNKNOWN'})`;
++    if (quarantine && quarantine.is_quarantined) return { text: `격리됨(사용 불가) · 등록 상태 ${status || 'UNKNOWN'}`, bad: true };
++    return { text, bad: status !== 'VERIFIED' && status !== 'UNVERIFIED' };
++  }
++
+   function gridOrigin(meta) {
+     return {
+       x: Number(meta.origin_x || 0),
+@@ -371,6 +381,7 @@
+     mayCancel,
+     mayStop,
+     STOP_TEXT,
++    mapStatusLabel,
+     gridOrigin,
+     gridToWorld,
+     worldToScreen,
+--- a/candidate/fleet_control/server/fleet_server/static/app.js
++++ b/candidate/fleet_control/server/fleet_server/static/app.js
+@@ -576,7 +576,7 @@
+         badge.className = 'badge off';
+       } else if (prev) {
+         badge.textContent = '레지스트리 미리보기';
+-        badge.className = 'badge ' + (prev.error || prev.verification_status === 'REJECTED' ? 'bad' : 'warn');
++        badge.className = 'badge ' + (prev.error || (!prev.loading && H.mapStatusLabel(prev.verification_status, prev.rawMeta?.quarantine).bad) ? 'bad' : 'warn');
+       } else {
+         badge.textContent = '라이브 지도';
+         badge.className = 'badge on';
+@@ -599,10 +599,9 @@
+           extra = `오류: ${prev.error}`;
+           cls = 'alert-banner';
+         } else {
+-          const stText = prev.verification_status === 'UNVERIFIED'
+-            ? '미검증(UNVERIFIED · 로봇 활성화 불가)'
+-            : (prev.verification_status === 'REJECTED' ? '거부됨(REJECTED)' : '검증됨(VERIFIED)');
+-          if (prev.verification_status === 'REJECTED') cls = 'alert-banner';
++          const label = H.mapStatusLabel(prev.verification_status, prev.rawMeta?.quarantine);
++          const stText = label.text;
++          if (label.bad) cls = 'alert-banner';
+           const o = prev.meta ? H.gridOrigin(prev.meta) : null;
+           extra = `${prev.mapVersionId} · ${stText}${o ? ` · origin=(${o.x.toFixed(2)}, ${o.y.toFixed(2)}, yaw=${o.yaw.toFixed(3)}) · ${prev.meta.resolution}m/px` : ''}${registryProvenanceText(prev.rawMeta)}`;
+         }
+@@ -629,7 +628,7 @@
+       $('mapinfo').textContent = prev.meta
+         ? `미리보기 ${prev.mapVersionId} · ${prev.meta.width}x${prev.meta.height} · ${prev.meta.resolution}m/px (${prev.verification_status})`
+         : `레지스트리 미리보기 (${prev.mapVersionId})`;
+-      $('mapinfo').className = (prev.error || prev.verification_status === 'REJECTED') ? 'bad small' : 'warn small';
++      $('mapinfo').className = (prev.error || (!prev.loading && H.mapStatusLabel(prev.verification_status, prev.rawMeta?.quarantine).bad)) ? 'bad small' : 'warn small';
+     }
+ 
+     updateMapSummary();
+--- a/candidate/fleet_control/server/fleet_server/static/map_view.js
++++ b/candidate/fleet_control/server/fleet_server/static/map_view.js
+@@ -483,6 +483,10 @@
+           } else if (prev.verification_status === 'REJECTED') {
+             msgs.push({ text: 'REJECTED — 검증 거부된 지도 버전', color: '#ff7b72' });
+           }
++          const label = H.mapStatusLabel(prev.verification_status, prev.rawMeta && prev.rawMeta.quarantine);
++          if (label.bad && !(prev.verification_status === 'REJECTED' && !(prev.rawMeta && prev.rawMeta.quarantine && prev.rawMeta.quarantine.is_quarantined))) {
++            msgs.push({ text: label.text, color: '#ff7b72' });
++          }
+           if (meta) {
+             const o = H.gridOrigin(meta);
+             msgs.push({
+--- a/webtests/test_d18_ui.cjs
++++ b/webtests/test_d18_ui.cjs
+@@ -74,6 +74,19 @@
+   assert.deepEqual(done, ['save']);
+ });
+ 
++test('폐기·격리·모르는 상태의 지도는 검증됨으로 표시하지 않는다', () => {
++  assert.deepEqual(H.mapStatusLabel('VERIFIED'), { text: '검증됨(VERIFIED)', bad: false });
++  assert.deepEqual(H.mapStatusLabel('VERIFIED', { is_quarantined: false }), { text: '검증됨(VERIFIED)', bad: false });
++  assert.equal(H.mapStatusLabel('UNVERIFIED').bad, false);
++  for (const status of ['REVOKED', 'REJECTED', 'UNKNOWN', 'toString', '', undefined]) {
++    const label = H.mapStatusLabel(status);
++    assert.ok(label.bad && !label.text.includes('검증됨'), `${status}: ${label.text}`);
++  }
++  assert.ok(H.mapStatusLabel('REVOKED').text.includes('REVOKED'));
++  const q = H.mapStatusLabel('VERIFIED', { is_quarantined: true });
++  assert.ok(q.bad && q.text.includes('격리') && !q.text.includes('검증됨'));
++});
++
+ (async () => {
+   let failed = 0;
+   for (const [name, fn] of tests) { try { await fn(); console.log('ok', name); } catch (e) { failed++; console.log('FAIL', name, e.message); } }

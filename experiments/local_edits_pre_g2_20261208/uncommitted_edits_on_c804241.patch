@@ -1,0 +1,382 @@
+diff --git a/capstone_ws/src/limo_capstone/launch/limo_integrated_auto_mapping_real.launch.py b/capstone_ws/src/limo_capstone/launch/limo_integrated_auto_mapping_real.launch.py
+index 305257c1..44572349 100644
+--- a/capstone_ws/src/limo_capstone/launch/limo_integrated_auto_mapping_real.launch.py
++++ b/capstone_ws/src/limo_capstone/launch/limo_integrated_auto_mapping_real.launch.py
+@@ -22,11 +22,12 @@ Excludes all simulation components (Gazebo, GT, normalizer) and interfaces with
+ import os
+ from ament_index_python.packages import get_package_share_directory
+ from launch import LaunchDescription
+-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, LogInfo, GroupAction, Shutdown
++from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, LogInfo, GroupAction, OpaqueFunction, Shutdown
+ from launch.conditions import IfCondition, UnlessCondition
+ from launch.launch_description_sources import PythonLaunchDescriptionSource
+ from launch.substitutions import LaunchConfiguration, PythonExpression
+ from launch_ros.actions import Node, SetRemap
++from launch_ros.parameter_descriptions import ParameterValue
+ from nav2_common.launch import RewrittenYaml
+ 
+ 
+@@ -42,6 +43,7 @@ def generate_launch_description():
+ 
+     config_slam = os.path.join(pkg_limo_capstone, 'config', 'integrated_slam_params.yaml')
+     config_nav2_depth = os.path.join(pkg_limo_capstone, 'config', 'integrated_nav2_params.yaml')
++    locked_depth_slow = LaunchConfiguration('locked_depth_slow_params')
+     config_nav2_lidar = os.path.join(pkg_limo_capstone, 'config', 'integrated_nav2_lidar_only_params.yaml')
+     config_nav2_lidar_slow = os.path.join(pkg_limo_capstone, 'config', 'integrated_nav2_lidar_only_slow_params.yaml')
+     config_explore = os.path.join(pkg_limo_capstone, 'config', 'integrated_explore_params.yaml')
+@@ -58,6 +60,30 @@ def generate_launch_description():
+     sensor_timeout_sec = LaunchConfiguration('sensor_timeout_sec', default='0.38')
+     allow_motor_drive = LaunchConfiguration('allow_motor_drive', default='false')
+     drive_mode = LaunchConfiguration('drive_mode', default='diff')
++    manual_probe = LaunchConfiguration('manual_mapping_probe')
++    manual_input = LaunchConfiguration('manual_mapping_input')
++    joy_device = LaunchConfiguration('manual_joy_device')
++    joy_linear_axis = LaunchConfiguration('manual_joy_linear_axis')
++    joy_turn_axis = LaunchConfiguration('manual_joy_turn_axis')
++    joy_deadman = LaunchConfiguration('manual_joy_deadman')
++
++    def validate_manual_probe(context):
++        if manual_probe.perform(context) == 'false':
++            return
++        if (allow_motor_drive.perform(context) != 'false'
++                or start_explore.perform(context) != 'false'
++                or drive_mode.perform(context) != 'diff'):
++            raise RuntimeError('manual_mapping_probe requires a locked base, Frontier off and diff drive')
++        if manual_input.perform(context) == 'web':
++            return
++        if not joy_device.perform(context).strip():
++            raise RuntimeError('Specify the enumerated manual_joy_device name')
++        try:
++            axes = [int(value.perform(context)) for value in (joy_linear_axis, joy_turn_axis, joy_deadman)]
++        except ValueError as exc:
++            raise RuntimeError('Supply the two observed axes and deadman button indices') from exc
++        if min(axes) < 0 or axes[0] == axes[1]:
++            raise RuntimeError('Supply distinct nonnegative axes and a nonnegative deadman index')
+ 
+     declare_use_sim_time = DeclareLaunchArgument('use_sim_time', default_value='false')
+     declare_estimator_type = DeclareLaunchArgument(
+@@ -348,17 +374,23 @@ def generate_launch_description():
+     # 6. Nav2 Navigation Stack
+     enable_stall_detector = LaunchConfiguration('enable_stall_detector')
+     selected_nav2_params = PythonExpression([
+-        "'", config_nav2_depth, "' if '", use_depth_camera, "' == 'true' else ('", config_nav2_lidar_slow,
+-        "' if '", speed_profile, "' == 'slow' else '", config_nav2_lidar, "')"
++        "'", locked_depth_slow, "' if '", use_depth_camera, "' == 'true' and '",
++        speed_profile, "' == 'slow' else ('", config_nav2_depth, "' if '",
++        use_depth_camera, "' == 'true' else ('", config_nav2_lidar_slow,
++        "' if '", speed_profile, "' == 'slow' else '", config_nav2_lidar, "'))"
+     ])
+-    # Fail closed: never run a "slow" request on a configuration that has no slow profile.
+-    bad_speed_profile = Shutdown(
+-        reason="speed_profile must be 'normal' or 'slow', and 'slow' needs use_depth_camera:=false",
+-        condition=IfCondition(PythonExpression([
+-            "('", speed_profile, "' not in ['normal', 'slow']) or ('", speed_profile, "' == 'slow' and '",
+-            use_depth_camera, "' == 'true')"
+-        ]))
+-    )
++
++    def validate_speed_profile(context):
++        profile = speed_profile.perform(context)
++        if profile not in ('normal', 'slow'):
++            raise RuntimeError('speed_profile must be normal or slow')
++        if profile == 'slow' and use_depth_camera.perform(context) == 'true':
++            path = locked_depth_slow.perform(context)
++            if (allow_motor_drive.perform(context) != 'false'
++                    or drive_mode.perform(context) != 'diff'
++                    or depth_mode.perform(context) != 'required'
++                    or not os.path.isfile(path)):
++                raise RuntimeError('Depth + slow requires a parameter file, locked motors, diff drive and required Depth')
+ 
+     # Command routing (fail-closed, no bypass):
+     # Every velocity command from Nav2 goes to /cmd_vel_raw. The stall gate is the only node
+@@ -381,10 +413,13 @@ def generate_launch_description():
+         convert_types=True,
+     )
+ 
++    nav2_output = PythonExpression([
++        "'/nav2_cmd_vel_quarantined' if '", manual_probe, "' == 'true' else '/cmd_vel_raw'"
++    ])
+     nav2_launch = GroupAction(
+         actions=[
+-            SetRemap(src='cmd_vel_smoothed', dst='/cmd_vel_raw'),
+-            SetRemap(src='behavior_server:cmd_vel', dst='/cmd_vel_raw'),
++            SetRemap(src='cmd_vel_smoothed', dst=nav2_output),
++            SetRemap(src='behavior_server:cmd_vel', dst=nav2_output),
+             SetRemap(src='odom', dst='/odom_nav2'),
+             SetRemap(src='/odom', dst='/odom_nav2'),
+             IncludeLaunchDescription(
+@@ -397,6 +432,24 @@ def generate_launch_description():
+             )
+         ]
+     )
++    manual_joy = GroupAction(
++        condition=IfCondition(PythonExpression([
++            "'", manual_probe, "' == 'true' and '", manual_input, "' == 'onboard'"
++        ])),
++        actions=[
++            Node(package='joy', executable='joy_node', name='manual_mapping_joy',
++                 parameters=[{'device_name': ParameterValue(joy_device, value_type=str),
++                              'autorepeat_rate': 20.0, 'sticky_buttons': False}],
++                 remappings=[('joy', '/manual_mapping/joy')]),
++            Node(package='teleop_twist_joy', executable='teleop_node', name='manual_mapping_teleop',
++                 parameters=[{'require_enable_button': True, 'enable_turbo_button': -1,
++                              'enable_button': ParameterValue(joy_deadman, value_type=int),
++                              'axis_linear.x': ParameterValue(joy_linear_axis, value_type=int),
++                              'axis_angular.yaw': ParameterValue(joy_turn_axis, value_type=int),
++                              'scale_linear.x': 0.10, 'scale_angular.yaw': 0.30}],
++                 remappings=[('joy', '/manual_mapping/joy'), ('cmd_vel', '/cmd_vel_raw')]),
++        ],
++    )
+ 
+     # 7. explore_lite Frontier Exploration
+     explore_node = Node(
+@@ -433,6 +486,10 @@ def generate_launch_description():
+             'require_operator_unlatch': False,
+             'stall_confirm_duration_sec': 1.5,
+             'depth_mode': effective_depth_mode,
++            'max_abs_linear_x': ParameterValue(PythonExpression([
++                "0.15 if '", speed_profile, "' == 'slow' and '", use_depth_camera,
++                "' == 'true' and '", allow_motor_drive, "' == 'false' else 0.0"
++            ]), value_type=float),
+             'sensor_timeout_sec': sensor_timeout_sec,
+             'require_lidar_odom': effective_require_lidar,
+             'estimator_odom_topic': '/odom_nav2',
+@@ -460,7 +517,14 @@ def generate_launch_description():
+         declare_depth_mode,
+         declare_sensor_timeout,
+         declare_allow_motor,
++        DeclareLaunchArgument('manual_mapping_probe', default_value='false', choices=['true', 'false']),
++        DeclareLaunchArgument('manual_mapping_input', default_value='onboard', choices=['onboard', 'web']),
++        DeclareLaunchArgument('manual_joy_device', default_value=''),
++        DeclareLaunchArgument('manual_joy_linear_axis', default_value='-1'),
++        DeclareLaunchArgument('manual_joy_turn_axis', default_value='-1'),
++        DeclareLaunchArgument('manual_joy_deadman', default_value='-1'),
+         declare_speed_profile,
++        DeclareLaunchArgument('locked_depth_slow_params', default_value=''),
+         declare_drive_mode,
+         declare_enable_stall_detector,
+         declare_base_footprint_z,
+@@ -474,7 +538,8 @@ def generate_launch_description():
+         declare_camera_pitch,
+         declare_camera_yaw,
+         log_lock_notice,
+-        bad_speed_profile,
++        OpaqueFunction(function=validate_manual_probe),
++        OpaqueFunction(function=validate_speed_profile),
+         log_deprecated_stall_arg,
+         limo_base_launch,
+         ydlidar_launch,
+@@ -494,6 +559,7 @@ def generate_launch_description():
+         relay_f5,
+         slam_launch,
+         nav2_launch,
++        manual_joy,
+         explore_node,
+         stall_gate
+     ])
+diff --git a/capstone_ws/src/limo_capstone/limo_capstone/stall_detector_node.py b/capstone_ws/src/limo_capstone/limo_capstone/stall_detector_node.py
+index a9350296..7f6735e0 100755
+--- a/capstone_ws/src/limo_capstone/limo_capstone/stall_detector_node.py
++++ b/capstone_ws/src/limo_capstone/limo_capstone/stall_detector_node.py
+@@ -63,6 +63,10 @@ class StallDetectorNode(Node):
+         self.declare_parameter('enabled', True)
+         self.declare_parameter('enable_auto_reverse', False)  # AUDIT RULE: False by default!
+         self.declare_parameter('enable_auto_rotate_recovery', False)  # AUDIT RULE: False by default!
++        self.declare_parameter('max_abs_linear_x', 0.0)
++        self.max_abs_linear_x = self.get_parameter('max_abs_linear_x').value
++        if not math.isfinite(self.max_abs_linear_x) or self.max_abs_linear_x < 0:
++            raise ValueError('max_abs_linear_x must be finite and nonnegative')
+         self.declare_parameter('require_operator_unlatch', False)
+         self.declare_parameter('cmd_vel_threshold', 0.075)
+         self.declare_parameter('wheel_vel_threshold', 0.060)
+@@ -499,6 +503,9 @@ class StallDetectorNode(Node):
+             out.angular.z = float(cmd_wz)
+             self.cmd_blocked = False
+ 
++        limit = self.max_abs_linear_x
++        if limit > 0:
++            out.linear.x = max(-limit, min(limit, out.linear.x)) if math.isfinite(out.linear.x) else 0.0
+         self.pub_cmd_vel.publish(out)
+ 
+         # 4. Publish Virtual Bumper Cloud when Stalled
+@@ -522,6 +529,7 @@ class StallDetectorNode(Node):
+                 'require_operator_unlatch': bool(self.require_operator_unlatch),
+                 'cmd_vx_in': round(float(cmd_vx), 3),
+                 'cmd_vx_out': round(float(out.linear.x), 3),
++                'max_abs_linear_x': self.max_abs_linear_x,
+                 'wheel_vx': round(float(self.wheel_vx), 3),
+                 'lidar_speed': round(float(self.lidar_speed_short), 3),
+                 'min_front_scan_m': round(float(self.min_front_scan), 3),
+diff --git a/capstone_ws/src/limo_capstone/package.xml b/capstone_ws/src/limo_capstone/package.xml
+index 124a6570..7218863c 100644
+--- a/capstone_ws/src/limo_capstone/package.xml
++++ b/capstone_ws/src/limo_capstone/package.xml
+@@ -21,6 +21,8 @@
+   <exec_depend>slam_toolbox</exec_depend>
+   <exec_depend>nav2_bringup</exec_depend>
+   <exec_depend>explore_lite</exec_depend>
++  <exec_depend>joy</exec_depend>
++  <exec_depend>teleop_twist_joy</exec_depend>
+   <exec_depend>python3-numpy</exec_depend>
+   <exec_depend>python3-scipy</exec_depend>
+ 
+diff --git a/capstone_ws/src/limo_capstone/scripts/run_recorder.py b/capstone_ws/src/limo_capstone/scripts/run_recorder.py
+index 723c6599..8d8ae594 100644
+--- a/capstone_ws/src/limo_capstone/scripts/run_recorder.py
++++ b/capstone_ws/src/limo_capstone/scripts/run_recorder.py
+@@ -70,6 +70,26 @@ def find_repo_root(start):
+     return None
+ 
+ 
++def default_runs_root(start=None, environ=None):
++    """run 디렉터리의 기본 위치를 정한다. (--root 인자는 호출부에서 이 값보다 우선한다.)
++
++    우선순위: $LIMO_RUNS_DIR > <저장소>/local_data/raw_results/limo_runs > ~/limo_runs
++    저장소는 find_repo_root()로 찾되, 다른 Git 저장소를 잘못 잡지 않도록
++    local_data/ 와 capstone_ws/src/limo_capstone/ 가 모두 있을 때만 인정한다.
++    조건을 하나라도 만족하지 못하면 기존 기본값(~/limo_runs)을 그대로 쓴다.
++    """
++    env = os.environ if environ is None else environ
++    explicit = env.get('LIMO_RUNS_DIR')
++    if explicit:
++        return explicit
++    begin = Path(__file__).resolve().parent if start is None else Path(start)
++    repo = find_repo_root(begin)
++    if (repo is not None and (repo / 'local_data').is_dir()
++            and (repo / 'capstone_ws' / 'src' / 'limo_capstone').is_dir()):
++        return str(repo / 'local_data' / 'raw_results' / 'limo_runs')
++    return str(Path.home() / 'limo_runs')
++
++
+ def git_info(repo):
+     if repo is None:
+         return {'available': False}
+@@ -153,9 +173,9 @@ def sanitize_label(label):
+ def parse_args():
+     ap = argparse.ArgumentParser(
+         description='run 디렉터리 생성 + rosbag2 기록 (주행 동작 변경 없음)')
+-    ap.add_argument('--root', default=os.environ.get(
+-        'LIMO_RUNS_DIR', str(Path.home() / 'limo_runs')),
+-        help='run 디렉터리를 만들 위치 (기본: $LIMO_RUNS_DIR 또는 ~/limo_runs)')
++    ap.add_argument('--root', default=default_runs_root(),
++        help='run 디렉터리를 만들 위치 (기본: $LIMO_RUNS_DIR, 없으면 저장소의 '
++             'local_data/raw_results/limo_runs, 저장소를 못 찾으면 ~/limo_runs)')
+     ap.add_argument('--label', default='run', help='run 이름에 붙일 짧은 설명')
+     ap.add_argument('--note', default='', help='메모 (meta.json에 저장)')
+     ap.add_argument('--launch-args', default='',
+diff --git a/capstone_ws/src/limo_depth_obstacles/limo_depth_obstacles/depth_obstacle_filter_node.py b/capstone_ws/src/limo_depth_obstacles/limo_depth_obstacles/depth_obstacle_filter_node.py
+index 956493d0..465dd2ee 100644
+--- a/capstone_ws/src/limo_depth_obstacles/limo_depth_obstacles/depth_obstacle_filter_node.py
++++ b/capstone_ws/src/limo_depth_obstacles/limo_depth_obstacles/depth_obstacle_filter_node.py
+@@ -20,10 +20,12 @@ from rclpy.qos import QoSProfile, ReliabilityPolicy, HistoryPolicy
+ from sensor_msgs.msg import PointCloud2
+ from sensor_msgs_py import point_cloud2
+ from std_msgs.msg import String
+-from tf2_ros import Buffer, TransformListener
++from tf2_ros import Buffer, ExtrapolationException, TransformListener
+ 
+ from limo_depth_obstacles.filtering import filter_points, stamp_age
+ 
++TF_WAIT_SEC = 0.15
++
+ 
+ class DepthObstacleFilterNode(Node):
+     def __init__(self):
+@@ -64,9 +66,13 @@ class DepthObstacleFilterNode(Node):
+         self.last_processed = float('-inf')
+         self.last_valid = float('-inf')
+         self.last_stamp = None
++        self.pending_cloud = None
++        self.tf_samples = dict(received=0, attempted=0, future=0, expired=0, resolved=0)
++        self.tf_wait_ms_histogram = [0] * 16
+         self.state = {'state': 'error', 'code': 'DEPTH_MISSING', 'message': 'No validated cloud yet'}
+         self.previous_code = None
+         self.create_timer(0.05, self.publish_status)
++        self.create_timer(0.01, self.retry_pending_cloud)
+ 
+         self.get_logger().info("DepthObstacleFilterNode initialized with RELIABLE publisher for Nav2 costmaps.")
+ 
+@@ -77,11 +83,21 @@ class DepthObstacleFilterNode(Node):
+         self.state = {'state': 'error', 'code': code, 'message': message}
+ 
+     def on_cloud(self, message):
++        self.tf_samples['received'] += 1
+         now_mono = time.monotonic()
+-        if now_mono - self.last_processed < 1.0 / self.p('processing_hz'):
++        if self.pending_cloud is not None or now_mono - self.last_processed < 1.0 / self.p('processing_hz'):
+             return
+         self.last_processed = now_mono
++        self.tf_samples['attempted'] += 1
++        self.process_cloud(message, now_mono + TF_WAIT_SEC)
++
++    def retry_pending_cloud(self):
++        if self.pending_cloud is not None:
++            self.process_cloud(*self.pending_cloud)
+ 
++    def process_cloud(self, message, deadline):
++        retrying = self.pending_cloud is not None
++        self.pending_cloud = None
+         try:
+             stamp = message.header.stamp.sec + message.header.stamp.nanosec / 1e9
+             age = stamp_age(self.get_clock().now().nanoseconds / 1e9, stamp)
+@@ -92,10 +108,30 @@ class DepthObstacleFilterNode(Node):
+                 self.set_error('DEPTH_REPEATED_STAMP', 'Camera stamp is not advancing')
+                 return
+ 
+-            transform = self.tf.lookup_transform(
+-                self.p('height_frame'), message.header.frame_id,
+-                rclpy.time.Time.from_msg(message.header.stamp)
+-            )
++            target, source = self.p('height_frame'), message.header.frame_id
++            try:
++                transform = self.tf.lookup_transform(
++                    target, source, rclpy.time.Time.from_msg(message.header.stamp)
++                )
++            except ExtrapolationException:
++                # A newer camera TF can arrive after this cloud. Wait without
++                # blocking the listener or changing the observation timestamp.
++                latest = self.tf.lookup_transform(target, source, rclpy.time.Time())
++                latest_stamp = latest.header.stamp.sec + latest.header.stamp.nanosec / 1e9
++                if latest_stamp != 0 and latest_stamp < stamp:
++                    if not retrying:
++                        self.tf_samples['future'] += 1
++                    if time.monotonic() < deadline:
++                        self.pending_cloud = (message, deadline)
++                        return
++                    self.tf_samples['expired'] += 1
++                raise
++
++            if retrying:
++                self.tf_samples['resolved'] += 1
++                wait_sec = time.monotonic() - (deadline - TF_WAIT_SEC)
++                bucket = max(0, min(15, int(wait_sec * 100)))
++                self.tf_wait_ms_histogram[bucket] += 1
+ 
+             raw = point_cloud2.read_points(message, field_names=('x', 'y', 'z'), skip_nans=False)
+             points = np.column_stack([raw[name].ravel() for name in ('x', 'y', 'z')])
+@@ -135,6 +171,7 @@ class DepthObstacleFilterNode(Node):
+ 
+     def publish_status(self):
+         payload = dict(self.state)
++        payload['tf_timing'] = dict(self.tf_samples, resolved_wait_10ms_bins=self.tf_wait_ms_histogram)
+         now_sec = self.get_clock().now().nanoseconds * 1e-9
+         if payload['state'] == 'ready':
+             if self.last_stamp is not None:
+diff --git a/capstone_ws/src/m-explore-ros2/explore/CMakeLists.txt b/capstone_ws/src/m-explore-ros2/explore/CMakeLists.txt
+index 860dca75..2bd0e138 100644
+--- a/capstone_ws/src/m-explore-ros2/explore/CMakeLists.txt
++++ b/capstone_ws/src/m-explore-ros2/explore/CMakeLists.txt
+@@ -108,6 +108,13 @@ endif()
+ install(TARGETS explore
+   DESTINATION lib/${PROJECT_NAME})
+ 
++# Candidate-only adapter: reuses the same frontier search and costmap client.
++add_executable(fleet_frontier_candidates
++  src/costmap_client.cpp src/frontier_search.cpp src/fleet_frontier_candidates.cpp)
++ament_target_dependencies(fleet_frontier_candidates ${DEPENDENCIES} geometry_msgs)
++target_link_libraries(fleet_frontier_candidates nav2_costmap_2d::filters tf2_ros::tf2_ros)
++install(TARGETS fleet_frontier_candidates DESTINATION lib/${PROJECT_NAME})
++
+ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${GAZEBO_CXX_FLAGS}")
+ 
+ #############

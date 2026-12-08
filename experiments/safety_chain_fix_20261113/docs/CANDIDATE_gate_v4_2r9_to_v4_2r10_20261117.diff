@@ -1,0 +1,47 @@
+--- candidate_gate_r10/stall_detector_node.r9_frozen.py	2026-11-17 15:23:27.167952187 +0900
++++ candidate_gate_r10/nodes/stall_detector_node.py	2026-11-17 15:23:43.393216020 +0900
+@@ -56,6 +56,11 @@
+ # v4.2 r3 (after run gatev42r2_live_20261115): the STALE timer restarts after an output gap (> 0.25 s) instead of counting from an earlier episode.
+ # v4.2 r2 (after run gatev42_live_20261115): unresolved DDS node names (_NODE_NAME_UNKNOWN_) are PENDING, not unexpected; vectorised approach
+ # projection (same arithmetic per element) and early exit once the output is shown to be within a bound.
++# v4.2 r10 (2026-11-17, SIM_ONLY candidate): r9 + lifecycle get_state RETRY. r7-r9 issued one GetState request per lifecycle node and waited forever
++#   for its response; when Nav2 activates while this Gate starts, a response can be lost (runs gate_r9_cliff_20261117/E_rail_cliff and
++#   I_edge_keepout_only: controller_server state stayed None for 30 s -> startup timeout latch). A request unanswered for 1.0 s (steady) is
++#   abandoned and re-sent; only the answer to the CURRENT request is used. Evidence rules are unchanged (observed ACTIVE transition + fresh
++#   'active' state + writer continuity). Status adds per-server get_state_retries and lifecycle_events_seen (diagnostics).
+ # v4.2 r9 (2026-11-17, SIM_ONLY candidate): cliff observation input (/cliff_detection/sim_observation of the separate SIM_ONLY observer,
+ #   contract 'cliff-observation/0-sim'). FORWARD translation (effective cmd_vx > cliff_forward_eps) needs a FRESH GROUND_OBSERVED;
+ #   CLIFF_CANDIDATE (any time), UNKNOWN / stale / invalid / non-advancing stamp / wrong publisher while moving forward = safety-chain
+@@ -490,7 +495,7 @@
+         self.act_cfg = []
+         for item in [x for x in self.get_parameter('motion_action_servers').value if x]:
+             a, _, ln = item.partition(':'); self.act_cfg.append((a.strip('/'), ln.strip('/')))
+-        self.act = {a: dict(lifecycle=ln, events=[], samples=[], gids=[], state=None, state_t=None, state_pending=False) for a, ln in self.act_cfg}
++        self.act = {a: dict(lifecycle=ln, events=[], samples=[], gids=[], state=None, state_t=None, state_pending=False, req_id=0, req_t=None, retries=0) for a, ln in self.act_cfg}
+         self.act_t0 = time.monotonic(); self.excl_topic = str(self.get_parameter('exclusive_cmd_vel_topic').value).strip(); self.excl_faults = []
+         _q = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL, reliability=ReliabilityPolicy.RELIABLE)
+         self.gs_cli = {}
+@@ -887,9 +892,13 @@
+                 if not cfg['gids'] or cfg['gids'][-1][1] != g: cfg['gids'] = (cfg['gids'] + [(t, g)])[-50:]
+                 if len(g) > 1: f.append(f'nav_action:MULTIPLE_WRITERS:{a}')
+                 ln = cfg['lifecycle']
++                if ln and cfg['state_pending'] and cfg['req_t'] is not None and time.monotonic() - cfg['req_t'] > 1.0:
++                    cfg['state_pending'] = False; cfg['retries'] += 1          # r10: unanswered GetState -> abandon and re-send
+                 if ln and not cfg['state_pending'] and self.gs_cli[ln].service_is_ready():
++                    cfg['req_id'] += 1; rid = cfg['req_id']; cfg['req_t'] = time.monotonic()
+                     cfg['state_pending'] = True; fut = self.gs_cli[ln].call_async(GetState.Request())
+-                    def done(fu, cfg=cfg):
++                    def done(fu, cfg=cfg, rid=rid):
++                        if rid != cfg['req_id']: return                     # r10: answer to an abandoned request: ignored
+                         cfg['state_pending'] = False
+                         try: r = fu.result(); cfg['state'] = r.current_state.label if r else None; cfg['state_t'] = self._act_now()
+                         except Exception: cfg['state'] = None
+@@ -942,7 +951,7 @@
+         servers = {}; active = []
+         for a, cfg in self.act.items():
+             v, act = self.act_verdict(a); active += act
+-            servers[a] = dict(verdict=v, active_uuids=sorted(set(act))[:16], lifecycle_node=cfg['lifecycle'] or None, lifecycle_state=cfg['state'], writer_gid=(cfg['gids'][-1][1][0][:16] if cfg['gids'] and len(cfg['gids'][-1][1]) == 1 else None))
++            servers[a] = dict(verdict=v, active_uuids=sorted(set(act))[:16], get_state_retries=cfg.get('retries', 0), lifecycle_events_seen=[lab for _, lab in cfg['events']][-6:], lifecycle_node=cfg['lifecycle'] or None, lifecycle_state=cfg['state'], writer_gid=(cfg['gids'][-1][1][0][:16] if cfg['gids'] and len(cfg['gids'][-1][1]) == 1 else None))
+         return dict(scope_version=1, observed=bool(self.act), all_idle_proven=bool(self.act) and all(s['verdict'].startswith('IDLE_PROVEN') for s in servers.values()),
+                     active_uuids=sorted(set(active))[:64], servers=servers)
+ 

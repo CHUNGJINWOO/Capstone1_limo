@@ -1,0 +1,31 @@
+23:59:08 build normal OK
+23:59:08 objcmp core text IDENTICAL to deployed library (7532 lines)
+23:59:08 legacy core rc=0 [  PASSED  ] 18 tests. 
+23:59:08 legacy regression rc=0 [  PASSED  ] 6 tests. 
+23:59:08 legacy contract rc=0 [  PASSED  ] 25 tests. 
+23:59:08 legacy close rc=0 [  PASSED  ] 13 tests. 
+23:59:08 predicted rc=0 [  PASSED  ] 7 tests. 
+[E1] max_vx=NaN: vx=100 accepted=1 reason=ACCEPTED output_after_100ms=0.0500
+[E1] max_ax=NaN: output after 2 ms = 0.1500 (limited default would be <= 0.0010)
+[E2] late approval after revoke: APPROVED ; following nonzero command: ACCEPTED
+[E2] first approval arriving after revoke: APPROVED
+[E3] after outage in ARMED: approved=1 epoch_changed=0 nonzero=ACCEPTED
+[E4] false->true without a core call: state=DRIVING output=0.0000
+[E5] 60 s later (caller time): state=DRIVING output=0.0000
+23:59:13 mutant m1_no_seq_check DETECTED: VIOLATION seed=1 : P5 accepted non-increasing seq @step 434
+23:59:17 mutant m2_token_age_gt DETECTED: VIOLATION seed=1 : P6 accepted a stale token @step 1292
+23:59:21 mutant m3_stop_keeps_approval DETECTED: VIOLATION seed=1 : P7 approval survived a stop after output @step 11
+23:59:25 mutant m4_no_token_before_session DETECTED: VIOLATION seed=5 : P6 accepted a token issued before this session @step 2511
+23:59:30 mutant m5_no_finite_check DETECTED: VIOLATION seed=1 : P2 non-finite command on current session did not latch @step 57
+23:59:34 mutant m6_no_generation_check DETECTED: VIOLATION seed=1 : P4 accepted old session/generation @step 110
+23:59:38 mutant m7_no_fault_epoch_check DETECTED: VIOLATION seed=1 : P7 approved stale fault_epoch @step 469
+23:59:43 mutant m8_decel_condition_flipped DETECTED: VIOLATION seed=1 : P10 vx acceleration limit @step 583
+23:59:47 mutant m9_close_ignores_generation DETECTED: VIOLATION seed=1 : P8 closed with wrong binding @step 248
+23:59:48 properties normal rc=1 [coverage] close:INVALID_SESSION              5131 [coverage] open:INVALID_SESSION_OR_NONCE      8481 INVALID (coverage below 100): cmd:TOKEN_BEFORE_SESSION=88  
+00:00:04 sanitize adversarial+predicted rc=1 [coverage] close:INVALID_SESSION              5131 [coverage] open:INVALID_SESSION_OR_NONCE      8481 INVALID (coverage below 100): cmd:TOKEN_BEFORE_SESSION=88  
+00:00:04 sanitize legacy core rc=0
+00:00:04 sanitize legacy regression rc=0
+00:00:05 sanitize legacy contract rc=0
+00:00:05 sanitize legacy close rc=0
+00:00:05 inputs unchanged
+00:00:05 DONE

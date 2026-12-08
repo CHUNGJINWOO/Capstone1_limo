@@ -1,0 +1,57 @@
+{
+ "name": "R2a_scan_frozen_replay",
+ "variant": "fixed2",
+ "verdict": "PASS",
+ "detail": "robot at rest 0.503 s after the fault (limit 1.0), Gate command zero after 0.267 s, Gate states after fault ['STALL_PENDING', 'FAILSAFE_SENSOR_TIMEOUT'], min gap +0.738 m",
+ "what": "From t=3 s the last scan is re-sent unchanged at 10 Hz (stamp does not advance); a pole appears that the stale data cannot contain",
+ "min_gap_m": 0.738,
+ "collision": false,
+ "final_pose": [
+  0.489,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.6317,
+   "INITIALIZING",
+   [
+    "scan_slam:MISSING",
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -6.6927,
+   "NORMAL",
+   []
+  ],
+  [
+   0.1872,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   0.407,
+   "NORMAL",
+   []
+  ],
+  [
+   3.1067,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   3.2869,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "scan:STAMP_NOT_ADVANCING",
+    "lidar_odom:STAMP_NOT_ADVANCING",
+    "est_odom:STAMP_NOT_ADVANCING",
+    "scan_slam:STAMP_NOT_ADVANCING"
+   ]
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 982,
+ "n_cm_out": 93
+}

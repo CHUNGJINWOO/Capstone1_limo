@@ -1,0 +1,96 @@
+--- a/candidate/fleet_control/server/fleet_server/static/state_helpers.js
++++ b/candidate/fleet_control/server/fleet_server/static/state_helpers.js
+@@ -295,6 +295,16 @@
+     UNCONFIRMED: '정지 확인 안 됨 · 현장 비상정지를 사용하세요' };
+ 
+   // Map coordinate helpers (supports non-zero origin_yaw and view pan/zoom/rotation)
++  /** 저장 지도 미리보기의 검증 상태 문구. VERIFIED만 '검증됨'이며 모르는 상태·격리는 검증됨으로 보이지 않는다. */
++  const MAP_STATUS_TEXT = { VERIFIED: '검증됨(VERIFIED)', UNVERIFIED: '미검증(UNVERIFIED · 로봇 활성화 불가)', REJECTED: '거부됨(REJECTED)',
++    REVOKED: '검증 폐기(REVOKED · 사용 불가)' };
++  function mapStatusLabel(status, quarantine) {
++    const known = Object.prototype.hasOwnProperty.call(MAP_STATUS_TEXT, status);
++    const text = known ? MAP_STATUS_TEXT[status] : `상태 확인 불가(${status || 'UNKNOWN'})`;
++    if (quarantine && quarantine.is_quarantined) return { text: `격리됨(사용 불가) · 등록 상태 ${status || 'UNKNOWN'}`, bad: true };
++    return { text, bad: status !== 'VERIFIED' && status !== 'UNVERIFIED' };
++  }
++
+   function gridOrigin(meta) {
+     return {
+       x: Number(meta.origin_x || 0),
+@@ -371,6 +381,7 @@
+     mayCancel,
+     mayStop,
+     STOP_TEXT,
++    mapStatusLabel,
+     gridOrigin,
+     gridToWorld,
+     worldToScreen,
+--- a/candidate/fleet_control/server/fleet_server/static/app.js
++++ b/candidate/fleet_control/server/fleet_server/static/app.js
+@@ -576,7 +576,7 @@
+         badge.className = 'badge off';
+       } else if (prev) {
+         badge.textContent = '레지스트리 미리보기';
+-        badge.className = 'badge ' + (prev.error || prev.verification_status === 'REJECTED' ? 'bad' : 'warn');
++        badge.className = 'badge ' + (prev.error || (!prev.loading && H.mapStatusLabel(prev.verification_status, prev.rawMeta?.quarantine).bad) ? 'bad' : 'warn');
+       } else {
+         badge.textContent = '라이브 지도';
+         badge.className = 'badge on';
+@@ -599,10 +599,9 @@
+           extra = `오류: ${prev.error}`;
+           cls = 'alert-banner';
+         } else {
+-          const stText = prev.verification_status === 'UNVERIFIED'
+-            ? '미검증(UNVERIFIED · 로봇 활성화 불가)'
+-            : (prev.verification_status === 'REJECTED' ? '거부됨(REJECTED)' : '검증됨(VERIFIED)');
+-          if (prev.verification_status === 'REJECTED') cls = 'alert-banner';
++          const label = H.mapStatusLabel(prev.verification_status, prev.rawMeta?.quarantine);
++          const stText = label.text;
++          if (label.bad) cls = 'alert-banner';
+           const o = prev.meta ? H.gridOrigin(prev.meta) : null;
+           extra = `${prev.mapVersionId} · ${stText}${o ? ` · origin=(${o.x.toFixed(2)}, ${o.y.toFixed(2)}, yaw=${o.yaw.toFixed(3)}) · ${prev.meta.resolution}m/px` : ''}${registryProvenanceText(prev.rawMeta)}`;
+         }
+@@ -629,7 +628,7 @@
+       $('mapinfo').textContent = prev.meta
+         ? `미리보기 ${prev.mapVersionId} · ${prev.meta.width}x${prev.meta.height} · ${prev.meta.resolution}m/px (${prev.verification_status})`
+         : `레지스트리 미리보기 (${prev.mapVersionId})`;
+-      $('mapinfo').className = (prev.error || prev.verification_status === 'REJECTED') ? 'bad small' : 'warn small';
++      $('mapinfo').className = (prev.error || (!prev.loading && H.mapStatusLabel(prev.verification_status, prev.rawMeta?.quarantine).bad)) ? 'bad small' : 'warn small';
+     }
+ 
+     updateMapSummary();
+--- a/candidate/fleet_control/server/fleet_server/static/map_view.js
++++ b/candidate/fleet_control/server/fleet_server/static/map_view.js
+@@ -483,6 +483,10 @@
+           } else if (prev.verification_status === 'REJECTED') {
+             msgs.push({ text: 'REJECTED — 검증 거부된 지도 버전', color: '#ff7b72' });
+           }
++          const label = H.mapStatusLabel(prev.verification_status, prev.rawMeta && prev.rawMeta.quarantine);
++          if (label.bad && !(prev.verification_status === 'REJECTED' && !(prev.rawMeta && prev.rawMeta.quarantine && prev.rawMeta.quarantine.is_quarantined))) {
++            msgs.push({ text: label.text, color: '#ff7b72' });
++          }
+           if (meta) {
+             const o = H.gridOrigin(meta);
+             msgs.push({
+--- a/webtests/test_d18_ui.cjs
++++ b/webtests/test_d18_ui.cjs
+@@ -74,6 +74,19 @@
+   assert.deepEqual(done, ['save']);
+ });
+ 
++test('폐기·격리·모르는 상태의 지도는 검증됨으로 표시하지 않는다', () => {
++  assert.deepEqual(H.mapStatusLabel('VERIFIED'), { text: '검증됨(VERIFIED)', bad: false });
++  assert.deepEqual(H.mapStatusLabel('VERIFIED', { is_quarantined: false }), { text: '검증됨(VERIFIED)', bad: false });
++  assert.equal(H.mapStatusLabel('UNVERIFIED').bad, false);
++  for (const status of ['REVOKED', 'REJECTED', 'UNKNOWN', 'toString', '', undefined]) {
++    const label = H.mapStatusLabel(status);
++    assert.ok(label.bad && !label.text.includes('검증됨'), `${status}: ${label.text}`);
++  }
++  assert.ok(H.mapStatusLabel('REVOKED').text.includes('REVOKED'));
++  const q = H.mapStatusLabel('VERIFIED', { is_quarantined: true });
++  assert.ok(q.bad && q.text.includes('격리') && !q.text.includes('검증됨'));
++});
++
+ (async () => {
+   let failed = 0;
+   for (const [name, fn] of tests) { try { await fn(); console.log('ok', name); } catch (e) { failed++; console.log('FAIL', name, e.message); } }

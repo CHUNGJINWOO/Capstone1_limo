@@ -1,0 +1,38 @@
+{
+ "scenario": "server_kill",
+ "checks": [
+  [
+   "전제: 맵핑 주행 중",
+   true
+  ],
+  [
+   "고장 3 s 이후 시뮬 로봇 정지 유지",
+   true
+  ],
+  [
+   "고장 3 s 이후 비영 구동 명령 없음",
+   true
+  ],
+  [
+   "SLAM 프로세스 유지",
+   true
+  ],
+  [
+   "서버 상실 중 로봇 CLI 저장(map.yaml·pgm·posegraph·data)",
+   true
+  ],
+  [
+   "서버 재기동·Agent 재접속",
+   true
+  ],
+  [
+   "UNKNOWN 보고·SLAM 유지·주행 없음",
+   true
+  ],
+  [
+   "RECONCILE → STOPPED·SLAM 종료",
+   true
+  ]
+ ],
+ "fail": 0
+}

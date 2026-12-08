@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- D1 시험 전용: Cyclone DDS 의 DDSI 조각 크기를 1200 B 로 낮춰 경로 MTU 1280 에서 IP 단편화를 피하는 시험. 기본 FragmentSize 는 약 1.3 KB 라 MTU 1280 에서는 IP 단편화될 수 있다. -->
+<CycloneDDS xmlns="https://cdds.io/config"><Domain Id="any"><General><MaxMessageSize>14720B</MaxMessageSize></General><Internal><FragmentSize>1200B</FragmentSize></Internal></Domain></CycloneDDS>

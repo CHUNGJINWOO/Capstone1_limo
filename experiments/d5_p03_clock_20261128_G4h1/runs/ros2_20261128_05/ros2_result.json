@@ -1,0 +1,29 @@
+{
+  "results": [
+    {
+      "name": "phase1_normal_sync_drive_and_stamp_preserved",
+      "status": "PASS",
+      "detail": "nonzero_cmds=7 accepted_scans=16 dec=OK"
+    },
+    {
+      "name": "phase2_forged_and_jump_fail_closed_wheel_zero",
+      "status": "PASS",
+      "detail": "dec=EDGE_WALL_STEP_JUMP cutoff_ms=65.67 arm=None"
+    },
+    {
+      "name": "phase3_no_auto_resume_after_recovery",
+      "status": "PASS",
+      "detail": "nonzero_rec=0 fence_block=CLOCK_SYNC_FAIL:EDGE_WALL_STEP_JUMP"
+    },
+    {
+      "name": "phase4_edge_health_process_death_expired",
+      "status": "PASS",
+      "detail": "dec=EDGE_HEALTH_EXPIRED"
+    },
+    {
+      "name": "phase5_silent_sync_monitor_hang_independent_expiry",
+      "status": "PASS",
+      "detail": "consumer=(False, 'SYNC_MONITOR_EXPIRED') cutoff_ms=11.00 arm=None"
+    }
+  ]
+}

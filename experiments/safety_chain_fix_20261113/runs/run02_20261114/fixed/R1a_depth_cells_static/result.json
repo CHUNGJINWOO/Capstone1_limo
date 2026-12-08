@@ -1,0 +1,39 @@
+{
+ "name": "R1a_depth_cells_static",
+ "variant": "fixed",
+ "verdict": "PASS",
+ "detail": "cells=3 worst cell->obstacle 0.00 m, worst obstacle->cell 0.00 m (tol 0.1); cells sample [(0.6, -0.1), (1.0, 0.3), (2.0, 0.0)]",
+ "what": "Depth-only obstacles at 2.0/1.0/0.6 m, robot at rest: remembered cells must coincide with the obstacles",
+ "min_gap_m": 0.419,
+ "collision": false,
+ "final_pose": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.7363,
+   "INITIALIZING",
+   [
+    "scan_slam:MISSING",
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -6.8751,
+   "NORMAL",
+   []
+  ],
+  [
+   1.7253,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "collision_monitor:NO_OUTPUT_WHILE_INPUT_LIVE"
+   ]
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 787,
+ "n_cm_out": 6
+}

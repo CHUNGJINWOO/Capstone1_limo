@@ -1,0 +1,110 @@
+diff -ruN a/tests/vnet/driver.py b/tests/vnet/driver.py
+--- a/tests/vnet/driver.py	2026-11-30 22:42:45.000000000 +0900
++++ b/tests/vnet/driver.py	2026-12-01 01:18:14.124388857 +0900
+@@ -681,6 +681,9 @@
+         elif SCEN == 'fleet_b1':
+             import fleet_b1                          # [B1] 장애별 정지 시간 측정
+             fleet_b1.run(d, OUT)
++        elif SCEN == 'scancm':
++            import scancm_scenario                  # [12-01] LiDAR 점이 Central 장애물 층에 표시되는지(주행 없음)
++            scancm_scenario.run(d, OUT)
+         elif SCEN == 'func':
+             scen_func_with_fleet(d)
+         elif d.ready():
+diff -ruN a/tests/vnet/mock_edge.py b/tests/vnet/mock_edge.py
+--- a/tests/vnet/mock_edge.py	2026-11-30 22:36:35.000000000 +0900
++++ b/tests/vnet/mock_edge.py	2026-12-01 01:18:14.124388857 +0900
+@@ -132,8 +132,11 @@
+             depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+         half = (-0.5, 0.5, -0.5, 0.5)                           # camera_link → 광학 좌표(X 오른쪽·Y 아래·Z 전방)
+         frame = self.info.header.frame_id if self.info else 'camera_depth_optical_frame'
+-        fixed = [static_tf('base_footprint', 'base_link', z=0.15), static_tf('base_link', 'laser_link', z=0.03),
+-                 static_tf('base_link', 'camera_link', x=0.08, z=0.05)]
++        # [12-01] 장착 높이는 환경변수로 바꿀 수 있다(기본값은 이전 시험과 같다). 현장 TF를 흉내 낼 때: LASER_Z=-0.034, CAMERA_Z=0.04, BASE_Z=0.15(보정) 또는 0(보정 전).
++        mh = lambda k, v: float(os.environ.get(k, v))
++        fixed = [static_tf('base_footprint', 'base_link', z=mh('D5_MOCK_BASE_Z', 0.15)),
++                 static_tf('base_link', 'laser_link', z=mh('D5_MOCK_LASER_Z', 0.03)),
++                 static_tf('base_link', 'camera_link', x=0.08, z=mh('D5_MOCK_CAMERA_Z', 0.05))]
+         if not REAL_CAMERA:
+             fixed.append(static_tf('camera_link', frame, q=half))
+         static.publish(TFMessage(transforms=fixed))
+diff -ruN a/tests/vnet/run_vnet.sh b/tests/vnet/run_vnet.sh
+--- a/tests/vnet/run_vnet.sh	2026-11-30 22:42:45.000000000 +0900
++++ b/tests/vnet/run_vnet.sh	2026-12-01 01:18:14.124388857 +0900
+@@ -170,6 +170,7 @@
+   echo "safety_profile=${D5_PROFILE:-mock} edge_profile=${D5_EDGE_PROFILE:-mock} no_wd_topic=${D5_SP1_NO_WD_TOPIC:-0} no_gate_query=${D5_SP1_NO_GATE_QUERY:-0} gate_nowatch=${D5_SP1_GATE_NOWATCH:-0} safety_no_unlatch=${D5_SP1_SAFETY_NO_UNLATCH:-0}"
+   echo "link=$LINKMODE security=${D5_SEC:-0} watchdog_chain=$WD server_health_max_s=${D5_SERVER_HEALTH_MAX_S:-3.0}"
+   sha256sum "$WD_SITE/limo_robot_agent/motion_watchdog.py" "$SAFETY_PY" "$EXP"/security/*.py
++  echo "mock_tf base_z=${D5_MOCK_BASE_Z:-0.15} laser_z=${D5_MOCK_LASER_Z:-0.03} camera_z=${D5_MOCK_CAMERA_Z:-0.05} expect_lidar=${D5_EXPECT_LIDAR:-}"
+   echo "wheel_stationary=${D5_WHEEL_STATIONARY:-0}"; echo "real_camera=${D5_REAL_CAMERA:-0} depth_obstacles=${D5_DEPTH_OBSTACLES:-0} codec_name=${D5_CODEC_NAME:-zstd3}"
+   echo "clock_reprove_hold_s=${D5_CLOCK_REPROVE:-off}"
+   echo "clock_sync=$CLOCK sensor_guard=$SENSOR_GUARD filter=${D5_CLOCK_FILTER:-latest} clock_qos=${D5_CLOCK_QOS:-reliable} link_depth=${D5_LINK_DEPTH:-2} qdisc=${D5_QDISC:-netem}"
+diff -ruN a/tests/vnet/scancm_scenario.py b/tests/vnet/scancm_scenario.py
+--- a/tests/vnet/scancm_scenario.py	1970-01-01 09:00:00.000000000 +0900
++++ b/tests/vnet/scancm_scenario.py	2026-12-01 01:18:14.128388903 +0900
+@@ -0,0 +1,65 @@
++"""[LiDAR 장애물 표시] Central의 /scan 끝점이 local costmap의 장애물 칸으로 나타나는지 센다. 로봇을 움직이지 않는다(arm 하지 않음).
++
++D5_EXPECT_LIDAR=1(기본): 표시돼야 통과(보정 TF). 0: 표시되지 않아야 통과(음성 대조: laser가 base_footprint 아래인 보정 전 TF).
++global costmap은 SLAM 지도(static 층)가 있어 LiDAR 표시의 근거로 쓰지 않는다. 입력이 없으면 FAIL.
++학습 주석: ObstacleLayer는 전역(여기서는 odom) 좌표의 z가 최소 높이(기본 0)보다 낮은 점을 버린다.
++"""
++import math
++import os
++import time
++
++from nav_msgs.msg import OccupancyGrid
++from rclpy.qos import qos_profile_sensor_data
++from rclpy.time import Time
++from sensor_msgs.msg import LaserScan
++from tf2_ros import Buffer, TransformListener
++
++
++def run(d, out):
++    expect = os.environ.get('D5_EXPECT_LIDAR', '1') == '1'
++    got = {'scan': None, 'grid': []}
++    buf = Buffer()
++    TransformListener(buf, d)
++    if not d.ready():
++        return
++    d.create_subscription(LaserScan, '/scan', lambda m: got.__setitem__('scan', m), qos_profile_sensor_data)
++    d.create_subscription(OccupancyGrid, '/local_costmap/costmap', got['grid'].append, 5)
++    total = hits = used = 0
++    laser_z = None
++    seen = 0
++    end = time.time() + 25.0
++    while time.time() < end:
++        d.spin(0.2)
++        s = got['scan']
++        if s is None or len(got['grid']) == seen:
++            continue
++        seen = len(got['grid'])
++        g = got['grid'][-1]
++        try:
++            t = buf.lookup_transform(g.header.frame_id, s.header.frame_id, Time()).transform
++            laser_z = buf.lookup_transform('base_footprint', s.header.frame_id, Time()).transform.translation.z
++        except Exception:                                   # noqa: BLE001 — TF가 아직 없으면 그 표본은 세지 않는다
++            continue
++        q = t.rotation
++        yaw = math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
++        info = g.info
++        used += 1
++        for i, r in enumerate(s.ranges):
++            if not (math.isfinite(r) and 0.3 < r < 1.6):
++                continue
++            a = s.angle_min + i * s.angle_increment + yaw
++            x, y = t.translation.x + r * math.cos(a), t.translation.y + r * math.sin(a)
++            cx = int((x - info.origin.position.x) / info.resolution)
++            cy = int((y - info.origin.position.y) / info.resolution)
++            if 1 <= cx < info.width - 1 and 1 <= cy < info.height - 1:
++                total += 1
++                hits += max(g.data[jj * info.width + ii] for ii in (cx - 1, cx, cx + 1) for jj in (cy - 1, cy, cy + 1)) >= 99
++    share = hits / total if total else None
++    detail = {'grid_samples': used, 'scan_points': total, 'marked_share': None if share is None else round(share, 3),
++              'laser_z_in_base_footprint': None if laser_z is None else round(laser_z, 3)}
++    enough = used >= 10 and total >= 300
++    if expect:
++        d.check('lidar_marked_in_local_costmap', enough and share >= 0.85, detail)
++    else:
++        d.check('negative_control_lidar_not_marked', enough and share <= 0.15, detail)
++    d.check('no_motion', not d.nonzero(), len(d.nonzero()))

@@ -1,0 +1,21 @@
+# [후보] Nav2 costmap에 계단·추락 위험 지점을 '표시만' 하는 층. 기존 매개변수 파일의 local/global costmap plugins 목록에
+# "cliff_layer"를 inflation_layer 앞에 넣고 아래 블록을 추가한다(원본 파일은 고치지 않고 생성 사본에 합친다).
+# 왜 별도 층인가: LiDAR 장애물 층의 raytrace clearing이 같은 층의 위험 표시를 지우면 안 된다(clearing: false).
+# 한계: 지우지 않으므로 오검출도 남는다(local costmap은 rolling window라 벗어나면 사라진다. global은 clear 서비스·재시작 필요).
+#       UNKNOWN(시야 밖·무효)은 costmap에 표시하지 않는다. 정지 판단은 Safety Gate의 cliff veto가 맡는다.
+cliff_layer:
+  plugin: "nav2_costmap_2d::ObstacleLayer"
+  enabled: true
+  observation_sources: cliff_hazards
+  footprint_clearing_enabled: false
+  cliff_hazards:
+    topic: /cliff_observer_sim_only/hazard_points
+    data_type: "PointCloud2"
+    marking: true
+    clearing: false
+    min_obstacle_height: -1.0
+    max_obstacle_height: 2.0
+    obstacle_max_range: 2.5
+    obstacle_min_range: 0.0
+    observation_persistence: 0.0
+    expected_update_rate: 0.0

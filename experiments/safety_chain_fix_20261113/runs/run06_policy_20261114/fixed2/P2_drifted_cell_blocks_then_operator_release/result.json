@@ -1,0 +1,56 @@
+{
+ "name": "P2_drifted_cell_blocks_then_operator_release",
+ "variant": "fixed2",
+ "verdict": "PASS",
+ "detail": "stopped True with Gate faults []; reported class {'BLIND_HELD': 1, 'BODY_OVERLAP': 1} example BODY_OVERLAP travel_since_hit 0.472 m, resume: 'operator inspection, then /collision_monitor/clear_memory_near'; after operator release moved 0.66 m; real min gap +0.140 m",
+ "what": "A real low obstacle 0.27 m beside the path (0.16 m clear of the body). After it left the Depth view the odometry drifts 0.17 m sideways, which moves the remembered cell into the approach footprint: the robot must stop WITHOUT a Gate fault, report why and how to resume, and continue after the operator release",
+ "min_gap_m": 0.14,
+ "collision": false,
+ "final_pose": [
+  1.733,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.6853,
+   "INITIALIZING",
+   [
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -6.825,
+   "NORMAL",
+   []
+  ],
+  [
+   0.1955,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   0.4149,
+   "NORMAL",
+   []
+  ],
+  [
+   12.4952,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   12.715,
+   "NORMAL",
+   []
+  ]
+ ],
+ "injections": [
+  [
+   12.0002,
+   "call /collision_monitor/clear_memory_near"
+  ]
+ ],
+ "n_gate_out": 1285,
+ "n_cm_out": 256
+}

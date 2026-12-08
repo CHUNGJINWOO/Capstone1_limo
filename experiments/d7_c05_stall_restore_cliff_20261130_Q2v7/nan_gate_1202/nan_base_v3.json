@@ -1,0 +1,202 @@
+{
+ "file": "SCRATCH_DIR",
+ "properties": {
+  "N1_nan_diag_stops": {
+   "cases": 10,
+   "fail": 10,
+   "examples": [
+    {
+     "seed": 0,
+     "drove_for_s": 6.0,
+     "state": 0
+    },
+    {
+     "seed": 1,
+     "drove_for_s": 6.0,
+     "state": 0
+    },
+    {
+     "seed": 2,
+     "drove_for_s": 6.0,
+     "state": 0
+    }
+   ]
+  },
+  "N1_inf_diag_stops": {
+   "cases": 10,
+   "fail": 10,
+   "examples": [
+    {
+     "seed": 0,
+     "drove_for_s": 6.0,
+     "state": 0
+    },
+    {
+     "seed": 1,
+     "drove_for_s": 6.0,
+     "state": 0
+    },
+    {
+     "seed": 2,
+     "drove_for_s": 6.0,
+     "state": 0
+    }
+   ]
+  },
+  "N2_nan_est_stops": {
+   "cases": 10,
+   "fail": 10,
+   "examples": [
+    {
+     "seed": 0,
+     "drove_for_s": 6.0,
+     "state": 0
+    },
+    {
+     "seed": 1,
+     "drove_for_s": 6.0,
+     "state": 0
+    },
+    {
+     "seed": 2,
+     "drove_for_s": 6.0,
+     "state": 0
+    }
+   ]
+  },
+  "N3_nan_lidar_while_moving_stops": {
+   "cases": 10,
+   "fail": 10,
+   "examples": [
+    {
+     "seed": 0,
+     "drove_for_s": 6.0,
+     "state": 0
+    },
+    {
+     "seed": 1,
+     "drove_for_s": 6.0,
+     "state": 0
+    },
+    {
+     "seed": 2,
+     "drove_for_s": 6.0,
+     "state": 0
+    }
+   ]
+  },
+  "N3_inf_wheel_while_moving_stops": {
+   "cases": 10,
+   "fail": 10,
+   "examples": [
+    {
+     "seed": 0,
+     "drove_for_s": 6.0,
+     "state": 0
+    },
+    {
+     "seed": 1,
+     "drove_for_s": 6.0,
+     "state": 0
+    },
+    {
+     "seed": 2,
+     "drove_for_s": 6.0,
+     "state": 0
+    }
+   ]
+  },
+  "N4_isolated_nan_keeps_driving": {
+   "cases": 10,
+   "fail": 0,
+   "examples": []
+  },
+  "N5_needs_reset_then_drives": {
+   "cases": 10,
+   "fail": 10,
+   "examples": [
+    {
+     "seed": 0,
+     "drove_without_reset": 150,
+     "after_reset": 100,
+     "reset": "REFUSED: NOTHING_TO_RESET",
+     "state": 0
+    },
+    {
+     "seed": 1,
+     "drove_without_reset": 150,
+     "after_reset": 100,
+     "reset": "REFUSED: NOTHING_TO_RESET",
+     "state": 0
+    },
+    {
+     "seed": 2,
+     "drove_without_reset": 150,
+     "after_reset": 100,
+     "reset": "REFUSED: NOTHING_TO_RESET",
+     "state": 0
+    }
+   ]
+  },
+  "N6_stall_latched_with_sparse_nan": {
+   "cases": 10,
+   "fail": 10,
+   "examples": [
+    {
+     "seed": 0,
+     "latched_at_s": null
+    },
+    {
+     "seed": 1,
+     "latched_at_s": null
+    },
+    {
+     "seed": 2,
+     "latched_at_s": null
+    }
+   ]
+  },
+  "G1_no_arm_without_icp_diag": {
+   "cases": 5,
+   "fail": 5,
+   "examples": [
+    {
+     "seed": 0,
+     "driving_ticks": 573,
+     "state": 0
+    },
+    {
+     "seed": 1,
+     "driving_ticks": 573,
+     "state": 0
+    },
+    {
+     "seed": 2,
+     "driving_ticks": 573,
+     "state": 0
+    }
+   ]
+  },
+  "G2_no_arm_with_nan_diag_from_boot": {
+   "cases": 5,
+   "fail": 5,
+   "examples": [
+    {
+     "seed": 0,
+     "driving_ticks": 573,
+     "state": 0
+    },
+    {
+     "seed": 1,
+     "driving_ticks": 573,
+     "state": 0
+    },
+    {
+     "seed": 2,
+     "driving_ticks": 573,
+     "state": 0
+    }
+   ]
+  }
+ }
+}

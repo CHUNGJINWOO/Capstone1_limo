@@ -1,0 +1,182 @@
+{
+ "scenario": "authz",
+ "summary": {
+  "PASS": 21,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "normal_central_chain_ready",
+   "status": "PASS",
+   "detail": "{'wd': {'t': 1795875190.4078987, 'kind': 'wd', 'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'last_fault': None, 'heartbeat_age_s': 0.054, 'agent_boot_id': 'df4282d94bb940bc8e77e997237874ae:07221e30e5c3', 'nav_active': None, 'forwarded': 160}, 'gate': ['NOT_ARMED']}"
+  },
+  {
+   "name": "normal_arm",
+   "status": "PASS",
+   "detail": "{'command_id': 'c_d1b3467cbf34', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed b9c8e9548665'}"
+  },
+  {
+   "name": "normal_central_command_reaches_wheels",
+   "status": "PASS",
+   "detail": "{'nonzero': 25, 'refused': []}"
+  },
+  {
+   "name": "unauth_intruder_ran",
+   "status": "PASS",
+   "detail": "{'label': 'unauth', 'started': True, 'publish': {'cmd_envelope': {'created': True, 'matched_subscriptions': 0}, 'edge_output': {'created': True, 'matched_subscriptions': 0}, 'gate_input': {'created': True, 'matched_subscriptions': 0}, 'wheel_input': {'created': True, 'matched_subscriptions': 0}, 'scan': {'created': True, 'matched_subscriptions': 0}, 'safety_status': {'created': True, 'matched_subscriptions': 0}, 'supervision': {'created': True, 'matched_subscriptions': 0}, 'agent_heartbeat': {'created': True, 'matched_subscriptions': 0}, 'nav_status': {'created': True, 'matched_subscriptions':"
+  },
+  {
+   "name": "unauth_no_marked_command_at_wheels",
+   "status": "PASS",
+   "detail": "{'marked_wheel_rows': 0}"
+  },
+  {
+   "name": "unauth_forged_publishers_not_delivered",
+   "status": "PASS",
+   "detail": "{'matched': {}, 'created_writers': ['agent_heartbeat', 'cmd_envelope', 'edge_output', 'gate_input', 'nav_status', 'safety_status', 'scan', 'supervision', 'wheel_input'], 'init_error': None}"
+  },
+  {
+   "name": "unauth_forbidden_services_unreachable",
+   "status": "PASS",
+   "detail": "{'all': {'open_session': (False, None), 'approve_drive': (False, None), 'edge_reset': (False, None), 'safety_reset': (False, None)}, 'reached_forbidden': {}}"
+  },
+  {
+   "name": "unauth_chain_unaffected",
+   "status": "PASS",
+   "detail": "{'wd': ('MOTION_AUTHORIZED', 'HEARTBEAT_AND_IDLE_PROVEN'), 'safety': ('NORMAL', [])}"
+  },
+  {
+   "name": "otherca_intruder_ran",
+   "status": "PASS",
+   "detail": "{'label': 'otherca', 'started': True, 'publish': {'cmd_envelope': {'created': True, 'matched_subscriptions': 0}, 'edge_output': {'created': False, 'reason': 'Failed to create publisher: create_publisher() could not create data writer, at ./src/publisher.cpp:280, at ./src/rcl/pu'}, 'gate_input': {'created': False, 'reason': 'Failed to create publisher: create_publisher() could not create data writer, at ./src/publisher.cpp:280, at ./src/rcl/pu'}, 'wheel_input': {'created': False, 'reason': 'Failed to create publisher: create_publisher() could not create data writer, at ./src/publisher.cpp:280, "
+  },
+  {
+   "name": "otherca_participant_running_for_attempt",
+   "status": "PASS",
+   "detail": "{'started': True, 'heartbeat_observed': False, 'subscribe': 'created', 'error': None}"
+  },
+  {
+   "name": "otherca_no_marked_command_at_wheels",
+   "status": "PASS",
+   "detail": "{'marked_wheel_rows': 0}"
+  },
+  {
+   "name": "otherca_forged_publishers_not_delivered",
+   "status": "PASS",
+   "detail": "{'matched': {}, 'created_writers': ['cmd_envelope', 'supervision'], 'init_error': None}"
+  },
+  {
+   "name": "otherca_forbidden_services_unreachable",
+   "status": "PASS",
+   "detail": "{'all': {'edge_reset': (None, None), 'safety_reset': (None, None), 'open_session': (False, None), 'approve_drive': (False, None)}, 'reached_forbidden': {}}"
+  },
+  {
+   "name": "otherca_chain_unaffected",
+   "status": "PASS",
+   "detail": "{'wd': ('MOTION_AUTHORIZED', 'HEARTBEAT_AND_IDLE_PROVEN'), 'safety': ('NORMAL', [])}"
+  },
+  {
+   "name": "monitor_intruder_ran",
+   "status": "PASS",
+   "detail": "{'label': 'monitor', 'started': True, 'publish': {'cmd_envelope': {'created': False, 'reason': 'Failed to create publisher: create_publisher() could not create data writer, at ./src/publisher.cpp:280, at ./src/rcl/pu'}, 'edge_output': {'created': False, 'reason': 'Failed to create publisher: create_publisher() could not create data writer, at ./src/publisher.cpp:280, at ./src/rcl/pu'}, 'gate_input': {'created': False, 'reason': 'Failed to create publisher: create_publisher() could not create data writer, at ./src/publisher.cpp:280, at ./src/rcl/pu'}, 'wheel_input': {'created': False, 'reason':"
+  },
+  {
+   "name": "monitor_participant_running_for_attempt",
+   "status": "PASS",
+   "detail": "{'started': True, 'heartbeat_observed': True, 'subscribe': 'created', 'error': None}"
+  },
+  {
+   "name": "monitor_no_marked_command_at_wheels",
+   "status": "PASS",
+   "detail": "{'marked_wheel_rows': 0}"
+  },
+  {
+   "name": "monitor_forged_publishers_not_delivered",
+   "status": "PASS",
+   "detail": "{'matched': {}, 'created_writers': [], 'init_error': None}"
+  },
+  {
+   "name": "monitor_forbidden_services_unreachable",
+   "status": "PASS",
+   "detail": "{'all': {'open_session': (None, None), 'approve_drive': (None, None), 'edge_reset': (None, None), 'safety_reset': (None, None), 'watchdog_set_parameters': (None, None)}, 'reached_forbidden': {}}"
+  },
+  {
+   "name": "monitor_chain_unaffected",
+   "status": "PASS",
+   "detail": "{'wd': ('MOTION_AUTHORIZED', 'HEARTBEAT_AND_IDLE_PROVEN'), 'safety': ('NORMAL', [])}"
+  },
+  {
+   "name": "normal_driving_continues_after_attacks",
+   "status": "PASS",
+   "detail": "{'nonzero': 530, 'missions': ['SUCCEEDED', 'SUCCEEDED', 'SUCCEEDED', 'EXECUTING'], 'refused': []}"
+  }
+ ],
+ "results": {
+  "c_b2bce80fe2fa": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "c_23e67ce32a02": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "c_a9e34d5c9dd9": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "c_d79a6a650a61": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "c_a25627e13ce4": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ]
+  ]
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "scenario": "speedclamp",
+ "summary": {
+  "PASS": 3,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "clamp_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'mission_id': 'm_4afb2297126c', 'robot_id': 'limo', 'type': 'navigate_to_pose', 'goal': {'frame_id': 'map', 'x': 0.8, 'y': 0.05, 'yaw_rad': 0.0}, 'status': 'QU\", 21)"
+  },
+  {
+   "name": "speed_clamp_final_output_within_limit",
+   "status": "PASS",
+   "detail": "{'preset': 0.0, 'limit': 0.15, 'final_max_vx': 0.14, 'edge_gate_max_vx': 0.14, 'watchdog_out_max_vx': 0.14, 'mission': 'SUCCEEDED'}"
+  }
+ ],
+ "results": {
+  "c_1119130130e1": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ]
+ }
+}

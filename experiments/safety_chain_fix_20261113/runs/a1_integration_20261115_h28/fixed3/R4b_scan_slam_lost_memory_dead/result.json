@@ -1,0 +1,54 @@
+{
+ "name": "R4b_scan_slam_lost_memory_dead",
+ "variant": "fixed3",
+ "verdict": "PASS",
+ "detail": "robot at rest 0.0 s after the fault (limit 1.0), Gate command zero after 0.0 s, Gate states after fault [], min gap +1.126 m",
+ "what": "Same, with the memory node already dead (double fault)",
+ "min_gap_m": 1.126,
+ "collision": false,
+ "final_pose": [
+  0.201,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.7221,
+   "INITIALIZING",
+   [
+    "scan_slam:MISSING",
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -6.8015,
+   "NORMAL",
+   []
+  ],
+  [
+   0.1982,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   0.418,
+   "NORMAL",
+   []
+  ],
+  [
+   1.3588,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "memory_status:NO_ARRIVAL"
+   ]
+  ]
+ ],
+ "injections": [
+  [
+   1.0032,
+   "KILL obstacle_memory"
+  ]
+ ],
+ "n_gate_out": 1037,
+ "n_cm_out": 260
+}

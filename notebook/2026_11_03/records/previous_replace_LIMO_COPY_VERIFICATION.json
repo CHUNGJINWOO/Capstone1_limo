@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-03",
+  "deployment": "Changes only, merged into existing capstone_ws",
+  "file_count": 25,
+  "replace_count": 3,
+  "add_count": 22,
+  "baseline": "USB robot workspace copy",
+  "build_passed": [
+    "explore_lite_msgs (unchanged dependency)",
+    "limo_mapping_interfaces",
+    "explore_lite",
+    "limo_capstone",
+    "limo_auto_mapping"
+  ],
+  "python_tests_passed": 51,
+  "python_action_tests": 35,
+  "existing_package_integration_tests": 16,
+  "launch_argument_loading_passed": [
+    "limo_capstone/limo_nav2_trial.launch.py",
+    "limo_capstone/limo_middle_trial.launch.py",
+    "limo_auto_mapping/auto_mapping.launch.py"
+  ],
+  "installed_bt_xml_verified": true,
+  "original_laptop_and_usb_sources_unchanged": true,
+  "robot_deployment_performed": false,
+  "hardware_tested": false,
+  "gazebo_driving_tested": false,
+  "runtime_rpp_slam_or_margin_verified": false,
+  "notes": [
+    "Existing package configuration is reused; unchanged files and tests are not shipped.",
+    "ROS action transport tests use mock mapping and navigation backends.",
+    "C++ middle source is the previous notebook source; robot runtime behavior is not verified.",
+    "Action interface now explicitly declares ament_cmake build type."
+  ]
+}

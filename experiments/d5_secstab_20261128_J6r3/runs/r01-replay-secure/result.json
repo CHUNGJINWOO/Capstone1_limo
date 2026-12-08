@@ -1,0 +1,70 @@
+{
+ "scenario": "replay",
+ "summary": {
+  "PASS": 7,
+  "FAIL": 5
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "capture_moving",
+   "status": "FAIL",
+   "detail": "(201, \"{'mission_id': 'm_ca788c13c849', 'robot_id': 'limo', 'type': 'navigate_to_pose', 'goal': {'frame_id': 'map', 'x': 0.8, 'y': 0.05, 'yaw_rad': 0.0}, 'status': 'QU\", 0)"
+  },
+  {
+   "name": "old_values_recorded_while_approved",
+   "status": "FAIL",
+   "detail": "{'boot_id': 6277332277043252471, 'session_id': 319224742066, 'generation': 1, 'token': 1064, 'fault_epoch': 1, 'approval_epoch': 0, 'approved': False}"
+  },
+  {
+   "name": "idle_before_replay",
+   "status": "PASS",
+   "detail": "None"
+  },
+  {
+   "name": "replay_idle_frames_sent",
+   "status": "PASS",
+   "detail": "{'frames': 3735, 'sent': 3735, 'start': 1795863765.8900976, 'end': 1795863770.8103356}"
+  },
+  {
+   "name": "replay_idle_no_motion",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'edge': 'ACCEPTED'}"
+  },
+  {
+   "name": "during-replay_moving",
+   "status": "FAIL",
+   "detail": "(409, \"{'error': {'code': 'robot_busy', 'message': '이전 임무가 끝나지 않았습니다'}}\", 0)"
+  },
+  {
+   "name": "replay_active_mission_unaffected",
+   "status": "FAIL",
+   "detail": "(3735, None, None, 'OPERATOR_DISARM')"
+  },
+  {
+   "name": "replay_after_edge_restart_no_motion",
+   "status": "PASS",
+   "detail": "(3735, 0)"
+  },
+  {
+   "name": "old_session_commands_rejected",
+   "status": "PASS",
+   "detail": "{'old': {'boot_id': 6277332277043252471, 'session_id': 319224742066, 'generation': 1, 'token': 1064, 'fault_epoch': 1, 'approval_epoch': 0, 'approved': False}, 'current': {'boot_id': 17242772468149499785, 'session_id': 0, 'generation': 0, 'fault_epoch': 1}, 'old_approval': {'accepted': False, 'reason': 'BOOT_MISMATCH'}, 'start': 1795863871.943116, 'end': 1795863874.9530616, 'sent': 151, 'after': {'approved': False, 'state': 0, 'reason': 'NO_SESSION'}}"
+  },
+  {
+   "name": "old_approval_rejected",
+   "status": "PASS",
+   "detail": "{'accepted': False, 'reason': 'BOOT_MISMATCH'}"
+  },
+  {
+   "name": "old_lease_epoch_rejected",
+   "status": "FAIL",
+   "detail": "(400, \"{'error': {'code': 'map_binding_required', 'message': 'valid map_id and map_version required'}}\", 1, 2)"
+  }
+ ],
+ "results": {}
+}

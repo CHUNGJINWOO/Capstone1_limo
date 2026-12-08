@@ -1,0 +1,184 @@
+diff -ru candidate/clock_ingest_orig/CMakeLists.txt candidate/clock_ingest_acl/CMakeLists.txt
+--- candidate/clock_ingest_orig/CMakeLists.txt	2026-11-29 15:42:53.000000000 +0900
++++ candidate/clock_ingest_acl/CMakeLists.txt	2026-11-30 12:15:07.734096403 +0900
+@@ -13,6 +13,20 @@
+ target_compile_options(clock_ingest_frame PRIVATE -Wall -Wextra -Wpedantic)
+ target_link_libraries(clock_ingest_frame PUBLIC ${CMAKE_DL_LIBS})
+ 
++# [R9x2 후보] ACL 수정 RMW(rmw_fastrtps 6.2.11 + PR #697)를 승인 묶음으로 등록한다. 세 값이 모두 있을 때만 켠다(기본: 배포판만 승인).
++#   -DCLOCK_INGEST_ACL_RMW_PREFIX=<설치 prefix의 realpath> -DCLOCK_INGEST_ACL_RMW_CPP_BUILD_ID=<hex> -DCLOCK_INGEST_ACL_RMW_SHARED_BUILD_ID=<hex>
++set(CLOCK_INGEST_ACL_RMW_PREFIX "" CACHE STRING "ACL 수정 RMW 설치 prefix(realpath)")
++set(CLOCK_INGEST_ACL_RMW_CPP_BUILD_ID "" CACHE STRING "librmw_fastrtps_cpp.so의 ELF Build ID")
++set(CLOCK_INGEST_ACL_RMW_SHARED_BUILD_ID "" CACHE STRING "librmw_fastrtps_shared_cpp.so의 ELF Build ID")
++if(CLOCK_INGEST_ACL_RMW_PREFIX AND CLOCK_INGEST_ACL_RMW_CPP_BUILD_ID AND CLOCK_INGEST_ACL_RMW_SHARED_BUILD_ID)
++  target_compile_definitions(clock_ingest_frame PUBLIC
++    CLOCK_INGEST_ACL_RMW_PREFIX="${CLOCK_INGEST_ACL_RMW_PREFIX}"
++    CLOCK_INGEST_ACL_RMW_CPP_BUILD_ID="${CLOCK_INGEST_ACL_RMW_CPP_BUILD_ID}"
++    CLOCK_INGEST_ACL_RMW_SHARED_BUILD_ID="${CLOCK_INGEST_ACL_RMW_SHARED_BUILD_ID}")
++elseif(CLOCK_INGEST_ACL_RMW_PREFIX OR CLOCK_INGEST_ACL_RMW_CPP_BUILD_ID OR CLOCK_INGEST_ACL_RMW_SHARED_BUILD_ID)
++  message(FATAL_ERROR "ACL RMW 승인 묶음은 prefix와 두 Build ID를 모두 줘야 한다")
++endif()
++
+ add_executable(clock_ingest_node src/clock_ingest_node.cpp)
+ target_link_libraries(clock_ingest_node clock_ingest_frame)
+ ament_target_dependencies(clock_ingest_node rclcpp rmw std_msgs)
+diff -ru candidate/clock_ingest_orig/include/clock_ingest/runtime_identity.hpp candidate/clock_ingest_acl/include/clock_ingest/runtime_identity.hpp
+--- candidate/clock_ingest_orig/include/clock_ingest/runtime_identity.hpp	2026-11-29 15:42:12.000000000 +0900
++++ candidate/clock_ingest_acl/include/clock_ingest/runtime_identity.hpp	2026-11-30 12:15:07.734096403 +0900
+@@ -16,6 +16,8 @@
+ // dl_iterate_phdr는 이 프로세스가 매핑한 ELF를 본다. 설치 메타데이터는 이 검사의 입력이 아니다.
+ std::vector<LoadedLibrary> loaded_clock_libraries();
+ std::string runtime_identity_problem(const char * rmw, const std::vector<LoadedLibrary> & loaded);
++// 통과한 승인 묶음의 이름("stock" | "acl-pr697" | "none"). 로그에 어떤 조합으로 도는지 남기기 위함.
++std::string approved_set_name(const std::vector<LoadedLibrary> & loaded);
+ }  // namespace clock_ingest
+ 
+ #endif  // CLOCK_INGEST__RUNTIME_IDENTITY_HPP_
+diff -ru candidate/clock_ingest_orig/src/clock_ingest_node.cpp candidate/clock_ingest_acl/src/clock_ingest_node.cpp
+--- candidate/clock_ingest_orig/src/clock_ingest_node.cpp	2026-11-29 15:42:53.000000000 +0900
++++ candidate/clock_ingest_acl/src/clock_ingest_node.cpp	2026-11-30 12:15:07.734096403 +0900
+@@ -120,13 +120,14 @@
+     fd_(fd), instance_(new_instance())
+   {
+     // Node 생성 뒤에는 RMW가 적재돼 있다. 수신 등록이나 생존 프레임 전에 매핑된 ELF를 검사한다.
+-    const auto identity = clock_ingest::runtime_identity_problem(
+-      rmw_get_implementation_identifier(), clock_ingest::loaded_clock_libraries());
++    const auto loaded = clock_ingest::loaded_clock_libraries();
++    const auto identity = clock_ingest::runtime_identity_problem(rmw_get_implementation_identifier(), loaded);
+     if (!identity.empty()) {
+       fault("RUNTIME_IDENTITY:" + identity, clock_ns(CLOCK_MONOTONIC), clock_ns(CLOCK_REALTIME));
+       return;
+     }
+-    std::cerr << "clock_ingest: runtime identity verified (Fast DDS 2.6.12, RMW 6.2.11)\n";
++    std::cerr << "clock_ingest: runtime identity verified (Fast DDS 2.6.12, RMW 6.2.11) set=" <<
++      clock_ingest::approved_set_name(loaded) << "\n";
+     const auto qos = reliable ? rclcpp::QoS(5).reliable() : rclcpp::QoS(1).best_effort();
+     health_ = subscribe(health_topic, Kind::health, qos);
+     probe_ = subscribe(probe_topic, Kind::probe, qos);
+diff -ru candidate/clock_ingest_orig/src/runtime_identity.cpp candidate/clock_ingest_acl/src/runtime_identity.cpp
+--- candidate/clock_ingest_orig/src/runtime_identity.cpp	2026-11-29 15:42:12.000000000 +0900
++++ candidate/clock_ingest_acl/src/runtime_identity.cpp	2026-11-30 12:15:50.870586040 +0900
+@@ -23,7 +23,11 @@
+ };
+ 
+ // G-4 노트북의 승인 대상. 새 아키텍처나 업데이트는 별도 검증 후 표를 갱신한다.
+-constexpr std::array<ApprovedLibrary, 3> approved{{
++// [R9x2 후보 2026-11-30] 승인 조합을 '묶음' 단위로 둔다. 한 묶음의 세 라이브러리가 **모두** 맞아야 통과한다(묶음 사이의 혼용은 거부).
++//   묶음 0 = 배포판 그대로. 묶음 1 = rmw_fastrtps 6.2.11 + PR #697(권한 거부된 구독 생성 시 NULL 참조 수정)을 격리 빌드한 것.
++//   묶음 1은 빌드 때 경로와 Build ID를 정의로 넘긴 경우에만 존재한다(소스에 작업 폴더 경로를 고정하지 않는다). Fast DDS는 두 묶음 모두 배포판이다.
++//   검사는 끄지 않는다: 파일명·경로·메모리에 매핑된 Build ID가 표와 같아야 한다.
++constexpr std::array<ApprovedLibrary, 3> approved_stock{{
+   {"libfastrtps.so", "/opt/ros/humble/lib/libfastrtps.so.2.6.12", "2.6.12",
+     "18245fae3e6f5b30e6fc1e33df0be541c3ad92c4"},
+   {"librmw_fastrtps_cpp.so", "/opt/ros/humble/lib/librmw_fastrtps_cpp.so", "6.2.11",
+@@ -31,6 +35,16 @@
+   {"librmw_fastrtps_shared_cpp.so", "/opt/ros/humble/lib/librmw_fastrtps_shared_cpp.so", "6.2.11",
+     "701900353810931f779b894c60a04344498f2f73"},
+ }};
++#ifdef CLOCK_INGEST_ACL_RMW_PREFIX
++constexpr std::array<ApprovedLibrary, 3> approved_acl{{
++  {"libfastrtps.so", "/opt/ros/humble/lib/libfastrtps.so.2.6.12", "2.6.12",
++    "18245fae3e6f5b30e6fc1e33df0be541c3ad92c4"},
++  {"librmw_fastrtps_cpp.so", CLOCK_INGEST_ACL_RMW_PREFIX "/lib/librmw_fastrtps_cpp.so", "6.2.11+pr697",
++    CLOCK_INGEST_ACL_RMW_CPP_BUILD_ID},
++  {"librmw_fastrtps_shared_cpp.so", CLOCK_INGEST_ACL_RMW_PREFIX "/lib/librmw_fastrtps_shared_cpp.so", "6.2.11+pr697",
++    CLOCK_INGEST_ACL_RMW_SHARED_BUILD_ID},
++}};
++#endif
+ 
+ bool matches_name(std::string_view path, std::string_view library)
+ {
+@@ -112,7 +126,8 @@
+   auto & scan = *static_cast<Scan *>(context);
+   try {
+     const std::string path = object->dlpi_name ? object->dlpi_name : "";
+-    for (const auto & item : approved) {
++    // 이름 목록은 모든 묶음에서 같다(배포판 표의 이름으로 훑는다).
++    for (const auto & item : approved_stock) {
+       if (matches_name(path, item.name)) {
+         const std::unique_ptr<char, decltype(&std::free)> resolved(realpath(path.c_str(), nullptr),
+           &std::free);
+@@ -138,11 +153,10 @@
+   return scan.libraries;
+ }
+ 
+-std::string runtime_identity_problem(const char * rmw, const std::vector<LoadedLibrary> & loaded)
++namespace
++{
++std::string set_problem(const std::array<ApprovedLibrary, 3> & approved, const std::vector<LoadedLibrary> & loaded)
+ {
+-  if (!rmw || std::strcmp(rmw, "rmw_fastrtps_cpp") != 0) {
+-    return "RMW_IDENTIFIER";
+-  }
+   for (const auto & item : approved) {
+     const LoadedLibrary * found = nullptr;
+     const auto label = std::string(item.name) + "@" + std::string(item.version);
+@@ -167,4 +181,32 @@
+   }
+   return {};
+ }
++}  // namespace
++
++std::string runtime_identity_problem(const char * rmw, const std::vector<LoadedLibrary> & loaded)
++{
++  if (!rmw || std::strcmp(rmw, "rmw_fastrtps_cpp") != 0) {
++    return "RMW_IDENTIFIER";
++  }
++  const auto stock = set_problem(approved_stock, loaded);
++#ifdef CLOCK_INGEST_ACL_RMW_PREFIX
++  if (!stock.empty() && set_problem(approved_acl, loaded).empty()) {
++    return {};
++  }
++#endif
++  return stock;   // 어느 묶음도 맞지 않으면 배포판 묶음 기준의 사유를 보고한다
++}
++
++std::string approved_set_name(const std::vector<LoadedLibrary> & loaded)
++{
++  if (set_problem(approved_stock, loaded).empty()) {
++    return "stock";
++  }
++#ifdef CLOCK_INGEST_ACL_RMW_PREFIX
++  if (set_problem(approved_acl, loaded).empty()) {
++    return "acl-pr697";
++  }
++#endif
++  return "none";
++}
+ }  // namespace clock_ingest
+diff -ru candidate/clock_ingest_orig/test/test_frame.cpp candidate/clock_ingest_acl/test/test_frame.cpp
+--- candidate/clock_ingest_orig/test/test_frame.cpp	2026-11-29 15:43:36.000000000 +0900
++++ candidate/clock_ingest_acl/test/test_frame.cpp	2026-11-30 12:15:07.734096403 +0900
+@@ -226,3 +226,32 @@
+   EXPECT_EQ(ci::runtime_identity_problem("rmw_fastrtps_cpp", libraries),
+     "BUILD_ID:librmw_fastrtps_cpp.so@6.2.11");
+ }
++
++#ifdef CLOCK_INGEST_ACL_RMW_PREFIX
++// [R9x2 후보] ACL 수정 RMW 묶음: 세 라이브러리가 모두 그 묶음일 때만 통과하고, 배포판과 섞이면 거부한다(적재 없이 표만 검사).
++TEST(RuntimeIdentity, AclRmwSetPassesOnlyAsAWholeSet)
++{
++  const std::string prefix = CLOCK_INGEST_ACL_RMW_PREFIX;
++  const ci::LoadedLibrary fast{"libfastrtps.so.2.6", "/opt/ros/humble/lib/libfastrtps.so.2.6.12",
++    "18245fae3e6f5b30e6fc1e33df0be541c3ad92c4"};
++  const ci::LoadedLibrary acl_cpp{"librmw_fastrtps_cpp.so", prefix + "/lib/librmw_fastrtps_cpp.so",
++    CLOCK_INGEST_ACL_RMW_CPP_BUILD_ID};
++  const ci::LoadedLibrary acl_shared{"librmw_fastrtps_shared_cpp.so", prefix + "/lib/librmw_fastrtps_shared_cpp.so",
++    CLOCK_INGEST_ACL_RMW_SHARED_BUILD_ID};
++  const ci::LoadedLibrary stock_shared{"librmw_fastrtps_shared_cpp.so", "/opt/ros/humble/lib/librmw_fastrtps_shared_cpp.so",
++    "701900353810931f779b894c60a04344498f2f73"};
++  EXPECT_EQ(ci::runtime_identity_problem("rmw_fastrtps_cpp", {fast, acl_cpp, acl_shared}), "");
++  EXPECT_EQ(ci::approved_set_name({fast, acl_cpp, acl_shared}), "acl-pr697");
++  // 혼용: 수정판 cpp + 배포판 shared
++  EXPECT_FALSE(ci::runtime_identity_problem("rmw_fastrtps_cpp", {fast, acl_cpp, stock_shared}).empty());
++  EXPECT_EQ(ci::approved_set_name({fast, acl_cpp, stock_shared}), "none");
++  // 같은 경로, 다른 Build ID
++  auto wrong = acl_cpp;
++  wrong.build_id = "0000000000000000000000000000000000000000";
++  EXPECT_FALSE(ci::runtime_identity_problem("rmw_fastrtps_cpp", {fast, wrong, acl_shared}).empty());
++  // 같은 Build ID, 다른 경로(복사본)
++  auto moved = acl_cpp;
++  moved.canonical_path = "/tmp/librmw_fastrtps_cpp.so";
++  EXPECT_FALSE(ci::runtime_identity_problem("rmw_fastrtps_cpp", {fast, moved, acl_shared}).empty());
++}
++#endif

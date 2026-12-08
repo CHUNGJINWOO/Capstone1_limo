@@ -1,0 +1,76 @@
+{
+ "self_carto_p0": {
+  "kind": "carto",
+  "init": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "samples": 672,
+  "duration_s": 369.4,
+  "first_tf_s": 0.0,
+  "estimator": {
+   "fit_p5_p50_p95": [
+    0.767,
+    0.971,
+    0.994
+   ],
+   "ray_p5_p50_p95": [
+    0.777,
+    0.913,
+    0.964
+   ],
+   "frac_fit_ge_060": 0.982,
+   "frac_fit_lt_040": 0.003,
+   "loss_episodes_3s": 0,
+   "fit_ok_5samples_at_s": 2.4
+  },
+  "odom_only": {
+   "fit_p5_p50_p95": [
+    0.064,
+    0.126,
+    0.963
+   ],
+   "ray_p5_p50_p95": [
+    0.777,
+    0.833,
+    0.935
+   ],
+   "frac_fit_ge_060": 0.454,
+   "frac_fit_lt_040": 0.533,
+   "loss_episodes_3s": 1,
+   "fit_ok_5samples_at_s": 2.4
+  },
+  "corr_steps_over_20cm_or_10deg": 0,
+  "corr_step_max_m_deg": [
+   0.03,
+   3.5
+  ],
+  "cpu": {
+   "cartographer": {
+    "cpu_pct_of_1core": 15.1,
+    "peak_rss_mb": 71
+   }
+  },
+  "cpu_samples_gone": 0,
+  "graph": {
+   "map_publishers": 0,
+   "tf_publishers": [
+    "cartographer_node",
+    "rosbag2_player"
+   ]
+  },
+  "diff_to_recorded_slam": {
+   "m_p50_p95_end": [
+    0.56,
+    0.59,
+    0.56
+   ],
+   "deg_p50_p95_end": [
+    4.5,
+    9.0,
+    4.4
+   ]
+  }
+ }
+}

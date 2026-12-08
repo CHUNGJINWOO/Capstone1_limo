@@ -1,0 +1,261 @@
+--- a/src/explore.cpp
++++ b/src/explore.cpp
+@@ -38,6 +38,7 @@
+ 
+ #include <explore/explore.h>
+ 
++#include <stdexcept>
+ #include <thread>
+ 
+ inline static bool same_point(const geometry_msgs::msg::Point& one,
+@@ -70,6 +71,11 @@
+   this->declare_parameter<float>("gain_scale", 1.0);
+   this->declare_parameter<float>("min_frontier_size", 0.5);
+   this->declare_parameter<bool>("return_to_init", false);
++  serialize_frontier_goals_ = this->declare_parameter<bool>("serialize_frontier_goals", false);
++  start_paused_ = this->declare_parameter<bool>("start_paused", false);
++  if (serialize_frontier_goals_ && this->get_parameter("return_to_init").as_bool()) {
++    throw std::invalid_argument("serialized exploration requires return_to_init=false");
++  }
+ 
+   this->get_parameter("planner_frequency", planner_frequency_);
+   this->get_parameter("progress_timeout", timeout);
+@@ -132,6 +138,11 @@
+   exploring_timer_ = this->create_wall_timer(
+       std::chrono::milliseconds((uint16_t)(1000.0 / planner_frequency_)),
+       [this]() { makePlan(); });
++  if (start_paused_) {
++    // START·RESUME 권한은 기존 Central 맵핑 게이트가 갖는다.
++    stop();
++    return;
++  }
+   // Start exploration right away
+   auto status_msg = explore_lite_msgs::msg::ExploreStatus();
+   status_msg.status = explore_lite_msgs::msg::ExploreStatus::EXPLORATION_STARTED;
+@@ -228,8 +239,34 @@
+ 
+ void Explore::makePlan()
+ {
+-  // find frontiers
+-  auto pose = costmap_client_.getRobotPose();
++  if (serialize_frontier_goals_ && exploring_timer_->is_canceled()) {
++    return;
++  }
++  bool pose_valid = false;
++  auto pose = costmap_client_.getRobotPose(&pose_valid);
++  if (serialize_frontier_goals_) {
++    if (!pose_valid || !std::isfinite(pose.position.x) ||
++        !std::isfinite(pose.position.y)) {
++      // TF 조회 실패의 빈 Pose를 원점으로 해석하지 않는다.
++      return;
++    }
++    if (goal_active_) {
++      // 후보 순위가 바뀌더라도 Action 수락·종료 사이에는 현재 목표를 유지한다.
++      const double distance = std::hypot(pose.position.x - prev_goal_.x,
++                                         pose.position.y - prev_goal_.y);
++      if (prev_distance_ - distance >= 0.02) {
++        prev_distance_ = distance;
++        last_progress_ = this->now();
++      }
++      if (!cancel_pending_ && (this->now() - last_progress_ >
++                              tf2::durationFromSec(progress_timeout_))) {
++        cancel_pending_ = true;
++        timeout_cancel_ = true;
++        cancelOwnedGoal();
++      }
++      return;
++    }
++  }
+   // get frontiers sorted according to cost
+   auto frontiers = search_.searchFrom(pose.position);
+   RCLCPP_DEBUG(logger_, "found %lu frontiers", frontiers.size());
+@@ -258,6 +295,12 @@
+                          return goalOnBlacklist(f.middle);
+                        });
+   if (frontier == frontiers.end()) {
++    if (serialize_frontier_goals_) {
++      // 거부된 후보만 남았다는 사실에는 지도 탐색 완료의 근거가 없다.
++      RCLCPP_WARN(logger_, "FRONTIER_CANDIDATES_EXHAUSTED: exploration paused");
++      stop();
++      return;
++    }
+     RCLCPP_WARN(logger_, "All frontiers traversed/tried out, stopping.");
+     auto status_msg = explore_lite_msgs::msg::ExploreStatus();
+     status_msg.status = explore_lite_msgs::msg::ExploreStatus::EXPLORATION_COMPLETE;
+@@ -307,6 +350,11 @@
+   goal.pose.header.stamp = this->now();
+ 
+   goal_active_ = true;
++  if (serialize_frontier_goals_) {
++    prev_distance_ = std::hypot(pose.position.x - target_position.x,
++                               pose.position.y - target_position.y);
++    last_progress_ = this->now();
++  }
+   auto send_goal_options = rclcpp_action::Client<
+       nav2_msgs::action::NavigateToPose>::SendGoalOptions();
+ 
+@@ -315,7 +363,15 @@
+         if (!goal_handle) {
+           RCLCPP_ERROR(logger_, "Goal was REJECTED by the action server");
+           goal_active_ = false;
++          cancel_pending_ = timeout_cancel_ = false;
+         } else {
++          if (serialize_frontier_goals_) {
++            navigation_goal_handle_ = goal_handle;
++            // PAUSE가 Action 수락 응답보다 먼저 와도 수락되는 즉시 같은 Goal만 취소한다.
++            if (cancel_pending_) {
++              cancelOwnedGoal();
++            }
++          }
+           active_goal_id_ = goal_handle->get_goal_id();
+           RCLCPP_DEBUG(logger_, "Goal ACCEPTED, uuid: %s",
+             rclcpp_action::to_string(active_goal_id_).c_str());
+@@ -327,7 +383,16 @@
+        target_position](const NavigationGoalHandle::WrappedResult& result) {
+         reachedGoal(result, target_position);
+       };
+-  move_base_client_->async_send_goal(goal, send_goal_options);
++  try {
++    move_base_client_->async_send_goal(goal, send_goal_options);
++  } catch (const std::exception& ex) {
++    if (!serialize_frontier_goals_) {
++      throw;
++    }
++    // 전송 여부가 불명확하면 추가 목표를 보내지 않고 감독 계층의 정지 절차를 기다린다.
++    RCLCPP_ERROR(logger_, "Frontier send outcome unknown: %s", ex.what());
++    stop();
++  }
+ }
+ 
+ void Explore::returnToInitialPose()
+@@ -380,7 +445,26 @@
+     return;
+   }
+ 
++  if (serialize_frontier_goals_ && result.code != rclcpp_action::ResultCode::SUCCEEDED &&
++      result.code != rclcpp_action::ResultCode::ABORTED &&
++      result.code != rclcpp_action::ResultCode::CANCELED) {
++    // UNKNOWN은 실행 종료의 증거가 아니다. 추가 목표 제출을 중지한다.
++    RCLCPP_WARN(logger_, "FRONTIER_TERMINAL_UNCONFIRMED: exploration paused");
++    stop();
++    return;
++  }
+   goal_active_ = false;
++  if (serialize_frontier_goals_) {
++    navigation_goal_handle_.reset();
++    const bool timed_out = timeout_cancel_;
++    cancel_pending_ = timeout_cancel_ = false;
++    if (result.code == rclcpp_action::ResultCode::ABORTED ||
++        (timed_out && result.code == rclcpp_action::ResultCode::CANCELED)) {
++      frontier_blacklist_.push_back(frontier_goal);
++    }
++    // 결과 콜백 안에서는 새 Goal을 보내지 않는다. PAUSE 및 다음 주기 상태를 먼저 반영한다.
++    return;
++  }
+   switch (result.code) {
+     case rclcpp_action::ResultCode::SUCCEEDED:
+       RCLCPP_DEBUG(logger_, "Goal was successful");
+@@ -434,11 +518,26 @@
+   status_pub_->publish(status_msg);
+ }
+ 
++void Explore::cancelOwnedGoal()
++{
++  if (!navigation_goal_handle_) {
++    return;
++  }
++  try {
++    move_base_client_->async_cancel_goal(navigation_goal_handle_);
++  } catch (const std::exception& ex) {
++    // 취소 응답과 실제 terminal 결과는 별개다. 실패해도 슬롯을 비우지 않는다.
++    RCLCPP_WARN(logger_, "Frontier cancellation not confirmed: %s", ex.what());
++  }
++}
++
+ void Explore::stop(bool finished_exploring)
+ {
+   RCLCPP_INFO(logger_, "Exploration stopped.");
+ 
+-  goal_active_ = false;
++  if (!serialize_frontier_goals_) {
++    goal_active_ = false;
++  }
+   // Only publish paused status if manually stopped (not finished exploring)
+   if (!finished_exploring) {
+     auto status_msg = explore_lite_msgs::msg::ExploreStatus();
+@@ -446,8 +545,15 @@
+     status_pub_->publish(status_msg);
+   }
+ 
+-  move_base_client_->async_cancel_all_goals();
+   exploring_timer_->cancel();
++  if (serialize_frontier_goals_) {
++    if (goal_active_ && !cancel_pending_) {
++      cancel_pending_ = true;
++      cancelOwnedGoal();
++    }
++  } else {
++    move_base_client_->async_cancel_all_goals();
++  }
+ 
+   if (return_to_init_ && finished_exploring) {
+     returnToInitialPose();
+--- a/src/costmap_client.cpp
++++ b/src/costmap_client.cpp
+@@ -219,8 +219,12 @@
+   }
+ }
+ 
+-geometry_msgs::msg::Pose Costmap2DClient::getRobotPose() const
++geometry_msgs::msg::Pose Costmap2DClient::getRobotPose(bool* valid) const
+ {
++  // 빈 Pose 기본 자세의 w=1도 유효한 0 rad와 같으므로 조회 성공을 별도로 반환한다.
++  if (valid) {
++    *valid = false;
++  }
+   geometry_msgs::msg::PoseStamped robot_pose;
+   geometry_msgs::msg::Pose empty_pose;
+   robot_pose.header.frame_id = robot_base_frame_;
+@@ -254,6 +258,9 @@
+     return empty_pose;
+   }
+ 
++  if (valid) {
++    *valid = true;
++  }
+   return robot_pose.pose;
+ }
+ 
+--- a/include/explore/explore.h
++++ b/include/explore/explore.h
+@@ -96,6 +96,7 @@
+   void visualizeFrontiers(
+       const std::vector<frontier_exploration::Frontier>& frontiers);
+ 
++  void cancelOwnedGoal();
+   bool goalOnBlacklist(const geometry_msgs::msg::Point& goal);
+ 
+   NavigationGoalHandle::SharedPtr navigation_goal_handle_;
+@@ -143,6 +144,11 @@
+   bool visualize_;
+   bool return_to_init_;
+   std::string robot_base_frame_;
++  // 분산 게이트는 Goal 하나의 종료가 확인된 다음에만 새 목표를 받는다.
++  bool serialize_frontier_goals_{false};
++  bool start_paused_{false};
++  bool cancel_pending_{false};
++  bool timeout_cancel_{false};
+   bool resuming_ = false;
+   bool goal_active_{false};
+   rclcpp_action::GoalUUID active_goal_id_;
+--- a/include/explore/costmap_client.h
++++ b/include/explore/costmap_client.h
+@@ -68,7 +68,7 @@
+    * @brief Get the pose of the robot in the global frame of the costmap
+    * @return pose of the robot in the global frame of the costmap
+    */
+-  geometry_msgs::msg::Pose getRobotPose() const;
++  geometry_msgs::msg::Pose getRobotPose(bool* valid = nullptr) const;
+ 
+   /**
+    * @brief Return a pointer to the "master" costmap which receives updates from

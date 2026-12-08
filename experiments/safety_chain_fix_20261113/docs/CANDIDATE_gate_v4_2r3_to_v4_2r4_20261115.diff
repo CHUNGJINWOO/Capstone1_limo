@@ -1,0 +1,78 @@
+--- v4.2r3/nodes/stall_detector_node.py
++++ v4.2r4/nodes/stall_detector_node.py
+@@ -47,11 +47,14 @@
+ #     from the yaml (double), per-polygon max_points / time_before_collision / simulation_time_step; unsupported configuration = fault.
+ #   * shadow fail-closed: exception, point-count bound, compute overrun, unverifiable output (no fresh input / memory / model) -> fault.
+ #   * epoch state file: CREATED / LOADED / CORRUPT / READ_FAILED / WRITE_FAILED (fsync + atomic replace); corrupt or unwritable = no motion.
++# v4.2 r4 (after runs gatev42/gatev42r2): fault-time epoch persistence runs on a background writer thread; the synchronous fsync blocked the
++#   control loop for 0.07-0.17 s exactly at fault entry (the stop command was delayed). The boot-time write stays synchronous (before the loop starts).
+ # v4.2 r3 (after run gatev42r2_live_20261115): the STALE timer restarts after an output gap (> 0.25 s) instead of counting from an earlier episode.
+ # v4.2 r2 (after run gatev42_live_20261115): unresolved DDS node names (_NODE_NAME_UNKNOWN_) are PENDING, not unexpected; vectorised approach
+ # projection (same arithmetic per element) and early exit once the output is shown to be within a bound.
+ import json
+ import uuid
++import threading
+ import math
+ import struct
+ import time
+@@ -373,6 +376,7 @@
+             if prev is not None:
+                 self.fault_epoch = prev + 1; self._write_epoch()
+             if self.epoch_file_error: self.epoch_state = self.epoch_file_error.split(':')[0]
++            self._start_epoch_writer()
+         self.icp_valid = None; self.icp_ratio = None; self.icp_res_p90 = None; self.icp_contract = 1
+         self.clock_wall = time.monotonic(); self.clock_ros = None; self.clock_stalled = False
+ 
+@@ -642,15 +646,42 @@
+ 
+ 
+     def _write_epoch(self):
++        """r4: synchronous only at boot (no writer thread yet); afterwards hand the value to the writer thread (latest value wins)."""
+         if not self.epoch_file: return
++        if self.epoch_state in ('CORRUPT', 'READ_FAILED', 'MISSING'): return   # r4: never overwrite a file this boot could not load (repair = operator action)
++        w = getattr(self, '_epoch_writer', None)
++        if w is None: self._persist_epoch(self.fault_epoch); return
++        with self._epoch_cv: self._epoch_want = self.fault_epoch; self._epoch_cv.notify()
++
++    def _start_epoch_writer(self):
++        self._epoch_cv = threading.Condition(); self._epoch_want = None; self.epoch_persisted = self.fault_epoch if not self.epoch_file_error else None
++        self._epoch_writer = threading.Thread(target=self._epoch_writer_loop, name='epoch_writer', daemon=True); self._epoch_writer.start()
++
++    def _epoch_writer_loop(self):
++        while True:
++            with self._epoch_cv:
++                while self._epoch_want is None: self._epoch_cv.wait()
++                e, self._epoch_want = self._epoch_want, None
++            self._persist_epoch(e)
++
++    def flush_epoch(self, timeout=2.0):
++        """wait until the writer has persisted the current epoch (tests / shutdown); returns True when persisted"""
++        t_end = time.monotonic() + timeout
++        while time.monotonic() < t_end:
++            if getattr(self, 'epoch_persisted', None) == self.fault_epoch or self.epoch_file_error: return self.epoch_persisted == self.fault_epoch
++            time.sleep(0.005)
++        return False
++
++    def _persist_epoch(self, epoch):
+         try:
+             tmp = self.epoch_file + '.tmp'
+             with open(tmp, 'w') as fh:
+-                json.dump({'epoch': self.fault_epoch, 'boot_id': self.boot_id, 'written': time.time()}, fh); fh.flush(); os.fsync(fh.fileno())
++                json.dump({'epoch': epoch, 'boot_id': self.boot_id, 'written': time.time()}, fh); fh.flush(); os.fsync(fh.fileno())
+             os.replace(tmp, self.epoch_file)
+             dfd = os.open(os.path.dirname(os.path.abspath(self.epoch_file)), os.O_RDONLY)
+             try: os.fsync(dfd)
+             finally: os.close(dfd)
++            self.epoch_persisted = epoch
+         except Exception as exc:
+             self.epoch_file_error = f"WRITE_FAILED:{type(exc).__name__}"
+ 
+@@ -1174,7 +1205,7 @@
+                 'fault_epoch': self.fault_epoch,
+                 'gate_boot_id': self.boot_id, 'fault_id': f'{self.boot_id}:{self.fault_epoch}', 'in_fault_episode': bool(self.in_fault_episode),
+                 'boot_id': self.boot_id,                                      # v4: field name the Agent safety_protocol reads
+-                'generation': {'gate_boot_id': self.boot_id, 'fault_epoch': self.fault_epoch}, 'epoch_state': self.epoch_state,
++                'generation': {'gate_boot_id': self.boot_id, 'fault_epoch': self.fault_epoch}, 'epoch_state': self.epoch_state, 'epoch_persisted': getattr(self, 'epoch_persisted', None),
+                 'nav_status_detail': self.nav_detail if self.nav_evidence else None, 'nav_status_unexpected_publishers': self.nav_pub_unexpected,
+                 'attestation': 'NOT_IMPLEMENTED' if self.attestation_mode == 'none' else self.attestation_mode,
+                 'nav_status_evidence': self.nav_evidence_state if self.nav_evidence else None, 'nav_first_sample_after_pub_s': self.nav_first_sample_after_pub_s,

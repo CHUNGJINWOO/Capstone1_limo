@@ -1,0 +1,163 @@
+{
+ "_comment": "EXAMPLE, LIMO 에서 실행한 적 없음. 모터 출력이 있는 서비스는 requires_arm 이 필요하고 웹은 확인 파일을 만들 수 없다.",
+ "robot_id": "limo",
+ "server_url": "http://127.0.0.1:18530",
+ "token_file": "$HOME/.config/limo_dec3/agent-limo.token",
+ "report_period_s": 1.0,
+ "services": [
+  {
+   "name": "stack-nav-locked",
+   "group": "stack",
+   "autostart": false,
+   "cmd": "exec bash $HOME/limo_clean_1202/d43_runtime/ops/stack_fg.sh $HOME/limo_clean_1202/nav_1202_2115 nav locked",
+   "ready": {
+    "after_s": 30,
+    "topics": [
+     "/scan",
+     "/safety/status"
+    ]
+   },
+   "actions": [
+    "start",
+    "stop",
+    "retry"
+   ],
+   "safe_stop": true,
+   "stop_grace_s": 25,
+   "conflicts": [
+    "limo_base/lib",
+    "light_safety_node",
+    "stall_detector_node",
+    "async_slam_toolbox",
+    "controller_server",
+    "ydlidar_ros2_driver_node"
+   ],
+   "exclusive_devices": [
+    "/dev/ydlidar",
+    "/dev/ttylimo"
+   ]
+  },
+  {
+   "name": "stack-nav-drive",
+   "group": "stack",
+   "autostart": false,
+   "cmd": "exec bash $HOME/limo_clean_1202/d43_runtime/ops/stack_fg.sh $HOME/limo_clean_1202/nav_1202_2115 nav drive",
+   "ready": {
+    "after_s": 30,
+    "topics": [
+     "/scan",
+     "/safety/status"
+    ]
+   },
+   "actions": [
+    "start",
+    "stop",
+    "retry"
+   ],
+   "requires_arm": "~/.config/limo_fleet/drive_arm",
+   "safe_stop": true,
+   "stop_grace_s": 25,
+   "conflicts": [
+    "limo_base/lib",
+    "light_safety_node",
+    "stall_detector_node",
+    "async_slam_toolbox",
+    "controller_server",
+    "ydlidar_ros2_driver_node"
+   ],
+   "exclusive_devices": [
+    "/dev/ydlidar",
+    "/dev/ttylimo"
+   ]
+  },
+  {
+   "name": "stack-map-drive",
+   "group": "stack",
+   "autostart": false,
+   "cmd": "exec bash $HOME/limo_clean_1202/d43_runtime/ops/stack_fg.sh $HOME/limo_clean_1202/afternoon_1202_1530 map drive",
+   "ready": {
+    "after_s": 30,
+    "topics": [
+     "/scan",
+     "/safety/status"
+    ]
+   },
+   "actions": [
+    "start",
+    "stop",
+    "retry"
+   ],
+   "requires_arm": "~/.config/limo_fleet/drive_arm",
+   "safe_stop": true,
+   "stop_grace_s": 25,
+   "conflicts": [
+    "limo_base/lib",
+    "light_safety_node",
+    "stall_detector_node",
+    "async_slam_toolbox",
+    "controller_server",
+    "ydlidar_ros2_driver_node"
+   ],
+   "exclusive_devices": [
+    "/dev/ydlidar",
+    "/dev/ttylimo"
+   ]
+  },
+  {
+   "name": "agent-nav",
+   "group": "agent",
+   "autostart": false,
+   "required": true,
+   "cmd": "source /opt/ros/humble/setup.bash && source $HOME/Capstone1_limo/robot_ws/install/setup.bash && export ROS_DOMAIN_ID=40 ROS_LOCALHOST_ONLY=1 RMW_IMPLEMENTATION=rmw_fastrtps_cpp OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 && B=$HOME/limo_clean_1202/nav_1202_2115 && export PYTHONPATH=$B/web/bundle5/agent/limo_robot_agent:$PYTHONPATH && cd $B/web/bundle5 && exec python3 -m limo_robot_agent.agent_node --ros-args -p server_url:=http://127.0.0.1:18530 -p token_file:=$HOME/.config/limo_dec3/agent-limo.token -p robot_id:=limo -p mode:=real -p simulated:=false -p onboard_navigation:=true -p onboard_allow_motion:=true -p state_dir:=$HOME/.local/state/limo_agent_sup_nav",
+   "ready": {
+    "after_s": 8
+   },
+   "actions": [
+    "start",
+    "stop",
+    "retry"
+   ]
+  },
+  {
+   "name": "agent-map",
+   "group": "agent",
+   "autostart": false,
+   "required": true,
+   "cmd": "source /opt/ros/humble/setup.bash && source $HOME/Capstone1_limo/robot_ws/install/setup.bash && export ROS_DOMAIN_ID=40 ROS_LOCALHOST_ONLY=1 RMW_IMPLEMENTATION=rmw_fastrtps_cpp OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 && B=$HOME/limo_clean_1202/afternoon_1202_1530 && export PYTHONPATH=$B/web/bundle4/agent/limo_robot_agent:$PYTHONPATH && cd $B/web/bundle4 && exec python3 -m limo_robot_agent.agent_node --ros-args -p server_url:=http://127.0.0.1:18530 -p token_file:=$HOME/.config/limo_dec3/agent-limo.token -p robot_id:=limo -p mode:=real -p simulated:=false -p allow_missions:=false -p onboard_mapping:=true -p onboard_allow_motion:=true -p onboard_slam_respawn:=true -p onboard_explore_params:=$B/config/explore_light_return.yaml -p state_dir:=$HOME/.local/state/limo_agent_sup_map",
+   "ready": {
+    "after_s": 8
+   },
+   "actions": [
+    "start",
+    "stop",
+    "retry"
+   ]
+  }
+ ],
+ "ros_probe": {
+  "domain_id": 40,
+  "localhost_only": true,
+  "topics": {
+   "/scan": {
+    "type": "sensor_msgs/msg/LaserScan",
+    "max_age_s": 1.0
+   },
+   "/safety/status": {
+    "type": "std_msgs/msg/String",
+    "max_age_s": 1.0,
+    "sensor_qos": false,
+    "json_keys": [
+     "state",
+     "latched",
+     "reason",
+     "motor_output"
+    ]
+   },
+   "/limo_status": {
+    "type": "limo_msgs/msg/LimoStatus",
+    "max_age_s": 2.0,
+    "sensor_qos": false
+   }
+  }
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "variant": "fixed",
+ "scenario": "chair_legs",
+ "rep": "1",
+ "supervisor": false,
+ "note": null,
+ "distance_gt_m": 2.503,
+ "final_pose_world": [
+  12.369,
+  -7.672,
+  0.672
+ ],
+ "final_dist_to_goal_m": 1.152,
+ "yaw_travel_rad": 2.43,
+ "goal_events": [
+  [
+   0.0008,
+   "75b555b5",
+   2
+  ]
+ ],
+ "goal_terminal": {
+  "SUCCEEDED": 0,
+  "CANCELED": 0,
+  "ABORTED": 0
+ },
+ "time_to_first_success_s": null,
+ "min_body_gap_gt_m": {
+  "leg1": 0.511,
+  "leg2": 0.2165,
+  "leg3": 0.7691,
+  "leg4": 0.4301
+ },
+ "geometric_overlap": false,
+ "physical_contact": "UNVERIFIED (no contact sensor in this test)",
+ "stop_episodes": [
+  {
+   "start": 9.51,
+   "duration_s": 14.8,
+   "cause": "NORMAL_STOP (monitor / no memory block reported)",
+   "open_at_end": false
+  },
+  {
+   "start": 24.51,
+   "duration_s": 4.8,
+   "cause": "NORMAL_STOP (monitor / no memory block reported)",
+   "open_at_end": false
+  },
+  {
+   "start": 30.61,
+   "duration_s": 9.0,
+   "cause": "NORMAL_STOP (monitor / no memory block reported)",
+   "open_at_end": false
+  },
+  {
+   "start": 44.01,
+   "duration_s": 31.6,
+   "cause": "NORMAL_STOP (monitor / no memory block reported)",
+   "open_at_end": false
+  }
+ ],
+ "gate_state_changes": [
+  [
+   0.2044,
+   "STALL_PENDING",
+   [],
+   false
+  ],
+  [
+   0.3642,
+   "NORMAL",
+   [],
+   false
+  ]
+ ],
+ "mem_block_events": [],
+ "supervisor_events": [],
+ "injections": [],
+ "cm_gap_while_moving_s": {
+  "n": 44,
+  "median": 0.047,
+  "p99": 0.083,
+  "max": 0.092,
+  "over_watchdog_0p25": 0
+ }
+}

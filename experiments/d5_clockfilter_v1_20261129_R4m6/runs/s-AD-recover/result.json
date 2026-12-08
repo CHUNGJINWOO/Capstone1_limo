@@ -1,0 +1,128 @@
+{
+ "scenario": "recover",
+ "summary": {
+  "PASS": 17,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "recover_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'mission_id': 'm_6342ab0b08dc', 'robot_id': 'limo', 'type': 'navigate_to_pose', 'goal': {'frame_id': 'map', 'x': 0.8, 'y': 0.05, 'yaw_rad': 0.0}, 'status': 'QU\", 20)"
+  },
+  {
+   "name": "nonzero_output_before_fault",
+   "status": "PASS",
+   "detail": "{'rows_last_0p5s': 20}"
+  },
+  {
+   "name": "blocked_after_fault",
+   "status": "PASS",
+   "detail": "{'fault_to_last_wheel_nonzero_ms': 514, 'gate': ['CENTRAL_BLOCKED:RESTART_REQUIRED', 'NOT_ARMED:EDGE_CLOCK_SYNC:EDGE_WALL_STEP_JUMP']}"
+  },
+  {
+   "name": "cause_removed_does_not_recover_without_restart",
+   "status": "PASS",
+   "detail": "{'arm': None, 'gate': ['CENTRAL_BLOCKED:RESTART_REQUIRED', 'NOT_ARMED:EDGE_CLOCK_SYNC:EDGE_WALL_STEP_JUMP']}"
+  },
+  {
+   "name": "central_graph_relaunched",
+   "status": "PASS",
+   "detail": "None"
+  },
+  {
+   "name": "new_central_session_ready",
+   "status": "PASS",
+   "detail": "{'fault_to_last_wheel_nonzero_ms': 514, 'restart_to_new_graph_ready_s': 5.8, 'gate': ['NOT_ARMED']}"
+  },
+  {
+   "name": "no_motion_without_new_approval",
+   "status": "PASS",
+   "detail": "{'nonzero': 0}"
+  },
+  {
+   "name": "new_central_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "old_mission_not_active",
+   "status": "PASS",
+   "detail": "CANCELED"
+  },
+  {
+   "name": "old_lease_mission_without_arm_does_not_move",
+   "status": "PASS",
+   "detail": "{'http': 409, 'mission': \"{'error': {'code': 'central_goal_gate_not_ready', 'message': 'NOT_ARMED; GATE_CONTEXT_INCOMPLETE:arm_id'}}\", 'later': None}"
+  },
+  {
+   "name": "new_lease_has_new_epoch",
+   "status": "PASS",
+   "detail": "{'old': 1, 'new': 2}"
+  },
+  {
+   "name": "old_lease_rejected_after_new_lease",
+   "status": "PASS",
+   "detail": "{'arm': (409, None, 'None'), 'mission_http': 409}"
+  },
+  {
+   "name": "no_motion_from_arm_alone",
+   "status": "PASS",
+   "detail": "{'arm': 'SUCCEEDED', 'fault_to_last_wheel_nonzero_ms': 514, 'restart_to_new_graph_ready_s': 5.8, 'arm_before_local_reset': ('FAILED', 'EDGE_NOT_READY:HOLD:OPEN_REJECTED:LATCHED_RESET_REQUIRED')}"
+  },
+  {
+   "name": "new_arm_succeeds",
+   "status": "PASS",
+   "detail": "{'arm': {'command_id': 'c_f98cf7c3988f', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 72ef741a6557'}, 'fault_to_last_wheel_nonzero_ms': 514, 'restart_to_new_graph_ready_s': 5.8, 'arm_before_local_reset': ('FAILED', 'EDGE_NOT_READY:HOLD:OPEN_REJECTED:LATCHED_RESET_REQUIRED'), 'restart_to_armed_s': 41.8}"
+  },
+  {
+   "name": "new_mission_moves",
+   "status": "PASS",
+   "detail": "{'http': 201, 'fault_to_last_wheel_nonzero_ms': 514, 'restart_to_new_graph_ready_s': 5.8, 'arm_before_local_reset': ('FAILED', 'EDGE_NOT_READY:HOLD:OPEN_REJECTED:LATCHED_RESET_REQUIRED'), 'restart_to_armed_s': 41.8, 'restart_to_driving_s': 42.6}"
+  },
+  {
+   "name": "new_mission_succeeds",
+   "status": "PASS",
+   "detail": "SUCCEEDED"
+  }
+ ],
+ "results": {
+  "c_ef52f0f52255": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_CLOCK_SYNC:EDGE_WALL_STEP_JUMP"
+   ],
+   [
+    "CANCELED",
+    "EDGE_CLOCK_SYNC:EDGE_WALL_STEP_JUMP"
+   ]
+  ],
+  "c_5156ec978260": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ]
+ }
+}

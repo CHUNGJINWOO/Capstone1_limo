@@ -1,0 +1,41 @@
+PASS 시작: NORMAL 도달 ([])
+PASS 시작: 새 명령이 UART에 비영으로 나감(양성 대조)
+PASS ① 분리 → 안전 래치 394 ms ['odom:STALE']
+PASS ① 로그에 링크 장애 사유(READ_EOF/ERROR)
+PASS ① 종료 코드 3
+PASS ① 장치가 없는 동안 재시도(열기 실패 2회)
+PASS ② 재삽입 → 새 드라이버가 /odom 재개 1119 ms
+PASS ② 새 장치에 드라이버가 프레임을 씀(영속도·모드 설정)
+PASS ② 재연결 뒤 계속 오는 주행 명령에도 비영 프레임 0개
+PASS ② 안전 래치 유지 ['odom:STALE', 'base:MCU_NOT_READY']
+PASS ② 주행 명령이 살아 있으면 reset 거부 (MOTION_COMMAND_PRESENT)
+PASS ② 거부 뒤에도 비영 프레임 없음
+PASS ②: 운용자 reset 수락 (RESET_TO_INIT)
+PASS ② 복구 후: NORMAL 도달 ([])
+PASS ② 복구 후: 새 명령이 UART에 비영으로 나감(양성 대조)
+PASS ③ 프레임 끊김 → 링크 장애 1987 ms
+PASS ③ 안전 래치 ['odom:STALE', 'base:MCU_NOT_READY']
+PASS ③ 프레임 복귀 → 재연결
+PASS ③ 재연결 뒤 비영 프레임 없음(해제 전)
+PASS ③: 운용자 reset 수락 (RESET_TO_INIT)
+PASS ③ 복구 후: NORMAL 도달 ([])
+FAIL ③ 복구 후: 새 명령이 UART에 비영으로 나감(양성 대조)
+PASS ④ control_mode=3 → 안전 래치 295 ms ['base:DRIVER_INHIBITED']
+PASS ④ 로그에 MCU 상태값 사유
+PASS ④ 드라이버는 자동 재시작하지 않고 /odom은 계속 옴
+PASS ④ /limo_base/state가 잠금 사유를 알림
+PASS ④ 드라이버가 잠긴 동안 reset 거부 (FAULT_PRESENT:base:DRIVER_INHIBITED)
+PASS ④ 드라이버 SIGINT → respawn → 상태 OK
+PASS ④: 운용자 reset 수락 (RESET_TO_INIT)
+PASS ④ 복구 후: NORMAL 도달 ([])
+FAIL ④ 복구 후: 새 명령이 UART에 비영으로 나감(양성 대조)
+PASS ⑤ 연속 수신 1 s 적분 0.099 m (양성 대조)
+PASS ⑤ 1 s 끊김+0.2 s 구간 이동 0.018 m (끊긴 구간 미적분)
+PASS ⑤ 로그에 미적분 구간 기록
+PASS ⑦ 재시작 도구: respawn 확인 rc=0
+PASS ⑦ 도구는 래치를 풀지 않음 ['odom:STALE', 'base:MCU_NOT_READY']
+PASS ⑦: 운용자 reset 수락 (RESET_TO_INIT)
+PASS ⑦ 복구 후: NORMAL 도달 ([])
+PASS ⑦ 복구 후: 새 명령이 UART에 비영으로 나감(양성 대조)
+PASS ⑥ 같은 포트의 두 번째 드라이버는 열기 실패(rc=1)
+{"total": 40, "failed": ["③ 복구 후: 새 명령이 UART에 비영으로 나감(양성 대조)", "④ 복구 후: 새 명령이 UART에 비영으로 나감(양성 대조)"], "measured": {"unplug_to_safety_latch_ms": 394, "replug_to_odom_ms": 1119, "silence_to_link_fault_ms": 1987, "mode3_to_safety_latch_ms": 295, "odom_1s_continuous_m": 0.099, "odom_across_1s_gap_m": 0.018}}

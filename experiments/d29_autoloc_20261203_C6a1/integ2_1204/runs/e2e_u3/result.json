@@ -1,0 +1,217 @@
+{
+ "scenario": "U",
+ "results": [
+  [
+   "ready",
+   true,
+   "({'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.08}, 'VALID', None)"
+  ],
+  [
+   "U0_confirmed",
+   true,
+   "{'status': 'CONFIRMED', 'detail': 'AMCL pose + scan/map match + re-verification confirmed', 'ratio': 1.0, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'VALID', 'need': None, 'gate': ('VALID', ''), 'err': (0.03, 0.5)}"
+  ],
+  [
+   "U0_safety_normal_driver_ok",
+   true,
+   "({'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.09}, {'seen': True, 'state': 'OK', 'age_s': 0.07, 'ok': True, 'epoch': 0}, {'key': 'link', 'label': '구동기·UART 데이터', 'state': 'ok', 'text': '바퀴·"
+  ],
+  [
+   "U0_gate_checks_map",
+   true,
+   "('28c4c55677e3eec11c22', {'ok': True, 'reason': '', 'reasons': [], 'loc_epoch': 0, 'localization': 'VALID', 'boot': '8189a43511ac', 'need': '', 'pose_stamp': None, 'map_digest': '28c4c55677e3eec11c22', 'map_ok': True})"
+  ],
+  [
+   "U1_driver_fault_latches",
+   true,
+   "{'state': 'LATCHED', 'latched': True, 'reason': 'base:MCU_NOT_READY', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.09}"
+  ],
+  [
+   "U1_server_shows_driver_fault",
+   true,
+   "{'key': 'link', 'label': '구동기·UART 데이터', 'state': 'wait', 'text': '바퀴·IMU 수신 중 · 드라이버 이상: MCU_NOT_READY'}"
+  ],
+  [
+   "U1_mission_refused",
+   true,
+   "(True, (409, ('robot_not_ready', 'mission refused: SAFETY_LATCHED')))"
+  ],
+  [
+   "U1_reset_refused",
+   true,
+   "(False, 'FAULT_PRESENT:base:MCU_NOT_READY')"
+  ],
+  [
+   "U2_driver_ok_alone_keeps_latch",
+   true,
+   "{'state': 'LATCHED', 'latched': True, 'reason': 'base:MCU_NOT_READY', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.09}"
+  ],
+  [
+   "U2_operator_reset_accepted",
+   true,
+   "(True, 'RESET_TO_INIT')"
+  ],
+  [
+   "U3_input_loss_invalidates",
+   true,
+   "{'status': 'WAIT_INITIAL_POSE', 'detail': 'localization input lost; set the initial pose again', 'ratio': 0.975, 'source': None, 'refused': None, 'note': 'localization input lost; set the initial pose again', 'search': (None, 0), 'inputs': 'INVALID', 'need': 'NEW_INITIAL_POSE', 'gate': ('INVALID', '"
+  ],
+  [
+   "U3_inputs_back_but_still_invalid",
+   true,
+   "{'status': 'WAIT_INITIAL_POSE', 'detail': 'localization input lost; set the initial pose again', 'ratio': 0.975, 'source': None, 'refused': None, 'note': 'localization input lost; set the initial pose again', 'search': (None, 0), 'inputs': 'INVALID', 'need': 'NEW_INITIAL_POSE', 'gate': ('INVALID', '"
+  ],
+  [
+   "U3_waits_for_eye",
+   true,
+   "{'status': 'UNCONFIRMED_AFTER_INPUT_LOSS', 'detail': '입력 단절 뒤 위치 미복구: OPERATOR_CHECK (AMCL 상태 CONFIRMED)', 'ratio': 1.0, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'INVALID', 'need': 'OPERATOR_CHECK', 'gate': ('INVALID', 'OPERATOR_CHECK'), 'err': (0.04, 0.5)}"
+  ],
+  [
+   "U3_no_session_while_driver_bad",
+   true,
+   "{'session_id': None, 'request': None, 'sent': False, 'stages': [{'key': 'link', 'label': '구동기·UART 데이터', 'state': 'wait', 'text': '바퀴·IMU 수신 중 · 드라이버 이상: INHIBITED TEST'}, {'key': 'sensor', 'label': '새 센서 입력', 'state': 'ok', 'text': '정상'}, {'key': 'match', 'label': '위치 추정·지도 정합', 'state': 'wait', 't"
+  ],
+  [
+   "U3_check_refused_driver_not_ready",
+   true,
+   "(409, ('driver_not_ready', 'motor driver (UART) is not ready; recover it first'))"
+  ],
+  [
+   "U3_session_offered_after_driver_ok",
+   true,
+   "{'session_id': '863ec97d0f7f795e1630', 'request': {'seq': 2, 'boot': '8189a43511ac', 'loc_epoch': 1, 'stamp': '1796343110992946562', 'request_id': 1, 'map_version_id': 'sel-A#6158fd8b13dc', 'map_digest': '28c4c55677e3eec11c22', 'uart_epoch': 2}, 'sent': False, 'stages': [{'key': 'link', 'label': '구동"
+  ],
+  [
+   "U3_check_from_before_driver_fault_refused",
+   true,
+   "(409, ('recovery_session_changed', 'the shown position belongs to an earlier recovery session; look again'))"
+  ],
+  [
+   "U4_driver_silence_is_not_ok",
+   true,
+   "{'seen': True, 'state': 'OK', 'age_s': 2.49, 'ok': False, 'epoch': 4}"
+  ],
+  [
+   "U4_check_refused_while_driver_silent",
+   true,
+   "(409, ('driver_not_ready', 'motor driver (UART) is not ready; recover it first'))"
+  ],
+  [
+   "U5_request_with_previous_lease_refused",
+   true,
+   "(1, 2, 409, ('lease_required', 'current owner and epoch required'))"
+  ],
+  [
+   "U6_server_back",
+   true,
+   "True"
+  ],
+  [
+   "U6_safety_still_latched_gate_invalid",
+   true,
+   "({'state': 'LATCHED', 'latched': True, 'reason': 'odom:STALE', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.03}, 'INVALID')"
+  ],
+  [
+   "U6_mission_refused_after_server_restart",
+   true,
+   "(True, (409, ('robot_not_ready', 'mission refused: SAFETY_LATCHED')))"
+  ],
+  [
+   "U7_waiting_again",
+   true,
+   "{'status': 'UNCONFIRMED_AFTER_INPUT_LOSS', 'detail': '입력 단절 뒤 위치 미복구: OPERATOR_CHECK (AMCL 상태 CONFIRMED)', 'ratio': 0.992, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'INVALID', 'need': 'OPERATOR_CHECK', 'gate': ('INVALID', 'OPERATOR_CHECK'), 'err': (0.05, 0.6)}"
+  ],
+  [
+   "U7_forged_check_with_wrong_map_ignored_by_gate",
+   true,
+   "{'ok': True, 'reasons': [], 'ekf_nonfinite_outputs': 0, 'localization': 'INVALID', 'localization_reason': 'input gap: wheel', 'localization_need': 'OPERATOR_CHECK', 'localization_boot': '8189a43511ac', 'localization_pose_stamp': 1796343135055103251, 'localization_pose': [1.037, 1.014, 0.305], 'local"
+  ],
+  [
+   "U7_forged_check_without_map_ignored_by_gate",
+   true,
+   "{'ok': True, 'reasons': [], 'ekf_nonfinite_outputs': 0, 'localization': 'INVALID', 'localization_reason': 'input gap: wheel', 'localization_need': 'OPERATOR_CHECK', 'localization_boot': '8189a43511ac', 'localization_pose_stamp': 1796343135055103251, 'localization_pose': [1.037, 1.014, 0.305], 'local"
+  ],
+  [
+   "U7_gate_drops_evidence_on_map_change",
+   true,
+   "{'ok': True, 'reasons': [], 'ekf_nonfinite_outputs': 0, 'localization': 'INVALID', 'localization_reason': 'input gap: wheel', 'localization_need': 'NEW_INITIAL_POSE', 'localization_boot': '8189a43511ac', 'localization_pose_stamp': None, 'localization_pose': None, 'localization_epoch': 3, 'localizati"
+  ],
+  [
+   "U7_check_for_previous_map_refused",
+   true,
+   "(409, ('map_version_mismatch', 'this check was made on a different map version'))"
+  ],
+  [
+   "U7_replayed_gate_check_after_map_change_ignored",
+   true,
+   "{'ok': True, 'reasons': [], 'ekf_nonfinite_outputs': 0, 'localization': 'INVALID', 'localization_reason': 'input gap: wheel', 'localization_need': 'NEW_INITIAL_POSE', 'localization_boot': '8189a43511ac', 'localization_pose_stamp': None, 'localization_pose': None, 'localization_epoch': 3, 'localizati"
+  ],
+  [
+   "U8_waiting_again",
+   true,
+   "{'status': 'UNCONFIRMED_AFTER_INPUT_LOSS', 'detail': '입력 단절 뒤 위치 미복구: OPERATOR_CHECK (AMCL 상태 CONFIRMED)', 'ratio': 0.951, 'source': 'auto', 'refused': None, 'note': None, 'search': (None, 0), 'inputs': 'INVALID', 'need': 'OPERATOR_CHECK', 'gate': ('INVALID', 'OPERATOR_CHECK'), 'err': (0.06, 0.5)}"
+  ],
+  [
+   "U8_safety_latch_not_released_by_forgery_alone",
+   true,
+   "{'state': 'LATCHED', 'latched': True, 'reason': 'odom:STALE', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.03}"
+  ],
+  [
+   "U9_operator_reset",
+   true,
+   "(True, 'RESET_TO_INIT')"
+  ],
+  [
+   "U9_mission_running",
+   true,
+   "(201, (None, None), {'active': None, 'known': True, 'publishers': 1, 'active_count': 0, 'age_s': None})"
+  ],
+  [
+   "U9_output_stops_after_server_loss",
+   true,
+   "{'last_nonzero_s': 0.59, 'observed_s': 20, 'still_publishing': True, 'quiet_tail': True}"
+  ],
+  [
+   "U9_no_resume_after_server_restart",
+   true,
+   "(0, 'CANCELED', {'state': 'NORMAL', 'latched': False, 'reason': '', 'stall_suspect': False, 'authority': False, 'origin_fresh': False, 'motor_output': 'LOCKED', 'age_s': 0.05})"
+  ],
+  [
+   "no_collision_in_model",
+   true,
+   ""
+  ],
+  [
+   "no_motor_topic_publisher",
+   true,
+   "0"
+  ]
+ ],
+ "info": {
+  "startup_scan": {
+   "n": 46,
+   "max_gap_s": 0.102,
+   "max_header_age_s": 0.001
+  },
+  "U8_unauthenticated_direct_operator_check_unlocks_gate": true,
+  "U9_server_loss_stop": {
+   "last_nonzero_s": 0.59,
+   "observed_s": 20,
+   "still_publishing": true,
+   "quiet_tail": true
+  },
+  "U9_after": {
+   "mission": "CANCELED",
+   "safety": {
+    "state": "NORMAL",
+    "latched": false,
+    "reason": "",
+    "stall_suspect": false,
+    "authority": false,
+    "origin_fresh": false,
+    "motor_output": "LOCKED",
+    "age_s": 0.05
+   }
+  }
+ }
+}

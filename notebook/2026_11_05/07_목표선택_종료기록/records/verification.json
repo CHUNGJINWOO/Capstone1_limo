@@ -1,0 +1,351 @@
+{
+  "checked_at_kst": "2026-11-06T00:06:08.153922+09:00",
+  "unchanged_original_files": 20,
+  "modified_original_files": [],
+  "tested_workspace_source_matches_archive": true,
+  "archive_source_files": 22,
+  "changed_vs_04": [
+    "limo_auto_mapping/config/explore.yaml",
+    "limo_auto_mapping/limo_auto_mapping/explorer.py",
+    "limo_auto_mapping/limo_auto_mapping/frontier.py",
+    "limo_auto_mapping/limo_auto_mapping/journal.py",
+    "limo_auto_mapping/limo_auto_mapping/selection.py",
+    "limo_auto_mapping/limo_auto_mapping/server.py",
+    "limo_mapping_interfaces/action/AutoMapping.action"
+  ],
+  "build_package_return_codes": {
+    "limo_mapping_interfaces": 0,
+    "limo_auto_mapping": 0
+  },
+  "unit_tests": {
+    "passed": 62,
+    "skipped": 1,
+    "skip_reason": "transport test run separately with real ROS sockets"
+  },
+  "real_ros_transport": {
+    "passed": 1,
+    "backend": "mock SLAM/Nav2 backend, actual ROS Action client/server"
+  },
+  "simulation_runs": [
+    {
+      "id": "20261105_234547_B2_5268ab",
+      "error": "RuntimeError: Action·costmap·scan·map TF 준비 시간 초과",
+      "result": null,
+      "displacement_m": 2.71548008309766e-10,
+      "cumulative_distance_m": 2.9588846679363495e-10,
+      "non_ground_contacts": 0,
+      "source_sha256": {
+        "package.xml": "82f9534ca1745ab33260af1881ba33a2ab94129e04f36af7402f8ee9a2e3f634",
+        "setup.py": "cddf03f3f2f2efe434630071d6a1f77485a182d350cf0bf713640221d090abb6",
+        "UPSTREAM_LICENSE": "e367066f53f3bc9deeeeb66634d9db04bd9bf0de2cbee1c771c91b2f252b63e6",
+        "setup.cfg": "0d5812864ccb3596ff2e991233486e9259510970b10c9892fd40d279e623a206",
+        "config/explore.yaml": "24b3b03fd3e94d4ec13117e0576f6f5742ceabce90598e8b6827ea1d73feced3",
+        "config/nav2_mapping_slow.yaml": "52d6ed59d1483d56e0faac0265b5105d8ebe41383168b17f2417e46d1d62bb31",
+        "config/relocalization.yaml": "7a538457af49c08a35466eb1004eb348de6a6ef6c6a5840edf5b85c281991646",
+        "limo_auto_mapping/server.py": "6cdebb5744ea1889b7e726f2a8952300e266215a5bd8d1dd0f3c25a601ba8629",
+        "limo_auto_mapping/localization.py": "fb584982646b9f5710aee4273940ed4bf26bff5271145fb580c182029b4b0864",
+        "limo_auto_mapping/selection.py": "137c095323b52802f8d07397fe0ffc4711b1be6bb31806565df002dea674cb19",
+        "limo_auto_mapping/frontier.py": "2ae29b89a69bf12684c9af9503e9f5ac75ba2714d8b7b3ae2e80808e1f6b7ee6",
+        "limo_auto_mapping/policy.py": "1e6159e00bbfd7e2d693009b4b04c527b43b77ad55e7e62c2d135050def80d27",
+        "limo_auto_mapping/explorer.py": "4b8870bb41e57fc7468d84d4593caefeb0721a1d388049f799240f7786cf4fd6",
+        "limo_auto_mapping/resume.py": "b0ee13572d20140a513561ff38adc618cb7be4cb3c5434941591607a73e7fd91",
+        "limo_auto_mapping/journal.py": "d2f6ae905bc76b78c3a851ad83a0f3eab48c2e69bd25d2f406312030b4c6521d",
+        "limo_auto_mapping/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "resource/limo_auto_mapping": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "launch/auto_mapping.launch.py": "4f7fc16fa285c2cccd7f799cdc028ed628da296e810cc7b9478b77d1f6965272",
+        "launch/auto_resume.launch.py": "2b5b8994bbd87c7eac458194ec28e049ed403afef70743532ebda2a7d6d892fd"
+      },
+      "result_sha256": "99c5688f39b1e8b2fc8204eb5379c2136326e216c752448e2092aa623681a465"
+    },
+    {
+      "id": "20261105_234651_C_9d9bff",
+      "error": "RuntimeError: Action·costmap·scan·map TF 준비 시간 초과",
+      "result": null,
+      "displacement_m": 2.7154776333847656e-10,
+      "cumulative_distance_m": 2.9589000948728046e-10,
+      "non_ground_contacts": 0,
+      "source_sha256": {
+        "package.xml": "82f9534ca1745ab33260af1881ba33a2ab94129e04f36af7402f8ee9a2e3f634",
+        "setup.py": "cddf03f3f2f2efe434630071d6a1f77485a182d350cf0bf713640221d090abb6",
+        "UPSTREAM_LICENSE": "e367066f53f3bc9deeeeb66634d9db04bd9bf0de2cbee1c771c91b2f252b63e6",
+        "setup.cfg": "0d5812864ccb3596ff2e991233486e9259510970b10c9892fd40d279e623a206",
+        "config/explore.yaml": "24b3b03fd3e94d4ec13117e0576f6f5742ceabce90598e8b6827ea1d73feced3",
+        "config/nav2_mapping_slow.yaml": "52d6ed59d1483d56e0faac0265b5105d8ebe41383168b17f2417e46d1d62bb31",
+        "config/relocalization.yaml": "7a538457af49c08a35466eb1004eb348de6a6ef6c6a5840edf5b85c281991646",
+        "limo_auto_mapping/server.py": "6cdebb5744ea1889b7e726f2a8952300e266215a5bd8d1dd0f3c25a601ba8629",
+        "limo_auto_mapping/localization.py": "fb584982646b9f5710aee4273940ed4bf26bff5271145fb580c182029b4b0864",
+        "limo_auto_mapping/selection.py": "137c095323b52802f8d07397fe0ffc4711b1be6bb31806565df002dea674cb19",
+        "limo_auto_mapping/frontier.py": "2ae29b89a69bf12684c9af9503e9f5ac75ba2714d8b7b3ae2e80808e1f6b7ee6",
+        "limo_auto_mapping/policy.py": "1e6159e00bbfd7e2d693009b4b04c527b43b77ad55e7e62c2d135050def80d27",
+        "limo_auto_mapping/explorer.py": "4b8870bb41e57fc7468d84d4593caefeb0721a1d388049f799240f7786cf4fd6",
+        "limo_auto_mapping/resume.py": "b0ee13572d20140a513561ff38adc618cb7be4cb3c5434941591607a73e7fd91",
+        "limo_auto_mapping/journal.py": "d2f6ae905bc76b78c3a851ad83a0f3eab48c2e69bd25d2f406312030b4c6521d",
+        "limo_auto_mapping/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "resource/limo_auto_mapping": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "launch/auto_mapping.launch.py": "4f7fc16fa285c2cccd7f799cdc028ed628da296e810cc7b9478b77d1f6965272",
+        "launch/auto_resume.launch.py": "2b5b8994bbd87c7eac458194ec28e049ed403afef70743532ebda2a7d6d892fd"
+      },
+      "result_sha256": "3d7a9810e32d8d7f0d8c63e7e9455d9c97ad5e5e3b9a307ea94c24397777f6dd"
+    },
+    {
+      "id": "20261105_234830_B2_2a6d5f",
+      "error": null,
+      "result": {
+        "status": 6,
+        "success": false,
+        "exploration_complete": false,
+        "message": "Partial map saved; remaining or exhausted frontiers; coverage not complete",
+        "margin_retried": false,
+        "posegraph_prefix": "/home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_05/07_목표선택_종료기록/records/runs/20261105_234830_B2_2a6d5f/map_output",
+        "termination_reason": "FRONTIERS_EXHAUSTED",
+        "summary_path": "/home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_05/07_목표선택_종료기록/records/runs/20261105_234830_B2_2a6d5f/map_output.session.json",
+        "event_log_path": "/home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_05/07_목표선택_종료기록/records/runs/20261105_234830_B2_2a6d5f/map_output.events.jsonl",
+        "explorer_log_path": "/home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_05/07_목표선택_종료기록/records/runs/20261105_234830_B2_2a6d5f/map_output.explorer.log"
+      },
+      "displacement_m": 0.00021148816517419793,
+      "cumulative_distance_m": 0.00030220314725791893,
+      "non_ground_contacts": 0,
+      "source_sha256": {
+        "package.xml": "82f9534ca1745ab33260af1881ba33a2ab94129e04f36af7402f8ee9a2e3f634",
+        "setup.py": "cddf03f3f2f2efe434630071d6a1f77485a182d350cf0bf713640221d090abb6",
+        "UPSTREAM_LICENSE": "e367066f53f3bc9deeeeb66634d9db04bd9bf0de2cbee1c771c91b2f252b63e6",
+        "setup.cfg": "0d5812864ccb3596ff2e991233486e9259510970b10c9892fd40d279e623a206",
+        "config/explore.yaml": "24b3b03fd3e94d4ec13117e0576f6f5742ceabce90598e8b6827ea1d73feced3",
+        "config/nav2_mapping_slow.yaml": "52d6ed59d1483d56e0faac0265b5105d8ebe41383168b17f2417e46d1d62bb31",
+        "config/relocalization.yaml": "7a538457af49c08a35466eb1004eb348de6a6ef6c6a5840edf5b85c281991646",
+        "limo_auto_mapping/server.py": "cea0685e7fd62b153305f58f24baee6abe9f6ab19de10d1d3c968e72e2f59f68",
+        "limo_auto_mapping/localization.py": "fb584982646b9f5710aee4273940ed4bf26bff5271145fb580c182029b4b0864",
+        "limo_auto_mapping/selection.py": "137c095323b52802f8d07397fe0ffc4711b1be6bb31806565df002dea674cb19",
+        "limo_auto_mapping/frontier.py": "2ae29b89a69bf12684c9af9503e9f5ac75ba2714d8b7b3ae2e80808e1f6b7ee6",
+        "limo_auto_mapping/policy.py": "1e6159e00bbfd7e2d693009b4b04c527b43b77ad55e7e62c2d135050def80d27",
+        "limo_auto_mapping/explorer.py": "4b8870bb41e57fc7468d84d4593caefeb0721a1d388049f799240f7786cf4fd6",
+        "limo_auto_mapping/resume.py": "b0ee13572d20140a513561ff38adc618cb7be4cb3c5434941591607a73e7fd91",
+        "limo_auto_mapping/journal.py": "d2f6ae905bc76b78c3a851ad83a0f3eab48c2e69bd25d2f406312030b4c6521d",
+        "limo_auto_mapping/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "resource/limo_auto_mapping": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "launch/auto_mapping.launch.py": "4f7fc16fa285c2cccd7f799cdc028ed628da296e810cc7b9478b77d1f6965272",
+        "launch/auto_resume.launch.py": "2b5b8994bbd87c7eac458194ec28e049ed403afef70743532ebda2a7d6d892fd"
+      },
+      "result_sha256": "e3d8dd8f8ebc793af3f34138d14eee7ae13e79f19d5d2e3ea8c8755e73220a28",
+      "terminal_event_is_last": true,
+      "summary_reason": {
+        "status": "frontiers_exhausted",
+        "reason": "frontiers_exhausted",
+        "detail": ""
+      },
+      "ros_warning_or_error_count": 19,
+      "goal_targets": [
+        [
+          -0.5348497897637605,
+          0.3622122823181453
+        ],
+        [
+          -0.5348497897637605,
+          0.3622122823181453
+        ],
+        [
+          -0.5348497897637605,
+          0.3622122823181453
+        ]
+      ]
+    },
+    {
+      "id": "20261105_235021_C_2b9c05",
+      "error": null,
+      "result": {
+        "status": 6,
+        "success": false,
+        "exploration_complete": false,
+        "message": "Python explorer error: {\"status\": \"exploration_error\", \"reason\": \"START_IN_INSCRIBED\", \"detail\": \"Robot at (-0.00, 0.00) is stuck in inscribed/obstacle cell (cost=99)\"}",
+        "margin_retried": false,
+        "posegraph_prefix": "",
+        "termination_reason": "EXPLORER_ERROR",
+        "summary_path": "/home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_05/07_목표선택_종료기록/records/runs/20261105_235021_C_2b9c05/map_output.session.json",
+        "event_log_path": "/home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_05/07_목표선택_종료기록/records/runs/20261105_235021_C_2b9c05/map_output.events.jsonl",
+        "explorer_log_path": "/home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_05/07_목표선택_종료기록/records/runs/20261105_235021_C_2b9c05/map_output.explorer.log"
+      },
+      "displacement_m": 2.7154776333847656e-10,
+      "cumulative_distance_m": 2.9637509210686424e-10,
+      "non_ground_contacts": 0,
+      "source_sha256": {
+        "package.xml": "82f9534ca1745ab33260af1881ba33a2ab94129e04f36af7402f8ee9a2e3f634",
+        "setup.py": "cddf03f3f2f2efe434630071d6a1f77485a182d350cf0bf713640221d090abb6",
+        "UPSTREAM_LICENSE": "e367066f53f3bc9deeeeb66634d9db04bd9bf0de2cbee1c771c91b2f252b63e6",
+        "setup.cfg": "0d5812864ccb3596ff2e991233486e9259510970b10c9892fd40d279e623a206",
+        "config/explore.yaml": "24b3b03fd3e94d4ec13117e0576f6f5742ceabce90598e8b6827ea1d73feced3",
+        "config/nav2_mapping_slow.yaml": "52d6ed59d1483d56e0faac0265b5105d8ebe41383168b17f2417e46d1d62bb31",
+        "config/relocalization.yaml": "7a538457af49c08a35466eb1004eb348de6a6ef6c6a5840edf5b85c281991646",
+        "limo_auto_mapping/server.py": "cea0685e7fd62b153305f58f24baee6abe9f6ab19de10d1d3c968e72e2f59f68",
+        "limo_auto_mapping/localization.py": "fb584982646b9f5710aee4273940ed4bf26bff5271145fb580c182029b4b0864",
+        "limo_auto_mapping/selection.py": "137c095323b52802f8d07397fe0ffc4711b1be6bb31806565df002dea674cb19",
+        "limo_auto_mapping/frontier.py": "2ae29b89a69bf12684c9af9503e9f5ac75ba2714d8b7b3ae2e80808e1f6b7ee6",
+        "limo_auto_mapping/policy.py": "1e6159e00bbfd7e2d693009b4b04c527b43b77ad55e7e62c2d135050def80d27",
+        "limo_auto_mapping/explorer.py": "4b8870bb41e57fc7468d84d4593caefeb0721a1d388049f799240f7786cf4fd6",
+        "limo_auto_mapping/resume.py": "b0ee13572d20140a513561ff38adc618cb7be4cb3c5434941591607a73e7fd91",
+        "limo_auto_mapping/journal.py": "d2f6ae905bc76b78c3a851ad83a0f3eab48c2e69bd25d2f406312030b4c6521d",
+        "limo_auto_mapping/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "resource/limo_auto_mapping": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "launch/auto_mapping.launch.py": "4f7fc16fa285c2cccd7f799cdc028ed628da296e810cc7b9478b77d1f6965272",
+        "launch/auto_resume.launch.py": "2b5b8994bbd87c7eac458194ec28e049ed403afef70743532ebda2a7d6d892fd"
+      },
+      "result_sha256": "8f252f6db258761f18a0e189e88f1d33e1c358e9f5b0eb8d86200f0ff133b541",
+      "terminal_event_is_last": false,
+      "summary_reason": {
+        "status": "exploration_error",
+        "reason": "START_IN_INSCRIBED",
+        "detail": "Robot at (-0.00, 0.00) is stuck in inscribed/obstacle cell (cost=99)"
+      },
+      "ros_warning_or_error_count": 12,
+      "goal_targets": []
+    },
+    {
+      "id": "20261105_235313_B2_73a197",
+      "error": null,
+      "result": {
+        "status": 5,
+        "success": false,
+        "exploration_complete": false,
+        "message": "User requested Action cancellation; automatic save skipped",
+        "margin_retried": false,
+        "posegraph_prefix": "",
+        "termination_reason": "USER_CANCELLED",
+        "summary_path": "/home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_05/07_목표선택_종료기록/records/runs/20261105_235313_B2_73a197/map_output.session.json",
+        "event_log_path": "/home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_05/07_목표선택_종료기록/records/runs/20261105_235313_B2_73a197/map_output.events.jsonl",
+        "explorer_log_path": "/home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_05/07_목표선택_종료기록/records/runs/20261105_235313_B2_73a197/map_output.explorer.log"
+      },
+      "displacement_m": 0.00021911321995058777,
+      "cumulative_distance_m": 0.00040196616982376596,
+      "non_ground_contacts": 0,
+      "source_sha256": {
+        "package.xml": "82f9534ca1745ab33260af1881ba33a2ab94129e04f36af7402f8ee9a2e3f634",
+        "setup.py": "cddf03f3f2f2efe434630071d6a1f77485a182d350cf0bf713640221d090abb6",
+        "UPSTREAM_LICENSE": "e367066f53f3bc9deeeeb66634d9db04bd9bf0de2cbee1c771c91b2f252b63e6",
+        "setup.cfg": "0d5812864ccb3596ff2e991233486e9259510970b10c9892fd40d279e623a206",
+        "config/explore.yaml": "2e6a68faf4b72b49e24fe9b1063c42559e76c95fea0c9b64218e9161331f2baa",
+        "config/nav2_mapping_slow.yaml": "52d6ed59d1483d56e0faac0265b5105d8ebe41383168b17f2417e46d1d62bb31",
+        "config/relocalization.yaml": "7a538457af49c08a35466eb1004eb348de6a6ef6c6a5840edf5b85c281991646",
+        "limo_auto_mapping/server.py": "cea0685e7fd62b153305f58f24baee6abe9f6ab19de10d1d3c968e72e2f59f68",
+        "limo_auto_mapping/localization.py": "fb584982646b9f5710aee4273940ed4bf26bff5271145fb580c182029b4b0864",
+        "limo_auto_mapping/selection.py": "137c095323b52802f8d07397fe0ffc4711b1be6bb31806565df002dea674cb19",
+        "limo_auto_mapping/frontier.py": "83745fbb17d01bd305ab0cfc62eb643e39df3ef4323ee9d33726e928b97a690f",
+        "limo_auto_mapping/policy.py": "1e6159e00bbfd7e2d693009b4b04c527b43b77ad55e7e62c2d135050def80d27",
+        "limo_auto_mapping/explorer.py": "567133fcbb289578a9c12f301a8928d5c45b87919f524595d551b6260c05f7b5",
+        "limo_auto_mapping/resume.py": "b0ee13572d20140a513561ff38adc618cb7be4cb3c5434941591607a73e7fd91",
+        "limo_auto_mapping/journal.py": "d2f6ae905bc76b78c3a851ad83a0f3eab48c2e69bd25d2f406312030b4c6521d",
+        "limo_auto_mapping/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "resource/limo_auto_mapping": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "launch/auto_mapping.launch.py": "4f7fc16fa285c2cccd7f799cdc028ed628da296e810cc7b9478b77d1f6965272",
+        "launch/auto_resume.launch.py": "2b5b8994bbd87c7eac458194ec28e049ed403afef70743532ebda2a7d6d892fd"
+      },
+      "result_sha256": "bca4f82227f1113d6f1e3e4f1a4887ada19fadd6a97b1c7e6063c7dfc898ea30",
+      "terminal_event_is_last": true,
+      "summary_reason": {
+        "status": "exploration_in_progress"
+      },
+      "ros_warning_or_error_count": 25,
+      "goal_targets": [
+        [
+          -0.3348497867835283,
+          -0.48778773034784173
+        ],
+        [
+          -0.5348497897637605,
+          0.3622122823181453
+        ],
+        [
+          -0.3348497867835283,
+          -0.48778773034784173
+        ],
+        [
+          -0.5348497897637605,
+          0.3622122823181453
+        ],
+        [
+          -0.3348497867835283,
+          -0.48778773034784173
+        ]
+      ]
+    },
+    {
+      "id": "20261105_235526_C_98d4b7",
+      "error": "RuntimeError: Action·costmap·scan·map TF 준비 시간 초과",
+      "result": null,
+      "displacement_m": 2.7154776333847656e-10,
+      "cumulative_distance_m": 2.9637447891949856e-10,
+      "non_ground_contacts": 0,
+      "source_sha256": {
+        "package.xml": "82f9534ca1745ab33260af1881ba33a2ab94129e04f36af7402f8ee9a2e3f634",
+        "setup.py": "cddf03f3f2f2efe434630071d6a1f77485a182d350cf0bf713640221d090abb6",
+        "UPSTREAM_LICENSE": "e367066f53f3bc9deeeeb66634d9db04bd9bf0de2cbee1c771c91b2f252b63e6",
+        "setup.cfg": "0d5812864ccb3596ff2e991233486e9259510970b10c9892fd40d279e623a206",
+        "config/explore.yaml": "2e6a68faf4b72b49e24fe9b1063c42559e76c95fea0c9b64218e9161331f2baa",
+        "config/nav2_mapping_slow.yaml": "52d6ed59d1483d56e0faac0265b5105d8ebe41383168b17f2417e46d1d62bb31",
+        "config/relocalization.yaml": "7a538457af49c08a35466eb1004eb348de6a6ef6c6a5840edf5b85c281991646",
+        "limo_auto_mapping/server.py": "cea0685e7fd62b153305f58f24baee6abe9f6ab19de10d1d3c968e72e2f59f68",
+        "limo_auto_mapping/localization.py": "fb584982646b9f5710aee4273940ed4bf26bff5271145fb580c182029b4b0864",
+        "limo_auto_mapping/selection.py": "137c095323b52802f8d07397fe0ffc4711b1be6bb31806565df002dea674cb19",
+        "limo_auto_mapping/frontier.py": "83745fbb17d01bd305ab0cfc62eb643e39df3ef4323ee9d33726e928b97a690f",
+        "limo_auto_mapping/policy.py": "1e6159e00bbfd7e2d693009b4b04c527b43b77ad55e7e62c2d135050def80d27",
+        "limo_auto_mapping/explorer.py": "567133fcbb289578a9c12f301a8928d5c45b87919f524595d551b6260c05f7b5",
+        "limo_auto_mapping/resume.py": "b0ee13572d20140a513561ff38adc618cb7be4cb3c5434941591607a73e7fd91",
+        "limo_auto_mapping/journal.py": "d2f6ae905bc76b78c3a851ad83a0f3eab48c2e69bd25d2f406312030b4c6521d",
+        "limo_auto_mapping/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "resource/limo_auto_mapping": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "launch/auto_mapping.launch.py": "4f7fc16fa285c2cccd7f799cdc028ed628da296e810cc7b9478b77d1f6965272",
+        "launch/auto_resume.launch.py": "2b5b8994bbd87c7eac458194ec28e049ed403afef70743532ebda2a7d6d892fd"
+      },
+      "result_sha256": "f110bd8140bbe68e1424e296f601df7d44256bffcb3856dd3571a3e1e6231a99"
+    },
+    {
+      "id": "20261105_235726_C_56f6e6",
+      "error": null,
+      "result": {
+        "status": 6,
+        "success": false,
+        "exploration_complete": false,
+        "message": "Python explorer error: {\"status\": \"exploration_error\", \"reason\": \"START_IN_INSCRIBED\", \"detail\": \"Robot at (-0.00, 0.00) is stuck in inscribed/obstacle cell (cost=99)\"}",
+        "margin_retried": false,
+        "posegraph_prefix": "",
+        "termination_reason": "EXPLORER_ERROR",
+        "summary_path": "/home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_05/07_목표선택_종료기록/records/runs/20261105_235726_C_56f6e6/map_output.session.json",
+        "event_log_path": "/home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_05/07_목표선택_종료기록/records/runs/20261105_235726_C_56f6e6/map_output.events.jsonl",
+        "explorer_log_path": "/home/USER_NAME/school/2026-2/Capstone1_limo/notebook/2026_11_05/07_목표선택_종료기록/records/runs/20261105_235726_C_56f6e6/map_output.explorer.log"
+      },
+      "displacement_m": 2.7154774417664473e-10,
+      "cumulative_distance_m": 2.9637438876039525e-10,
+      "non_ground_contacts": 0,
+      "source_sha256": {
+        "package.xml": "82f9534ca1745ab33260af1881ba33a2ab94129e04f36af7402f8ee9a2e3f634",
+        "setup.py": "cddf03f3f2f2efe434630071d6a1f77485a182d350cf0bf713640221d090abb6",
+        "UPSTREAM_LICENSE": "e367066f53f3bc9deeeeb66634d9db04bd9bf0de2cbee1c771c91b2f252b63e6",
+        "setup.cfg": "0d5812864ccb3596ff2e991233486e9259510970b10c9892fd40d279e623a206",
+        "config/explore.yaml": "2e6a68faf4b72b49e24fe9b1063c42559e76c95fea0c9b64218e9161331f2baa",
+        "config/nav2_mapping_slow.yaml": "52d6ed59d1483d56e0faac0265b5105d8ebe41383168b17f2417e46d1d62bb31",
+        "config/relocalization.yaml": "7a538457af49c08a35466eb1004eb348de6a6ef6c6a5840edf5b85c281991646",
+        "limo_auto_mapping/server.py": "cea0685e7fd62b153305f58f24baee6abe9f6ab19de10d1d3c968e72e2f59f68",
+        "limo_auto_mapping/localization.py": "fb584982646b9f5710aee4273940ed4bf26bff5271145fb580c182029b4b0864",
+        "limo_auto_mapping/selection.py": "137c095323b52802f8d07397fe0ffc4711b1be6bb31806565df002dea674cb19",
+        "limo_auto_mapping/frontier.py": "83745fbb17d01bd305ab0cfc62eb643e39df3ef4323ee9d33726e928b97a690f",
+        "limo_auto_mapping/policy.py": "1e6159e00bbfd7e2d693009b4b04c527b43b77ad55e7e62c2d135050def80d27",
+        "limo_auto_mapping/explorer.py": "567133fcbb289578a9c12f301a8928d5c45b87919f524595d551b6260c05f7b5",
+        "limo_auto_mapping/resume.py": "b0ee13572d20140a513561ff38adc618cb7be4cb3c5434941591607a73e7fd91",
+        "limo_auto_mapping/journal.py": "d2f6ae905bc76b78c3a851ad83a0f3eab48c2e69bd25d2f406312030b4c6521d",
+        "limo_auto_mapping/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "resource/limo_auto_mapping": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "launch/auto_mapping.launch.py": "4f7fc16fa285c2cccd7f799cdc028ed628da296e810cc7b9478b77d1f6965272",
+        "launch/auto_resume.launch.py": "2b5b8994bbd87c7eac458194ec28e049ed403afef70743532ebda2a7d6d892fd"
+      },
+      "result_sha256": "cf16240b656b1db40060375afb6ba6de6464b073981584998fdf214375f42167",
+      "terminal_event_is_last": true,
+      "summary_reason": {
+        "status": "exploration_error",
+        "reason": "START_IN_INSCRIBED",
+        "detail": "Robot at (-0.00, 0.00) is stuck in inscribed/obstacle cell (cost=99)"
+      },
+      "ros_warning_or_error_count": 11,
+      "goal_targets": []
+    }
+  ],
+  "final_journal_order_fix": "After Gazebo, unit regression + real ROS Action retested; Gazebo not repeated for this order-only change",
+  "physical_limo_tested": false
+}

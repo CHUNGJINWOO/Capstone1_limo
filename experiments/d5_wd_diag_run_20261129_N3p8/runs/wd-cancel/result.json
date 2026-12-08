@@ -1,0 +1,35 @@
+{
+ "scenario": "i1d_cancel",
+ "summary": {
+  "PASS": 1,
+  "FAIL": 4
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "FAIL",
+   "detail": "['CENTRAL_STATE_STALE', 'LOCALIZATION_INVALID:NO_MAP_TF', 'MAP_UNAVAILABLE', 'COSTMAP_UNAVAILABLE', 'NOT_ARMED']"
+  },
+  {
+   "name": "i1_view_online",
+   "status": "FAIL",
+   "detail": "['CENTRAL_UNRECEIVED', 'EDGE_UNRECEIVED', 'MAPPING_ACTIVE:UNKNOWN']"
+  },
+  {
+   "name": "rearm_via_web_api",
+   "status": "FAIL",
+   "detail": "(409, {'error': {'code': 'central_offline', 'message': 'Central 상태 보고가 없습니다'}})"
+  },
+  {
+   "name": "diag-cancel_moving",
+   "status": "FAIL",
+   "detail": "(400, \"{'error': {'code': 'map_binding_required', 'message': 'valid map_id and map_version required'}}\")"
+  },
+  {
+   "name": "diag_records_collected",
+   "status": "PASS",
+   "detail": "{'supervision': 599, 'wd_rows': 1138}"
+  }
+ ],
+ "results": {}
+}

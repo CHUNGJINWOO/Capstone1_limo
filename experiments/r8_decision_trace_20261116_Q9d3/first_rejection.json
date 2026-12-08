@@ -1,0 +1,370 @@
+[
+  {
+    "event": "safety_context",
+    "wall": 1794834089.6516533,
+    "mono": 24839.628759245,
+    "robot": "r",
+    "active_continuation": false,
+    "accepted": false,
+    "return_line": 38,
+    "context": null,
+    "active": {
+      "mission_id": "m_3fc7d9d2ccc9",
+      "command_id": "c_90c15b61c931",
+      "goal_uuid": "b6fa59d032604a42bf7803faf0e04c53",
+      "goal_handle_available": true,
+      "cancel_requested": false,
+      "cancel_timeout_reported": false,
+      "fault_cancel_reason": null
+    },
+    "gate": {
+      "status": "STALL_PENDING",
+      "safety_state": "NORMAL",
+      "boot_id": "90c5cf5118974720971b924fd7da9735",
+      "status_seq": 489,
+      "fault_epoch": 1,
+      "fault_epoch_pending": 0,
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "rx_fresh": true,
+      "source_fresh": true,
+      "r7_invalid": false,
+      "movement_permitted": false,
+      "movement_block_reasons": [
+        "GATE_NOT_NORMAL:STALL_PENDING",
+        "NAV2_FOREIGN_GOAL_ACTIVE"
+      ],
+      "nav_evidence": {
+        "scope_version": 1,
+        "observed": true,
+        "all_idle_proven": false,
+        "active_uuids": [
+          "ae66dedab4f1d8f0fba11e0b4afb0323",
+          "b6fa59d032604a42bf7803faf0e04c53"
+        ],
+        "servers": {
+          "navigate_to_pose": {
+            "verdict": "ACTIVE_GOALS",
+            "active_uuids": [
+              "b6fa59d032604a42bf7803faf0e04c53"
+            ],
+            "lifecycle_node": "bt_navigator",
+            "lifecycle_state": "active",
+            "writer_gid": "010f7f01d491b8c5"
+          },
+          "navigate_through_poses": {
+            "verdict": "IDLE_PROVEN_EL",
+            "active_uuids": [],
+            "lifecycle_node": "bt_navigator",
+            "lifecycle_state": "active",
+            "writer_gid": "010f7f01d491b8c5"
+          },
+          "follow_path": {
+            "verdict": "ACTIVE_GOALS",
+            "active_uuids": [
+              "ae66dedab4f1d8f0fba11e0b4afb0323"
+            ],
+            "lifecycle_node": "controller_server",
+            "lifecycle_state": "active",
+            "writer_gid": "010f7f01ac914263"
+          },
+          "spin": {
+            "verdict": "IDLE_PROVEN_EL",
+            "active_uuids": [],
+            "lifecycle_node": "behavior_server",
+            "lifecycle_state": "active",
+            "writer_gid": "010f7f01b4918b46"
+          },
+          "backup": {
+            "verdict": "IDLE_PROVEN_EL",
+            "active_uuids": [],
+            "lifecycle_node": "behavior_server",
+            "lifecycle_state": "active",
+            "writer_gid": "010f7f01b4918b46"
+          }
+        }
+      }
+    },
+    "nav2": {
+      "source": "SIM_ONLY_GATE_R7",
+      "known": true,
+      "publishers": 1,
+      "active_count": 2,
+      "received_status_array": true,
+      "age_s": 0.089,
+      "last_change_age_s": 0.239,
+      "active_goal_uuids": [
+        "ae66dedab4f1d8f0fba11e0b4afb0323",
+        "b6fa59d032604a42bf7803faf0e04c53"
+      ],
+      "foreign_active_goal_uuids": [
+        "ae66dedab4f1d8f0fba11e0b4afb0323"
+      ],
+      "required_actions": [
+        "navigate_to_pose",
+        "navigate_through_poses",
+        "follow_path",
+        "spin",
+        "backup"
+      ],
+      "gate_nav_evidence": {
+        "scope_version": 1,
+        "observed": true,
+        "all_idle_proven": false,
+        "active_uuids": [
+          "ae66dedab4f1d8f0fba11e0b4afb0323",
+          "b6fa59d032604a42bf7803faf0e04c53"
+        ],
+        "servers": {
+          "navigate_to_pose": {
+            "verdict": "ACTIVE_GOALS",
+            "active_uuids": [
+              "b6fa59d032604a42bf7803faf0e04c53"
+            ],
+            "lifecycle_node": "bt_navigator",
+            "lifecycle_state": "active",
+            "writer_gid": "010f7f01d491b8c5"
+          },
+          "navigate_through_poses": {
+            "verdict": "IDLE_PROVEN_EL",
+            "active_uuids": [],
+            "lifecycle_node": "bt_navigator",
+            "lifecycle_state": "active",
+            "writer_gid": "010f7f01d491b8c5"
+          },
+          "follow_path": {
+            "verdict": "ACTIVE_GOALS",
+            "active_uuids": [
+              "ae66dedab4f1d8f0fba11e0b4afb0323"
+            ],
+            "lifecycle_node": "controller_server",
+            "lifecycle_state": "active",
+            "writer_gid": "010f7f01ac914263"
+          },
+          "spin": {
+            "verdict": "IDLE_PROVEN_EL",
+            "active_uuids": [],
+            "lifecycle_node": "behavior_server",
+            "lifecycle_state": "active",
+            "writer_gid": "010f7f01b4918b46"
+          },
+          "backup": {
+            "verdict": "IDLE_PROVEN_EL",
+            "active_uuids": [],
+            "lifecycle_node": "behavior_server",
+            "lifecycle_state": "active",
+            "writer_gid": "010f7f01b4918b46"
+          }
+        }
+      }
+    },
+    "operation": {
+      "operation_mode": "NAVIGATION",
+      "operation_revision": 1,
+      "map_epoch": 1,
+      "map_version_id": "sim-fixture-map",
+      "localization_epoch": 1,
+      "localization_status": "CONFIRMED"
+    },
+    "lease": {
+      "robot_id": "r",
+      "owner": "operator",
+      "epoch": 1,
+      "acquired_at": 1794834040.1096976,
+      "expires_at": 1794834385.1326084,
+      "ttl_s": 300.0,
+      "note": "",
+      "remaining_s": 295.5
+    },
+    "robot_reconciliation": false
+  },
+  {
+    "event": "safety_context",
+    "wall": 1794834089.6519437,
+    "mono": 24839.6290494,
+    "robot": "r",
+    "active_continuation": true,
+    "accepted": false,
+    "return_line": 38,
+    "context": null,
+    "active": {
+      "mission_id": "m_3fc7d9d2ccc9",
+      "command_id": "c_90c15b61c931",
+      "goal_uuid": "b6fa59d032604a42bf7803faf0e04c53",
+      "goal_handle_available": true,
+      "cancel_requested": false,
+      "cancel_timeout_reported": false,
+      "fault_cancel_reason": null
+    },
+    "gate": {
+      "status": "STALL_PENDING",
+      "safety_state": "NORMAL",
+      "boot_id": "90c5cf5118974720971b924fd7da9735",
+      "status_seq": 489,
+      "fault_epoch": 1,
+      "fault_epoch_pending": 0,
+      "fault_latched": false,
+      "cmd_blocked": false,
+      "rx_fresh": true,
+      "source_fresh": true,
+      "r7_invalid": false,
+      "movement_permitted": false,
+      "movement_block_reasons": [
+        "GATE_NOT_NORMAL:STALL_PENDING",
+        "NAV2_FOREIGN_GOAL_ACTIVE"
+      ],
+      "nav_evidence": {
+        "scope_version": 1,
+        "observed": true,
+        "all_idle_proven": false,
+        "active_uuids": [
+          "ae66dedab4f1d8f0fba11e0b4afb0323",
+          "b6fa59d032604a42bf7803faf0e04c53"
+        ],
+        "servers": {
+          "navigate_to_pose": {
+            "verdict": "ACTIVE_GOALS",
+            "active_uuids": [
+              "b6fa59d032604a42bf7803faf0e04c53"
+            ],
+            "lifecycle_node": "bt_navigator",
+            "lifecycle_state": "active",
+            "writer_gid": "010f7f01d491b8c5"
+          },
+          "navigate_through_poses": {
+            "verdict": "IDLE_PROVEN_EL",
+            "active_uuids": [],
+            "lifecycle_node": "bt_navigator",
+            "lifecycle_state": "active",
+            "writer_gid": "010f7f01d491b8c5"
+          },
+          "follow_path": {
+            "verdict": "ACTIVE_GOALS",
+            "active_uuids": [
+              "ae66dedab4f1d8f0fba11e0b4afb0323"
+            ],
+            "lifecycle_node": "controller_server",
+            "lifecycle_state": "active",
+            "writer_gid": "010f7f01ac914263"
+          },
+          "spin": {
+            "verdict": "IDLE_PROVEN_EL",
+            "active_uuids": [],
+            "lifecycle_node": "behavior_server",
+            "lifecycle_state": "active",
+            "writer_gid": "010f7f01b4918b46"
+          },
+          "backup": {
+            "verdict": "IDLE_PROVEN_EL",
+            "active_uuids": [],
+            "lifecycle_node": "behavior_server",
+            "lifecycle_state": "active",
+            "writer_gid": "010f7f01b4918b46"
+          }
+        }
+      }
+    },
+    "nav2": {
+      "source": "SIM_ONLY_GATE_R7",
+      "known": true,
+      "publishers": 1,
+      "active_count": 2,
+      "received_status_array": true,
+      "age_s": 0.089,
+      "last_change_age_s": 0.239,
+      "active_goal_uuids": [
+        "ae66dedab4f1d8f0fba11e0b4afb0323",
+        "b6fa59d032604a42bf7803faf0e04c53"
+      ],
+      "foreign_active_goal_uuids": [
+        "ae66dedab4f1d8f0fba11e0b4afb0323"
+      ],
+      "required_actions": [
+        "navigate_to_pose",
+        "navigate_through_poses",
+        "follow_path",
+        "spin",
+        "backup"
+      ],
+      "gate_nav_evidence": {
+        "scope_version": 1,
+        "observed": true,
+        "all_idle_proven": false,
+        "active_uuids": [
+          "ae66dedab4f1d8f0fba11e0b4afb0323",
+          "b6fa59d032604a42bf7803faf0e04c53"
+        ],
+        "servers": {
+          "navigate_to_pose": {
+            "verdict": "ACTIVE_GOALS",
+            "active_uuids": [
+              "b6fa59d032604a42bf7803faf0e04c53"
+            ],
+            "lifecycle_node": "bt_navigator",
+            "lifecycle_state": "active",
+            "writer_gid": "010f7f01d491b8c5"
+          },
+          "navigate_through_poses": {
+            "verdict": "IDLE_PROVEN_EL",
+            "active_uuids": [],
+            "lifecycle_node": "bt_navigator",
+            "lifecycle_state": "active",
+            "writer_gid": "010f7f01d491b8c5"
+          },
+          "follow_path": {
+            "verdict": "ACTIVE_GOALS",
+            "active_uuids": [
+              "ae66dedab4f1d8f0fba11e0b4afb0323"
+            ],
+            "lifecycle_node": "controller_server",
+            "lifecycle_state": "active",
+            "writer_gid": "010f7f01ac914263"
+          },
+          "spin": {
+            "verdict": "IDLE_PROVEN_EL",
+            "active_uuids": [],
+            "lifecycle_node": "behavior_server",
+            "lifecycle_state": "active",
+            "writer_gid": "010f7f01b4918b46"
+          },
+          "backup": {
+            "verdict": "IDLE_PROVEN_EL",
+            "active_uuids": [],
+            "lifecycle_node": "behavior_server",
+            "lifecycle_state": "active",
+            "writer_gid": "010f7f01b4918b46"
+          }
+        }
+      }
+    },
+    "operation": {
+      "operation_mode": "NAVIGATION",
+      "operation_revision": 1,
+      "map_epoch": 1,
+      "map_version_id": "sim-fixture-map",
+      "localization_epoch": 1,
+      "localization_status": "CONFIRMED"
+    },
+    "lease": {
+      "robot_id": "r",
+      "owner": "operator",
+      "epoch": 1,
+      "acquired_at": 1794834040.1096976,
+      "expires_at": 1794834385.1326084,
+      "ttl_s": 300.0,
+      "note": "",
+      "remaining_s": 295.5
+    },
+    "robot_reconciliation": false
+  },
+  {
+    "event": "state_response",
+    "wall": 1794834089.6527603,
+    "mono": 24839.629865987,
+    "seq": 166,
+    "agent_boot": "gz-agent-1",
+    "needs_reconcile": false,
+    "reconciliation_required": true,
+    "commands": []
+  }
+]

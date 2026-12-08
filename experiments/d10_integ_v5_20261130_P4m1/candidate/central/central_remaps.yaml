@@ -1,0 +1,28 @@
+# Edge staging 토픽은 DDS/codec 선택과 독립이다. 실제 Edge bridge는 바이트와 session을 함께 펜싱해야 한다.
+inputs:
+  depth: /d3/edge/depth/image_raw
+  camera_info: /d3/edge/depth/camera_info
+  scan: /d3/edge/scan
+  odom: /d3/edge/odom_nav2
+  tf: /d3/edge/tf
+  static: /d3/edge/tf_static
+  session: /d3/edge/session
+outputs:
+  cloud: /camera/depth/points
+  depth: /camera/depth/image_raw
+  camera_info: /camera/depth/camera_info
+  scan_raw: /scan
+  scan_slam: /scan_slam
+  odom: /odom_nav2
+  tf: /tf
+  static: /tf_static
+  state: /d3/central/state
+# 합성/오프라인 Central 입력 예산이다. Edge의 기존 Gate/Depth timeout 값을 바꾸지 않는다.
+limits_ms: {depth: 500, scan: 500, odom: 500, tf: 500, heartbeat: 1500}
+profiles:
+  offline_replay: {map_owner: slam_toolbox, sim_time: true}
+  gazebo_distributed: {map_owner: slam_toolbox, sim_time: true}
+  distributed_mapping_locked: {map_owner: slam_toolbox, sim_time: false}
+  distributed_navigation_dry_run: {map_owner: amcl, sim_time: false}
+  # D5 추가: Gazebo에서 저장 지도 재로드·AMCL 시험(sim 시계). 실차 시계 구성과 섞지 않는다.
+  gazebo_navigation: {map_owner: amcl, sim_time: true}

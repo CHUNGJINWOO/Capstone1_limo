@@ -1,0 +1,27 @@
+# DATA TEMPLATE ONLY: no map activation or real elevator control.
+facility_id: null
+building_id: null
+building_map_revision: null
+floors:
+  - floor_id: null
+    rmf_level_name: L1
+    elevation_m: null
+    map_version_id: null # immutable registry map bundle; remains UNVERIFIED
+    keepout_mask: {uri: null, sha256: null, map_version_id: null, verified: false}
+    initial_pose: {frame_id: map, x: null, y: null, yaw: null, covariance: null}
+    rmf_from_nav2: {rotation_rad: null, translation: null, evidence: null}
+    lift_connections: [{lift_id: lift_1, lobby_waypoint: null, cabin_waypoint: null}]
+  - floor_id: null
+    rmf_level_name: L2
+    elevation_m: null
+    map_version_id: null
+    keepout_mask: {uri: null, sha256: null, map_version_id: null, verified: false}
+    initial_pose: {frame_id: map, x: null, y: null, yaw: null, covariance: null}
+    rmf_from_nav2: {rotation_rad: null, translation: null, evidence: null}
+    lift_connections: [{lift_id: lift_1, lobby_waypoint: null, cabin_waypoint: null}]
+lifts:
+  - lift_id: lift_1
+    backend: sim_only_rmf
+    available_levels: [L1, L2]
+    actual_backend_enabled: false
+    evidence: null

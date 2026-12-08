@@ -1,0 +1,670 @@
+--- baseline/nodes/obstacle_memory_node.py	2026-11-13 23:10:00.679012011 +0900
++++ fixed/nodes/obstacle_memory_node.py	2026-11-13 23:58:09.119710969 +0900
+@@ -16,7 +16,16 @@
+     (frame base_footprint, so it needs no other TF) => the Collision Monitor stops the robot. The monitor alone would ignore a stale source / failed TF (fail-open).
+     If this node itself dies the monitor keeps working on live LiDAR/Depth (degraded to config B); the Gate watchdog/stale checks stay in force.
+   * memory is bounded: cells farther than keep_range_m from the robot are dropped (they are re-marked when seen again), at most max_cells cells
+-Output: /collision_monitor/memory_points (sensor QoS), frame odom, 4 points per cell within max_range_m of the robot, z 0.05."""
++Output: /collision_monitor/memory_points (sensor QoS), frame odom, 4 points per cell within max_range_m of the robot, z 0.05.
++
++SAFETY-CHAIN FIX 2026-11-13 (experiments/safety_chain_fix_20261113; baseline kept in ../../baseline/nodes):
++  * Depth points are transformed with the FULL 3D transform (translation + roll/pitch/yaw) of the cloud frame at the cloud stamp, then projected to x, y.
++    The baseline used x, y of the cloud frame with a yaw-only rotation, which is wrong for an optical frame (z forward): every Depth obstacle collapsed to
++    0..0.2 m in front of the robot. The camera position and the robot heading used for the release test also come from TF (no depth_frame_x constant).
++  * If any required transform is missing at the stamp the cloud is dropped after retry_s (no guessed pose); the drop is counted and reported.
++  * /collision_monitor/memory_status (std_msgs/String JSON, 20 Hz): state OK|BLOCKING, reason, ages of the last processed scan / Depth cloud, drop counters.
++    The Safety Gate uses it as heartbeat and health input: the BLOCKING point trick below is kept as a second layer only, it is not the fault handling."""
++import json
+ import math
+ import numpy as np
+ import rclpy
+@@ -24,6 +33,7 @@
+ from rclpy.qos import qos_profile_sensor_data
+ from sensor_msgs.msg import LaserScan, PointCloud2
+ from sensor_msgs_py import point_cloud2
++from std_msgs.msg import String
+ import tf2_ros
+ 
+ RES = 0.05
+@@ -32,21 +42,30 @@
+ def yaw_of(q): return math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
+ 
+ 
++def rot_of(q):
++    x, y, z, w = q.x, q.y, q.z, q.w
++    return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
++                     [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]], dtype=np.float64)
++
++
+ class ObstacleMemory(Node):
+     def __init__(self):
+         super().__init__('obstacle_memory')
+         for k, v in (('scan_topic', '/scan_slam'), ('depth_topic', '/depth_obstacles/points'), ('output_topic', '/collision_monitor/memory_points'), ('odom_frame', 'odom'),
+                      ('base_frame', 'base_footprint'), ('max_range_m', 1.2), ('keep_range_m', 3.5), ('n_free_scan', 5), ('n_free_depth', 3), ('stale_s', 1.0), ('retry_s', 0.4), ('health_s', 0.6), ('boot_grace_s', 3.0),
+-                     ('max_cells', 4000), ('free_margin_m', 0.06), ('depth_min_m', 0.55), ('depth_max_m', 2.8), ('depth_hfov_deg', 60.0), ('depth_frame_x', 0.084), ('rate_hz', 20.0)):
++                     ('max_cells', 4000), ('free_margin_m', 0.06), ('depth_min_m', 0.55), ('depth_max_m', 2.8), ('depth_hfov_deg', 60.0), ('depth_frame_x', 0.084), ('rate_hz', 20.0),
++                     ('status_topic', '/collision_monitor/memory_status'), ('depth_z_min_m', -0.10), ('depth_z_max_m', 1.00)):
+             self.declare_parameter(k, v)
+         g = lambda k: self.get_parameter(k).value
+-        self.p = {k: g(k) for k in ('max_range_m', 'keep_range_m', 'n_free_scan', 'n_free_depth', 'stale_s', 'retry_s', 'health_s', 'boot_grace_s', 'max_cells', 'free_margin_m', 'depth_min_m', 'depth_max_m', 'depth_hfov_deg', 'depth_frame_x')}
++        self.p = {k: g(k) for k in ('max_range_m', 'keep_range_m', 'n_free_scan', 'n_free_depth', 'stale_s', 'retry_s', 'health_s', 'boot_grace_s', 'max_cells', 'free_margin_m', 'depth_min_m', 'depth_max_m', 'depth_hfov_deg', 'depth_frame_x', 'depth_z_min_m', 'depth_z_max_m')}
+         self.odom, self.base = g('odom_frame'), g('base_frame'); self.cells = {}          # (i, j) -> dict(src, free)
+         self.scan_t = 0.0; self.t_boot = self.get_clock().now().nanoseconds * 1e-9; self.pend_scan = []; self.pend_depth = []
+         self.tfb = tf2_ros.Buffer(); self.tfl = tf2_ros.TransformListener(self.tfb, self)
+         self.create_subscription(LaserScan, g('scan_topic'), self.on_scan, qos_profile_sensor_data)
+         self.create_subscription(PointCloud2, g('depth_topic'), self.on_depth, qos_profile_sensor_data)
+         self.pub = self.create_publisher(PointCloud2, g('output_topic'), qos_profile_sensor_data)
++        self.status_pub = self.create_publisher(String, g('status_topic'), 10)
++        self.depth_t = 0.0; self.depth_frame = ''; self.scan_drop = 0; self.depth_drop = 0; self.scan_n = 0; self.depth_n = 0; self.last_scan_stamp = 0.0; self.last_depth_stamp = 0.0
+         self.create_timer(1.0 / float(g('rate_hz')), self.tick)
+ 
+     def tf(self, frame, stamp):
+@@ -56,6 +75,15 @@
+             return None
+         return t.transform.translation.x, t.transform.translation.y, yaw_of(t.transform.rotation)
+ 
++    def tf3(self, frame, stamp):
++        """full transform odom <- frame at stamp: (R 3x3, t 3) or None. Never falls back to another time."""
++        try:
++            t = self.tfb.lookup_transform(self.odom, frame, stamp)
++        except Exception:
++            return None
++        tr = t.transform.translation; v = np.array([tr.x, tr.y, tr.z], dtype=np.float64); R = rot_of(t.transform.rotation)
++        return (R, v) if np.isfinite(v).all() and np.isfinite(R).all() else None
++
+     def on_scan(self, m):
+         self.pend_scan = (self.pend_scan + [(m, self.get_clock().now().nanoseconds * 1e-9)])[-5:]
+ 
+@@ -67,18 +95,26 @@
+         now = self.get_clock().now().nanoseconds * 1e-9; rs = self.p['retry_s']
+         keep = []
+         for m, t_in in self.pend_scan:
++            st = m.header.stamp.sec + m.header.stamp.nanosec * 1e-9
++            if st <= self.last_scan_stamp: self.scan_drop += 1; continue             # repeated / out-of-order stamp is not new evidence
+             pose = self.tf(m.header.frame_id, rclpy.time.Time.from_msg(m.header.stamp))
+-            if pose is not None: self.proc_scan(m, pose)
++            if pose is not None: self.last_scan_stamp = st; self.proc_scan(m, pose)
+             elif now - t_in < rs: keep.append((m, t_in))
++            else: self.scan_drop += 1
+         self.pend_scan = keep; keep = []
+         for m, t_in in self.pend_depth:
+-            pose = self.tf(m.header.frame_id, rclpy.time.Time.from_msg(m.header.stamp))
+-            if pose is not None: self.proc_depth(m, pose)
++            st = m.header.stamp.sec + m.header.stamp.nanosec * 1e-9
++            if st <= self.last_depth_stamp: self.depth_drop += 1; continue
++            stamp = rclpy.time.Time.from_msg(m.header.stamp)
++            T = self.tf3(m.header.frame_id, stamp) if m.header.frame_id else None          # cloud frame (e.g. camera_color_optical_frame) -> odom, full 3D
++            base = self.tf(self.base, stamp) if T is not None else None                    # robot heading at the same stamp (for the FOV test)
++            if T is not None and base is not None: self.last_depth_stamp = st; self.proc_depth(m, T, base)
+             elif now - t_in < rs: keep.append((m, t_in))
++            else: self.depth_drop += 1
+         self.pend_depth = keep
+ 
+     def proc_scan(self, m, pose):
+-        self.scan_t = self.get_clock().now().nanoseconds * 1e-9
++        self.scan_t = self.get_clock().now().nanoseconds * 1e-9; self.scan_n += 1
+         ox, oy, oyaw = pose; r = np.asarray(m.ranges, dtype=np.float64); n = r.size; ang = oyaw + m.angle_min + np.arange(n) * m.angle_increment
+         ok = np.isfinite(r) & (r >= m.range_min) & (r < m.range_max * 0.98)
+         hit_cells = set(zip(np.round((ox + r[ok] * np.cos(ang[ok])) / RES).astype(int).tolist(), np.round((oy + r[ok] * np.sin(ang[ok])) / RES).astype(int).tolist()))
+@@ -98,17 +134,21 @@
+         for c in [c for c, e in self.cells.items() if e['src'] == 'scan' and e['free'] >= self.p['n_free_scan']]: del self.cells[c]
+         self.bound(ox, oy)
+ 
+-    def proc_depth(self, m, pose):
+-        ox, oy, oyaw = pose
+-        pts = np.array([(p[0], p[1]) for p in point_cloud2.read_points(m, field_names=('x', 'y', 'z'), skip_nans=True) if abs(p[2]) < 4.0], dtype=np.float64).reshape(-1, 2)
+-        # points are in the cloud frame: planar yaw-only transform into odom (the depth filter publishes in the camera frame; z ignored)
+-        c, s = math.cos(oyaw), math.sin(oyaw); wx = ox + pts[:, 0] * c - pts[:, 1] * s; wy = oy + pts[:, 0] * s + pts[:, 1] * c
++    def proc_depth(self, m, T, base):
++        R, tv = T; _, _, oyaw = base
++        self.depth_t = self.get_clock().now().nanoseconds * 1e-9; self.depth_n += 1; self.depth_frame = m.header.frame_id
++        raw = point_cloud2.read_points(m, field_names=('x', 'y', 'z'), skip_nans=True)
++        pts = np.array([(p[0], p[1], p[2]) for p in raw], dtype=np.float64).reshape(-1, 3)
++        pts = pts[np.isfinite(pts).all(axis=1) & (np.linalg.norm(pts, axis=1) < 4.0)]
++        world = pts @ R.T + tv                                                        # full 3D transform into odom, THEN take the horizontal plane
++        world = world[(world[:, 2] >= self.p['depth_z_min_m']) & (world[:, 2] <= self.p['depth_z_max_m'])]   # odom z = height above base_footprint; rejects points a wrong TF would put underground / overhead
++        wx, wy = world[:, 0], world[:, 1]
+         hit_cells = set(zip(np.round(wx / RES).astype(int).tolist(), np.round(wy / RES).astype(int).tolist()))
+         for cc in hit_cells:
+             e = self.cells.get(cc)
+             if e is None: self.cells[cc] = dict(src='depth', free=0)
+             elif e['src'] == 'depth': e['free'] = 0
+-        cam_x, cam_y = ox + self.p['depth_frame_x'] * c, oy + self.p['depth_frame_x'] * s; half_fov = math.radians(self.p['depth_hfov_deg']) / 2
++        cam_x, cam_y = float(tv[0]), float(tv[1]); half_fov = math.radians(self.p['depth_hfov_deg']) / 2     # camera origin from TF
+         pb = np.arctan2(wy - cam_y, wx - cam_x); pr = np.hypot(wx - cam_x, wy - cam_y)
+         for cc, e in list(self.cells.items()):
+             if e['src'] != 'depth' or cc in hit_cells: continue
+@@ -132,22 +172,30 @@
+         hdr = Header(); hdr.frame_id = self.base; hdr.stamp = self.get_clock().now().to_msg()
+         self.pub.publish(point_cloud2.create_cloud_xyz32(hdr, [(0.05, dy, 0.05) for dy in (-0.03, -0.01, 0.01, 0.03)]))
+ 
++    def status(self, state, reason, now):
++        age = lambda t: None if t == 0.0 else round(now - t, 3)
++        self.status_pub.publish(String(data=json.dumps({
++            'state': state, 'reason': reason, 'stamp': round(now, 3), 'scan_proc_age_s': age(self.scan_t), 'depth_proc_age_s': age(self.depth_t), 'depth_frame': self.depth_frame,
++            'scan_processed': self.scan_n, 'depth_processed': self.depth_n, 'scan_dropped': self.scan_drop, 'depth_dropped': self.depth_drop, 'cells': len(self.cells),
++            'depth_cells': sum(1 for e in self.cells.values() if e['src'] == 'depth')})))
++
+     def tick(self):
+         self.drain()
+         now = self.get_clock().now().nanoseconds * 1e-9
+         if self.scan_t == 0.0:
+-            if now - self.t_boot > self.p['boot_grace_s']: self.block()
++            if now - self.t_boot > self.p['boot_grace_s']: self.block(); self.status('BLOCKING', 'NO_SCAN_PROCESSED_SINCE_BOOT', now)
++            else: self.status('BLOCKING', 'BOOT', now)
+             return
+         if now - self.scan_t > self.p['health_s']:
+-            self.block(); return
++            self.block(); self.status('BLOCKING', 'SCAN_NOT_PROCESSED (stream stale, stamp not advancing or TF missing at the scan stamp)', now); return
+         base = self.tf(self.base, rclpy.time.Time())
+         if base is None:
+-            self.block(); return
++            self.block(); self.status('BLOCKING', 'BASE_TF_UNAVAILABLE', now); return
+         bx, by, _ = base; mr = self.p['max_range_m']; h = RES / 4
+         pts = [(c[0] * RES + dx, c[1] * RES + dy, 0.05) for c in self.cells if math.hypot(c[0] * RES - bx, c[1] * RES - by) <= mr for dx in (-h, h) for dy in (-h, h)] or [(100.0, 100.0, 5.0)]
+         from std_msgs.msg import Header
+         hdr = Header(); hdr.frame_id = self.odom; hdr.stamp = self.get_clock().now().to_msg()
+-        self.pub.publish(point_cloud2.create_cloud_xyz32(hdr, pts))
++        self.pub.publish(point_cloud2.create_cloud_xyz32(hdr, pts)); self.status('OK', '', now)
+ 
+ 
+ def main():
+--- baseline/nodes/stall_detector_node.py	2026-11-13 19:04:05.886646170 +0900
++++ fixed/nodes/stall_detector_node.py	2026-11-14 10:24:15.178846096 +0900
+@@ -23,13 +23,34 @@
+ 5. Virtual Bumper PointCloud2:
+    Injects lethal obstacle pointcloud at bumper distance (0.24m) to ensure Nav2 costmaps register the hazard.
+ """
++# SAFETY-CHAIN FIX 2026-11-13 (experiments/safety_chain_fix_20261113; baseline kept in ../../baseline/nodes). All additions are opt-in parameters:
++# with the defaults this node behaves like the baseline. Existing thresholds (sensor_timeout_sec, 0.25 s command watchdog, ICP inliers) are unchanged.
++#   * Stream supervision: every monitored input is checked for arrival AND for a header stamp that advances and is not older than max_stamp_age_sec.
++#     NOTE monitor_input_topic: leave it EMPTY with the stock Humble monitor. That monitor stops publishing ~1 s after a sustained stop
++#     (stop_pub_timeout), so 'input live, no output' also happens during a normal obstacle stop (seen in the Office run 2026-11-14). A dead monitor
++#     is still safe without this check: no /cmd_vel_raw -> the 0.25 s watchdog outputs zero.
++#     Monitored in addition to the baseline inputs: scan_slam_topic (what the Collision Monitor / memory really use), memory_status_topic (heartbeat +
++#     health of obstacle_memory_node), monitor_input_topic (commands going INTO the Collision Monitor, to tell "Nav2 idle" from "monitor dead"),
++#     tf_checks (transforms the safety chain needs), /depth_obstacles/points header stamps.
++#   * A safety-system fault is a Gate state of its own class (fault_reasons in the status JSON); it does not rely on any other node injecting obstacles.
++#   * latch_safety_faults: a FAILSAFE caused by sensors / TF / node health no longer clears by itself; /stall_detector/reset_latch is required.
++#     block_resume_of_fault_goals: after a reset the Gate does not arm while a Nav2 goal that was active at fault time is still active.
++#     Normal obstacle stops (Collision Monitor output 0) are not Gate states and are not affected.
++#   * F4 diagnostics contract v2: [.., 6]=valid beams, [7]=inlier ratio, [8]=residual median m, [9]=residual p90 m, [10]=beams. The ICP error value in the
++#     status/log is now the measured residual (the baseline printed a constant 0.02). It only gates motion if use_icp_error_check is true (default false).
++#   * The control loop runs on a STEADY clock so that zero commands keep flowing if /clock stops (use_sim_time); a stalled ROS clock is a fault.
+ import json
+ import math
+ import struct
++import time
+ from collections import deque
+ import numpy as np
+ import rclpy
+ from rclpy.node import Node
++from rclpy.clock import Clock, ClockType
++from rclpy.qos import QoSProfile, DurabilityPolicy, ReliabilityPolicy
++from action_msgs.msg import GoalStatusArray
++import tf2_ros
+ from rclpy.qos import qos_profile_sensor_data
+ from rclpy.parameter import Parameter
+ from geometry_msgs.msg import Twist
+@@ -57,6 +78,39 @@
+ }
+ 
+ 
++def stamp_sec(header):
++    return header.stamp.sec + header.stamp.nanosec * 1e-9
++
++
++class Stream:
++    """Freshness of one input: last arrival, last header stamp, and the last arrival that carried a NEWER stamp (a re-sent message is not new data)."""
++
++    def __init__(self, name):
++        self.name = name; self.arr = None; self.stamp = None; self.new_arr = None
++
++    def on(self, now, stamp=None):
++        self.arr = now
++        if stamp is None:
++            self.new_arr = now
++        elif self.stamp is None or stamp > self.stamp:
++            self.stamp = stamp; self.new_arr = now
++
++    def faults(self, now, timeout, check_stamp, max_age):
++        if self.arr is None:
++            return [f'{self.name}:MISSING']
++        out = []
++        if now - self.arr > timeout:
++            out.append(f'{self.name}:NO_ARRIVAL')
++        elif check_stamp and self.stamp is not None:
++            if now - self.new_arr > timeout:
++                out.append(f'{self.name}:STAMP_NOT_ADVANCING')
++            if now - self.stamp > max_age:
++                out.append(f'{self.name}:STAMP_OLD')
++            if self.stamp - now > 0.5:
++                out.append(f'{self.name}:STAMP_IN_FUTURE')
++        return out
++
++
+ class StallDetectorNode(Node):
+     def __init__(self):
+         super().__init__('stall_detector_node')
+@@ -87,6 +141,21 @@
+         # Runtime freshness limit for /odom and estimator_odom_topic once armed
+         # (<= 0 -> use sensor_timeout_sec).
+         self.declare_parameter('odom_timeout_sec', 0.0)
++        # ---- safety-chain supervision (all opt-in; '' / False / [] = baseline behaviour)
++        self.declare_parameter('scan_slam_topic', '')
++        self.declare_parameter('memory_status_topic', '')
++        self.declare_parameter('memory_depth_max_age_sec', 1.5)   # provisional: = Collision Monitor source_timeout
++        self.declare_parameter('monitor_input_topic', '')
++        self.declare_parameter('monitor_timeout_sec', 0.5)        # monitor silent this long while its input is live -> fault (the 0.25 s watchdog still zeroes first)
++        self.declare_parameter('check_header_stamps', False)
++        self.declare_parameter('max_stamp_age_sec', 1.0)          # provisional: must stay BELOW the Collision Monitor source_timeout (1.5 s) so the Gate trips first
++        self.declare_parameter('depth_max_stamp_age_sec', 0.75)   # = depth filter data_timeout_sec (same quantity, not relaxed)
++        self.declare_parameter('tf_checks', [''])                 # 'target,source,max_age_sec' (max_age 0 = only existence, for static mounts)
++        self.declare_parameter('latch_safety_faults', False)
++        self.declare_parameter('latch_icp_degraded', False)
++        self.declare_parameter('block_resume_of_fault_goals', False)
++        self.declare_parameter('nav_status_topic', '/navigate_to_pose/_action/status')
++        self.declare_parameter('use_icp_error_check', False)
+ 
+         self.enabled = bool(self.get_parameter('enabled').value)
+         self.enable_auto_reverse = bool(self.get_parameter('enable_auto_reverse').value)
+@@ -112,6 +181,27 @@
+         self.odom_timeout = odom_timeout if odom_timeout > 0.0 else self.sensor_timeout
+         self.ready_since_sim_t = None
+         self.init_start_sim_t = None
++        g = lambda n: self.get_parameter(n).value
++        self.scan_slam_topic = str(g('scan_slam_topic')).strip(); self.memory_status_topic = str(g('memory_status_topic')).strip()
++        self.monitor_input_topic = str(g('monitor_input_topic')).strip(); self.monitor_timeout = float(g('monitor_timeout_sec'))
++        self.memory_depth_max_age = float(g('memory_depth_max_age_sec'))
++        self.check_stamps = bool(g('check_header_stamps')); self.max_stamp_age = float(g('max_stamp_age_sec')); self.depth_max_stamp_age = float(g('depth_max_stamp_age_sec'))
++        self.latch_faults = bool(g('latch_safety_faults')); self.latch_icp = bool(g('latch_icp_degraded')); self.block_fault_goals = bool(g('block_resume_of_fault_goals'))
++        self.use_icp_err = bool(g('use_icp_error_check'))
++        self.tf_specs = []
++        for spec in (g('tf_checks') or []):
++            parts = [x.strip() for x in str(spec).split(',')]
++            if len(parts) == 3 and parts[0] and parts[1]:
++                self.tf_specs.append((parts[0], parts[1], float(parts[2])))
++        self.streams = {k: Stream(k) for k in ('scan', 'scan_slam', 'lidar_odom', 'wheel_odom', 'est_odom', 'depth_points', 'memory_status', 'monitor_in', 'monitor_out')}
++        self.mem_state = None; self.mem_reason = ''; self.mem_depth_age = None
++        self.monitor_in_since = None
++        self.tf_faults = []; self.tf_buffer = None
++        if self.tf_specs:
++            self.tf_buffer = tf2_ros.Buffer(); self.tf_listener = tf2_ros.TransformListener(self.tf_buffer, self)
++        self.fault_latched = False; self.fault_epoch = 0; self.last_fault_reasons = []; self.fault_goals = set(); self.active_goals = set()
++        self.icp_valid = None; self.icp_ratio = None; self.icp_res_p90 = None; self.icp_contract = 1
++        self.clock_wall = time.monotonic(); self.clock_ros = None; self.clock_stalled = False
+ 
+         self.state = STATE_INITIALIZING
+         self.pending_start_sim_t = None
+@@ -165,6 +255,15 @@
+         if self.estimator_odom_topic:
+             self.sub_est_odom = self.create_subscription(
+                 Odometry, self.estimator_odom_topic, self.cb_est_odom, 20)
++        if self.scan_slam_topic:
++            self.create_subscription(LaserScan, self.scan_slam_topic, lambda m: self.streams['scan_slam'].on(self.now_s(), stamp_sec(m.header)), qos_profile_sensor_data)
++        if self.memory_status_topic:
++            self.create_subscription(String, self.memory_status_topic, self.cb_memory_status, 10)
++        if self.monitor_input_topic:
++            self.create_subscription(Twist, self.monitor_input_topic, self.cb_monitor_in, 10)
++        if self.block_fault_goals:
++            self.create_subscription(GoalStatusArray, str(self.get_parameter('nav_status_topic').value), self.cb_nav_status,
++                                     QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL, reliability=ReliabilityPolicy.RELIABLE))
+ 
+         # Publishers
+         self.pub_cmd_vel = self.create_publisher(Twist, '/cmd_vel', 10)
+@@ -174,8 +273,8 @@
+         # Operator unlatch service
+         self.srv_reset_latch = self.create_service(Trigger, '/stall_detector/reset_latch', self.cb_reset_latch)
+ 
+-        # 50 Hz Control & Evaluation Loop
+-        self.timer = self.create_timer(0.02, self.control_loop)
++        # 50 Hz Control & Evaluation Loop. STEADY clock: with use_sim_time a stopped /clock must not stop the zero commands.
++        self.timer = self.create_timer(0.02, self.control_loop, clock=Clock(clock_type=ClockType.STEADY_TIME))
+ 
+         self.get_logger().info(
+             f"StallDetectorNode initialized: enabled={self.enabled}, "
+@@ -183,9 +282,88 @@
+             f"require_operator_unlatch={self.require_operator_unlatch}"
+         )
+ 
++    def now_s(self):
++        return self.get_clock().now().nanoseconds * 1e-9
++
++    def cb_memory_status(self, msg: String):
++        try:
++            d = json.loads(msg.data)
++        except Exception:
++            return                                   # unparsable status is not a heartbeat
++        self.streams['memory_status'].on(self.now_s(), d.get('stamp'))
++        self.mem_state = d.get('state'); self.mem_reason = str(d.get('reason', ''))[:80]; self.mem_depth_age = d.get('depth_proc_age_s')
++
++    def cb_monitor_in(self, msg: Twist):
++        now = self.now_s(); st = self.streams['monitor_in']
++        if st.arr is None or now - st.arr > 0.25:
++            self.monitor_in_since = now              # input (re)started: the monitor gets monitor_timeout_sec to answer
++        st.on(now)
++
++    def cb_nav_status(self, msg: GoalStatusArray):
++        self.active_goals = {bytes(g.goal_info.goal_id.uuid) for g in msg.status_list if g.status in (1, 2, 3)}   # ACCEPTED, EXECUTING, CANCELING
++
++    def safety_chain_faults(self, t_now, want_motion):
++        """Reasons why the safety functions behind this Gate cannot be trusted right now. Empty list = healthy."""
++        f = []
++        cs, ma = self.check_stamps, self.max_stamp_age
++        if cs:                                       # stamp checks on the baseline inputs (arrival is already covered by the baseline flags)
++            for k, lim in (('scan', ma), ('lidar_odom', ma), ('wheel_odom', ma), ('est_odom', ma), ('depth_points', self.depth_max_stamp_age)):
++                if k == 'lidar_odom' and not self.require_lidar_odom: continue
++                if k == 'wheel_odom' and not self.require_wheel_odom: continue
++                if k == 'est_odom' and not self.estimator_odom_topic: continue
++                if k == 'depth_points' and self.depth_mode != 'required': continue
++                st = self.streams[k]
++                if st.arr is None: continue          # never arrived: baseline readiness/stale logic decides
++                f += [x for x in st.faults(t_now, 1e9, True, lim) if not x.endswith('NO_ARRIVAL')]
++                if k != 'depth_points' and st.new_arr is not None and t_now - st.new_arr > self.sensor_timeout and f'{k}:STAMP_NOT_ADVANCING' not in f:
++                    f.append(f'{k}:STAMP_NOT_ADVANCING')
++        if self.scan_slam_topic:
++            f += self.streams['scan_slam'].faults(t_now, self.sensor_timeout, cs, ma)
++        if self.memory_status_topic:
++            mf = self.streams['memory_status'].faults(t_now, self.sensor_timeout, cs, ma)
++            f += mf
++            if not mf:
++                if self.mem_state != 'OK':
++                    f.append(f'memory:{self.mem_state}:{self.mem_reason}')
++                elif self.depth_mode == 'required' and (self.mem_depth_age is None or self.mem_depth_age > self.memory_depth_max_age):
++                    f.append('memory:DEPTH_NOT_PROCESSED')
++        if self.monitor_input_topic:
++            mi, mo = self.streams['monitor_in'], self.streams['monitor_out']
++            live = mi.arr is not None and t_now - mi.arr <= 0.25 and self.monitor_in_since is not None and t_now - self.monitor_in_since > self.monitor_timeout
++            if live and (mo.arr is None or t_now - mo.arr > self.monitor_timeout):
++                f.append('collision_monitor:NO_OUTPUT_WHILE_INPUT_LIVE')
++        f += self.tf_faults
++        if self.clock_stalled:
++            f.append('ros_clock:STALLED')
++        return f
++
++    def update_tf_and_clock(self, t_now):
++        wall = time.monotonic()
++        if self.clock_ros is None or t_now != self.clock_ros:
++            self.clock_ros = t_now; self.clock_wall = wall; self.clock_stalled = False
++        elif wall - self.clock_wall > 0.5:
++            self.clock_stalled = True
++        if self.tf_buffer is None or self._tick % 5 != 0:
++            return
++        f = []
++        for target, source, max_age in self.tf_specs:
++            try:
++                tr = self.tf_buffer.lookup_transform(target, source, rclpy.time.Time())
++            except Exception as exc:
++                f.append(f'tf:{target}<-{source}:{type(exc).__name__}'); continue
++            v = tr.transform.translation; q = tr.transform.rotation
++            if not all(math.isfinite(x) for x in (v.x, v.y, v.z, q.x, q.y, q.z, q.w)):
++                f.append(f'tf:{target}<-{source}:NOT_FINITE'); continue
++            if max_age > 0.0:
++                age = t_now - stamp_sec(tr.header)
++                if age > max_age or age < -0.5:
++                    f.append(f'tf:{target}<-{source}:AGE_{age:.2f}s')
++        self.tf_faults = f
++
+     def cb_cmd_raw(self, msg: Twist):
+         self.latest_cmd = msg
+         t_sec = self.get_clock().now().nanoseconds * 1e-9
++        self.streams['monitor_out'].on(t_sec)
+         self.last_cmd_sim_t = t_sec
+         if self.startup_sim_t is None:
+             self.startup_sim_t = t_sec
+@@ -194,13 +372,16 @@
+         self.wheel_vx = float(msg.twist.twist.linear.x)
+         self.wheel_wz = float(msg.twist.twist.angular.z)
+         self.last_odom_sim_t = self.get_clock().now().nanoseconds * 1e-9
++        self.streams['wheel_odom'].on(self.last_odom_sim_t, stamp_sec(msg.header))
+ 
+     def cb_est_odom(self, msg: Odometry):
+         self.last_est_odom_sim_t = self.get_clock().now().nanoseconds * 1e-9
++        self.streams['est_odom'].on(self.last_est_odom_sim_t, stamp_sec(msg.header))
+ 
+     def cb_lidar_odom(self, msg: Odometry):
+         t_sec = self.get_clock().now().nanoseconds * 1e-9
+         self.last_lidar_sim_t = t_sec
++        self.streams['lidar_odom'].on(t_sec, stamp_sec(msg.header))
+         px = float(msg.pose.pose.position.x)
+         py = float(msg.pose.pose.position.y)
+         self.lidar_pose = (px, py)
+@@ -220,6 +401,7 @@
+ 
+     def cb_scan(self, msg: LaserScan):
+         self.last_scan_sim_t = self.get_clock().now().nanoseconds * 1e-9
++        self.streams['scan'].on(self.last_scan_sim_t, stamp_sec(msg.header))
+         if msg.ranges:
+             ranges = [r for r in msg.ranges if msg.range_min <= r <= msg.range_max]
+             self.min_front_scan = min(ranges) if ranges else 10.0
+@@ -228,6 +410,12 @@
+         if len(msg.data) >= 4:
+             self.last_icp_inliers = float(msg.data[3])
+             self.last_icp_diag_sim_t = self.get_clock().now().nanoseconds * 1e-9
++            if len(msg.data) >= 11:                  # contract v2 (see header). v1 senders keep working: the residual then stays "not measured".
++                self.icp_contract = 2
++                self.icp_valid = float(msg.data[6]); self.icp_ratio = float(msg.data[7])
++                self.last_icp_err = float(msg.data[8]); self.icp_res_p90 = float(msg.data[9])
++            else:
++                self.icp_contract = 1; self.last_icp_err = float('nan')
+ 
+     def cb_depth_status(self, msg: String):
+         try:
+@@ -241,6 +429,7 @@
+ 
+     def cb_depth_points(self, msg: PointCloud2):
+         self.last_depth_sim_t = self.get_clock().now().nanoseconds * 1e-9
++        self.streams['depth_points'].on(self.last_depth_sim_t, stamp_sec(msg.header))
+         self.depth_msg_count += 1
+ 
+     def cb_reset_latch(self, req: Trigger.Request, resp: Trigger.Response):
+@@ -257,6 +446,7 @@
+         self.latched_sim_t = None
+         self.zero_cmd_start_sim_t = None
+         self.operator_unlatch_count += 1
++        self.fault_latched = False                   # fault_goals is kept on purpose: goals active at fault time may not resume (see INITIALIZING)
+         resp.success = True
+         resp.message = f"Latch cleared by operator ({prev_state_name} -> INITIALIZING; re-arms when sensors are healthy)."
+         self.get_logger().info(f"[OPERATOR RESET] {resp.message}")
+@@ -264,6 +454,10 @@
+ 
+     def control_loop(self):
+         t_now = self.get_clock().now().nanoseconds * 1e-9
++        if not hasattr(self, '_tick'):
++            self._tick = 0
++        self._tick += 1
++        self.update_tf_and_clock(t_now)
+         cmd_vx = self.latest_cmd.linear.x
+         cmd_wz = self.latest_cmd.angular.z
+ 
+@@ -332,8 +526,13 @@
+         icp_degraded = (
+             self.require_lidar_odom
+             and self.last_icp_diag_sim_t is not None
+-            and (self.last_icp_inliers < self.min_inliers or icp_diag_stale)
++            and (self.last_icp_inliers < self.min_inliers or icp_diag_stale
++                 or (self.use_icp_err and self.icp_contract == 2 and self.last_icp_err > self.max_icp_err))
+         )
++        chain_faults = self.safety_chain_faults(t_now, want_motion)
++        chain_fault = bool(chain_faults)
++        self.fault_goals &= self.active_goals         # a fault-time goal that is no longer active can never block again
++        blocked_goals = bool(self.block_fault_goals and self.fault_goals)
+ 
+         def fresh(t_last):
+             return t_last is not None and (t_now - t_last) <= self.sensor_timeout
+@@ -347,6 +546,8 @@
+             'depth': self.depth_mode != 'required' or (fresh(self.last_depth_sim_t) and not depth_fault),
+             'wheel_odom': (not self.require_wheel_odom) or fresh(self.last_odom_sim_t),
+             'estimator_odom': (not self.estimator_odom_topic) or fresh(self.last_est_odom_sim_t),
++            'safety_chain': not chain_fault,
++            'fault_goal_ended': not blocked_goals,
+         }
+ 
+         if self.state == STATE_INITIALIZING:
+@@ -368,15 +569,18 @@
+             elif self.startup_timeout > 0.0 and (t_now - self.init_start_sim_t) > self.startup_timeout:
+                 self.state = STATE_FAILSAFE_SENSOR_TIMEOUT
+                 self.failsafe_event_count += 1
++                self.note_fault(['startup:NOT_READY ' + ','.join(k for k, ok in checks.items() if not ok)] + chain_faults, latch=self.latch_faults)
+                 self.get_logger().error(
+                     f"[FAIL-SAFE STARTUP TIMEOUT] not ready after {self.startup_timeout:.1f}s: "
+                     f"not_ready={[k for k, ok in checks.items() if not ok]}, "
+                     f"depth_code={self.depth_code}, want_motion={want_motion}. Blocking all motion."
+                 )
+-        elif scan_stale or lidar_stale or depth_fault or odom_fault:
++        elif scan_stale or lidar_stale or depth_fault or odom_fault or chain_fault:
+             if self.state != STATE_FAILSAFE_SENSOR_TIMEOUT:
+                 self.state = STATE_FAILSAFE_SENSOR_TIMEOUT
+                 self.failsafe_event_count += 1
++                self.note_fault(chain_faults + [n for n, v in (('scan:NO_ARRIVAL', scan_stale), ('lidar_odom:NO_ARRIVAL', lidar_stale), ('depth:FAULT_' + str(self.depth_code), depth_fault),
++                                                               ('wheel_odom:NO_ARRIVAL', wheel_odom_stale), ('est_odom:NO_ARRIVAL', est_odom_stale)) if v], latch=self.latch_faults)
+                 self.get_logger().error(
+                     f"[FAIL-SAFE SENSOR TIMEOUT] scan_stale={scan_stale}, lidar_stale={lidar_stale}, "
+                     f"wheel_odom_stale={wheel_odom_stale}, est_odom_stale={est_odom_stale}, "
+@@ -386,6 +590,7 @@
+             if want_motion and self.state not in (STATE_FAILSAFE_ICP_DEGRADED, STATE_STALL_LATCHED):
+                 self.state = STATE_FAILSAFE_ICP_DEGRADED
+                 self.icp_degraded_event_count += 1
++                self.note_fault([f'icp:DEGRADED inliers={self.last_icp_inliers:.0f} valid={self.icp_valid} ratio={self.icp_ratio} residual={self.last_icp_err}'], latch=self.latch_icp)
+                 self.get_logger().error(
+                     f"[FAIL-SAFE ICP DEGRADED] inliers={self.last_icp_inliers:.1f} (<{self.min_inliers}), "
+                     f"err={self.last_icp_err:.3f}m (>{self.max_icp_err}m)! Blocking all motion."
+@@ -395,7 +600,7 @@
+             if self.depth_mode == 'required':
+                 depth_ok = (not depth_stale and not depth_invalid)
+             if all(checks.values()) and not scan_stale and not lidar_stale and not odom_fault and not icp_degraded and depth_ok:
+-                if not self.require_operator_unlatch:
++                if not self.require_operator_unlatch and not self.fault_latched:
+                     if abs(cmd_vx) < 0.02 and abs(cmd_wz) < 0.02:
+                         self.state = STATE_NORMAL
+                         self.pending_start_sim_t = None
+@@ -526,7 +731,7 @@
+                 'lidar_speed': round(float(self.lidar_speed_short), 3),
+                 'min_front_scan_m': round(float(self.min_front_scan), 3),
+                 'icp_inliers': round(float(self.last_icp_inliers), 1),
+-                'icp_error_m': round(float(self.last_icp_err), 4),
++                'icp_error_m': round(float(self.last_icp_err), 4) if math.isfinite(self.last_icp_err) else None,   # v2: residual median; None = sender does not measure it
+                 'depth_mode': self.depth_mode,
+                 'depth_state': self.depth_state,
+                 'depth_code': self.depth_code,
+@@ -537,6 +742,18 @@
+                 'failsafe_events': self.failsafe_event_count,
+                 'icp_degraded_events': self.icp_degraded_event_count,
+                 'operator_unlatch_count': self.operator_unlatch_count,
++                # ---- safety-chain supervision
++                'fault_reasons': chain_faults[:8],
++                'last_fault_reasons': self.last_fault_reasons[:8],
++                'fault_latched': bool(self.fault_latched),
++                'fault_epoch': self.fault_epoch,
++                'fault_goals_blocking': len(self.fault_goals) if self.block_fault_goals else 0,
++                'not_ready': [k for k, ok in checks.items() if not ok],
++                'icp_contract': self.icp_contract,
++                'icp_valid_beams': self.icp_valid,
++                'icp_inlier_ratio': self.icp_ratio,
++                'icp_residual_p90_m': self.icp_res_p90,
++                'memory_state': self.mem_state,
+             }
+             msg_str = String()
+             msg_str.data = json.dumps(diag_obj)
+@@ -547,6 +764,15 @@
+                     f"v_wheel={diag_obj['wheel_vx']:.2f} v_lidar={diag_obj['lidar_speed']:.2f} inliers={diag_obj['icp_inliers']:.0f}"
+                 )
+ 
++    def note_fault(self, reasons, latch):
++        """Called once when a FAILSAFE state is entered."""
++        self.fault_epoch += 1; self.last_fault_reasons = list(reasons)
++        if latch:
++            self.fault_latched = True
++            if self.block_fault_goals:
++                self.fault_goals |= set(self.active_goals)
++        self.get_logger().error(f"[SAFETY FAULT #{self.fault_epoch}] reasons={reasons[:6]} latched={self.fault_latched} fault_goals={len(self.fault_goals)}")
++
+     def publish_virtual_bumper_cloud(self):
+         msg = PointCloud2()
+         msg.header.stamp = self.get_clock().now().to_msg()
+--- baseline/nodes/lidar_scan_matcher_odom_node.py	2026-11-13 19:04:05.886646170 +0900
++++ fixed/nodes/lidar_scan_matcher_odom_node.py	2026-11-14 00:00:33.024706419 +0900
+@@ -10,7 +10,13 @@
+ Publishes:
+ - /odometry/lidar_odom (nav_msgs/Odometry)
+ - /diagnostics/f4_latency (std_msgs/Float32MultiArray):
+-  [icp_compute_wall_ms, sim_publish_delay_ms, scan_period_ms, inlier_count, vx, wz]
++  [icp_compute_wall_ms, sim_publish_delay_ms, scan_period_ms, inlier_count, vx, wz,
++   valid_beam_count, inlier_ratio, residual_median_m, residual_p90_m, total_beam_count]      <- contract v2 (indices 6..10 appended; 0..5 unchanged)
++
++SAFETY-CHAIN FIX 2026-11-13 (experiments/safety_chain_fix_20261113): the estimator itself is unchanged. Only the diagnostics are extended:
++  valid_beam_count = beams used by ICP (finite, 0.15 m .. 9.5 m); inlier_ratio = inlier_count / valid_beam_count;
++  residual_* = nearest-neighbour distance of the inliers after the final iteration (the baseline published no residual at all, so the Gate's
++  max_icp_error_m could never act). inlier_count keeps its old meaning so the existing Gate rule (inliers < 100) is unchanged.
+ """
+ import math
+ import time
+@@ -74,6 +80,7 @@
+         self.vy = 0.0
+         self.wz = 0.0
+         self.last_inliers = 350.0
++        self.last_valid = 0.0; self.last_ratio = 0.0; self.last_res_med = float('nan'); self.last_res_p90 = float('nan'); self.last_total = 0.0
+ 
+         self.sub_scan = self.create_subscription(LaserScan, '/scan', self.on_scan, qos_profile_sensor_data)
+         self.pub_odom = self.create_publisher(Odometry, '/odometry/lidar_odom', 20)
+@@ -147,6 +154,12 @@
+                 break
+ 
+         self.last_inliers = float(inlier_cnt)
++        # diagnostics only: residuals of the final alignment
++        fin = (src_pts @ T[:2, :2].T) + T[:2, 2]
++        md = np.sqrt(np.min(np.sum((fin[:, None, :] - dst_pts[None, :, :]) ** 2, axis=2), axis=1))
++        inl = md[md < self.max_dist]
++        self.last_valid = float(len(src_pts)); self.last_ratio = float(len(inl)) / max(1.0, float(len(src_pts)))
++        self.last_res_med = float(np.median(inl)) if len(inl) else float('nan'); self.last_res_p90 = float(np.percentile(inl, 90.0)) if len(inl) else float('nan')
+         return T
+ 
+     def on_scan(self, msg: LaserScan):
+@@ -154,13 +167,14 @@
+         t_sec = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+ 
+         pts = self.scan_to_points(msg)
++        self.last_total = float(len(msg.ranges))
+         if len(pts) < 20:
+             return
+ 
+         if self.keyframe_pts is None:
+             self.keyframe_pts = pts
+             self.prev_t = t_sec
+-            self.last_inliers = float(len(pts))
++            self.last_inliers = float(len(pts)); self.last_valid = float(len(pts)); self.last_ratio = 1.0
+             self.publish_odom_msg(msg.header.stamp, 0.0, 0.0, 0.0)
+             return
+ 
+@@ -207,6 +221,11 @@
+             float(self.last_inliers),
+             float(self.vx),
+             float(self.wz),
++            float(self.last_valid),
++            float(self.last_ratio),
++            float(self.last_res_med),
++            float(self.last_res_p90),
++            float(self.last_total),
+         ]
+         self.pub_lat.publish(lat_msg)
+ 
+--- baseline/config/navigate_to_pose_w_replanning_and_recovery.xml	2025-11-18 02:57:00.000000000 +0900
++++ fixed/config/navigate_to_pose_diff_no_backup.xml	2026-11-14 00:00:33.024706419 +0900
+@@ -1,5 +1,9 @@
+ 
+ <!--
++  SAFETY-CHAIN FIX 2026-11-13: stock Humble navigate_to_pose_w_replanning_and_recovery.xml with the BackUp action removed.
++  The Safety Gate zeroes every negative linear command (enable_auto_reverse=false), so BackUp could never move the robot;
++  it only consumed a recovery slot (10 s) per round. Reverse driving is still NOT enabled. Recovery rounds stay bounded by
++  number_of_retries="6"; after that the goal ABORTS (no endless retry).
+   This Behavior Tree replans the global path periodically at 1 Hz and it also has
+   recovery actions specific to planning / control as well as general system issues.
+   This will be continuous if a kinematically valid planner is selected.
+@@ -28,7 +32,6 @@
+           </Sequence>
+           <Spin spin_dist="1.57"/>
+           <Wait wait_duration="5"/>
+-          <BackUp backup_dist="0.30" backup_speed="0.05"/>
+         </RoundRobin>
+       </ReactiveFallback>
+     </RecoveryNode>

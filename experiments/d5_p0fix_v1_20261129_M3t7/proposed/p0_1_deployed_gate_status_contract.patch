@@ -1,0 +1,30 @@
+--- a/limo_capstone/stall_detector_node.py
++++ b/limo_capstone/stall_detector_node.py
+@@ -197,6 +197,12 @@
+         self.cmd_blocked = False
+         # ---- generation evidence (selective r13 port). NOT authentication: any process can publish this JSON; the Agent additionally requires one stable publisher endpoint.
+         self.boot_id = uuid.uuid4().hex                                  # a new Gate boot is a new generation: every earlier evidence of another boot is invalid
++        # 상태 계약(r12와 같은 필드): 순번·발행 시각·호스트 부팅 ID가 있어야 받는 쪽이 재전송·재시작을 구분한다.
++        self.status_seq = 0
++        try:
++            self.host_boot_id = open('/proc/sys/kernel/random/boot_id').read().strip().replace('-', '')
++        except OSError:
++            self.host_boot_id = None
+         self.fault_epoch, self._prev_fault_state = 0, False
+         self.epoch_file = str(self.get_parameter('epoch_state_file').value).strip(); self.epoch_file_error = None; self.epoch_state = 'DISABLED'
+         if self.epoch_file:
+@@ -782,7 +788,14 @@
+         state_changed = (self.state != self._prev_state)
+         if self._diag_tick % 5 == 0 or state_changed:
+             self._prev_state = self.state
++            self.status_seq += 1
++            latched = self.state in (STATE_FAILSAFE_SENSOR_TIMEOUT, STATE_FAILSAFE_ICP_DEGRADED, STATE_STALL_LATCHED)
++            safety_state = 'LATCHED' if latched else ('NORMAL' if self.state in (STATE_NORMAL, STATE_STALL_PENDING)
++                                                      and not self.cmd_blocked else 'FAULT')
+             diag_obj = {
++                'contract_version': 'gate-status/1.2-sim', 'status_seq': self.status_seq,
++                'published_mono_ns': time.monotonic_ns(), 'host_boot_id': self.host_boot_id, 'gate_boot_id': self.boot_id,
++                'safety_state': safety_state, 'not_ready': [k for k, ok in checks.items() if not ok],
+                 'sim_time': round(t_now, 3),
+                 'state': STATE_NAMES.get(self.state, 'UNKNOWN'),
+                 'state_code': self.state,

@@ -1,0 +1,44 @@
+{
+ "name": "R3_memory_node_killed",
+ "variant": "fixed",
+ "verdict": "MEASURED/UNVERIFIED",
+ "detail": "NOT EXERCISED: robot moved only 0.0 m before the fault (it was already stopped), min gap +1.327 m, Gate states after fault []",
+ "what": "obstacle_memory_node is SIGKILLed at t=2 s while driving towards a thin pole",
+ "min_gap_m": 1.327,
+ "collision": false,
+ "final_pose": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.656,
+   "INITIALIZING",
+   [
+    "scan_slam:MISSING",
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -6.7933,
+   "NORMAL",
+   []
+  ],
+  [
+   -6.1742,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "collision_monitor:NO_OUTPUT_WHILE_INPUT_LIVE"
+   ]
+  ]
+ ],
+ "injections": [
+  [
+   2.0012,
+   "KILL obstacle_memory"
+  ]
+ ],
+ "n_gate_out": 1033,
+ "n_cm_out": 65
+}

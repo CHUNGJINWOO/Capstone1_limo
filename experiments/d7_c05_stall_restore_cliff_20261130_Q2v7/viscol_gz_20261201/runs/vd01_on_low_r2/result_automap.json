@@ -1,0 +1,349 @@
+{
+ "scenario": "automap",
+ "plan": "lowboxes",
+ "summary": {
+  "PASS": 35,
+  "FAIL": 2
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "gazebo_gt_and_gate_observed",
+   "status": "PASS",
+   "detail": "([0.0, -0.0, -0.0, 0.0, 0.0], ['INITIALIZING:None'])"
+  },
+  {
+   "name": "no_motion_before_arm",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "depth_check_floor_and_rate",
+   "status": "PASS",
+   "detail": "{'verdict': 'MEASURED', 'flags': [], 'cloud': {'count': 48, 'hz': 6.02, 'age_median_s': 0.07, 'age_max_s': 0.1}, 'floor': {'height_c_m': 0.0, 'slope_forward_deg': 0.0, 'slope_left_deg': 0.0, 'residual_p95_m': 0.0002, 'inlier_points': 9945.0}, 'front': {'front_points': 12546.0, 'front_band_points': 0.0, 'front_band_nearest_x_m': None, 'camera_height_m': 0.19}}"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': None}"
+  },
+  {
+   "name": "nudge_goal_before_mapping",
+   "status": "PASS",
+   "detail": "{'attempts': [(0.6, ('SUCCEEDED', ''))], 'moved_m': 0.52}"
+  },
+  {
+   "name": "mapping_start_running",
+   "status": "PASS",
+   "detail": "RUNNING"
+  },
+  {
+   "name": "obstacle_injected_ahead",
+   "status": "PASS",
+   "detail": "{'map_xy': [1.43, -0.07], 'ahead_m': 0.9, 'robot_pose': [0.53, -0.15, 0.09], 'reply': 'data: true'}"
+  },
+  {
+   "name": "low_box1_not_in_slam_map",
+   "status": "PASS",
+   "detail": "{'occupied_cells_inside_box': 0}"
+  },
+  {
+   "name": "low_box1_marked_local_costmap",
+   "status": "PASS",
+   "detail": "{'max_lethal_cells': 60, 'samples': 30}"
+  },
+  {
+   "name": "low_box1_marked_global_costmap",
+   "status": "PASS",
+   "detail": "{'max_lethal_cells': 63, 'samples': 30}"
+  },
+  {
+   "name": "low_box1_kept_in_local_costmap_out_of_view",
+   "status": "PASS",
+   "detail": "{'out_of_view_samples': 26, 'with_mark': 26}"
+  },
+  {
+   "name": "obstacle_not_touched",
+   "status": "PASS",
+   "detail": "{'outline': {'status': 'CLEAR', 'reason': None, 'separation_m': 0.19350418695009608, 'center_m': 0.4793357474547991, 'samples': 1574, 'outlines': {'sim': {'status': 'CLEAR', 'separation_m': 0.19350418695009608, 'lower_bound_m': 0.1885993537244338}, 'real': {'status': 'CLEAR', 'separation_m': 0.19850418695009608, 'lower_bound_m': 0.19346853632785485}}, 'max_gap_s': 0.16610002517700195}, 'min_center_to_box_surface_m': 0.309, 'limit_m': 0.12, 'gt_samples': 1589, 'travel_after_m': 2.92, 'goal_after': [('VALIDATING', ''), ('ACTIVE', '')], 'safety_latches': ['STALL_PENDING:None']}"
+  },
+  {
+   "name": "obstacle_footprint_clear",
+   "status": "PASS",
+   "detail": "{'status': 'CLEAR', 'reason': None, 'separation_m': 0.19350418695009608, 'center_m': 0.4793357474547991, 'samples': 1574, 'outlines': {'sim': {'status': 'CLEAR', 'separation_m': 0.19350418695009608, 'lower_bound_m': 0.1885993537244338}, 'real': {'status': 'CLEAR', 'separation_m': 0.19850418695009608, 'lower_bound_m': 0.19346853632785485}}, 'max_gap_s': 0.16610002517700195}"
+  },
+  {
+   "name": "obstacle_gotten_around",
+   "status": "PASS",
+   "detail": "{'seconds_until_1m_away': 30.9, 'watched_s': 32.4, 'closest_center_m': 0.479, 'later_success_targets': 1}"
+  },
+  {
+   "name": "obstacle_injected_ahead",
+   "status": "PASS",
+   "detail": "{'map_xy': [3.69, -0.25], 'ahead_m': 0.9, 'robot_pose': [4.49, -0.67, 2.66], 'reply': 'data: true'}"
+  },
+  {
+   "name": "low_box2_not_in_slam_map",
+   "status": "PASS",
+   "detail": "{'occupied_cells_inside_box': 0}"
+  },
+  {
+   "name": "low_box2_marked_local_costmap",
+   "status": "PASS",
+   "detail": "{'max_lethal_cells': 45, 'samples': 30}"
+  },
+  {
+   "name": "low_box2_marked_global_costmap",
+   "status": "PASS",
+   "detail": "{'max_lethal_cells': 32, 'samples': 30}"
+  },
+  {
+   "name": "low_box2_kept_in_local_costmap_out_of_view",
+   "status": "PASS",
+   "detail": "{'out_of_view_samples': 29, 'with_mark': 29}"
+  },
+  {
+   "name": "obstacle_not_touched",
+   "status": "PASS",
+   "detail": "{'outline': {'status': 'CLEAR', 'reason': None, 'separation_m': 0.2702078945002276, 'center_m': 0.5643054789191161, 'samples': 1585, 'outlines': {'sim': {'status': 'CLEAR', 'separation_m': 0.2702078945002276, 'lower_bound_m': 0.2647494018708041}, 'real': {'status': 'CLEAR', 'separation_m': 0.27519710453893476, 'lower_bound_m': 0.26960295527929884}}, 'max_gap_s': 0.13870000839233398}, 'min_center_to_box_surface_m': 0.388, 'limit_m': 0.12, 'gt_samples': 1601, 'travel_after_m': 2.23, 'goal_after': [('VALIDATING', ''), ('ACTIVE', '')], 'safety_latches': ['STALL_PENDING:None']}"
+  },
+  {
+   "name": "obstacle_footprint_clear",
+   "status": "PASS",
+   "detail": "{'status': 'CLEAR', 'reason': None, 'separation_m': 0.2702078945002276, 'center_m': 0.5643054789191161, 'samples': 1585, 'outlines': {'sim': {'status': 'CLEAR', 'separation_m': 0.2702078945002276, 'lower_bound_m': 0.2647494018708041}, 'real': {'status': 'CLEAR', 'separation_m': 0.27519710453893476, 'lower_bound_m': 0.26960295527929884}}, 'max_gap_s': 0.13870000839233398}"
+  },
+  {
+   "name": "obstacle_gotten_around",
+   "status": "FAIL",
+   "detail": "{'seconds_until_1m_away': None, 'watched_s': 32.8, 'closest_center_m': 0.564, 'later_success_targets': 3}"
+  },
+  {
+   "name": "obstacle_injected_ahead",
+   "status": "FAIL",
+   "detail": "NOT_RUN: 놓을 자리를 찾지 못함"
+  },
+  {
+   "name": "frontier_goals_succeeded",
+   "status": "PASS",
+   "detail": "{'succeeded': 3, 'outcomes': {'REJECTED:FRONTIER_NO_SAFE_APPROACH': 1, 'SUCCEEDED:': 3, 'CANCELED:USER_CANCEL_FRONTIER': 5}, 'end': 'EXPLORER_STOPPED:FRONTIER_CANDIDATES_EXHAUSTED'}"
+  },
+  {
+   "name": "map_grew_while_exploring",
+   "status": "PASS",
+   "detail": "{'known_start': 3305, 'known_end': 23508, 'gt_distance_m': 9.5}"
+  },
+  {
+   "name": "final_pause_stationary",
+   "status": "PASS",
+   "detail": "('PAUSED', 0, 0.0)"
+  },
+  {
+   "name": "gate_save_ok",
+   "status": "PASS",
+   "detail": "{'t_mono': 112543.453, 'type': 'save_result', 'ok': True, 'path': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/viscol_gz_20261201/candidate/central/runs/vd01_on_low_r2-map/maps/d5_final_map', 'grid_hash': '2e28f13b1546a6e457a4485ef5067030f7226e0859fb8dfe1513b3e9fcfc8536', 'files': {'d5_final_map.yaml': '148ad4a127e12946659b1989bc701c18cfeeb1f8739cc1781a7b3069f5c14b4d', 'd5_final_map.pgm': '5e2d3c75a8fc9c14187a3b859d0ebe1d5d52b07bbb7b505b97315492384838bc'}, 'gate_seq': 25, 'gate_t_mono': 112543.452917, 'gate_t_wall': 1796139577.996141, 'gate_boo"
+  },
+  {
+   "name": "gate_save_does_not_overwrite",
+   "status": "PASS",
+   "detail": "{'t_mono': 112543.454, 'type': 'save_rejected', 'code': 'SAVE_TARGET_EXISTS', 'gate_seq': 26, 'gate_t_mono': 112543.453787, 'gate_t_wall': 1796139577.997011, 'gate_boot': 'db3ae2c35b79', 'binding': {'central_session': '3883d5a6c2ca4d18905370f9fd8f6946', 'edge_boot': '955616341727311571', 'edge_session': 'edge-955616341727311571', 'edge_epoch': 1, 'fault_epoch': 1, 'arm_id': '7392ff31485f', 'armed': True}}"
+  },
+  {
+   "name": "cli_save_with_posegraph_ok",
+   "status": "PASS",
+   "detail": "SAVE_OK dir=/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/viscol_gz_20261201/runs/vd01_on_low_r2/cli_save pose x=3.273 y=0.359 yaw=-148.5deg hit=0.94"
+  },
+  {
+   "name": "stop_stopped",
+   "status": "PASS",
+   "detail": "STOPPED"
+  },
+  {
+   "name": "no_motion_after_stop",
+   "status": "PASS",
+   "detail": "(0, 0.0)"
+  },
+  {
+   "name": "boxes_footprint_clear_whole_run",
+   "status": "PASS",
+   "detail": "[{'n': 1, 'local_at_end': 51, 'global_at_end': 51, 'whole_run_min_separation_m': 0.19350418695009608, 'contact': {'status': 'CLEAR', 'reason': None, 'separation_m': 0.19350418695009608, 'center_m': 0.4793357474547991, 'samples': 14455, 'outlines': {'sim': {'status': 'CLEAR', 'separation_m': 0.19350418695009608, 'lower_bound_m': 0.1885993537244338}, 'real': {'status': 'CLEAR', 'separation_m': 0.19850418695009608, 'lower_bound_m': 0.19346853632785485}}, 'max_gap_s': 0.16610002517700195}}, {'n': 2, 'local_at_end': 33, 'global_at_end': 30, 'whole_run_min_separation_m': 0.2702078945002276, 'contact"
+  },
+  {
+   "name": "depth_observer_alive_until_save",
+   "status": "PASS",
+   "detail": "None"
+  },
+  {
+   "name": "depth_observations_saved",
+   "status": "PASS",
+   "detail": "DEPTH_OBS_SAVED /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d7_c05_stall_restore_cliff_20261130_Q2v7/viscol_gz_20261201/runs/vd01_on_low_r2/depth_obs/depth_obs.json frames=1024"
+  },
+  {
+   "name": "depth_filter_ready_seen",
+   "status": "PASS",
+   "detail": "{'/auto_mapping/depth_status:DEPTH_MISSING': 6, '/auto_mapping/depth_status:DEPTH_READY': 6468, '/d3/central/decoder_status:-': 363, '/auto_mapping/depth_status:DEPTH_STALE': 720}"
+  },
+  {
+   "name": "driven_path_map_center_distance_not_contact",
+   "status": "PASS",
+   "detail": "{'min_center_to_occupied_m': 0.303, 'limit_m': 0.12}"
+  }
+ ],
+ "results": {
+  "4f0159949676": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-fdcd5a6baf45d58f": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-4aa15a3db0285db4": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-9733e1c5745dfa8f": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-e366a6c01bab7acb": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-ba55ae000ab0f81e": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL_FRONTIER"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL_FRONTIER"
+   ]
+  ],
+  "frontier-7ad769fc48064994": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL_FRONTIER"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL_FRONTIER"
+   ]
+  ],
+  "frontier-05042cfd70c667e4": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL_FRONTIER"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL_FRONTIER"
+   ]
+  ],
+  "frontier-4cd9426e99d39e13": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL_FRONTIER"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL_FRONTIER"
+   ]
+  ],
+  "frontier-2904b8016069fc47": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL_FRONTIER"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL_FRONTIER"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,28 @@
+--- v4.2r2/nodes/stall_detector_node.py
++++ v4.2r3/nodes/stall_detector_node.py
+@@ -47,6 +47,7 @@
+ #     from the yaml (double), per-polygon max_points / time_before_collision / simulation_time_step; unsupported configuration = fault.
+ #   * shadow fail-closed: exception, point-count bound, compute overrun, unverifiable output (no fresh input / memory / model) -> fault.
+ #   * epoch state file: CREATED / LOADED / CORRUPT / READ_FAILED / WRITE_FAILED (fsync + atomic replace); corrupt or unwritable = no motion.
++# v4.2 r3 (after run gatev42r2_live_20261115): the STALE timer restarts after an output gap (> 0.25 s) instead of counting from an earlier episode.
+ # v4.2 r2 (after run gatev42_live_20261115): unresolved DDS node names (_NODE_NAME_UNKNOWN_) are PENDING, not unexpected; vectorised approach
+ # projection (same arithmetic per element) and early exit once the output is shown to be within a bound.
+ import json
+@@ -353,7 +354,7 @@
+         self.cm_ok_mono = None; self.cm_boot_mono = time.monotonic(); self.cm_pending = False; self.fp_vertices = None; self.mem_arr = None
+         self.shadow_max_pts = int(g('shadow_max_points')); self.shadow_budget = float(g('shadow_budget_ms')); self.shadow_overrun_n = int(g('shadow_overruns_to_fault'))
+         self.shadow_pair_win = float(g('shadow_pair_window_sec')); self.shadow_stale = float(g('shadow_stale_sec')); self.shadow_err = None; self.shadow_overruns = 0
+-        self.shadow_unver = None; self.shadow_unver_why = ''
++        self.shadow_unver = None; self.shadow_unver_why = ''; self.shadow_last_out = None
+         if self.shadow and self.shadow_src == 'fixed':          # v4.1-equivalent geometry, but StopZone with double vertices
+             self.cm_cfg = dict(stop=[(list(self.ap_expected), 1)], approach_from_topic=[], approach=[(list(self.shadow_poly), 1, 1.0, 0.05)]); self.cm_err = None
+         self.epoch_file = str(g('epoch_state_file')).strip(); self.epoch_file_error = None; self.epoch_state = 'DISABLED'; self.epoch_prev_boot = None
+@@ -588,6 +589,8 @@
+         """v4.2: monitor output vs the memory-only bound computed with the monitor's own configuration (lenient: last two inputs within the pairing window x
+         last two memory messages). A non-zero output that cannot be checked starts the STALE timer; exceptions / overruns are faults (fail-closed)."""
+         now = self.now_s(); vo, wo = abs(out.linear.x), abs(out.angular.z)
++        if self.shadow_last_out is not None and now - self.shadow_last_out > 0.25: self.shadow_unver = None   # r3: a new output episode starts its own STALE timer
++        self.shadow_last_out = now
+         if vo < 1e-6 and wo < 1e-6: self.shadow_bad = 0; self.shadow_unver = None; return        # a zero output never exceeds a bound
+         model = self.shadow_model(); ins = [x for x in self.mon_in if now - x[0] <= self.shadow_pair_win]
+         why = ('no_model' if model is None else 'no_recent_input' if not ins else 'no_memory' if not self.mem_pts or self.mem_arr is None or now - self.mem_arr > self.mp_timeout

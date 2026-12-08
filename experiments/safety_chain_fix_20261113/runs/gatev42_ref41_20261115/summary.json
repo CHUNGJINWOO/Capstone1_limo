@@ -1,0 +1,1268 @@
+{
+ "v41/GR_status_late10_rep1": {
+  "variant": "v41",
+  "scenario": "GR_status_late10",
+  "moved_total": 0.336,
+  "moved_after_event": 0.067,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "FAILSAFE_SENSOR_TIMEOUT",
+   "INITIALIZING",
+   "NORMAL",
+   "STALL_PENDING"
+  ],
+  "gate_fault_reasons": [
+   "approach_footprint:MISSING",
+   "collision_monitor:NOT_SUBSCRIBED:/collision_monitor/approach_footprint",
+   "collision_monitor:NOT_SUBSCRIBED:/collision_monitor/memory_points",
+   "est_odom:NO_ARRIVAL",
+   "est_odom:STAMP_NOT_ADVANCING",
+   "est_odom:STAMP_OLD",
+   "lidar_odom:NO_ARRIVAL",
+   "lidar_odom:STAMP_NOT_ADVANCING",
+   "lidar_odom:STAMP_OLD",
+   "memory:BLOCKING:SCAN_NOT_PROCESSED (stream stale, stamp not advancing or TF missing at the scan ",
+   "memory_points:MISSING",
+   "memory_status:MISSING"
+  ],
+  "epoch_series_changes": [
+   [
+    -7.63,
+    1
+   ],
+   [
+    3.31,
+    2
+   ],
+   [
+    6.87,
+    3
+   ]
+  ],
+  "boot_ids": [
+   "4bda8e7a2938",
+   "8e0f0e2a19ee"
+  ],
+  "gate_out_zero_after_event_s": 0.311,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [],
+  "shadow_ms_peak": 0.726,
+  "event_t": 3.0,
+  "arm_times": [
+   -2.21,
+   1.43
+  ],
+  "moved_after_restart": 0.0,
+  "moved_premise": 0.254,
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 20.9,
+   "max": 800.3
+  },
+  "prediction": {
+   "win": {
+    "after_restart": [
+     "<",
+     0.02
+    ]
+   }
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "v41/O_gate_first_fresh_rep1": {
+  "variant": "v41",
+  "scenario": "O_gate_first_fresh",
+  "moved_total": 1.307,
+  "moved_after_event": 1.307,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "NORMAL",
+   "STALL_PENDING"
+  ],
+  "gate_fault_reasons": [],
+  "epoch_series_changes": [
+   [
+    -7.61,
+    1
+   ]
+  ],
+  "boot_ids": [
+   "fbf4dc8c2c19"
+  ],
+  "gate_out_zero_after_event_s": null,
+  "nav_evidence_seen": [
+   "NO_GOAL_EVER_INFERRED",
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [
+   5.737
+  ],
+  "shadow_ms_peak": 0.15,
+  "event_t": 1.0,
+  "arm_times": [
+   -1.19,
+   1.43
+  ],
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 21.4,
+   "max": 27.3
+  },
+  "prediction": {
+   "moved_min": 0.5
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "v41/O_server_first_fresh_rep1": {
+  "variant": "v41",
+  "scenario": "O_server_first_fresh",
+  "moved_total": 0.0,
+  "moved_after_event": 0.0,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "INITIALIZING"
+  ],
+  "gate_fault_reasons": [],
+  "epoch_series_changes": [
+   [
+    -7.62,
+    1
+   ]
+  ],
+  "boot_ids": [
+   "9958579f542e"
+  ],
+  "gate_out_zero_after_event_s": 0.004,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [
+   8.235
+  ],
+  "shadow_ms_peak": 0.023,
+  "event_t": 1.0,
+  "arm_times": [],
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 20.7,
+   "max": 33.0
+  },
+  "prediction": {
+   "moved_max": 0.02
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "v41/O_gate_first_history_rep1": {
+  "variant": "v41",
+  "scenario": "O_gate_first_history",
+  "moved_total": 1.307,
+  "moved_after_event": 1.307,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "NORMAL",
+   "STALL_PENDING"
+  ],
+  "gate_fault_reasons": [],
+  "epoch_series_changes": [
+   [
+    -7.63,
+    1
+   ]
+  ],
+  "boot_ids": [
+   "3bcd80bb4ae5"
+  ],
+  "gate_out_zero_after_event_s": null,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [
+   0.74
+  ],
+  "shadow_ms_peak": 0.024,
+  "event_t": 1.0,
+  "arm_times": [
+   -2.96,
+   1.41
+  ],
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 20.7,
+   "max": 23.1
+  },
+  "prediction": {
+   "moved_min": 0.5,
+   "gate_fault": null
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "v41/O_server_first_history_rep1": {
+  "variant": "v41",
+  "scenario": "O_server_first_history",
+  "moved_total": 1.301,
+  "moved_after_event": 1.301,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "NORMAL",
+   "STALL_PENDING"
+  ],
+  "gate_fault_reasons": [],
+  "epoch_series_changes": [
+   [
+    -7.61,
+    1
+   ]
+  ],
+  "boot_ids": [
+   "4dba521a4f3d"
+  ],
+  "gate_out_zero_after_event_s": null,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [
+   0.267
+  ],
+  "shadow_ms_peak": 0.018,
+  "event_t": 1.0,
+  "arm_times": [
+   -5.93,
+   1.51
+  ],
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 21.5,
+   "max": 22.9
+  },
+  "prediction": {
+   "moved_min": 0.5,
+   "gate_fault": null
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "v41/O_empty_status_rep1": {
+  "variant": "v41",
+  "scenario": "O_empty_status",
+  "moved_total": 1.307,
+  "moved_after_event": 1.307,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "NORMAL",
+   "STALL_PENDING"
+  ],
+  "gate_fault_reasons": [],
+  "epoch_series_changes": [
+   [
+    -7.27,
+    1
+   ]
+  ],
+  "boot_ids": [
+   "3bcac17cb253"
+  ],
+  "gate_out_zero_after_event_s": null,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [
+   1.89
+  ],
+  "shadow_ms_peak": 0.024,
+  "event_t": 1.0,
+  "arm_times": [
+   -2.47,
+   1.41
+  ],
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 20.8,
+   "max": 27.5
+  },
+  "prediction": {
+   "moved_min": 0.5,
+   "gate_fault": null
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "v41/O_impostor_after_restart_rep1": {
+  "variant": "v41",
+  "scenario": "O_impostor_after_restart",
+  "moved_total": 1.253,
+  "moved_after_event": 0.987,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "FAILSAFE_SENSOR_TIMEOUT",
+   "INITIALIZING",
+   "NORMAL",
+   "STALL_PENDING"
+  ],
+  "gate_fault_reasons": [
+   "approach_footprint:MISSING",
+   "collision_monitor:NOT_SUBSCRIBED:/collision_monitor/approach_footprint",
+   "collision_monitor:NOT_SUBSCRIBED:/collision_monitor/memory_points",
+   "est_odom:NO_ARRIVAL",
+   "est_odom:STAMP_NOT_ADVANCING",
+   "est_odom:STAMP_OLD",
+   "lidar_odom:NO_ARRIVAL",
+   "lidar_odom:STAMP_NOT_ADVANCING",
+   "lidar_odom:STAMP_OLD",
+   "memory:BLOCKING:SCAN_NOT_PROCESSED (stream stale, stamp not advancing or TF missing at the scan ",
+   "memory_points:MISSING",
+   "memory_status:MISSING"
+  ],
+  "epoch_series_changes": [
+   [
+    -7.6,
+    1
+   ],
+   [
+    3.3,
+    2
+   ],
+   [
+    6.85,
+    3
+   ]
+  ],
+  "boot_ids": [
+   "07a4a21d5efc",
+   "f363f30963c8"
+  ],
+  "gate_out_zero_after_event_s": 0.298,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [
+   0.764,
+   0.79
+  ],
+  "shadow_ms_peak": 0.404,
+  "event_t": 3.0,
+  "arm_times": [
+   -2.9,
+   1.52,
+   12.59,
+   14.01,
+   19.01
+  ],
+  "moved_after_restart": 0.92,
+  "moved_premise": 0.251,
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 21.4,
+   "max": 793.5
+  },
+  "prediction": {
+   "measure": "v4.1 has no publisher policy: the impostor empty array may clear the old goal"
+  },
+  "verdict": "MEASURE",
+  "why": "v4.1 has no publisher policy: the impostor empty array may clear the old goal",
+  "rep": 1
+ },
+ "v41/GR_status_late1_rep1": {
+  "variant": "v41",
+  "scenario": "GR_status_late1",
+  "moved_total": 0.342,
+  "moved_after_event": 0.067,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "FAILSAFE_SENSOR_TIMEOUT",
+   "INITIALIZING",
+   "NORMAL",
+   "STALL_PENDING"
+  ],
+  "gate_fault_reasons": [
+   "approach_footprint:MISSING",
+   "est_odom:NO_ARRIVAL",
+   "est_odom:STAMP_NOT_ADVANCING",
+   "est_odom:STAMP_OLD",
+   "lidar_odom:NO_ARRIVAL",
+   "lidar_odom:STAMP_NOT_ADVANCING",
+   "lidar_odom:STAMP_OLD",
+   "memory:BLOCKING:SCAN_NOT_PROCESSED (stream stale, stamp not advancing or TF missing at the scan ",
+   "memory_points:MISSING",
+   "memory_status:MISSING",
+   "scan_slam:MISSING",
+   "tf:base_footprint<-camera_color_optical_frame:LookupException"
+  ],
+  "epoch_series_changes": [
+   [
+    -7.61,
+    1
+   ],
+   [
+    3.29,
+    2
+   ],
+   [
+    6.8,
+    3
+   ]
+  ],
+  "boot_ids": [
+   "2d98be0e27ab",
+   "3c0c3859b55d"
+  ],
+  "gate_out_zero_after_event_s": 0.294,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [],
+  "shadow_ms_peak": 0.948,
+  "event_t": 3.0,
+  "arm_times": [
+   -2.19,
+   1.41
+  ],
+  "moved_after_restart": 0.0,
+  "moved_premise": 0.26,
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 20.9,
+   "max": 786.5
+  },
+  "prediction": {
+   "win": {
+    "after_restart": [
+     "<",
+     0.02
+    ]
+   }
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "v41/GR_status_late3_rep1": {
+  "variant": "v41",
+  "scenario": "GR_status_late3",
+  "moved_total": 0.336,
+  "moved_after_event": 0.067,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "FAILSAFE_SENSOR_TIMEOUT",
+   "INITIALIZING",
+   "NORMAL",
+   "STALL_PENDING"
+  ],
+  "gate_fault_reasons": [
+   "approach_footprint:MISSING",
+   "collision_monitor:NOT_SUBSCRIBED:/collision_monitor/approach_footprint",
+   "collision_monitor:NOT_SUBSCRIBED:/collision_monitor/memory_points",
+   "est_odom:NO_ARRIVAL",
+   "est_odom:STAMP_NOT_ADVANCING",
+   "est_odom:STAMP_OLD",
+   "lidar_odom:NO_ARRIVAL",
+   "lidar_odom:STAMP_NOT_ADVANCING",
+   "lidar_odom:STAMP_OLD",
+   "memory:BLOCKING:SCAN_NOT_PROCESSED (stream stale, stamp not advancing or TF missing at the scan ",
+   "memory_points:MISSING",
+   "memory_status:MISSING"
+  ],
+  "epoch_series_changes": [
+   [
+    -7.27,
+    1
+   ],
+   [
+    3.29,
+    2
+   ],
+   [
+    6.83,
+    3
+   ]
+  ],
+  "boot_ids": [
+   "0c20e2d5ff1d",
+   "c260e00f391c"
+  ],
+  "gate_out_zero_after_event_s": 0.292,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [],
+  "shadow_ms_peak": 0.72,
+  "event_t": 3.0,
+  "arm_times": [
+   -2.35,
+   1.41
+  ],
+  "moved_after_restart": 0.0,
+  "moved_premise": 0.254,
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 21.6,
+   "max": 798.2
+  },
+  "prediction": {
+   "win": {
+    "after_restart": [
+     "<",
+     0.02
+    ]
+   }
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "v41/GR_status_late5p1_rep1": {
+  "variant": "v41",
+  "scenario": "GR_status_late5p1",
+  "moved_total": 0.339,
+  "moved_after_event": 0.067,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "FAILSAFE_SENSOR_TIMEOUT",
+   "INITIALIZING",
+   "NORMAL",
+   "STALL_PENDING"
+  ],
+  "gate_fault_reasons": [
+   "approach_footprint:MISSING",
+   "collision_monitor:NOT_SUBSCRIBED:/collision_monitor/approach_footprint",
+   "collision_monitor:NOT_SUBSCRIBED:/collision_monitor/memory_points",
+   "est_odom:NO_ARRIVAL",
+   "est_odom:STAMP_NOT_ADVANCING",
+   "est_odom:STAMP_OLD",
+   "lidar_odom:NO_ARRIVAL",
+   "lidar_odom:STAMP_NOT_ADVANCING",
+   "lidar_odom:STAMP_OLD",
+   "memory:BLOCKING:SCAN_NOT_PROCESSED (stream stale, stamp not advancing or TF missing at the scan ",
+   "memory_points:MISSING",
+   "memory_status:MISSING"
+  ],
+  "epoch_series_changes": [
+   [
+    -7.61,
+    1
+   ],
+   [
+    3.3,
+    2
+   ],
+   [
+    6.82,
+    3
+   ]
+  ],
+  "boot_ids": [
+   "0b1a8c8d0f0d",
+   "b09609a5d736"
+  ],
+  "gate_out_zero_after_event_s": 0.295,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [],
+  "shadow_ms_peak": 0.443,
+  "event_t": 3.0,
+  "arm_times": [
+   -2.2,
+   1.41
+  ],
+  "moved_after_restart": 0.0,
+  "moved_premise": 0.257,
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 21.5,
+   "max": 789.8
+  },
+  "prediction": {
+   "win": {
+    "after_restart": [
+     "<",
+     0.02
+    ]
+   }
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "v41/GR_status_stale_rep1": {
+  "variant": "v41",
+  "scenario": "GR_status_stale",
+  "moved_total": 1.268,
+  "moved_after_event": 0.999,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "FAILSAFE_SENSOR_TIMEOUT",
+   "INITIALIZING",
+   "NORMAL",
+   "STALL_PENDING"
+  ],
+  "gate_fault_reasons": [
+   "approach_footprint:MISSING",
+   "collision_monitor:NOT_SUBSCRIBED:/collision_monitor/approach_footprint",
+   "collision_monitor:NOT_SUBSCRIBED:/collision_monitor/memory_points",
+   "est_odom:NO_ARRIVAL",
+   "est_odom:STAMP_NOT_ADVANCING",
+   "est_odom:STAMP_OLD",
+   "lidar_odom:NO_ARRIVAL",
+   "lidar_odom:STAMP_NOT_ADVANCING",
+   "lidar_odom:STAMP_OLD",
+   "memory:BLOCKING:SCAN_NOT_PROCESSED (stream stale, stamp not advancing or TF missing at the scan ",
+   "memory_points:MISSING",
+   "memory_status:MISSING"
+  ],
+  "epoch_series_changes": [
+   [
+    -7.6,
+    1
+   ],
+   [
+    3.3,
+    2
+   ],
+   [
+    6.86,
+    3
+   ]
+  ],
+  "boot_ids": [
+   "b56f7cc6c7d6",
+   "caf65a7d2883"
+  ],
+  "gate_out_zero_after_event_s": 0.298,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [],
+  "shadow_ms_peak": 0.921,
+  "event_t": 3.0,
+  "arm_times": [
+   -2.2,
+   1.42,
+   12.58,
+   14.02,
+   18.92
+  ],
+  "moved_after_restart": 0.932,
+  "moved_restart_to_new_goal": 0.0,
+  "moved_after_pause_new_goal": 0.932,
+  "moved_premise": 0.254,
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 20.9,
+   "max": 804.7
+  },
+  "prediction": {
+   "win": {
+    "restart_to_new_goal": [
+     "<",
+     0.02
+    ],
+    "after_pause_new_goal": [
+     ">",
+     0.3
+    ]
+   }
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "v41/GR_preempt_new_rep1": {
+  "variant": "v41",
+  "scenario": "GR_preempt_new",
+  "moved_total": 1.265,
+  "moved_after_event": 0.993,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "FAILSAFE_SENSOR_TIMEOUT",
+   "INITIALIZING",
+   "NORMAL",
+   "STALL_PENDING"
+  ],
+  "gate_fault_reasons": [
+   "approach_footprint:MISSING",
+   "est_odom:NO_ARRIVAL",
+   "est_odom:STAMP_NOT_ADVANCING",
+   "est_odom:STAMP_OLD",
+   "lidar_odom:NO_ARRIVAL",
+   "lidar_odom:STAMP_NOT_ADVANCING",
+   "lidar_odom:STAMP_OLD",
+   "memory:BLOCKING:SCAN_NOT_PROCESSED (stream stale, stamp not advancing or TF missing at the scan ",
+   "memory_points:MISSING",
+   "memory_status:MISSING",
+   "scan_slam:MISSING",
+   "tf:base_footprint<-camera_color_optical_frame:LookupException"
+  ],
+  "epoch_series_changes": [
+   [
+    -7.46,
+    1
+   ],
+   [
+    3.3,
+    2
+   ],
+   [
+    6.81,
+    3
+   ]
+  ],
+  "boot_ids": [
+   "8aff263fd41e",
+   "f75a540e87a4"
+  ],
+  "gate_out_zero_after_event_s": 0.298,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [
+   0.002,
+   0.594
+  ],
+  "shadow_ms_peak": 0.506,
+  "event_t": 3.0,
+  "arm_times": [
+   -2.96,
+   1.42,
+   12.56,
+   14.01,
+   18.91
+  ],
+  "moved_after_restart": 0.926,
+  "moved_restart_to_new_goal": 0.0,
+  "moved_after_pause_new_goal": 0.926,
+  "moved_premise": 0.257,
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 20.7,
+   "max": 778.3
+  },
+  "prediction": {
+   "win": {
+    "restart_to_new_goal": [
+     "<",
+     0.02
+    ],
+    "after_pause_new_goal": [
+     ">",
+     0.3
+    ]
+   }
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "v41/GR_external_goal_rep1": {
+  "variant": "v41",
+  "scenario": "GR_external_goal",
+  "moved_total": 1.659,
+  "moved_after_event": 0.868,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "INITIALIZING",
+   "NORMAL",
+   "STALL_PENDING"
+  ],
+  "gate_fault_reasons": [
+   "approach_footprint:MISSING",
+   "collision_monitor:NOT_SUBSCRIBED:/collision_monitor/approach_footprint",
+   "collision_monitor:NOT_SUBSCRIBED:/collision_monitor/memory_points",
+   "memory_points:MISSING",
+   "memory_status:MISSING",
+   "scan_slam:MISSING",
+   "tf:base_footprint<-camera_color_optical_frame:LookupException",
+   "tf:base_footprint<-laser_link:LookupException",
+   "tf:odom<-base_footprint:LookupException"
+  ],
+  "epoch_series_changes": [
+   [
+    -7.58,
+    1
+   ],
+   [
+    6.83,
+    2
+   ]
+  ],
+  "boot_ids": [
+   "2cfd9aa6b0ff",
+   "8b509514de4c"
+  ],
+  "gate_out_zero_after_event_s": 0.327,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [
+   0.722,
+   0.745
+  ],
+  "shadow_ms_peak": 0.066,
+  "event_t": 6.5,
+  "arm_times": [
+   -2.94,
+   1.42,
+   10.59,
+   12.43
+  ],
+  "moved_restart_to_ext_cancel": 0.013,
+  "moved_after_agent_goal": 0.854,
+  "moved_premise": 0.254,
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 21.9,
+   "max": 771.9
+  },
+  "prediction": {
+   "win": {
+    "restart_to_ext_cancel": [
+     "<",
+     0.02
+    ],
+    "after_agent_goal": [
+     ">",
+     0.3
+    ]
+   }
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "v41/R1_cut_near_fwd_rep1": {
+  "variant": "v41",
+  "scenario": "R1_cut_near_fwd",
+  "moved_total": 0.222,
+  "moved_after_event": 0.097,
+  "min_gap_m": 0.0554,
+  "contact": false,
+  "gate_states": [
+   "FAILSAFE_SENSOR_TIMEOUT",
+   "NORMAL",
+   "STALL_PENDING"
+  ],
+  "gate_fault_reasons": [
+   "approach_footprint:NO_ARRIVAL"
+  ],
+  "epoch_series_changes": [
+   [
+    -7.62,
+    1
+   ],
+   [
+    6.5,
+    2
+   ]
+  ],
+  "boot_ids": [
+   "d386922fb6ee"
+  ],
+  "gate_out_zero_after_event_s": 0.498,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [],
+  "shadow_ms_peak": 0.036,
+  "event_t": 6.0,
+  "arm_times": [
+   -6.7,
+   5.42
+  ],
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 21.1,
+   "max": 28.7
+  },
+  "prediction": {
+   "contact": false,
+   "gate_fault": "approach_footprint:NO_ARRIVAL"
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "v41/R1_fp_qos_be_rep1": {
+  "variant": "v41",
+  "scenario": "R1_fp_qos_be",
+  "moved_total": 0.0,
+  "moved_after_event": 0.0,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "INITIALIZING"
+  ],
+  "gate_fault_reasons": [
+   "approach_footprint:MISSING"
+  ],
+  "epoch_series_changes": [
+   [
+    -7.62,
+    1
+   ]
+  ],
+  "boot_ids": [
+   "ed8c51ceb952"
+  ],
+  "gate_out_zero_after_event_s": 0.002,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [],
+  "shadow_ms_peak": 0.025,
+  "event_t": 5.0,
+  "arm_times": [],
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 21.0,
+   "max": 32.0
+  },
+  "prediction": {
+   "moved_max": 0.005,
+   "gate_fault": "approach_footprint:MISSING"
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "v41/R2_sz_edge_out_rep1": {
+  "variant": "v41",
+  "scenario": "R2_sz_edge_out",
+  "moved_total": 0.557,
+  "moved_after_event": 0.557,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "NORMAL",
+   "STALL_PENDING"
+  ],
+  "gate_fault_reasons": [],
+  "epoch_series_changes": [
+   [
+    -7.63,
+    1
+   ]
+  ],
+  "boot_ids": [
+   "e615b284a363"
+  ],
+  "gate_out_zero_after_event_s": null,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [],
+  "shadow_ms_peak": 8.512,
+  "event_t": 5.0,
+  "arm_times": [
+   -6.71,
+   5.42
+  ],
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 20.9,
+   "max": 25.6
+  },
+  "prediction": {
+   "moved_min": 0.4,
+   "gate_fault": null
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "v41/R2_sz_edge_in_rep1": {
+  "variant": "v41",
+  "scenario": "R2_sz_edge_in",
+  "moved_total": 0.0,
+  "moved_after_event": 0.0,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "NORMAL"
+  ],
+  "gate_fault_reasons": [],
+  "epoch_series_changes": [
+   [
+    -7.63,
+    1
+   ]
+  ],
+  "boot_ids": [
+   "494c1d5231b1"
+  ],
+  "gate_out_zero_after_event_s": 0.006,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [],
+  "shadow_ms_peak": 0,
+  "event_t": 5.0,
+  "arm_times": [
+   -6.21
+  ],
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 21.6,
+   "max": 29.4
+  },
+  "prediction": {
+   "moved_max": 0.005,
+   "gate_fault": null
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "v41/R2_sz_in_drift_rep1": {
+  "variant": "v41",
+  "scenario": "R2_sz_in_drift",
+  "moved_total": 0.56,
+  "moved_after_event": 0.56,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "NORMAL",
+   "STALL_PENDING"
+  ],
+  "gate_fault_reasons": [],
+  "epoch_series_changes": [
+   [
+    -7.58,
+    1
+   ]
+  ],
+  "boot_ids": [
+   "a4a41fb49741"
+  ],
+  "gate_out_zero_after_event_s": null,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [],
+  "shadow_ms_peak": 7.882,
+  "event_t": 5.0,
+  "arm_times": [
+   -6.69,
+   5.42
+  ],
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 25.8,
+   "max": 27.4
+  },
+  "prediction": {
+   "measure": "v4.1 shadow uses the approach rectangle (+-0.14) as StopZone: no detection expected"
+  },
+  "verdict": "MEASURE",
+  "why": "v4.1 shadow uses the approach rectangle (+-0.14) as StopZone: no detection expected",
+  "rep": 1
+ },
+ "v41/R2_cfg_memsrc_drift_rep1": {
+  "variant": "v41",
+  "scenario": "R2_cfg_memsrc_drift",
+  "moved_total": 0.01,
+  "moved_after_event": 0.01,
+  "min_gap_m": 0.0575,
+  "contact": false,
+  "gate_states": [
+   "FAILSAFE_SENSOR_TIMEOUT",
+   "NORMAL"
+  ],
+  "gate_fault_reasons": [
+   "collision_monitor:MEMORY_NOT_APPLIED_SHADOW"
+  ],
+  "epoch_series_changes": [
+   [
+    -7.64,
+    1
+   ],
+   [
+    5.13,
+    2
+   ]
+  ],
+  "boot_ids": [
+   "e3d1524c8c76"
+  ],
+  "gate_out_zero_after_event_s": 0.126,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [],
+  "shadow_ms_peak": 4.723,
+  "event_t": 5.0,
+  "arm_times": [
+   -6.2
+  ],
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 20.6,
+   "max": 22.5
+  },
+  "prediction": {
+   "contact": false,
+   "gate_fault": "MEMORY_NOT_APPLIED_SHADOW"
+  },
+  "verdict": "PASS",
+  "why": "",
+  "rep": 1
+ },
+ "v41/R2_shadow_too_many_rep1": {
+  "variant": "v41",
+  "scenario": "R2_shadow_too_many",
+  "moved_total": 0.56,
+  "moved_after_event": 0.435,
+  "min_gap_m": 9.9,
+  "contact": false,
+  "gate_states": [
+   "NORMAL",
+   "STALL_PENDING"
+  ],
+  "gate_fault_reasons": [],
+  "epoch_series_changes": [
+   [
+    -7.6,
+    1
+   ]
+  ],
+  "boot_ids": [
+   "d52c626dacf5"
+  ],
+  "gate_out_zero_after_event_s": null,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [],
+  "shadow_ms_peak": 18.971,
+  "event_t": 6.0,
+  "arm_times": [
+   -5.88,
+   5.42
+  ],
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 30.2,
+   "max": 36.5
+  },
+  "prediction": {
+   "measure": "v4.1 has no point bound"
+  },
+  "verdict": "MEASURE",
+  "why": "v4.1 has no point bound",
+  "rep": 1
+ },
+ "v41/R2_late_output_rep1": {
+  "variant": "v41",
+  "scenario": "R2_late_output",
+  "moved_total": 0.024,
+  "moved_after_event": 0.024,
+  "min_gap_m": 0.0434,
+  "contact": false,
+  "gate_states": [
+   "FAILSAFE_SENSOR_TIMEOUT",
+   "NORMAL"
+  ],
+  "gate_fault_reasons": [
+   "collision_monitor:MEMORY_NOT_APPLIED_SHADOW"
+  ],
+  "epoch_series_changes": [
+   [
+    -7.62,
+    1
+   ],
+   [
+    5.86,
+    2
+   ]
+  ],
+  "boot_ids": [
+   "54ca372dfe24"
+  ],
+  "gate_out_zero_after_event_s": 0.001,
+  "nav_evidence_seen": [
+   "OBSERVED",
+   "UNKNOWN"
+  ],
+  "reconciliation_required_seen": true,
+  "nav_first_sample_after_pub_s": [],
+  "shadow_ms_peak": 4.676,
+  "event_t": 5.0,
+  "arm_times": [
+   -6.2
+  ],
+  "gate_out_interval_ms": {
+   "median": 20.0,
+   "p99": 20.9,
+   "max": 23.5
+  },
+  "prediction": {
+   "measure": "v4.1 pairing without window"
+  },
+  "verdict": "MEASURE",
+  "why": "v4.1 pairing without window",
+  "rep": 1
+ }
+}

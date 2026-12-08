@@ -1,0 +1,11 @@
+# D2 프로파일: Central 복원 노드(같은 C++ `depth_codec`, mode=decompress). 출력은 D3 staging Image 로 remap 한다(launch).
+# D3 계약: /d3/edge/depth/image_raw = 640×400 16UC1 mm, 0=무효, 원본 stamp·광학 frame 보존. 복원기와 raw 생산자는 *하나만* 발행(D3 README).
+depth_codec:
+  ros__parameters:
+    mode: decompress
+    codec: zstd3               # 복원은 컨테이너 헤더의 코덱 id 를 따르므로 이 값은 참고용
+    max_queue_age_ms: 200
+    input_timeout_ms: 500
+    max_width: 640
+    max_height: 400
+    max_raw_bytes: 1048576

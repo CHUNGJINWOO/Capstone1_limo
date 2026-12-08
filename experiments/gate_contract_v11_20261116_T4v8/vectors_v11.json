@@ -1,0 +1,173 @@
+{
+  "contract": "gate-status/1.1",
+  "extends": "../safety_chain_fix_20261113/docs/GATE_STATE_CONTRACT_V1_VECTORS_20261116.json",
+  "note": "Independent negative cases for the v1.1 test model. Expected outcome is rejection, not physical stop.",
+  "cases": [
+    {
+      "id": "N01",
+      "field": "status_seq",
+      "value": true
+    },
+    {
+      "id": "N02",
+      "field": "status_seq",
+      "value": 1.0
+    },
+    {
+      "id": "N03",
+      "field": "status_seq",
+      "value": "1"
+    },
+    {
+      "id": "N04",
+      "field": "status_seq",
+      "value": null
+    },
+    {
+      "id": "N05",
+      "field": "status_seq",
+      "value": -1
+    },
+    {
+      "id": "N06",
+      "field": "status_seq",
+      "value": 18446744073709551616
+    },
+    {
+      "id": "N07",
+      "field": "fault_epoch",
+      "value": true
+    },
+    {
+      "id": "N08",
+      "field": "fault_epoch_pending",
+      "value": -1
+    },
+    {
+      "id": "N09",
+      "field": "published_mono_ns",
+      "value": 0.5
+    },
+    {
+      "id": "N10",
+      "field": "nav_evidence",
+      "value": []
+    },
+    {
+      "id": "N11",
+      "field": "nav_evidence",
+      "value": "bad"
+    },
+    {
+      "id": "N12",
+      "field": "nav_evidence",
+      "value": {
+        "scope_version": 1,
+        "all_idle_proven": true,
+        "active_uuids": {}
+      }
+    },
+    {
+      "id": "N13",
+      "field": "contract_version",
+      "value": "unknown"
+    },
+    {
+      "id": "N14",
+      "field": "gate_boot_id",
+      "value": null
+    },
+    {
+      "id": "N15",
+      "field": "att_challenge",
+      "value": "not-object"
+    },
+    {
+      "id": "N16",
+      "field": "att_challenge",
+      "value": {
+        "nonce": true,
+        "issued_mono_ns": 1000000000
+      }
+    },
+    {
+      "id": "N17",
+      "field": "nav_evidence",
+      "value": {
+        "scope_version": true,
+        "all_idle_proven": true,
+        "active_uuids": []
+      }
+    },
+    {
+      "id": "N18",
+      "field": "fault_latched",
+      "value": 0
+    },
+    {
+      "id": "N19",
+      "field": "status_seq",
+      "remove": true
+    },
+    {
+      "id": "N20",
+      "field": "published_mono_ns",
+      "value": 18446744073709551616
+    },
+    {
+      "id": "N21",
+      "field": "fault_epoch",
+      "value": null
+    },
+    {
+      "id": "N22",
+      "field": "cmd_blocked",
+      "value": "false"
+    },
+    {
+      "id": "N23",
+      "field": "host_boot_id",
+      "value": []
+    },
+    {
+      "id": "N24",
+      "field": "att_challenge",
+      "value": {
+        "nonce": "dddddddddddddddddddddddddddddddd",
+        "issued_mono_ns": true
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "S01",
+      "assertion": "test_pending_cancels_owned_not_external",
+      "expect": "block_or_cancel"
+    },
+    {
+      "id": "S02",
+      "assertion": "test_fault_after_admission_before_submit",
+      "expect": "block_or_cancel"
+    },
+    {
+      "id": "S03",
+      "assertion": "test_duplicate_seq_after_restart",
+      "expect": "block_or_cancel"
+    },
+    {
+      "id": "S04",
+      "assertion": "test_unpublished_challenge_denied",
+      "expect": "block_or_cancel"
+    },
+    {
+      "id": "S05",
+      "assertion": "test_integer_field_type_cross_product",
+      "expect": "block_or_cancel"
+    },
+    {
+      "id": "S06",
+      "assertion": "test_common_input_vectors",
+      "expect": "block_or_cancel"
+    }
+  ]
+}

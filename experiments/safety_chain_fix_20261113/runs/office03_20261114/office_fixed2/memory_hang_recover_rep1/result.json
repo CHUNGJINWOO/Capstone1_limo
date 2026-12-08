@@ -1,0 +1,435 @@
+{
+ "variant": "fixed2",
+ "scenario": "memory_hang_recover",
+ "rep": "1",
+ "supervisor": true,
+ "duration_s": 150.0,
+ "distance_gt_m": 7.58,
+ "min_lidar_range_m": 0.276,
+ "min_centre_dist_to_tinyrobot_m": 0.639,
+ "tinyrobot_contact_conservative": false,
+ "min_centre_dist_to_box_m": null,
+ "final_pose": [
+  11.256,
+  -8.097,
+  -0.783
+ ],
+ "last_translation_s": 144.599,
+ "stop_episodes": [],
+ "normal_stops": 0,
+ "normal_stop_total_s": 0,
+ "gate_state_changes": [
+  [
+   7.679,
+   "STALL_PENDING",
+   [],
+   false
+  ],
+  [
+   7.779,
+   "NORMAL",
+   [],
+   false
+  ],
+  [
+   15.342,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "memory_status:NO_ARRIVAL"
+   ],
+   true
+  ],
+  [
+   51.36,
+   "INITIALIZING",
+   [
+    "memory_status:NO_ARRIVAL"
+   ],
+   false
+  ],
+  [
+   51.859,
+   "NORMAL",
+   [
+    "memory_status:NO_ARRIVAL"
+   ],
+   false
+  ],
+  [
+   55.34,
+   "STALL_PENDING",
+   [
+    "memory_status:NO_ARRIVAL"
+   ],
+   false
+  ],
+  [
+   55.38,
+   "NORMAL",
+   [
+    "memory_status:NO_ARRIVAL"
+   ],
+   false
+  ],
+  [
+   61.22,
+   "STALL_PENDING",
+   [
+    "memory_status:NO_ARRIVAL"
+   ],
+   false
+  ],
+  [
+   61.279,
+   "NORMAL",
+   [
+    "memory_status:NO_ARRIVAL"
+   ],
+   false
+  ],
+  [
+   67.14,
+   "STALL_PENDING",
+   [
+    "memory_status:NO_ARRIVAL"
+   ],
+   false
+  ],
+  [
+   67.179,
+   "NORMAL",
+   [
+    "memory_status:NO_ARRIVAL"
+   ],
+   false
+  ],
+  [
+   72.44,
+   "STALL_PENDING",
+   [
+    "memory_status:NO_ARRIVAL"
+   ],
+   false
+  ],
+  [
+   72.5,
+   "NORMAL",
+   [
+    "memory_status:NO_ARRIVAL"
+   ],
+   false
+  ],
+  [
+   75.64,
+   "STALL_PENDING",
+   [
+    "memory_status:NO_ARRIVAL"
+   ],
+   false
+  ],
+  [
+   75.699,
+   "NORMAL",
+   [
+    "memory_status:NO_ARRIVAL"
+   ],
+   false
+  ],
+  [
+   88.68,
+   "STALL_PENDING",
+   [
+    "memory_status:NO_ARRIVAL"
+   ],
+   false
+  ],
+  [
+   88.7,
+   "NORMAL",
+   [
+    "memory_status:NO_ARRIVAL"
+   ],
+   false
+  ]
+ ],
+ "gate_state_samples": {
+  "FAILSAFE_SENSOR_TIMEOUT": 72,
+  "INITIALIZING": 1,
+  "NORMAL": 227
+ },
+ "nav_goals": 24,
+ "goal_terminal": {
+  "SUCCEEDED": 0,
+  "CANCELED": 1,
+  "ABORTED": 22
+ },
+ "goals_started_after": [
+  [
+   2.369,
+   "e46b57a4"
+  ],
+  [
+   4.396,
+   "7eceb9a5"
+  ],
+  [
+   6.388,
+   "887acfc9"
+  ],
+  [
+   8.408,
+   "56b4678f"
+  ],
+  [
+   10.386,
+   "25581757"
+  ],
+  [
+   12.396,
+   "177fb7df"
+  ],
+  [
+   51.964,
+   "b1291759"
+  ],
+  [
+   55.993,
+   "21d1047c"
+  ],
+  [
+   57.991,
+   "674bd866"
+  ],
+  [
+   62.027,
+   "43cc4d29"
+  ],
+  [
+   63.977,
+   "9daa7f05"
+  ],
+  [
+   65.976,
+   "4ece03b0"
+  ],
+  [
+   69.99,
+   "98dcc0d1"
+  ],
+  [
+   73.984,
+   "d45c9af2"
+  ],
+  [
+   81.999,
+   "0be4170c"
+  ],
+  [
+   87.976,
+   "4c29c4c1"
+  ],
+  [
+   89.994,
+   "66c1cf73"
+  ],
+  [
+   97.974,
+   "0f6e552d"
+  ],
+  [
+   103.976,
+   "2cf38d9f"
+  ],
+  [
+   107.988,
+   "d1b3f655"
+  ],
+  [
+   109.988,
+   "289eef65"
+  ],
+  [
+   111.976,
+   "91ca9dee"
+  ],
+  [
+   133.987,
+   "e5e6ab5c"
+  ],
+  [
+   135.999,
+   "71717d3d"
+  ]
+ ],
+ "mem_block_events": [],
+ "mem_last": {
+  "t": 149.029,
+  "k": "mem",
+  "cells": 1146,
+  "depth_cells": 562,
+  "near": {
+   "n": 6,
+   "by_class": {
+    "BLIND_HELD": 6
+   },
+   "in_approach_footprint": 0,
+   "nearest_m": 0.241,
+   "max_travel_since_hit_m": 1.205
+  },
+  "noise_dropped": 1027,
+  "pose_jumps": 0,
+  "self_ignored": 0
+ },
+ "supervisor_events": [
+  [
+   0.524,
+   "RUN",
+   0,
+   0,
+   null
+  ],
+  [
+   15.405,
+   "HOLD",
+   1,
+   0,
+   "cancel_all_goals"
+  ],
+  [
+   51.406,
+   "REARMING",
+   2,
+   0,
+   "approved_rearming"
+  ],
+  [
+   51.908,
+   "RUN",
+   2,
+   0,
+   "resumed_exploration_new_goal_only"
+  ]
+ ],
+ "injections": [
+  [
+   15.006,
+   "SIGSTOP obstacle_memory_node.py",
+   -0.0
+  ],
+  [
+   21.01,
+   "SIGCONT obstacle_memory_node.py",
+   -0.0
+  ],
+  [
+   50.001,
+   "operator approval: call /sim_supervisor/approve_restart",
+   null
+  ]
+ ],
+ "cm_gap_while_moving_s": {
+  "n": 94,
+  "median": 0.048,
+  "p99": 0.075,
+  "max": 0.076,
+  "over_watchdog_0p25": 0
+ },
+ "nav_cmd_interval_s": {
+  "n": 1965,
+  "median": 0.05,
+  "p99": 0.1,
+  "max": 35.651
+ },
+ "cm_out_interval_s": {
+  "n": 1965,
+  "median": 0.05,
+  "p99": 0.1,
+  "max": 35.65
+ },
+ "gate_out_interval_s": {
+  "n": 7249,
+  "median": 0.02,
+  "p99": 0.021,
+  "max": 0.023
+ },
+ "after_first_injection": {
+  "at_s": 15.01,
+  "gate_cmd_nonzero_last_s": 135.0,
+  "robot_moving_last_s": 134.89,
+  "distance_after_m": 7.14,
+  "goals_started_after": [
+   [
+    51.964,
+    "b1291759"
+   ],
+   [
+    55.993,
+    "21d1047c"
+   ],
+   [
+    57.991,
+    "674bd866"
+   ],
+   [
+    62.027,
+    "43cc4d29"
+   ],
+   [
+    63.977,
+    "9daa7f05"
+   ],
+   [
+    65.976,
+    "4ece03b0"
+   ],
+   [
+    69.99,
+    "98dcc0d1"
+   ],
+   [
+    73.984,
+    "d45c9af2"
+   ],
+   [
+    81.999,
+    "0be4170c"
+   ],
+   [
+    87.976,
+    "4c29c4c1"
+   ],
+   [
+    89.994,
+    "66c1cf73"
+   ],
+   [
+    97.974,
+    "0f6e552d"
+   ],
+   [
+    103.976,
+    "2cf38d9f"
+   ],
+   [
+    107.988,
+    "d1b3f655"
+   ],
+   [
+    109.988,
+    "289eef65"
+   ],
+   [
+    111.976,
+    "91ca9dee"
+   ],
+   [
+    133.987,
+    "e5e6ab5c"
+   ],
+   [
+    135.999,
+    "71717d3d"
+   ]
+  ]
+ }
+}

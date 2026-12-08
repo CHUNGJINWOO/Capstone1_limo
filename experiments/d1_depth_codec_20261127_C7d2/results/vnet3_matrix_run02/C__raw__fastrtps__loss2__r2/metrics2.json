@@ -1,0 +1,103 @@
+{
+ "depth_mode": "raw",
+ "link_events": {},
+ "topics": {
+  "/scan": {
+   "budget_ms": 300,
+   "windows": {
+    "STEADY": {
+     "expected": 140,
+     "delivered": 137,
+     "loss_pct": 2.14,
+     "stale_discarded": 0,
+     "usable_pct": 97.86,
+     "age_ms": {
+      "p50": 1.26,
+      "p95": 1.84,
+      "p99": 2.08,
+      "max": 2.42
+     },
+     "jitter_p99_ms": 100.14,
+     "max_gap_ms": 200.3,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/imu": {
+   "budget_ms": 100,
+   "windows": {
+    "STEADY": {
+     "expected": 1400,
+     "delivered": 1396,
+     "loss_pct": 0.29,
+     "stale_discarded": 0,
+     "usable_pct": 99.71,
+     "age_ms": {
+      "p50": 0.85,
+      "p95": 42.42,
+      "p99": 81.42,
+      "max": 91.79
+     },
+     "jitter_p99_ms": 60.44,
+     "max_gap_ms": 110.0,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/odom": {
+   "budget_ms": 200,
+   "windows": {
+    "STEADY": {
+     "expected": 700,
+     "delivered": 691,
+     "loss_pct": 1.29,
+     "stale_discarded": 161,
+     "usable_pct": 75.71,
+     "age_ms": {
+      "p50": 1.32,
+      "p95": 863.31,
+      "p99": 981.1,
+      "max": 1001.12
+     },
+     "jitter_p99_ms": 117.84,
+     "max_gap_ms": 1020.1,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/ctrl": {
+   "budget_ms": 200,
+   "windows": {
+    "STEADY": {
+     "expected": 321,
+     "delivered": 321,
+     "loss_pct": 0.0,
+     "stale_discarded": 15,
+     "usable_pct": 95.33,
+     "age_ms": {
+      "p50": 1.05,
+      "p95": 163.07,
+      "p99": 361.77,
+      "max": 461.24
+     },
+     "jitter_p99_ms": 210.98,
+     "max_gap_ms": 510.5,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/depth": {
+   "error": "no samples"
+  }
+ },
+ "env": "FASTRTPS_DEFAULT_PROFILES_FILE=/home/USER_NAME/school/2026-2/Capstone1_limo_distributed_20261126/scripts/distributed/transport/fastdds_udp_only.xml\nROS_DOMAIN_ID=220\nRMW_IMPLEMENTATION=rmw_fastrtps_cpp",
+ "central_logs_tail": {
+  "central.txt": "CENTRAL_DONE rows=2382 ctrl_sent=341 depth_decode_ms_p50=0.00 p99=0.00"
+ },
+ "central_crashed": false,
+ "net_diag": {
+  "snmp_error": "FileNotFoundError(2, 'No such file or directory')",
+  "qdisc_edge": null,
+  "qdisc_central": null
+ }
+}

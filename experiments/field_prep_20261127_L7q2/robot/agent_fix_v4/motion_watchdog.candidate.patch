@@ -1,0 +1,63 @@
+--- /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/field_prep_20261127_L7q2/../overnight_integration_20261127_N9k3/offline_s0/candidates/motion_watchdog.deployed.py	2026-11-27 02:26:11.160898400 +0900
++++ agent_fix_v4/motion_watchdog.py	2026-11-27 07:09:57.924311253 +0900
+@@ -58,6 +58,9 @@
+ 
+ TERMINAL = (GoalStatus.STATUS_SUCCEEDED, GoalStatus.STATUS_CANCELED, GoalStatus.STATUS_ABORTED)
+ LOCKED, AUTHORIZED, FAILSAFE = 'LOCKED', 'MOTION_AUTHORIZED', 'FAILSAFE'
++GATE_PENDING_GRACE_S = 0.5    # 한 번의 STALL_PENDING 유지 상한[s]. 실차 8834 s 186회 중 95 % 가 0.36 s 이하 — 2026-11-27 v3 후보
++GATE_PENDING_WINDOW_S = 5.0   # 짧은 PENDING 이 반복되는 떨림을 보는 창[s]
++GATE_PENDING_BUDGET_S = 2.0   # 위 창 안에서 용인하는 PENDING 시간 합[s]
+ STATUS_TOPIC = '/navigate_to_pose/_action/status'
+ 
+ 
+@@ -281,14 +284,48 @@
+         generation = (boot, epoch) if valid else None
+         changed = self.gate_generation is not None and generation != self.gate_generation
+         self.gate_generation = generation
+-        self.gate_healthy = bool(valid and status.get('state') == 'NORMAL'
+-                                 and status.get('fault_latched') is False)
++        normal = bool(valid and status.get('state') == 'NORMAL' and status.get('fault_latched') is False)
++        tolerated = self._tolerate_stall_pending(status, valid, changed)    # 항상 호출: PENDING 이 아니면 시작 시각을 지운다
++        self.gate_healthy = normal or tolerated
+         if self.state == AUTHORIZED and (not self.gate_healthy or changed):
+             self.to(FAILSAFE, 'SAFETY_GATE_GENERATION_CHANGED' if changed and self.gate_healthy
+                     else 'SAFETY_GATE_NOT_NORMAL')
+             self.idle_proof_t = None
+             self._publish_zero()
+ 
++    def _tolerate_stall_pending(self, status, valid, changed):
++        """래치 전 STALL_PENDING 을 짧게만 '정상 유지'로 본다(2026-11-27 v3 후보, 실차 적용 전 검토 필요).
++
++        배경: Safety Gate 는 명령·바퀴 속도와 LiDAR 추정 속도가 어긋나면 STALL_PENDING(확인 중)으로 들어가고, 어긋남이
++        confirm_duration(1.5 s) 지속되면 STALL_LATCHED 로 잠근다. 확인 중에는 Gate 가 명령을 통과시킨다. 배포 Watchdog 은
++        첫 PENDING 에 FAILSAFE 로 가서 자동 맵핑이 가속 직후 끝난다(실차 기록 약 47 s 에 1회 발생).
++        Gate 는 바꾸지 않는다. Watchdog 이 명령을 0 으로 만들며 기다리는 방식도 쓰지 않는다 — Gate 입력이 0 이 되면 어긋남이
++        사라져 실제 stall 이 래치되지 못한다.
++        용인 조건(모두): ① 이미 MOTION_AUTHORIZED 이고 직전까지 정상 ② fault_latched False·cmd_blocked False·세대 불변
++        ③ 이번 구간 ≤ 0.5 s ④ 최근 5 s 의 PENDING 합 ≤ 2.0 s. 따라서 실제 stall 은 Watchdog 이 0.5 s 에 차단한다(Gate 의
++        1.5 s 래치보다 먼저). FAILSAFE_*·래치·stale·세대 변경은 지금처럼 즉시 차단한다.
++        남는 완화: 배포본(즉시 차단)과 비교하면 확인 중인 최대 0.5 s 동안 명령이 계속 나간다."""
++        pending = bool(valid and status.get('state') == 'STALL_PENDING' and status.get('fault_latched') is False
++                       and status.get('cmd_blocked') is False)
++        now = time.monotonic()
++        history = getattr(self, 'gate_pending_history', None)
++        if history is None:
++            history = self.gate_pending_history = []
++        since = getattr(self, 'gate_pending_since', None)
++        if not pending or changed:
++            if since is not None:
++                history.append((since, now))
++            self.gate_pending_since = None
++            return False
++        if since is None:
++            if self.state != AUTHORIZED or not self.gate_healthy:
++                return False
++            since = self.gate_pending_since = now
++        start = now - GATE_PENDING_WINDOW_S
++        history[:] = [(a, b) for a, b in history if b > start]
++        used = sum(b - max(a, start) for a, b in history) + (now - max(since, start))
++        return self.state == AUTHORIZED and now - since <= GATE_PENDING_GRACE_S and used <= GATE_PENDING_BUDGET_S
++
+     def gate_fault(self, now):
+         if self.gate_t is None:
+             return 'NO_GATE_STATUS_YET'

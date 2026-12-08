@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- D5 Depth 후보: Central 로컬 전용 SHM. 사설 /dev/shm과 lo-only netns에서만 실행한다.
+     UDP fallback이 Depth 정상 상태로 해석되지 않도록 UDP 전송기를 연결하지 않는다. -->
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <transport_descriptors>
+    <transport_descriptor>
+      <transport_id>d3_local_shm</transport_id>
+      <type>SHM</type>
+      <segment_size>67108864</segment_size>
+    </transport_descriptor>
+  </transport_descriptors>
+  <participant profile_name="d3_local_shm" is_default_profile="true">
+    <rtps>
+      <userTransports><transport_id>d3_local_shm</transport_id></userTransports>
+      <useBuiltinTransports>false</useBuiltinTransports>
+    </rtps>
+  </participant>
+</profiles>

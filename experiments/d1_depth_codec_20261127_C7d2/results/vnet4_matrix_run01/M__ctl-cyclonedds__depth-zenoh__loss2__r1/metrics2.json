@@ -1,0 +1,104 @@
+{
+ "depth_mode": "zstd3",
+ "link_events": {},
+ "topics": {
+  "/scan": {
+   "error": "no samples"
+  },
+  "/imu": {
+   "error": "no samples"
+  },
+  "/odom": {
+   "error": "no samples"
+  },
+  "/ctrl": {
+   "error": "no samples"
+  },
+  "/depth": {
+   "budget_ms": 380,
+   "windows": {
+    "STEADY": {
+     "expected": 210,
+     "delivered": 206,
+     "loss_pct": 1.9,
+     "stale_discarded": 1,
+     "usable_pct": 97.62,
+     "age_ms": {
+      "p50": 5.53,
+      "p95": 9.96,
+      "p99": 160.98,
+      "max": 420.99
+     },
+     "jitter_p99_ms": 63.08,
+     "max_gap_ms": 482.0,
+     "integrity_fail": 0
+    }
+   }
+  }
+ },
+ "env": "RMW_CTL=cyclonedds RMW_DEPTH=zenoh NETEM=loss 2% DEPTH=zstd3 DEPTH_QOS=be CORRUPT_PCT=0 POLICY=safe XML_OVERRIDE= CYCLONE_URI=",
+ "central_logs_tail": {
+  "central_depth.txt": "CENTRAL_DONE rows=221 ctrl_sent=0 depth_decode_ms_p50=3.33 p99=4.92 status={'OK': 221} died=None"
+ },
+ "central_crashed": false,
+ "fault_injection": {
+  "corrupted_frames": 0,
+  "by_mode_status": {},
+  "accepted_with_same_hash": 0,
+  "wrong_pixels_accepted": 0,
+  "clean_frames_rejected": 0,
+  "status_totals": {
+   "OK": 221
+  }
+ },
+ "net_diag": {
+  "snmp_edge_delta": {
+   "Udp": {
+    "InDatagrams": 0,
+    "OutDatagrams": 0,
+    "InErrors": 0,
+    "RcvbufErrors": 0,
+    "SndbufErrors": 0,
+    "NoPorts": 0
+   },
+   "Ip": {
+    "InReceives": 1734,
+    "OutRequests": 2385,
+    "ReasmReqds": 0,
+    "ReasmOKs": 0,
+    "ReasmFails": 0,
+    "FragOKs": 0,
+    "FragFails": 0,
+    "FragCreates": 0
+   }
+  },
+  "snmp_central_delta": {
+   "Udp": {
+    "InDatagrams": 0,
+    "OutDatagrams": 0,
+    "InErrors": 0,
+    "RcvbufErrors": 0,
+    "SndbufErrors": 0,
+    "NoPorts": 0
+   },
+   "Ip": {
+    "InReceives": 2224,
+    "OutRequests": 1623,
+    "ReasmReqds": 0,
+    "ReasmOKs": 0,
+    "ReasmFails": 0,
+    "FragOKs": 0,
+    "FragFails": 0,
+    "FragCreates": 0
+   }
+  },
+  "qdisc_edge": {
+   "sent_pkts": 9698,
+   "dropped": 38
+  },
+  "qdisc_central": {
+   "sent_pkts": 860,
+   "dropped": 12
+  }
+ }
+}

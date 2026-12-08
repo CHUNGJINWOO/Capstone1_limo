@@ -1,0 +1,254 @@
+{
+  "count": 39,
+  "note": "Partial tests do not validate every step or expected value of the author case.",
+  "cases": [
+    {
+      "author_case": "A.test_a01_conditional_admission",
+      "related_independent_invariant": [
+        "test_missing_nav_evidence_blocks"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "A.test_a02_missing_nav_observation_blocks",
+      "related_independent_invariant": [
+        "test_missing_nav_evidence_blocks"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "A.test_a03_fault_before_submit_denied",
+      "related_independent_invariant": [
+        "test_gate_fault_immediate_blocks_admission_and_active_cancel"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "A.test_a04_fault_after_submit_cancels_reserved_uuid",
+      "related_independent_invariant": [
+        "test_crash_after_external_send_before_sent_persist"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "A.test_a05_repeated_submit_reserves_once",
+      "related_independent_invariant": [
+        "test_new_goal_while_active_refused"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "A.test_a06_pending_cancel_ack_terminal_loss",
+      "related_independent_invariant": [
+        "test_cancel_ack_is_not_terminal"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "A.test_a07_prior_boot_not_restored",
+      "related_independent_invariant": [
+        "test_replay_old_uuid_after_restart_refused"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "A.test_a08_sequence_replay_after_snapshot",
+      "related_independent_invariant": [
+        "test_agent_reconnect_goal_response_does_not_revive"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "A.test_a09_nonce_reuse_and_expiry",
+      "related_independent_invariant": [],
+      "classification": "NOT_INDEPENDENTLY_EXERCISED"
+    },
+    {
+      "author_case": "A.test_a10_wrong_key_not_trusted",
+      "related_independent_invariant": [],
+      "classification": "NOT_INDEPENDENTLY_EXERCISED"
+    },
+    {
+      "author_case": "A.test_a11_missing_signature_blocks",
+      "related_independent_invariant": [
+        "test_missing_attestation_blocks"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "A.test_a12_status_content_must_be_signed",
+      "related_independent_invariant": [],
+      "classification": "NOT_INDEPENDENTLY_EXERCISED"
+    },
+    {
+      "author_case": "A.test_a13_bad_sequence_types",
+      "related_independent_invariant": [
+        "test_bad_types_denied"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "A.test_a14_corrupt_nav_evidence",
+      "related_independent_invariant": [
+        "test_corrupt_nav_evidence_denied"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "A.test_a15_cross_host_monotonic",
+      "related_independent_invariant": [
+        "test_different_host_rejected"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "A.test_a16_gid_change_and_two_writers",
+      "related_independent_invariant": [
+        "test_second_writer_must_invalidate_admission",
+        "test_two_writers_with_owned_goal_cancel"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "A.test_a17_old_goal_not_auto_replayed",
+      "related_independent_invariant": [
+        "test_replay_old_uuid_after_restart_refused"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "A.test_a18_source_age_rechecked_at_submit",
+      "related_independent_invariant": [],
+      "classification": "NOT_INDEPENDENTLY_EXERCISED"
+    },
+    {
+      "author_case": "A.test_a19_healthy_heartbeat_does_not_cancel",
+      "related_independent_invariant": [
+        "test_healthy_heartbeat_does_not_cancel"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "A.test_a20_forged_snapshot_fails_closed",
+      "related_independent_invariant": [],
+      "classification": "NOT_INDEPENDENTLY_EXERCISED"
+    },
+    {
+      "author_case": "R.test_r01_consecutive_goals_only_after_terminal",
+      "related_independent_invariant": [
+        "test_new_goal_while_active_refused"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "R.test_r02_duplicate_command_id",
+      "related_independent_invariant": [
+        "test_command_identity_collision_fences"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "R.test_r03_fault_right_after_send_and_lost_response",
+      "related_independent_invariant": [
+        "test_gate_fault_immediate_blocks_admission_and_active_cancel"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "R.test_r04_heartbeat_keeps_session_safety_change_drops_it",
+      "related_independent_invariant": [
+        "test_healthy_heartbeat_does_not_cancel"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "R.test_r05_snapshot_corruption_variants",
+      "related_independent_invariant": [],
+      "classification": "NOT_INDEPENDENTLY_EXERCISED"
+    },
+    {
+      "author_case": "R.test_r05b_missing_snapshot_when_required",
+      "related_independent_invariant": [],
+      "classification": "NOT_INDEPENDENTLY_EXERCISED"
+    },
+    {
+      "author_case": "R.test_r06_past_message_after_restart",
+      "related_independent_invariant": [
+        "test_agent_reconnect_goal_response_does_not_revive"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "R.test_r07_attestation_expiry_blocks_admission_not_running_goal",
+      "related_independent_invariant": [
+        "test_attestation_expiry_separate_from_heartbeat_loss"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "R.test_r08_terminal_loss_needs_verified_terminal",
+      "related_independent_invariant": [
+        "test_cancel_ack_is_not_terminal"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "R.test_r09_late_acceptance_after_cancel_request",
+      "related_independent_invariant": [
+        "test_late_acceptance_after_cancel_remains_canceling"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "R.test_r10_journal_failure_never_sent",
+      "related_independent_invariant": [
+        "test_journal_failure_does_not_allow_send"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "R.test_r11_fault_between_reserve_and_send",
+      "related_independent_invariant": [],
+      "classification": "NOT_INDEPENDENTLY_EXERCISED"
+    },
+    {
+      "author_case": "R.test_r12_status_loss",
+      "related_independent_invariant": [],
+      "classification": "NOT_INDEPENDENTLY_EXERCISED"
+    },
+    {
+      "author_case": "R.test_r13_generation_change_needs_om_decision",
+      "related_independent_invariant": [],
+      "classification": "NOT_INDEPENDENTLY_EXERCISED"
+    },
+    {
+      "author_case": "R.test_r14_registry_cannot_be_extended_by_caller",
+      "related_independent_invariant": [
+        "test_caller_registry_mutation_cannot_add_signer"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "R.test_r15_physical_block_independent",
+      "related_independent_invariant": [
+        "test_pending_normal_must_block_gate_output"
+      ],
+      "classification": "PARTIAL_INVARIANT"
+    },
+    {
+      "author_case": "R.test_r16_om_record_cannot_replace_idle_observation",
+      "related_independent_invariant": [],
+      "classification": "NOT_INDEPENDENTLY_EXERCISED"
+    },
+    {
+      "author_case": "R.test_r17_retired_boot_alive_alarm",
+      "related_independent_invariant": [],
+      "classification": "NOT_INDEPENDENTLY_EXERCISED"
+    },
+    {
+      "author_case": "KnownRisk.test_k01_two_agents_can_both_reserve",
+      "related_independent_invariant": [],
+      "classification": "KNOWN_RISK_NOT_PASS"
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+ "scenario": "webmap",
+ "summary": {
+  "PASS": 15,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "fleet_distributed_view_online",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "motion_not_allowed_before_arm",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "registry_floor_created",
+   "status": "PASS",
+   "detail": "[201, 201, 201]"
+  },
+  {
+   "name": "lease_acquired",
+   "status": "PASS",
+   "detail": "(200, {'robot_id': 'limo', 'owner': 'admin', 'epoch': 1, 'lease_id': 'lease_1', 'acquired_at': 1796016801.6398711, 'expires_at': 1796017101.6398711, 'ttl_s': 300.0, 'note': '', 'remaining_s': 300.0})"
+  },
+  {
+   "name": "arm_via_web_api",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_c18f10772c15', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 11bccdea1ff4'})"
+  },
+  {
+   "name": "arm_alone_causes_no_motion",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "web_mapping_start",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_34192053f68f', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'mapping RUNNING'}, 'RUNNING')"
+  },
+  {
+   "name": "mapping_moves_positive_control",
+   "status": "PASS",
+   "detail": "0.5"
+  },
+  {
+   "name": "web_mapping_pause_confirmed",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_2539a5f719d6', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'mapping PAUSED'}, 'PAUSED')"
+  },
+  {
+   "name": "no_motion_while_paused",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'gt_travel_m': 0.0}"
+  },
+  {
+   "name": "web_mapping_resume",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_f855f4eb2b27', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'mapping RUNNING'})"
+  },
+  {
+   "name": "moves_again_after_resume",
+   "status": "PASS",
+   "detail": "0.15"
+  },
+  {
+   "name": "web_mapping_stop_confirmed",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_d527c7e9f7c5', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'mapping STOPPED'}, 'STOPPED')"
+  },
+  {
+   "name": "no_motion_after_stop",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'gt_travel_m': 0.0}"
+  },
+  {
+   "name": "driver_completed",
+   "status": "FAIL",
+   "detail": "TypeError(\"Fleet.op() got multiple values for argument 'name'\")"
+  }
+ ],
+ "results": {
+  "frontier-6683efa51d0be0e2": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-62d675cd894f79e1": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-8d725812750502ec": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-a562e16b64eef757": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-5d864fb4e922cd3b": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-53ddd7cb562da467": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "MAPPING_PAUSE"
+   ],
+   [
+    "CANCELED",
+    "MAPPING_PAUSE"
+   ]
+  ],
+  "frontier-7423c7e964a37326": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "MAPPING_STOP"
+   ],
+   [
+    "CANCELED",
+    "MAPPING_STOP"
+   ]
+  ]
+ }
+}

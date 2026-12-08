@@ -1,0 +1,106 @@
+{
+ "scenario": "i1d_active",
+ "summary": {
+  "PASS": 17,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "i1_view_online",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "rearm_via_web_api",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_e6290bb1f66f', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed c735939b7009'})"
+  },
+  {
+   "name": "diag-active_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail': None}, 'central_session_changed': Fals\")"
+  },
+  {
+   "name": "diag_pre_goal_active",
+   "status": "PASS",
+   "detail": "{'gate': 'ACTIVE', 'results': ['VALIDATING', 'ACTIVE'], 'wd': {'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'nav_active': 1, 'nav_status_received': True, 'nav_status_publishers': 1, 'foreign_goal_uuids': [], 'agent_goal_uuids': ['e299d3ce422444d895ac79e9ddce8cfb'], 'idle_proof_age_s': 5.85, 'last_cancel_return_code': 0, 'cancel_empty': 2, 'cancel_nonempty': 0, 'cancel_timeouts': 0, 'status_resubscriptions': 1}}"
+  },
+  {
+   "name": "diag_central_relaunched",
+   "status": "PASS",
+   "detail": "None"
+  },
+  {
+   "name": "diag_new_gate_session",
+   "status": "PASS",
+   "detail": "b7e82e71ff2b4982a0445d3f7a9e2f4d"
+  },
+  {
+   "name": "diag_old_approval_gone",
+   "status": "PASS",
+   "detail": "(False, None)"
+  },
+  {
+   "name": "diag_new_gate_has_no_active_goal",
+   "status": "PASS",
+   "detail": "None"
+  },
+  {
+   "name": "diag_no_motion_without_approval",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "diag_old_mission_not_success_or_active",
+   "status": "PASS",
+   "detail": "RECONCILIATION_REQUIRED"
+  },
+  {
+   "name": "diag_arm_alone_no_motion",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "diag_arm_refused_while_unknown",
+   "status": "PASS",
+   "detail": "(409, {'error': {'code': 'reconciliation_required', 'message': 'BLOCKED: PREVIOUS_MISSION_OUTCOME_UNKNOWN'}})"
+  },
+  {
+   "name": "diag_stop_still_delivered",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_78e46142d490', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'disarmed'})"
+  },
+  {
+   "name": "diag_mission_not_closed_automatically",
+   "status": "PASS",
+   "detail": "RECONCILIATION_REQUIRED"
+  },
+  {
+   "name": "diag_no_motion_at_end",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "diag_records_collected",
+   "status": "PASS",
+   "detail": "{'supervision': 1294, 'wd_rows': 354}"
+  }
+ ],
+ "results": {
+  "c_d7fd634c0b81": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ]
+  ]
+ }
+}

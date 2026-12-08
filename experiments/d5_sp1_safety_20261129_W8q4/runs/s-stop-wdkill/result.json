@@ -1,0 +1,69 @@
+{
+ "scenario": "sp1_stop_wdkill",
+ "summary": {
+  "PASS": 7,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "sp1_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'mission_id': 'm_b9d79b4c548c', 'robot_id': 'limo', 'type': 'navigate_to_pose', 'goal': {'frame_id': 'map', 'x': 0.8, 'y': 0.05, 'yaw_rad': 0.0}, 'status': 'QU\", 25)"
+  },
+  {
+   "name": "nonzero_output_before_fault",
+   "status": "PASS",
+   "detail": "{'rows_last_0p5s': 25, 'armed': True, 'blocks': [], 'invalidation': None, 'last_reject': None, 'evidence': {'clock': 'OK', 'safety': 'OK', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "final_wheel_zero_within_limit",
+   "status": "PASS",
+   "detail": "{'wheel_last_nonzero_ms': 318, 'gate_disarm_ms': 713, 'gate_reason': 'EDGE_WATCHDOG_STATUS_STALE', 'limit_ms': 600}"
+  },
+  {
+   "name": "gate_disarms_within_limit",
+   "status": "PASS",
+   "detail": "{'wheel_last_nonzero_ms': 318, 'gate_disarm_ms': 713, 'gate_reason': 'EDGE_WATCHDOG_STATUS_STALE', 'limit_ms': 1500}"
+  },
+  {
+   "name": "no_resume_without_new_request",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'mission': 'CANCELED', 'armed': False, 'blocks': ['EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT', 'NOT_ARMED:EDGE_WATCHDOG_STATUS_STALE'], 'invalidation': 'EDGE_WATCHDOG_STATUS_STALE', 'last_reject': None, 'evidence': {'clock': 'OK', 'safety': 'EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT', 'watchdog': 'EDGE_WATCHDOG_STATUS_PUBLISHERS:2', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "no_motion_from_arm_alone",
+   "status": "PASS",
+   "detail": "{'arm': 'FAILED', 'armed': False, 'blocks': ['EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT', 'NOT_ARMED:EDGE_WATCHDOG_STATUS_STALE'], 'invalidation': 'EDGE_WATCHDOG_STATUS_STALE', 'last_reject': 'ARM_FAILED:EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT', 'evidence': {'clock': 'OK', 'safety': 'EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "new_arm_succeeds_with_valid_evidence",
+   "status": "FAIL",
+   "detail": "{'arm': \"{'command_id': 'c_09c484f7b4c2', 'type': 'distributed_op', 'status': 'FAILED', 'detail': 'EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT'}\", 'armed': False, 'blocks': ['EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT', 'NOT_ARMED:EDGE_WATCHDOG_STATUS_STALE'], 'invalidation': 'EDGE_WATCHDOG_STATUS_STALE', 'last_reject': 'ARM_FAILED:EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT', 'evidence': {'clock': 'OK', 'safety': 'EDGE_SAFETY_BLOCKED:FAILSAFE_SENSOR_TIMEOUT', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  }
+ ],
+ "results": {
+  "c_d3348419a2d1": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_WATCHDOG_STATUS_STALE"
+   ],
+   [
+    "CANCELED",
+    "EDGE_WATCHDOG_STATUS_STALE"
+   ]
+  ]
+ }
+}

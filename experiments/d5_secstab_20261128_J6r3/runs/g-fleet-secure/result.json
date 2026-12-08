@@ -1,0 +1,283 @@
+{
+ "scenario": "fleet",
+ "summary": {
+  "PASS": 36,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "fleet_distributed_view_online",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "motion_not_allowed_before_arm",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "viewer_cannot_create_mission",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "name": "operator_cannot_arm",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "name": "rmf_cannot_arm",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "name": "visitor_surface_has_no_management_api",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "name": "arm_without_lease_rejected",
+   "status": "PASS",
+   "detail": "(409, {'error': {'code': 'lease_required', 'message': '관리자 본인의 현재 Lease가 필요합니다'}})"
+  },
+  {
+   "name": "lease_acquired",
+   "status": "PASS",
+   "detail": "{'robot_id': 'limo', 'owner': 'admin', 'epoch': 1, 'lease_id': 'lease_1', 'acquired_at': 1795866763.046308, 'expires_at': 1795866883.046308, 'ttl_s': 120.0, 'note': '', 'remaining_s': 120.0}"
+  },
+  {
+   "name": "mission_before_arm_rejected_with_reason",
+   "status": "PASS",
+   "detail": "(409, {'error': {'code': 'central_goal_gate_not_ready', 'message': 'NOT_ARMED; GATE_CONTEXT_INCOMPLETE:arm_id'}})"
+  },
+  {
+   "name": "arm_via_web_api_succeeded",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_94bfa2f21b6e', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 29594fc80b2d'})"
+  },
+  {
+   "name": "motion_allowed_shown_after_arm",
+   "status": "PASS",
+   "detail": "[]"
+  },
+  {
+   "name": "arm_alone_causes_no_motion",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "wrong_map_rejected",
+   "status": "PASS",
+   "detail": "(409, {'error': {'code': 'map_binding_mismatch', 'message': '요청 지도와 Central의 현재 지도가 다릅니다'}})"
+  },
+  {
+   "name": "wrong_lease_rejected",
+   "status": "PASS",
+   "detail": "(409, {'error': {'code': 'lease_required', 'message': 'current lease id, epoch and owner required'}})"
+  },
+  {
+   "name": "map_preview_png",
+   "status": "PASS",
+   "detail": "(200, 594)"
+  },
+  {
+   "name": "gate_rejection_visible_on_mission",
+   "status": "PASS",
+   "detail": "(201, 'REJECTED', 'REJECTED:UNKNOWN_NOT_ALLOWED')"
+  },
+  {
+   "name": "mission_created",
+   "status": "PASS",
+   "detail": "(201, {'mission_id': 'm_9315044cc1f1', 'robot_id': 'limo', 'type': 'navigate_to_pose', 'goal': {'frame_id': 'map', 'x': 0.65, 'y': 0.1, 'yaw_rad': 0.0}, 'status': 'QUEUED', 'detail': 'created (Central gate judges execution)', 'progress': None, 'idempotency_key': 'ok-1', 'created_by': 'admin', 'note': '', 'created_at': 1795866764.9003818, 'updated_at': 1795866764.9003818, 'cancel_requested': False, 'terminal': False, 'commands': [{'command_id': 'c_c193a237bae2', 'type': 'navigate_to_pose', 'status': 'PENDING', 'attempts': 0, 'seq': 3, 'created_at': 1795866764.9005768, 'sent_at': None, 'acked_at"
+  },
+  {
+   "name": "mission_succeeded_end_to_end",
+   "status": "PASS",
+   "detail": "(['QUEUED', 'DISPATCHED', 'EXECUTING', 'SUCCEEDED'], (1.5526, 1.059, 0.334), 'SUCCEEDED')"
+  },
+  {
+   "name": "idempotent_resubmit_not_reexecuted",
+   "status": "PASS",
+   "detail": "(200, 'm_9315044cc1f1', 0)"
+  },
+  {
+   "name": "cancel_target_moving",
+   "status": "PASS",
+   "detail": "(201, {'mission_id': 'm_d0abde280934', 'robot_id': 'limo', 'type': 'navigate_to_pose', 'goal': {'frame_id': 'map', 'x': 0.25, 'y': 0.0, 'yaw_rad': 0.0}, 'status': 'EXECUTING', 'detail': 'goal active under Central gate', 'progress': None, 'idempotency_key': 'cancel-1', 'created_by': 'admin', 'note': '', 'created_at': 1795866773.9808896, 'updated_at': 1795866774.8058584, 'cancel_requested': False, 'terminal': False, 'commands': [{'command_id': 'c_8333e682b7be', 'type': 'navigate_to_pose', 'status': 'EXECUTING', 'attempts': 1, 'seq': 4, 'created_at': 1795866773.9814932, 'sent_at': 1795866774.3055"
+  },
+  {
+   "name": "cancel_request_then_confirmed_canceled",
+   "status": "PASS",
+   "detail": "('CANCELING', 'CANCELED', 'CANCELED:USER_CANCEL')"
+  },
+  {
+   "name": "web_cancel_stops_motion",
+   "status": "PASS",
+   "detail": "last_nonzero_after_cancel_ms=290"
+  },
+  {
+   "name": "lease_target_moving",
+   "status": "PASS",
+   "detail": "(201, {'mission_id': 'm_e44de10fe535', 'robot_id': 'limo', 'type': 'navigate_to_pose', 'goal': {'frame_id': 'map', 'x': 0.25, 'y': 0.0, 'yaw_rad': 0.0}, 'status': 'QUEUED', 'detail': 'created (Central gate judges execution)', 'progress': None, 'idempotency_key': 'lease-1', 'created_by': 'admin', 'note': '', 'created_at': 1795866777.8350573, 'updated_at': 1795866777.8350573, 'cancel_requested': False, 'terminal': False, 'commands': [{'command_id': 'c_66f44d581851', 'type': 'navigate_to_pose', 'status': 'PENDING', 'attempts': 0, 'seq': 6, 'created_at': 1795866777.8355691, 'sent_at': None, 'acked"
+  },
+  {
+   "name": "lease_loss_cancels_and_stops",
+   "status": "PASS",
+   "detail": "('CANCELED', 'CANCELED:USER_CANCEL', '254 ms')"
+  },
+  {
+   "name": "hang_target_moving",
+   "status": "PASS",
+   "detail": "(201, {'mission_id': 'm_f2f29ecd9597', 'robot_id': 'limo', 'type': 'navigate_to_pose', 'goal': {'frame_id': 'map', 'x': 0.25, 'y': 0.0, 'yaw_rad': 0.0}, 'status': 'QUEUED', 'detail': 'created (Central gate judges execution)', 'progress': None, 'idempotency_key': 'hang-1', 'created_by': 'admin', 'note': '', 'created_at': 1795866781.9333308, 'updated_at': 1795866781.9333308, 'cancel_requested': False, 'terminal': False, 'commands': [{'command_id': 'c_7de865d0e404', 'type': 'navigate_to_pose', 'status': 'PENDING', 'attempts': 0, 'seq': 8, 'created_at': 1795866781.9336379, 'sent_at': None, 'acked_"
+  },
+  {
+   "name": "fleet_hang_stops_within_disconnect_budget",
+   "status": "PASS",
+   "detail": "last_nonzero_after_server_stop_ms=2709; gate=None"
+  },
+  {
+   "name": "hang_mission_not_resumed",
+   "status": "PASS",
+   "detail": "('CANCELED', 'CANCELED:USER_CANCEL', 0)"
+  },
+  {
+   "name": "restart_target_moving",
+   "status": "PASS",
+   "detail": "(201, {'mission_id': 'm_35f291a0caf3', 'robot_id': 'limo', 'type': 'navigate_to_pose', 'goal': {'frame_id': 'map', 'x': 0.25, 'y': 0.0, 'yaw_rad': 0.0}, 'status': 'QUEUED', 'detail': 'created (Central gate judges execution)', 'progress': None, 'idempotency_key': 'restart-1', 'created_by': 'admin', 'note': '', 'created_at': 1795866807.277832, 'updated_at': 1795866807.277832, 'cancel_requested': False, 'terminal': False, 'commands': [{'command_id': 'c_dd2b4567c974', 'type': 'navigate_to_pose', 'status': 'PENDING', 'attempts': 0, 'seq': 9, 'created_at': 1795866807.2781293, 'sent_at': None, 'acked"
+  },
+  {
+   "name": "fleet_death_stops_motion",
+   "status": "PASS",
+   "detail": "last_nonzero_after_server_kill_ms=3146; gate=OWNER_KEEPALIVE_LOST"
+  },
+  {
+   "name": "server_restarted",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "name": "old_mission_not_replayed_after_restart",
+   "status": "PASS",
+   "detail": "('RECONCILIATION_REQUIRED', 'server restarted; prior movement authorization invalid', 0)"
+  },
+  {
+   "name": "new_mission_after_restart_reports_state",
+   "status": "PASS",
+   "detail": "(409, {'error': {'code': 'central_goal_gate_not_ready', 'message': 'NOT_ARMED:OWNER_KEEPALIVE_LOST; GATE_CONTEXT_INCOMPLETE:arm_id'}})"
+  },
+  {
+   "name": "web_disarm",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_141a13df4fe9', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'disarmed'})"
+  },
+  {
+   "name": "no_motion_at_end",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "default_server_keeps_d4_block",
+   "status": "PASS",
+   "detail": "(200, 409, {'error': {'code': 'central_goal_gate_unavailable', 'message': 'Central 목표 게이트 연결이 꺼져 있습니다'}})"
+  }
+ ],
+ "results": {
+  "c_0687e6135254": [
+   [
+    "REJECTED",
+    "UNKNOWN_NOT_ALLOWED"
+   ]
+  ],
+  "c_c193a237bae2": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "c_8333e682b7be": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL"
+   ]
+  ],
+  "c_66f44d581851": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL"
+   ]
+  ],
+  "c_7de865d0e404": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL"
+   ]
+  ],
+  "c_dd2b4567c974": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "OWNER_KEEPALIVE_LOST"
+   ],
+   [
+    "CANCELED",
+    "OWNER_KEEPALIVE_LOST"
+   ]
+  ]
+ }
+}

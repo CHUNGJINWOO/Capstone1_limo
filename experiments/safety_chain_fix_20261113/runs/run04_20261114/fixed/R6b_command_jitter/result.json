@@ -1,0 +1,42 @@
+{
+ "name": "R6b_command_jitter",
+ "variant": "fixed",
+ "verdict": "MEASURED/UNVERIFIED",
+ "detail": "MEASUREMENT ONLY: monitor output interval median 0.202 s, p99 0.261 s, max 0.297 s; Gate zero commands 2/400 in the window; speed ratio 1.0",
+ "what": "The controller output pauses 0.30 s every second (longer than the 0.25 s watchdog): counts the zero commands inserted by the Gate",
+ "min_gap_m": 9.9,
+ "collision": false,
+ "final_pose": [
+  1.441,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.6407,
+   "INITIALIZING",
+   [
+    "scan_slam:MISSING",
+    "memory:BLOCKING:BOOT"
+   ]
+  ],
+  [
+   -6.1577,
+   "NORMAL",
+   []
+  ],
+  [
+   0.3801,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   0.6198,
+   "NORMAL",
+   []
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 883,
+ "n_cm_out": 49
+}

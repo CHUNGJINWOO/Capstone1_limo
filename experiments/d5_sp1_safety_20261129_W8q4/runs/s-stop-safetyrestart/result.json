@@ -1,0 +1,65 @@
+{
+ "scenario": "sp1_stop_safetyrestart",
+ "summary": {
+  "PASS": 8,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "sp1_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'mission_id': 'm_8861f43e6304', 'robot_id': 'limo', 'type': 'navigate_to_pose', 'goal': {'frame_id': 'map', 'x': 0.8, 'y': 0.05, 'yaw_rad': 0.0}, 'status': 'QU\", 16)"
+  },
+  {
+   "name": "nonzero_output_before_fault",
+   "status": "PASS",
+   "detail": "{'rows_last_0p5s': 16, 'armed': True, 'blocks': [], 'invalidation': None, 'last_reject': None, 'evidence': {'clock': 'OK', 'safety': 'OK', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "final_wheel_zero_within_limit",
+   "status": "PASS",
+   "detail": "{'wheel_last_nonzero_ms': 8, 'gate_disarm_ms': 584, 'gate_reason': 'GENERATION_CHANGED', 'limit_ms': 600}"
+  },
+  {
+   "name": "gate_disarms_within_limit",
+   "status": "PASS",
+   "detail": "{'wheel_last_nonzero_ms': 8, 'gate_disarm_ms': 584, 'gate_reason': 'GENERATION_CHANGED', 'limit_ms': 1500}"
+  },
+  {
+   "name": "no_resume_without_new_request",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'mission': 'CANCELED', 'armed': False, 'blocks': ['EDGE_SAFETY_STATUS_PUBLISHERS:2', 'NOT_ARMED:GENERATION_CHANGED'], 'invalidation': 'GENERATION_CHANGED', 'last_reject': None, 'evidence': {'clock': 'OK', 'safety': 'EDGE_SAFETY_STATUS_PUBLISHERS:2', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "no_motion_from_arm_alone",
+   "status": "PASS",
+   "detail": "{'arm': 'FAILED', 'armed': False, 'blocks': ['EDGE_SAFETY_EVIDENCE_ORDER:BOOT_CHANGED', 'NOT_ARMED:GENERATION_CHANGED'], 'invalidation': 'GENERATION_CHANGED', 'last_reject': 'ARM_FAILED:EDGE_SAFETY_EVIDENCE_ORDER:BOOT_CHANGED', 'evidence': {'clock': 'OK', 'safety': 'EDGE_SAFETY_EVIDENCE_ORDER:BOOT_CHANGED', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "new_approval_rejected_for_expected_reason",
+   "status": "PASS",
+   "detail": "{'expect': 'EDGE_SAFETY_EVIDENCE_ORDER', 'arm': \"{'command_id': 'c_00931e1e0a26', 'type': 'distributed_op', 'status': 'FAILED', 'detail': 'EDGE_SAFETY_EVIDENCE_ORDER:BOOT_CHANGED'}\", 'armed': False, 'blocks': ['EDGE_SAFETY_EVIDENCE_ORDER:BOOT_CHANGED', 'NOT_ARMED:GENERATION_CHANGED'], 'invalidation': 'GENERATION_CHANGED', 'last_reject': 'ARM_FAILED:EDGE_SAFETY_EVIDENCE_ORDER:BOOT_CHANGED', 'evidence': {'clock': 'OK', 'safety': 'EDGE_SAFETY_EVIDENCE_ORDER:BOOT_CHANGED', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  }
+ ],
+ "results": {
+  "c_d15ee2f90472": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELED",
+    ""
+   ]
+  ]
+ }
+}

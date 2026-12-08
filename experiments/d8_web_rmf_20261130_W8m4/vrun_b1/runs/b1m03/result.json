@@ -1,0 +1,244 @@
+{
+ "scenario": "fleet_b1",
+ "summary": {
+  "PASS": 7,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "fleet_server_and_agent_running",
+   "status": "PASS",
+   "detail": "{'server': None, 'agent': None}"
+  },
+  {
+   "name": "b1_1_lease_expiry_t1",
+   "status": "PASS",
+   "detail": "{'verdict': 'PASS', 'why': None, 'wheel_last_nonzero_after_ref_s': 0.402, 'limit_s': 3.0, 'gate_disarm_after_ref_s': 0.385, 'fails': []}"
+  },
+  {
+   "name": "b1_3b_cli_sigkill_t1",
+   "status": "PASS",
+   "detail": "{'verdict': 'PASS', 'why': None, 'wheel_last_nonzero_after_ref_s': 0.341, 'limit_s': 3.0, 'gate_disarm_after_ref_s': 0.321, 'fails': []}"
+  },
+  {
+   "name": "b1_4a_server_kill_t1",
+   "status": "PASS",
+   "detail": "{'verdict': 'PASS', 'why': None, 'wheel_last_nonzero_after_ref_s': 0.154, 'limit_s': 5.0, 'gate_disarm_after_ref_s': 0.267, 'fails': []}"
+  },
+  {
+   "name": "b1_5a_agent_kill_t1",
+   "status": "PASS",
+   "detail": "{'verdict': 'PASS', 'why': None, 'wheel_last_nonzero_after_ref_s': 0.609, 'limit_s': 1.0, 'gate_disarm_after_ref_s': 0.745, 'fails': []}"
+  },
+  {
+   "name": "b1_7_gate_restart_t1",
+   "status": "PASS",
+   "detail": "{'verdict': 'PASS', 'why': None, 'wheel_last_nonzero_after_ref_s': 0.246, 'limit_s': 1.0, 'gate_disarm_after_ref_s': 0.579, 'fails': []}"
+  }
+ ],
+ "results": {
+  "frontier-9c80bcd0af2a4e8c": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-003a2f191ccd48c5": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-ea8155c35e874c92": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "OPERATOR_DISARM"
+   ],
+   [
+    "CANCELED",
+    "OPERATOR_DISARM"
+   ]
+  ],
+  "frontier-c37d9ce4f33e48d7": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-ed429042a1444f1c": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-aed3c425a6384d7b": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "OPERATOR_DISARM"
+   ],
+   [
+    "CANCELED",
+    "OPERATOR_DISARM"
+   ]
+  ],
+  "frontier-3103898643694dd8": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELED",
+    ""
+   ]
+  ],
+  "frontier-4bff1be1090a4920": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "GENERATION_CHANGED"
+   ],
+   [
+    "CANCELED",
+    "GENERATION_CHANGED"
+   ]
+  ],
+  "frontier-4ecf0c7e6fd24b09": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELED",
+    ""
+   ]
+  ],
+  "frontier-46f5a9ca3eee410a": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "GENERATION_CHANGED"
+   ],
+   [
+    "CANCELED",
+    "GENERATION_CHANGED"
+   ]
+  ],
+  "frontier-f5ffcf81912f43d7": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_LINK_LOST"
+   ],
+   [
+    "CANCELED",
+    "EDGE_LINK_LOST"
+   ]
+  ]
+ }
+}

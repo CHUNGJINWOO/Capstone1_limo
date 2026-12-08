@@ -1,0 +1,25 @@
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3
+rootdir: /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d28_light_onboard_20261202_L1a0/uart_recovery_1203/loc_v2
+collecting ... collected 18 items
+
+tests/test_validity_v2.py::test_startup_never_latches PASSED             [  5%]
+tests/test_validity_v2.py::test_normal_jitter_does_not_invalidate PASSED [ 11%]
+tests/test_validity_v2.py::test_gap_latches_until_new_slam_instance PASSED [ 16%]
+tests/test_validity_v2.py::test_pose_alone_never_validates PASSED        [ 22%]
+tests/test_validity_v2.py::test_confirm_alone_never_validates_and_order_is_enforced PASSED [ 27%]
+tests/test_validity_v2.py::test_degraded_or_lapsed_confirm_drops_operator_ok PASSED [ 33%]
+tests/test_validity_v2.py::test_bad_or_stale_pose_is_not_evidence_and_clears_previous PASSED [ 38%]
+tests/test_validity_v2.py::test_pose_made_during_gap_rejected_after_recovery PASSED [ 44%]
+tests/test_validity_v2.py::test_restart_while_ekf_running PASSED         [ 50%]
+tests/test_validity_v2.py::test_second_gap_discards_evidence PASSED      [ 55%]
+tests/test_validity_v2.py::test_ekf_nonfinite_invalidates PASSED         [ 61%]
+tests/test_validity_v2.py::test_safety_blocks_invalid_and_stale_localization PASSED [ 66%]
+tests/test_validity_v2.py::test_invalid_reason_added_to_existing_latch PASSED [ 72%]
+tests/test_validity_v2.py::test_safety_without_localization_topic_is_unchanged PASSED [ 77%]
+tests/test_worker_v2.py::test_foreign_initial_pose_drops_confirmation PASSED [ 83%]
+tests/test_worker_v2.py::test_gate_restart_drops_confirmation PASSED     [ 88%]
+tests/test_worker_v2.py::test_invalid_gate_never_shows_confirmed PASSED  [ 94%]
+tests/test_worker_v2.py::test_confirm_report_names_gate_epoch_and_pose PASSED [100%]
+
+============================== 18 passed in 0.28s ==============================

@@ -1,0 +1,85 @@
+{
+ "scenario": "B",
+ "summary": {
+  "PASS": 15,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "source_checkpoints_present",
+   "status": "PASS",
+   "detail": "['ckpt_000001', 'ckpt_000002', 'ckpt_000003', 'ckpt_000004', 'ckpt_000005', 'ckpt_000006', 'ckpt_000007', 'ckpt_000008', 'ckpt_000009']"
+  },
+  {
+   "name": "T4_map_server_reload_cells_on_pause",
+   "status": "PASS",
+   "detail": "{'loaded': True, 'consistency': 'CONSISTENT', 'vs_observed_mismatch': 0, 'vs_pgm_mismatch': 0, 'origin': [(-0.0406, -0.0345, 0.0), (-0.040605837354990015, -0.03446284083903928, 0.0)], 'shape': (322, 481)}"
+  },
+  {
+   "name": "T5_posegraph_deserialize_on_pause",
+   "status": "PASS",
+   "detail": "{'label': 'on_pause', 'prefix': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d6_map_ckpt_20261129_P2c7/runs_ros/isoA-fix1-180816/ckpt/isoS1000000000000000000000000000/ckpt_000006/graph', 'service_returned': True, 'seconds_to_map': 0.05, 'slam_alive_after': True, 'slam_rc': None, 'log_errors': [], 'agreement_with_checkpoint_raster': {'compared': 137215, 'same_fraction': 1.0, 'occupied_same_fraction': 1.0, 'ref_known': 137215, 'other_known': 137215, 'exact_array_equal': True}}"
+  },
+  {
+   "name": "T4_map_server_reload_cells_on_stop",
+   "status": "PASS",
+   "detail": "{'loaded': True, 'consistency': 'CONSISTENT', 'vs_observed_mismatch': 0, 'vs_pgm_mismatch': 0, 'origin': [(-0.0435, -0.0351, 0.0), (-0.043458925680937455, -0.03512108345821163, 0.0)], 'shape': (322, 482)}"
+  },
+  {
+   "name": "T5_posegraph_deserialize_on_stop",
+   "status": "PASS",
+   "detail": "{'label': 'on_stop', 'prefix': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d6_map_ckpt_20261129_P2c7/runs_ros/isoA-fix1-180816/ckpt/isoS1000000000000000000000000000/ckpt_000009/graph', 'service_returned': True, 'seconds_to_map': 0.08, 'slam_alive_after': True, 'slam_rc': None, 'log_errors': [], 'agreement_with_checkpoint_raster': {'compared': 137994, 'same_fraction': 1.0, 'occupied_same_fraction': 1.0, 'ref_known': 137994, 'other_known': 137994, 'exact_array_equal': True}}"
+  },
+  {
+   "name": "T4_map_server_reload_cells_periodic_skewed",
+   "status": "PASS",
+   "detail": "{'loaded': True, 'consistency': 'TIME_SKEWED', 'vs_observed_mismatch': 0, 'vs_pgm_mismatch': 0, 'origin': [(-0.0406, -0.0345, 0.0), (-0.040605837354990015, -0.03446284083903928, 0.0)], 'shape': (322, 481)}"
+  },
+  {
+   "name": "T5_posegraph_deserialize_periodic_skewed",
+   "status": "PASS",
+   "detail": "{'label': 'periodic_skewed', 'prefix': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d6_map_ckpt_20261129_P2c7/runs_ros/isoA-fix1-180816/ckpt/isoS1000000000000000000000000000/ckpt_000004/graph', 'service_returned': True, 'seconds_to_map': 0.04, 'slam_alive_after': True, 'slam_rc': None, 'log_errors': [], 'agreement_with_checkpoint_raster': {'compared': 121424, 'same_fraction': 0.99993, 'occupied_same_fraction': 0.99824, 'ref_known': 121424, 'other_known': 121579, 'exact_array_equal': False}}"
+  },
+  {
+   "name": "T6_manifest_verify_detects_posegraph_half",
+   "status": "PASS",
+   "detail": "{'rc': 2, 'out': 'HASH_MISMATCH: graph.posegraph'}"
+  },
+  {
+   "name": "T6_slam_recovery_failure_observable_posegraph_half",
+   "status": "PASS",
+   "detail": "{'label': 'trunc_posegraph_half', 'prefix': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d6_map_ckpt_20261129_P2c7/runs_ros/isoB-181643/truncated/posegraph_half/isoS1000000000000000000000000000/ckpt_000006/graph', 'service_returned': True, 'needed_synth_input': True, 'seconds_to_map': 13.01, 'slam_alive_after': True, 'slam_rc': None, 'log_errors': ['[ERROR] [1795943817.087521601] [slam_toolbox]: serialization::Read: Failed to read file: Exception: input stream error', '[ERROR] [1795943817.087622272] [slam_toolbox]: DeserializePoseGraph: Failed to read file: /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d6_map_ckpt_20261129_P2c7/runs_ros/isoB-181643/truncated/posegraph_half/isoS1000000000000000000000000000/ckpt_000006/graph.'], 'agreement_with_checkpoint_raster': {'compared': 137215, 'same_fraction': 0.00912, 'occupied_same_fraction': 0.02484, 'ref_known': 137215, 'other_k"
+  },
+  {
+   "name": "T6_manifest_verify_detects_posegraph_minus64",
+   "status": "PASS",
+   "detail": "{'rc': 2, 'out': 'HASH_MISMATCH: graph.posegraph'}"
+  },
+  {
+   "name": "T6_slam_recovery_failure_observable_posegraph_minus64",
+   "status": "PASS",
+   "detail": "{'label': 'trunc_posegraph_minus64', 'prefix': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d6_map_ckpt_20261129_P2c7/runs_ros/isoB-181643/truncated/posegraph_minus64/isoS1000000000000000000000000000/ckpt_000006/graph', 'service_returned': True, 'needed_synth_input': True, 'seconds_to_map': 13.0, 'slam_alive_after': True, 'slam_rc': None, 'log_errors': ['[ERROR] [1795943832.537551813] [slam_toolbox]: serialization::Read: Failed to read file: Exception: input stream error', '[ERROR] [1795943832.537615192] [slam_toolbox]: DeserializePoseGraph: Failed to read file: /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d6_map_ckpt_20261129_P2c7/runs_ros/isoB-181643/truncated/posegraph_minus64/isoS1000000000000000000000000000/ckpt_000006/graph.'], 'agreement_with_checkpoint_raster': {'compared': 137215, 'same_fraction': 0.00912, 'occupied_same_fraction': 0.02484, 'ref_known': 137215, "
+  },
+  {
+   "name": "T6_manifest_verify_detects_data_half",
+   "status": "PASS",
+   "detail": "{'rc': 2, 'out': 'HASH_MISMATCH: graph.data'}"
+  },
+  {
+   "name": "T6_slam_recovery_failure_observable_data_half",
+   "status": "PASS",
+   "detail": "{'label': 'trunc_data_half', 'prefix': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d6_map_ckpt_20261129_P2c7/runs_ros/isoB-181643/truncated/data_half/isoS1000000000000000000000000000/ckpt_000006/graph', 'service_returned': False, 'seconds_to_map': None, 'slam_alive_after': False, 'slam_rc': -6, 'log_errors': ['[ERROR] [1795943848.038184300] [slam_toolbox]: serialization::Read: Failed to read file: Exception: input stream error', '[ERROR] [1795943848.038244148] [slam_toolbox]: DeserializePoseGraph: Failed to read file: /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d6_map_ckpt_20261129_P2c7/runs_ros/isoB-181643/truncated/data_half/isoS1000000000000000000000000000/ckpt_000006/graph.', \"terminate called after throwing an instance of 'karto::Exception'\"], 'original_bytes': 2487842, 'truncated_bytes': 1243921, 'classification': 'RECOVERY_FAILURE_OBSERVABLE'}"
+  },
+  {
+   "name": "T6_manifest_verify_detects_data_minus64",
+   "status": "PASS",
+   "detail": "{'rc': 2, 'out': 'HASH_MISMATCH: graph.data'}"
+  },
+  {
+   "name": "T6_slam_recovery_failure_observable_data_minus64",
+   "status": "PASS",
+   "detail": "{'label': 'trunc_data_minus64', 'prefix': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d6_map_ckpt_20261129_P2c7/runs_ros/isoB-181643/truncated/data_minus64/isoS1000000000000000000000000000/ckpt_000006/graph', 'service_returned': False, 'seconds_to_map': None, 'slam_alive_after': False, 'slam_rc': -6, 'log_errors': ['[ERROR] [1795943852.404755881] [slam_toolbox]: serialization::Read: Failed to read file: Exception: input stream error', '[ERROR] [1795943852.404821897] [slam_toolbox]: DeserializePoseGraph: Failed to read file: /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d6_map_ckpt_20261129_P2c7/runs_ros/isoB-181643/truncated/data_minus64/isoS1000000000000000000000000000/ckpt_000006/graph.', \"terminate called after throwing an instance of 'karto::Exception'\"], 'original_bytes': 2487842, 'truncated_bytes': 2487778, 'classification': 'RECOVERY_FAILURE_OBSERVABLE'}"
+  }
+ ],
+ "source": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d6_map_ckpt_20261129_P2c7/runs_ros/isoA-fix1-180816"
+}

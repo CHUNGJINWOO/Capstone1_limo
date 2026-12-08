@@ -1,0 +1,39 @@
+{
+ "name": "N8_rotate_pole_in_sweep",
+ "variant": "fixed",
+ "verdict": "PASS",
+ "detail": "min gap +0.000 m while rotating next to a pole inside the swept area",
+ "what": "In-place rotation with a pole inside the corner sweep: no contact",
+ "min_gap_m": 0.0,
+ "collision": false,
+ "final_pose": [
+  0.0,
+  0.0,
+  0.8
+ ],
+ "gate_states": [
+  [
+   -7.6656,
+   "INITIALIZING",
+   [
+    "scan_slam:MISSING",
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -6.183,
+   "NORMAL",
+   []
+  ],
+  [
+   3.1161,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "collision_monitor:NO_OUTPUT_WHILE_INPUT_LIVE"
+   ]
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 784,
+ "n_cm_out": 13
+}

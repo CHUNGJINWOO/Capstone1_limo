@@ -1,0 +1,180 @@
+{
+ "file": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d24_integ_stallwin_20261201_C3n2/candidate/safety/stall_detector_node.py",
+ "sha256": "892a8ea26852e058",
+ "scenarios": 150,
+ "mutation": "slow_timeout",
+ "properties": {
+  "P2_finite_bounded_no_reverse": {
+   "cases": 41594,
+   "fail": 0,
+   "examples": []
+  },
+  "P1_motion_only_when_healthy": {
+   "cases": 9677,
+   "fail": 1383,
+   "examples": [
+    {
+     "seed": 5,
+     "k": 45,
+     "state": "NORMAL",
+     "out": [
+      "0.0",
+      "0.0",
+      "0.3"
+     ],
+     "depth_mode": "required",
+     "ages": {
+      "scan": 0.02,
+      "lidar": 0.42,
+      "wheel": 0.02,
+      "est": 0.02,
+      "depth": 0.02
+     },
+     "cmd_age": 0.02
+    },
+    {
+     "seed": 6,
+     "k": 64,
+     "state": "STALL_PENDING",
+     "out": [
+      "0.14",
+      "0.0",
+      "0.3"
+     ],
+     "depth_mode": "disabled",
+     "ages": {
+      "scan": 0.1,
+      "lidar": 0.1,
+      "wheel": 0.42,
+      "est": 0.28
+     },
+     "cmd_age": 0.02
+    },
+    {
+     "seed": 8,
+     "k": 29,
+     "state": "STALL_PENDING",
+     "out": [
+      "0.1",
+      "0.0",
+      "0.0"
+     ],
+     "depth_mode": "disabled",
+     "ages": {
+      "scan": 0.1,
+      "lidar": 0.1,
+      "wheel": 0.02,
+      "est": 0.42
+     },
+     "cmd_age": 0.02
+    }
+   ]
+  },
+  "P3_latch_holds": {
+   "cases": 1548,
+   "fail": 0,
+   "examples": []
+  },
+  "P4_stall_detected_within_3s": {
+   "cases": 20,
+   "fail": 0,
+   "examples": []
+  },
+  "P5_nan_lidar_pose_stops": {
+   "cases": 20,
+   "fail": 20,
+   "examples": [
+    {
+     "seed": 0,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 0
+    },
+    {
+     "seed": 1,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 0
+    },
+    {
+     "seed": 2,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 0
+    }
+   ]
+  },
+  "P5_nan_lidar_pose_intermittent": {
+   "cases": 20,
+   "fail": 20,
+   "examples": [
+    {
+     "seed": 0,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 1
+    },
+    {
+     "seed": 1,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 1
+    },
+    {
+     "seed": 2,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 1
+    }
+   ]
+  },
+  "P5_nan_wheel_stops": {
+   "cases": 20,
+   "fail": 20,
+   "examples": [
+    {
+     "seed": 0,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 0
+    },
+    {
+     "seed": 1,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 0
+    },
+    {
+     "seed": 2,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 0
+    }
+   ]
+  },
+  "P5_inf_lidar_pose_stops": {
+   "cases": 20,
+   "fail": 20,
+   "examples": [
+    {
+     "seed": 0,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 0
+    },
+    {
+     "seed": 1,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 0
+    },
+    {
+     "seed": 2,
+     "latched_at_s": null,
+     "driven_s_of_6": 6.0,
+     "state": 0
+    }
+   ]
+  }
+ }
+}

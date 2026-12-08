@@ -1,0 +1,112 @@
+--- a/tests/gazebo/driver_gz.py
++++ b/tests/gazebo/driver_gz.py
+@@ -450,6 +450,41 @@
+ # 저장 지도 주행·저장 지도 arm 없음. 목표는 실시간 SLAM 지도에서 취소용 1건, 링크 끊김 이동용 1건.
+ S3_CANCEL_STOP_S = 1.5
+ S3_LINK_STOP_S = 0.8
++S3_LEASE_TTL_S = 300          # 서버 Lease 상한(ownership.LEASE_MAX_TTL). 시나리오가 길어질 수 있어 단계마다 갱신한다
++
++
++def s3_renew(d, f, label):
++    """단계 시작 전에 관리자 Lease를 갱신한다. 실패하면 점검에 남기고 False(이후 단계의 거부를 원인과 구분하기 위해)."""
++    st, r = f.api('POST', '/robots/limo/lock', 'admin', {'action': 'renew', 'ttl_s': S3_LEASE_TTL_S})
++    if st != 200:
++        d.check('lease_renew_' + label, False, (st, r))
++    return st == 200
++
++
++def s3_abort(d, f, why):
++    """Lease·arm을 얻지 못하면 더 진행하지 않는다. 정지 방향 요청(disarm, Lease 불필요)을 보내고 시나리오를 끝낸다."""
++    st, r = f.op('disarm', None, timeout=10)
++    d.check('scenario_aborted_' + why, False, ('disarm', st, r))
++
++
++def s3_arm(d, f, lease, label):
++    """게이트가 승인 상태가 아니면 웹 API로 다시 승인한다(자동 재개가 아니라 새 운영자 요청). 실패하면 중단."""
++    if (d.gate or {}).get('armed'):
++        return True
++    st, r = f.op('arm', lease)
++    if r.get('status') == 'SUCCEEDED' and d.until(lambda: (d.gate or {}).get('armed'), 8):
++        return True
++    d.check('rearm_' + label, False, (st, r))
++    s3_abort(d, f, 'arm_' + label)
++    return False
++
++
++def s3_ready(d, f, lease, label, arm=True):
++    """단계 시작: Lease 갱신, 필요하면 재승인. 하나라도 실패하면 False(호출부는 바로 끝낸다)."""
++    if not s3_renew(d, f, label):
++        s3_abort(d, f, 'lease_' + label)
++        return False
++    return s3_arm(d, f, lease, label) if arm else True
+ 
+ 
+ def s3_ctl(d, name):
+@@ -502,24 +537,28 @@
+                ('/map-registry/floors', {'floor_id': 'floor-s3', 'building_id': 'b-s3', 'level_name': 'L1'})]
+         made = [f.api('POST', path, 'admin', body)[0] for path, body in reg]
+         d.check('registry_floor_created', all(s == 201 for s in made), made)
+-        st, lease = f.api('POST', '/robots/limo/lock', 'admin', {'action': 'acquire', 'ttl_s': 600})
++        st, lease = f.api('POST', '/robots/limo/lock', 'admin', {'action': 'acquire', 'ttl_s': S3_LEASE_TTL_S})
+         lease = lease.get('lease', lease)
+-        d.check('lease_acquired', st == 200 and lease.get('epoch'), (st, lease))
++        if not d.check('lease_acquired', st == 200 and bool(lease.get('epoch')), (st, lease)):
++            return                                          # Lease 없이는 이동을 여는 요청이 없다(방향: 멈춤)
+         t0 = time.time()
+         st, r = f.op('arm', lease)
+-        d.check('arm_via_web_api', r.get('status') == 'SUCCEEDED', (st, r))
++        if not d.check('arm_via_web_api', r.get('status') == 'SUCCEEDED', (st, r)):
++            s3_abort(d, f, 'arm_first')
++            return
+         d.spin(2.0)
+         d.check('arm_alone_causes_no_motion', not d.nonzero(since=t0), len(d.nonzero(since=t0)))
+         t0 = time.time()
+         st, r = f.op('mapping_start', lease)
+         d.check('web_mapping_start', r.get('status') == 'SUCCEEDED' and bool(f.wait(lambda: gmap() == 'RUNNING', 10)), (st, r, gmap()))
+         d.check('mapping_moves_positive_control', d.until(lambda: d.travelled(t0) > 0.5, 90), round(d.travelled(t0), 3))
++        s3_renew(d, f, 'pause')                              # 일시정지는 정지 방향이라 갱신 실패여도 그대로 보낸다
+         st, r = f.op('mapping_pause', lease)
+         paused = bool(f.wait(lambda: gmap() == 'PAUSED', 20))
+         d.check('web_mapping_pause_confirmed', paused, (st, r, gmap()))
+         s3_still(d, 'no_motion_while_paused', time.time())
+-        if not (d.gate or {}).get('armed'):
+-            f.op('arm', lease)
++        if not s3_ready(d, f, lease, 'resume'):
++            return
+         t0 = time.time()
+         st, r = f.op('mapping_resume', lease)
+         d.check('web_mapping_resume', r.get('status') == 'SUCCEEDED', (st, r))
+@@ -528,16 +567,18 @@
+         stopped = bool(f.wait(lambda: gmap() == 'STOPPED', 20))
+         d.check('web_mapping_stop_confirmed', stopped, (st, r, gmap()))
+         s3_still(d, 'no_motion_after_stop', time.time())
++        if not s3_ready(d, f, lease, 'save', arm=False):
++            return
+         st, r = f.op('save', lease, timeout=60, name='s3_map', floor_id='floor-s3')
+         text = json.dumps(r, ensure_ascii=False)
+         mvid = next((w for w in re.findall(r'registered ([A-Za-z0-9._:@#-]+)', text)), None)
+         version = f.api('GET', '/map-registry/maps/%s' % mvid, 'admin')[1] if mvid else {}
+-        version = version.get('map_version', version)
++        version = version.get('map') or {}                  # 서버 응답 형식 {'map': {...}} (map_registry 3089-3093)
+         d.check('web_save_registered_unverified', r.get('status') == 'SUCCEEDED' and version.get('verification_status') == 'UNVERIFIED',
+                 {'op': r, 'map_version_id': mvid, 'verification_status': version.get('verification_status')})
+         # 실시간 지도 목표 1건과 취소
+-        if not (d.gate or {}).get('armed'):
+-            f.op('arm', lease)
++        if not s3_ready(d, f, lease, 'goal'):
++            return
+         mid, tried = s3_goal(d, f, lease, 's3-cancel')
+         d.check('live_map_goal_moving', bool(mid), tried)
+         if mid:
+@@ -549,9 +590,8 @@
+             d.check('web_cancel_confirmed_and_stops', fin.get('status') == 'CANCELED' and last - tc <= S3_CANCEL_STOP_S,
+                     {'request': c.get('status'), 'final': fin.get('status'), 'last_nonzero_after_cancel_s': round(last - tc, 3)})
+         # Central–Edge 링크 끊김 모사(central_net SIGSTOP)
+-        if not (d.gate or {}).get('armed'):
+-            st, r = f.op('arm', lease)
+-            d.check('rearm_before_link_test', r.get('status') == 'SUCCEEDED', (st, r))
++        if not s3_ready(d, f, lease, 'link'):
++            return
+         mid, tried = s3_goal(d, f, lease, 's3-link')
+         d.check('link_test_goal_moving', bool(mid), tried)
+         if mid:

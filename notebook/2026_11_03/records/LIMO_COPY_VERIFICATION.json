@@ -1,0 +1,32 @@
+{
+  "date": "2026-11-03",
+  "deployment": "Add-only packages in existing capstone_ws; no original replacements",
+  "file_count": 47,
+  "replace_count": 0,
+  "add_count": 47,
+  "new_packages": [
+    "limo_auto_mapping",
+    "limo_mapping_interfaces",
+    "limo_onboard_trials",
+    "limo_mapping_explore",
+    "limo_mapping_explore_msgs"
+  ],
+  "validation_baseline": "Untouched USB package copies plus the new packages",
+  "build_passed": true,
+  "build_package_count": 8,
+  "python_tests_passed": 52,
+  "original_laptop_usb_source_hashes_unchanged": true,
+  "validation_original_setup_package_xml_explore_cpp_unchanged": true,
+  "installed_trial_bt_xml_verified": true,
+  "deployment_text_paths_checked": 47,
+  "robot_deployment_performed": false,
+  "hardware_tested": false,
+  "gazebo_driving_tested": false,
+  "runtime_rpp_slam_or_margin_verified": false,
+  "notes": [
+    "setup.py and CMakeLists.txt retain their standard names inside different package paths.",
+    "The prior three-file replacement deployment is archived and withdrawn.",
+    "ROS action transport tests use mock navigation and mapping backends.",
+    "Only one navigation/mapping stack should run at a time."
+  ]
+}

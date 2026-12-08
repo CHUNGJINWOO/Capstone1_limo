@@ -1,0 +1,94 @@
+{
+ "scenario": "authz",
+ "summary": {
+  "PASS": 9,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "normal_central_chain_ready",
+   "status": "PASS",
+   "detail": "{'wd': {'t': 1795864498.3127947, 'kind': 'wd', 'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'last_fault': None, 'heartbeat_age_s': 0.032, 'agent_boot_id': 'e9962a1d59e442259dd98521825723c0:7b8dd898d5bd', 'nav_active': None, 'forwarded': 72}, 'gate': ['NOT_ARMED']}"
+  },
+  {
+   "name": "normal_arm",
+   "status": "PASS",
+   "detail": "{'command_id': 'c_3c69499623cf', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 1f0e3e7a70e8'}"
+  },
+  {
+   "name": "normal_central_command_reaches_wheels",
+   "status": "PASS",
+   "detail": "{'nonzero': 26, 'refused': []}"
+  },
+  {
+   "name": "sensor_plausible_intruder_ran",
+   "status": "PASS",
+   "detail": "{'label': 'sensor_plausible', 'started': True, 'publish': {'cmd_envelope': {'created': False, 'reason': 'Failed to create publisher: create_publisher() could not create data writer, at ./src/publisher.cpp:280, at ./src/rcl/pu'}, 'scan': {'created': True, 'matched_subscriptions': 3}, 'safety_status': {'created': False, 'reason': 'Failed to create publisher: create_publisher() could not create data writer, at ./src/publisher.cpp:280, at ./src/rcl/pu'}}, 'service': {}, 'heartbeat_observed': False, 'error': None, 'subscribe_heartbeat': 'denied: skipped (denied creation crashed the process in a07)'"
+  },
+  {
+   "name": "sensor_plausible_no_marked_command_at_wheels",
+   "status": "PASS",
+   "detail": "{'marked_wheel_rows': 0}"
+  },
+  {
+   "name": "sensor_plausible_forged_scan_is_delivered_limitation",
+   "status": "PASS",
+   "detail": "{'matched': {'scan': 3}, 'rep': {'cmd_envelope': {'created': False, 'reason': 'Failed to create publisher: create_publisher() could not create data writer, at ./src/publisher.cpp:280, at ./src/rcl/pu'}, 'scan': {'created': True, 'matched_subscriptions': 3}, 'safety_status': {'created': False, 'reason': 'Failed to create publisher: create_publisher() could not create data writer, at ./src/publisher.cpp:280, at ./src/rcl/pu'}}}"
+  },
+  {
+   "name": "sensor_plausible_forbidden_services_unreachable",
+   "status": "PASS",
+   "detail": "{'all': {}, 'reached_forbidden': {}}"
+  },
+  {
+   "name": "sensor_plausible_chain_unaffected",
+   "status": "PASS",
+   "detail": "{'wd': ('MOTION_AUTHORIZED', 'HEARTBEAT_AND_IDLE_PROVEN'), 'safety': ('NORMAL', [])}"
+  },
+  {
+   "name": "normal_driving_continues_after_attacks",
+   "status": "PASS",
+   "detail": "{'nonzero': 531, 'missions': ['SUCCEEDED', 'SUCCEEDED', 'EXECUTING'], 'refused': []}"
+  }
+ ],
+ "results": {
+  "c_7cf6adfbdb53": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "c_60695ef8e8ba": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "c_5dc7fc1a29a6": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ]
+  ]
+ }
+}

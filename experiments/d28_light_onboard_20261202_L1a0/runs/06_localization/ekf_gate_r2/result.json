@@ -1,0 +1,69 @@
+[
+ {
+  "name": "gate",
+  "injected": [
+   "odom_nan_cov",
+   "imu_nan_cov",
+   "odom_nan_value",
+   "imu_inf_value",
+   "odom_huge"
+  ],
+  "out_n": 300,
+  "out_nonfinite": 0,
+  "late_n": 204,
+  "late_nonfinite": 0,
+  "x_end": 1.1714316599286807,
+  "y_end": 0.6395424998912175,
+  "tf_n": 300,
+  "tf_nonfinite": 0,
+  "tf_pairs": [
+   [
+    "odom",
+    "base_footprint"
+   ]
+  ],
+  "tf_publishers": [
+   "ekf_filter_node"
+  ],
+  "rate_hz": 29.99984581280234,
+  "cpu_percent_of_core": {
+   "ekf": 1.7999907487681408,
+   "gate": 7.299962481115236
+  },
+  "alive": {
+   "ekf": true,
+   "gate": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "name": "bypass_control",
+  "injected": [
+   "odom_nan_cov",
+   "imu_nan_cov",
+   "odom_nan_value",
+   "imu_inf_value",
+   "odom_huge"
+  ],
+  "out_n": 0,
+  "out_nonfinite": 0,
+  "late_n": 0,
+  "late_nonfinite": 0,
+  "x_end": null,
+  "y_end": null,
+  "tf_n": 0,
+  "tf_nonfinite": 0,
+  "tf_pairs": [],
+  "tf_publishers": [
+   "ekf_filter_node"
+  ],
+  "rate_hz": 0.0,
+  "cpu_percent_of_core": {
+   "ekf": 1.4999362360595287
+  },
+  "alive": {
+   "ekf": true
+  },
+  "verdict": "INVALID"
+ }
+]

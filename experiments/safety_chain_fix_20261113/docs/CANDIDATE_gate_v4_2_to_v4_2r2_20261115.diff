@@ -1,0 +1,116 @@
+--- v4.2/nodes/stall_detector_node.py
++++ v4.2r2/nodes/stall_detector_node.py
+@@ -47,6 +47,8 @@
+ #     from the yaml (double), per-polygon max_points / time_before_collision / simulation_time_step; unsupported configuration = fault.
+ #   * shadow fail-closed: exception, point-count bound, compute overrun, unverifiable output (no fresh input / memory / model) -> fault.
+ #   * epoch state file: CREATED / LOADED / CORRUPT / READ_FAILED / WRITE_FAILED (fsync + atomic replace); corrupt or unwritable = no motion.
++# v4.2 r2 (after run gatev42_live_20261115): unresolved DDS node names (_NODE_NAME_UNKNOWN_) are PENDING, not unexpected; vectorised approach
++# projection (same arithmetic per element) and early exit once the output is shown to be within a bound.
+ import json
+ import uuid
+ import math
+@@ -124,13 +126,39 @@
+     return 1.0
+ 
+ 
++def _inside_mask(X, Y, poly):
++    """elementwise _inside_count rule for arrays of any shape"""
++    res = np.zeros(X.shape, dtype=bool); i = len(poly) - 1
++    with np.errstate(divide='ignore', invalid='ignore'):
++        for j in range(len(poly)):
++            (xi, yi), (xj, yj) = poly[i], poly[j]; cond = (Y <= yi) == (Y > yj)
++            res ^= cond & (xi + (Y - yi) * (xj - xi) / np.where(cond, yj - yi, 1.0) > X); i = j
++    return res
++
++
++def _collision_ratio_vec(P, v, w, poly, max_points, tbc, step):
++    """r2: identical result to _collision_ratio (same pose recurrence, same per-point arithmetic), all projected steps evaluated in one array operation"""
++    if _inside_count(P, poly) >= max_points: return 0.0
++    if abs(v) < 1e-9 and abs(w) < 1e-9: return 1.0
++    px = py = th = 0.0; vx, vy = v, 0.0; t = 0.0; T, PX, PY, CT, ST = [], [], [], [], []
++    while t <= tbc + 1e-12:
++        dth = w * step; c, s_ = math.cos(dth), math.sin(dth)
++        px += vx * step; py += vy * step; th += dth; vx, vy = vx * c - vy * s_, vx * s_ + vy * c
++        T.append(t); PX.append(px); PY.append(py); CT.append(math.cos(th)); ST.append(math.sin(th)); t += step
++    PX, PY, CT, ST = (np.array(a)[:, None] for a in (PX, PY, CT, ST))
++    dx, dy = P[None, :, 0] - PX, P[None, :, 1] - PY
++    cnt = _inside_mask(dx * CT + dy * ST, -dx * ST + dy * CT, poly).sum(axis=1)
++    k = np.nonzero(cnt > max_points)[0]
++    return 1.0 if len(k) == 0 else min(1.0, T[int(k[0])] / tbc)
++
++
+ def _shadow_ratio(P, v, w, model):
+     """v4.2: speed ratio the monitor must apply because of these points alone. model = {'stop': [(poly, max_points)], 'approach': [(poly, max_points, tbc, step)]}.
+     StopZone: points_inside > max_points -> 0 (yaml double vertices). Approach: min over approach polygons (footprint-topic float32 vertices). 1.0 = no limit."""
+     if len(P) == 0: return 1.0
+     for poly, mp in model['stop']:
+         if _inside_count(P, poly) > mp: return 0.0
+-    return min([1.0] + [_collision_ratio(P, v, w, poly, mp, tbc, step) for poly, mp, tbc, step in model['approach']])
++    return min([1.0] + [_collision_ratio_vec(P, v, w, poly, mp, tbc, step) for poly, mp, tbc, step in model['approach']])
+ 
+ 
+ def _memory_only_ratio(P, v, w, poly, max_points=1, tbc=1.0, step=0.05):
+@@ -315,6 +343,7 @@
+         self.nav_evidence = bool(g('nav_status_evidence_required')); self.nav_pub_since = None; self.nav_pub_ok = False
+         self.nav_pub_alive = False; self.nav_evidence_state = 'UNKNOWN'; self.nav_first_sample_after_pub_s = None
+         self.nav_allowed = [x for x in g('nav_status_publisher_nodes') if x]; self.nav_pub_unexpected = []; self.nav_detail = 'NO_SAMPLE'
++        self.nav_pub_unresolved = False; self.nav_pending = None
+         self.attestation_mode = str(g('attestation_mode'))
+         self.mon_node = str(g('monitor_node_name')).strip(); self.graph_faults = []
+         self.shadow = bool(g('shadow_approach_check')); self.shadow_n = int(g('shadow_violations_to_fault')); self.mem_pts = []; self.mem_frame = None; self.mon_in = []; self.shadow_bad = 0; self.shadow_last = None
+@@ -565,13 +594,17 @@
+                else 'frame' if self.mem_frame != self.base_frame_for_shadow else 'error' if self.shadow_err else '')
+         if why: self.shadow_unver = self.shadow_unver or now; self.shadow_unver_why = why; return
+         try:
+-            t0 = time.perf_counter()
+-            r = max(_shadow_ratio(P, v, w, model) for P in self.mem_pts for _, v, w in ins)
++            t0 = time.perf_counter(); vi = max(abs(v) for _, v, _ in ins); wi = max(abs(w) for _, _, w in ins); r = 0.0
++            for P in self.mem_pts:
++                for _, v, w in ins:
++                    r = max(r, _shadow_ratio(P, v, w, model))
++                    if not (vo > r * vi + 0.005 or wo > r * wi + 0.01): break          # r2: this pair already admits the output (no violation possible)
++                else: continue
++                break
+             dt = (time.perf_counter() - t0) * 1e3
+         except Exception as exc:
+             self.shadow_err = f'ERROR:{type(exc).__name__}'; return
+         self.shadow_ms = max(self.shadow_ms * 0.98, dt); self.shadow_overruns = self.shadow_overruns + 1 if dt > self.shadow_budget else 0
+-        vi = max(abs(v) for _, v, _ in ins); wi = max(abs(w) for _, _, w in ins)
+         bad = vo > r * vi + 0.005 or wo > r * wi + 0.01
+         self.shadow_bad = self.shadow_bad + 1 if bad else 0; self.shadow_last = (round(r, 3), bool(bad)); self.shadow_unver = None
+ 
+@@ -591,10 +624,15 @@
+                 alive = len(pubs) > 0; ok = alive and all(x.qos_profile.durability == DurabilityPolicy.TRANSIENT_LOCAL and x.qos_profile.reliability == ReliabilityPolicy.RELIABLE for x in pubs)
+                 if alive and self.nav_pub_since is None: self.nav_pub_since = time.monotonic()
+                 if not alive: self.nav_pub_since = None
+-                unexpected = sorted({x.node_name for x in pubs if self.nav_allowed and x.node_name not in self.nav_allowed})
++                UNRES = ('', '_NODE_NAME_UNKNOWN_')                  # r2: discovery has not resolved the participant's node name yet (seen ~2 s after a restart)
++                unresolved = any(x.node_name in UNRES for x in pubs)
++                unexpected = sorted({x.node_name for x in pubs if self.nav_allowed and x.node_name not in self.nav_allowed and x.node_name not in UNRES})
+                 if unexpected and not self.nav_pub_unexpected and self.nav_seen:
+                     self.nav_seen = False; self.get_logger().error(f'[NAV STATUS] unexpected status publisher(s) {unexpected}: earlier samples are no longer evidence')
+-                self.nav_pub_alive, self.nav_pub_ok, self.nav_pub_unexpected = alive, ok, unexpected
++                self.nav_pub_alive, self.nav_pub_ok, self.nav_pub_unexpected, self.nav_pub_unresolved = alive, ok, unexpected, unresolved
++                if unexpected: self.nav_pending = None                                    # a held sample may come from the unexpected node
++                elif not unresolved and self.nav_pending is not None:
++                    m, self.nav_pending = self.nav_pending, None; self.cb_nav_status(m)   # names resolved to allowed nodes only: evaluate the held sample now
+         except Exception as exc:
+             f.append(f'graph_check:ERROR:{type(exc).__name__}')
+         self.graph_faults = f
+@@ -623,6 +661,8 @@
+         act = {bytes(g.goal_info.goal_id.uuid) for g in msg.status_list if g.status in (1, 2, 3)}   # ACCEPTED, EXECUTING, CANCELING
+         if self.nav_pub_unexpected:                  # v4.2: cannot tell which publisher sent it -> never shrink the active set, never count as evidence
+             self.active_goals |= act; return
++        if self.nav_pub_unresolved:                  # r2: hold the latest sample until the publisher names resolve; meanwhile never shrink the active set
++            self.active_goals |= act; self.nav_pending = msg; return
+         self.active_goals = act
+         if not self.nav_seen:
+             self.nav_seen = True
+@@ -922,6 +962,7 @@
+             # an active goal whose history is still in flight; measured up to 1.68 s after discovery). Pre-existing publisher: OBSERVED or operator attestation only.
+             # v4.2: NO inference and NO timeout. Evidence = a sample received in this boot while every publisher is an allowed TRANSIENT_LOCAL+RELIABLE node.
+             self.nav_detail = ('NO_PUBLISHER' if not self.nav_pub_alive else 'UNEXPECTED_PUBLISHER:' + ','.join(self.nav_pub_unexpected) if self.nav_pub_unexpected
++                               else 'PUBLISHER_UNRESOLVED' if self.nav_pub_unresolved
+                                else 'PUBLISHER_QOS' if not self.nav_pub_ok else 'NO_SAMPLE' if not self.nav_seen else '')
+             self.nav_evidence_state = 'UNKNOWN' if self.nav_detail else 'OBSERVED'
+             checks['nav_status_evidence'] = self.nav_evidence_state == 'OBSERVED'

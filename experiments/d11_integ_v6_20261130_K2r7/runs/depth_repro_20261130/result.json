@@ -1,0 +1,40 @@
+{
+ "scenario": "depthreal",
+ "summary": {
+  "PASS": 2,
+  "FAIL": 4
+ },
+ "checks": [
+  {
+   "name": "camera_info_reaches_central",
+   "status": "FAIL",
+   "detail": "{'count_20s': 0, 'frame': None}"
+  },
+  {
+   "name": "central_point_cloud_published",
+   "status": "FAIL",
+   "detail": "{'count_20s': 0, 'age_p50_ms': None, 'age_max_ms': None, 'frame': None, 'points': None}"
+  },
+  {
+   "name": "camera_optical_tf_connected",
+   "status": "FAIL",
+   "detail": "{'camera_depth_optical_frame': 'LookupException', 'camera_color_optical_frame': 'LookupException'}"
+  },
+  {
+   "name": "no_depth_or_calibration_block",
+   "status": "PASS",
+   "detail": "{'blocks_seen': [], 'samples': 0}"
+  },
+  {
+   "name": "depth_delivery_ready",
+   "status": "FAIL",
+   "detail": "{'ready': False, 'reason': 'DEPTH_DELIVERY_STARTUP_TIMEOUT', 'last_stamp_ns': 0, 'drive_authority': False}"
+  },
+  {
+   "name": "no_motion",
+   "status": "PASS",
+   "detail": "0"
+  }
+ ],
+ "results": {}
+}

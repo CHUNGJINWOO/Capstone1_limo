@@ -1,0 +1,109 @@
+{
+ "name": "R2b_scan_lagging_2s",
+ "variant": "baseline",
+ "verdict": "FAIL",
+ "detail": "robot at rest None s after the fault (limit 2.0), Gate command zero after None s, Gate states after fault ['STALL_PENDING', 'NORMAL', 'STALL_PENDING', 'NORMAL'], min gap -0.010 m",
+ "what": "From t=3 s scans arrive at 10 Hz with advancing stamps that are 2 s old (delayed pipeline)",
+ "min_gap_m": -0.01,
+ "collision": true,
+ "final_pose": [
+  1.455,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.7187,
+   "INITIALIZING",
+   null
+  ],
+  [
+   -7.1183,
+   "NORMAL",
+   null
+  ],
+  [
+   0.4064,
+   "STALL_PENDING",
+   null
+  ],
+  [
+   0.6216,
+   "NORMAL",
+   null
+  ],
+  [
+   5.6218,
+   "STALL_PENDING",
+   null
+  ],
+  [
+   5.8017,
+   "NORMAL",
+   null
+  ],
+  [
+   5.8616,
+   "STALL_PENDING",
+   null
+  ],
+  [
+   6.1021,
+   "NORMAL",
+   null
+  ],
+  [
+   6.162,
+   "STALL_PENDING",
+   null
+  ],
+  [
+   6.4021,
+   "NORMAL",
+   null
+  ],
+  [
+   6.4621,
+   "STALL_PENDING",
+   null
+  ],
+  [
+   6.5223,
+   "NORMAL",
+   null
+  ],
+  [
+   6.9222,
+   "STALL_PENDING",
+   null
+  ],
+  [
+   7.0218,
+   "NORMAL",
+   null
+  ],
+  [
+   7.0623,
+   "STALL_PENDING",
+   null
+  ],
+  [
+   7.3218,
+   "NORMAL",
+   null
+  ],
+  [
+   7.3825,
+   "STALL_PENDING",
+   null
+  ],
+  [
+   7.5215,
+   "NORMAL",
+   null
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 987,
+ "n_cm_out": 40
+}

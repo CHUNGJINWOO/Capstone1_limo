@@ -1,0 +1,15 @@
+# [경량 후보] explore_lite(m-explore) 설정. capstone integrated_explore_params.yaml 사본. Agent가 onboard_explore_params로 받는다.
+explore_node:
+  ros__parameters:
+    robot_base_frame: base_footprint
+    costmap_topic: /global_costmap/costmap
+    costmap_updates_topic: /global_costmap/costmap_updates
+    visualize: true
+    planner_frequency: 0.5
+    progress_timeout: 30.0
+    potential_scale: 3.0
+    orientation_scale: 0.0
+    gain_scale: 1.0
+    transform_tolerance: 0.6
+    min_frontier_size: 0.35
+    use_sim_time: false

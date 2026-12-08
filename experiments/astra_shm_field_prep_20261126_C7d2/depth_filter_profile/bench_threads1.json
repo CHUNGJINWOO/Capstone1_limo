@@ -1,0 +1,50 @@
+{
+ "points_in": 64000,
+ "counts": {
+  "input_points": 64000,
+  "valid_points": 46097,
+  "obstacle_points": 21093
+ },
+ "msg_bytes": 4096000,
+ "env": {
+  "OPENBLAS_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1"
+ },
+ "numpy": "2.2.6",
+ "cpu_count": 24,
+ "S0_deserialize": {
+  "wall_ms_p50": 2.58,
+  "wall_ms_p99": 2.81,
+  "cpu_ms_p50": 2.58,
+  "cpu_over_wall": 1.0
+ },
+ "S1_read_points": {
+  "wall_ms_p50": 0.02,
+  "wall_ms_p99": 0.04,
+  "cpu_ms_p50": 0.02,
+  "cpu_over_wall": 1.0
+ },
+ "S2_filter_points": {
+  "wall_ms_p50": 3.76,
+  "wall_ms_p99": 3.89,
+  "cpu_ms_p50": 3.76,
+  "cpu_over_wall": 1.0
+ },
+ "S3_create_cloud_x2": {
+  "wall_ms_p50": 0.15,
+  "wall_ms_p99": 0.19,
+  "cpu_ms_p50": 0.15,
+  "cpu_over_wall": 1.0
+ },
+ "S4_serialize_x2_for_publish": {
+  "wall_ms_p50": 0.14,
+  "wall_ms_p99": 0.18,
+  "cpu_ms_p50": 0.14,
+  "cpu_over_wall": 1.0
+ },
+ "S1_S3_total": {
+  "wall_ms_p50": 3.93,
+  "cpu_ms_p50": 3.93,
+  "cpu_over_wall": 1.0
+ }
+}

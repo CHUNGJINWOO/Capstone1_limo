@@ -1,0 +1,40 @@
+{
+ "scenario": "clk_acl",
+ "summary": {
+  "PASS": 3,
+  "FAIL": 3
+ },
+ "checks": [
+  {
+   "name": "channel_running_before_inspection",
+   "status": "PASS",
+   "detail": "None"
+  },
+  {
+   "name": "allowed_roles_deliver_evidence",
+   "status": "FAIL",
+   "detail": "{'health': False, 'probe': False}"
+  },
+  {
+   "name": "acl_central_net_passed",
+   "status": "FAIL",
+   "detail": "{'pass': False, 'error': 'no result'}"
+  },
+  {
+   "name": "acl_edge_clock_passed",
+   "status": "FAIL",
+   "detail": "{'pass': False, 'error': 'no result'}"
+  },
+  {
+   "name": "channel_events_recorded",
+   "status": "PASS",
+   "detail": "[]"
+  },
+  {
+   "name": "no_motion_during_inspection",
+   "status": "PASS",
+   "detail": "{'nonzero_since_start': 0, 'window_s': 44.96, 'nonzero': 0, 'observation': 'continuous'}"
+  }
+ ],
+ "results": {}
+}

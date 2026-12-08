@@ -1,0 +1,15 @@
+--- a/candidate/fleet_control/rmf_adapter/limo_rmf_adapter/adapter_node.py
++++ b/candidate/fleet_control/rmf_adapter/limo_rmf_adapter/adapter_node.py
+@@ -118,7 +118,11 @@
+     starts = plan.compute_plan_starts(g, cfg['map_name'], np.array([rx, ry, ryaw]), adapter.now(), cfg['initial_waypoint_snap_m'], 1.0, 1e-8)
+     if not starts: log(f'robot at RMF ({rx:.2f},{ry:.2f}) is not on/near the nav graph: not registering (move it near a waypoint)'); return 3
+     prof = traits.Profile(geometry.make_final_convex_circle(t['footprint_radius']))
+-    fleet.add_robot(cmd, cfg['robot_name'], prof, starts, lambda u: setattr(cmd, 'updater', u))
++    def added(updater):
++        # [D8] 작업이 없을 때 RMF core가 스스로 보내는 대기 이동(responsive wait)을 끈다. 완료·취소 뒤에 새 이동 임무가 생기지 않게 한다.
++        updater.enable_responsive_wait(False)
++        cmd.updater = updater
++    fleet.add_robot(cmd, cfg['robot_name'], prof, starts, added)
+     adapter.start(); log(f'RMF fleet "{cfg["fleet_name"]}" robot "{cfg["robot_name"]}" registered; start waypoint index {starts[0].waypoint}')
+ 
+     stop = threading.Event(); signal.signal(signal.SIGINT, lambda *_: stop.set()); signal.signal(signal.SIGTERM, lambda *_: stop.set())

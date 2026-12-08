@@ -1,0 +1,69 @@
+{
+ "scenario": "sp1_stop_gatenowatch",
+ "summary": {
+  "PASS": 7,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "sp1_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'mission_id': 'm_d3d425b426b3', 'robot_id': 'limo', 'type': 'navigate_to_pose', 'goal': {'frame_id': 'map', 'x': 0.8, 'y': 0.05, 'yaw_rad': 0.0}, 'status': 'QU\", 15)"
+  },
+  {
+   "name": "nonzero_output_before_fault",
+   "status": "PASS",
+   "detail": "{'rows_last_0p5s': 15, 'armed': True, 'blocks': [], 'invalidation': None, 'last_reject': None, 'evidence': {'clock': 'OK', 'safety': 'OK', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "final_wheel_zero_within_limit",
+   "status": "PASS",
+   "detail": "{'wheel_last_nonzero_ms': 277, 'gate_disarm_ms': 599, 'gate_reason': 'EDGE_LINK_LOST', 'limit_ms': 800}"
+  },
+  {
+   "name": "gate_disarms_within_limit",
+   "status": "PASS",
+   "detail": "{'wheel_last_nonzero_ms': 277, 'gate_disarm_ms': 599, 'gate_reason': 'EDGE_LINK_LOST', 'limit_ms': 1500}"
+  },
+  {
+   "name": "no_resume_without_new_request",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'mission': 'CANCELED', 'armed': False, 'blocks': ['CENTRAL_BLOCKED:RESTART_REQUIRED', 'NOT_ARMED:EDGE_LINK_LOST'], 'invalidation': 'EDGE_LINK_LOST', 'last_reject': None, 'evidence': {'clock': 'OK', 'safety': 'OK', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "no_motion_from_arm_alone",
+   "status": "PASS",
+   "detail": "{'arm': None, 'armed': False, 'blocks': ['CENTRAL_BLOCKED:RESTART_REQUIRED', 'NOT_ARMED:EDGE_LINK_LOST'], 'invalidation': 'EDGE_LINK_LOST', 'last_reject': None, 'evidence': {'clock': 'OK', 'safety': 'OK', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "new_approval_rejected_for_expected_reason",
+   "status": "FAIL",
+   "detail": "{'expect': 'EDGE_GATE_NOT_WATCHING_WATCHDOG', 'arm': \"{'error': {'code': 'central_offline', 'message': 'Central 상태 보고가 없습니다'}}\", 'armed': False, 'blocks': ['CENTRAL_BLOCKED:RESTART_REQUIRED', 'NOT_ARMED:EDGE_LINK_LOST'], 'invalidation': 'EDGE_LINK_LOST', 'last_reject': None, 'evidence': {'clock': 'OK', 'safety': 'OK', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  }
+ ],
+ "results": {
+  "c_20cc27222aad": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_LINK_LOST"
+   ],
+   [
+    "CANCELED",
+    "EDGE_LINK_LOST"
+   ]
+  ]
+ }
+}

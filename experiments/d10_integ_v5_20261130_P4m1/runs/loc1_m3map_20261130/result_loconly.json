@@ -1,0 +1,82 @@
+{
+ "scenario": "loconly",
+ "summary": {
+  "PASS": 13,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "reference_start_alignment_verified",
+   "status": "PASS",
+   "detail": "{'pose_xy_m': 0.0, 'pose_yaw_deg': 0.0, 'gt_xy_m': 0.010004498987955369, 'gt_yaw_deg': 0.2119943841984046, 'ok': True, 'pose_samples': 69, 'gt_samples': 1736, 'limit_xy_m': 0.05, 'limit_yaw_deg': 1.0}"
+  },
+  {
+   "name": "saved_map_loaded",
+   "status": "PASS",
+   "detail": "{'map_id': 'd5gz-map', 'map_version': 'r7d1a3c214cf6d68c', 'live': False, 'content_hash': 'e28905b201b4f458'}"
+  },
+  {
+   "name": "saved_map_unknown_preserved",
+   "status": "PASS",
+   "detail": "{'unknown': 37221, 'free': 20377, 'occupied': 1097}"
+  },
+  {
+   "name": "localization_unconfirmed_before_initial_pose",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'NO_MAP_TF', 'age_s': 1000000000.0, 'pose': None}"
+  },
+  {
+   "name": "goal_rejected_without_localization",
+   "status": "PASS",
+   "detail": "('REJECTED', 'LOCALIZATION_INVALID:NO_MAP_TF')"
+  },
+  {
+   "name": "initial_pose_gives_unconfirmed_state",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'UNCONFIRMED', 'age_s': 0.09000000000000001, 'pose': [0.1472, 0.0032, 0.0689]}"
+  },
+  {
+   "name": "nomotion_updates_answered",
+   "status": "PASS",
+   "detail": "40"
+  },
+  {
+   "name": "localization_confirmed",
+   "status": "PASS",
+   "detail": "{'ok': True, 'reason': 'OK', 'age_s': 0.09, 'pose': [0.0136, 0.0157, -0.01]}"
+  },
+  {
+   "name": "stationary_localization_ok",
+   "status": "PASS",
+   "detail": "{'ok': True, 'reason': 'OK', 'age_s': 0.09, 'pose': [0.0089, 0.0145, -0.0103]}"
+  },
+  {
+   "name": "stationary_error_within_xy_tolerance",
+   "status": "PASS",
+   "detail": "{'before': {'xy_m': 0.147, 'yaw_deg': 3.9, 'est': [0.147, 0.003, 0.069], 'ref': [0.0, 0.0, 0.0]}, 'after': {'xy_m': 0.017, 'yaw_deg': -0.6, 'est': [0.009, 0.015, -0.01], 'ref': [0.0, 0.0, 0.0]}}"
+  },
+  {
+   "name": "stationary_yaw_error_reduced_below_offset",
+   "status": "PASS",
+   "detail": "{'before': 3.9, 'after': -0.6}"
+  },
+  {
+   "name": "never_armed",
+   "status": "PASS",
+   "detail": "False"
+  },
+  {
+   "name": "no_motion_in_localization_only",
+   "status": "PASS",
+   "detail": "(0, 0.0)"
+  }
+ ],
+ "results": {
+  "92b12c567e1b": [
+   [
+    "REJECTED",
+    "LOCALIZATION_INVALID:NO_MAP_TF"
+   ]
+  ]
+ }
+}

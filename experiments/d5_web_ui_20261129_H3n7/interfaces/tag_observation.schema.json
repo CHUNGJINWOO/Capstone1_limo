@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag_observation/0.1",
+  "title": "AprilTag 관측(제안, 구현 없음). 별도 인식 노드가 내고 Agent가 전달한다. 인식 알고리즘은 여기서 정의하지 않는다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "robot_boot_id", "seq", "stamp_s", "clock", "camera_frame", "camera_info_sha256", "tag_family", "tag_id", "size_m", "pose_camera_tag", "quality"],
+  "properties": {
+    "schema": {"const": "tag_observation/0.1"},
+    "robot_boot_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "seq": {"type": "integer", "minimum": 0},
+    "stamp_s": {"type": "number", "description": "영상 촬영 시각[s], clock 기준"},
+    "clock": {"enum": ["edge"]},
+    "camera_frame": {"type": "string", "maxLength": 64},
+    "camera_info_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "tag_family": {"type": "string", "maxLength": 32},
+    "tag_id": {"type": "integer", "minimum": 0},
+    "size_m": {"type": "number", "exclusiveMinimum": 0, "description": "검은 테두리 한 변[m]"},
+    "pose_camera_tag": {
+      "type": "object", "additionalProperties": false, "required": ["p", "q"],
+      "properties": {
+        "p": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "q": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4, "description": "x, y, z, w"}
+      }
+    },
+    "covariance_6x6": {"type": ["array", "null"], "items": {"type": "number"}, "minItems": 36, "maxItems": 36},
+    "quality": {
+      "type": "object", "additionalProperties": false, "required": ["decision_margin", "hamming", "pixel_side", "range_m", "view_angle_rad"],
+      "properties": {
+        "decision_margin": {"type": "number"}, "hamming": {"type": "integer", "minimum": 0}, "pixel_side": {"type": "number", "minimum": 0},
+        "range_m": {"type": "number", "minimum": 0}, "view_angle_rad": {"type": "number"}
+      }
+    }
+  }
+}

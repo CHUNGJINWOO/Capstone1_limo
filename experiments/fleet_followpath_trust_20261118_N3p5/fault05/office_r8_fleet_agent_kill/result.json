@@ -1,0 +1,65 @@
+{
+ "checks": [
+  {
+   "id": "Z1_gate_normal_real_nav2_supervisor_bound",
+   "verdict": "PASS",
+   "state": "NORMAL",
+   "not_ready": [],
+   "reasons": [],
+   "supervisor": {
+    "contract": "gate-supervisor/0-sim",
+    "alive": true,
+    "bound_agent_boot_id": "gz-agent-1",
+    "age_s": 0.005,
+    "timeout_s": 0.5,
+    "authority": true,
+    "accepted": 441,
+    "retired_agent_boot_ids": [],
+    "rejects": {},
+    "last_reject": null,
+    "conflict_agent_boot_id": null,
+    "graph_faults": [],
+    "reported_owned_goal_uuids": []
+   }
+  },
+  {
+   "id": "Z2_gate_is_only_cmd_vel_publisher",
+   "verdict": "PASS",
+   "publishers": [
+    "//stall_detector_node"
+   ]
+  },
+  {
+   "id": "Z3_fleet_mission_A_goal_on_real_nav2",
+   "verdict": "PASS",
+   "http": 201,
+   "uuid": "b599f3393d524422a2bfe6387f902fb9",
+   "mission": "EXECUTING",
+   "gt_speed": 0.273,
+   "agent_reasons": [],
+   "agent_active": {
+    "goal_uuid": "b599f3393d524422a2bfe6387f902fb9",
+    "cancel_requested": false
+   },
+   "foreign": []
+  },
+  {
+   "id": "Z3b_fleet_normal_terminal",
+   "verdict": "PASS",
+   "mission": "SUCCEEDED"
+  },
+  {
+   "id": "Z4_kill_target",
+   "verdict": "FAIL",
+   "target": "FLEET_MISSION_B_GOAL",
+   "uuid": null,
+   "driving": false
+  }
+ ],
+ "counts": {
+  "PASS": 4,
+  "FAIL": 1,
+  "BLOCKED": 0,
+  "OBSERVED": 0
+ }
+}

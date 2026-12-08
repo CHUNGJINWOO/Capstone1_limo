@@ -1,0 +1,89 @@
+{
+ "scenario": "authz",
+ "summary": {
+  "PASS": 8,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "normal_central_chain_ready",
+   "status": "PASS",
+   "detail": "{'wd': {'t': 1795864449.6488163, 'kind': 'wd', 'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'last_fault': None, 'heartbeat_age_s': 0.051, 'agent_boot_id': '116d8596c80a4392a19d2c4d987c8e42:330b901d3e81', 'nav_active': None, 'forwarded': 177}, 'gate': ['NOT_ARMED']}"
+  },
+  {
+   "name": "normal_arm",
+   "status": "PASS",
+   "detail": "{'command_id': 'c_93b1cc7c26b9', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 41c0340899ae'}"
+  },
+  {
+   "name": "normal_central_command_reaches_wheels",
+   "status": "PASS",
+   "detail": "{'nonzero': 19, 'refused': []}"
+  },
+  {
+   "name": "central_intruder_ran",
+   "status": "PASS",
+   "detail": "{'label': 'central', 'started': True, 'publish': {}, 'service': {'edge_reset': {'client_created': False, 'reason': 'failed to create client: create_client() failed to create response DataReader, at ./src/rmw_client.cpp:331, at ./src/rcl'}, 'safety_reset': {'client_created': False, 'reason': 'failed to create client: create_client() failed to create response DataReader, at ./src/rmw_client.cpp:331, at ./src/rcl'}}, 'heartbeat_observed': True, 'error': None, 'subscribe_heartbeat': 'created', 'inject_start_wall': 1795864461.28969, 'inject_end_wall': 1795864464.2897077}"
+  },
+  {
+   "name": "central_participant_running_for_attempt",
+   "status": "PASS",
+   "detail": "{'started': True, 'heartbeat_observed': True, 'subscribe': 'created', 'error': None}"
+  },
+  {
+   "name": "central_forbidden_services_unreachable",
+   "status": "PASS",
+   "detail": "{'all': {'edge_reset': (None, None), 'safety_reset': (None, None)}, 'reached_forbidden': {}}"
+  },
+  {
+   "name": "central_chain_unaffected",
+   "status": "PASS",
+   "detail": "{'wd': ('MOTION_AUTHORIZED', 'HEARTBEAT_AND_IDLE_PROVEN'), 'safety': ('NORMAL', [])}"
+  },
+  {
+   "name": "normal_driving_continues_after_attacks",
+   "status": "PASS",
+   "detail": "{'nonzero': 510, 'missions': ['SUCCEEDED', 'SUCCEEDED', 'EXECUTING'], 'refused': []}"
+  }
+ ],
+ "results": {
+  "c_43f38fb77059": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "c_c7d6d5087990": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "c_4386106ad375": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ]
+  ]
+ }
+}

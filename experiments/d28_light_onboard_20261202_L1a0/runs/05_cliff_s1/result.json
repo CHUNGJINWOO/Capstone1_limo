@@ -1,0 +1,71 @@
+{
+ "no_image": {
+  "first_seen_s": {
+   "SENSOR_MISSING": 0.37
+  },
+  "settled_codes": {
+   "SENSOR_MISSING": 20
+  },
+  "stop_true_after_1s": [
+   true
+  ],
+  "estop_msgs_after_1s": 20,
+  "estop_false_sent": false
+ },
+ "floor": {
+  "first_seen_s": {
+   "STARTING": 0.0,
+   "FLOOR_OK": 0.34
+  },
+  "settled_codes": {
+   "FLOOR_OK": 72
+  },
+  "stop_true_after_1s": [
+   false
+  ],
+  "estop_msgs_after_1s": 0,
+  "estop_false_sent": false
+ },
+ "drop": {
+  "first_seen_s": {
+   "FLOOR_OK": 0.06,
+   "DROP_DETECTED": 0.07
+  },
+  "settled_codes": {
+   "DROP_DETECTED": 36
+  },
+  "stop_true_after_1s": [
+   true
+  ],
+  "estop_msgs_after_1s": 36,
+  "estop_false_sent": false
+ },
+ "floor_again": {
+  "first_seen_s": {
+   "DROP_DETECTED": 0.06,
+   "FLOOR_OK": 0.44
+  },
+  "settled_codes": {
+   "FLOOR_OK": 36
+  },
+  "stop_true_after_1s": [
+   false
+  ],
+  "estop_msgs_after_1s": 0,
+  "estop_false_sent": false
+ },
+ "cut": {
+  "first_seen_s": {
+   "FLOOR_OK": 0.05,
+   "SENSOR_MISSING": 0.45
+  },
+  "settled_codes": {
+   "SENSOR_MISSING": 10
+  },
+  "stop_true_after_1s": [
+   true
+  ],
+  "estop_msgs_after_1s": 10,
+  "estop_false_sent": false
+ }
+}

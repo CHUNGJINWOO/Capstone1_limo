@@ -1,0 +1,59 @@
+--- a/candidate/fleet_control/server/fleet_server/distributed_gate.py
++++ b/candidate/fleet_control/server/fleet_server/distributed_gate.py
+@@ -264,6 +264,18 @@
+             return 'SAVED_MAP_SELECTED'
+         return self.saved_map_block(robot_id)          # 선택이 없어도 실시간 지도가 확인돼야 한다
+ 
++    def mapping_state_block(self, robot_id, op):
++        """[D8] 시작은 맵핑이 꺼진 상태에서만, 재개는 정지가 확인된 PAUSED에서만. 모르면 차단(None=가능)."""
++        if op not in OPENING_MAPPING_OPS:
++            return None
++        central = (((self.robots.get(robot_id) or {}).get('state') or {}).get('distributed') or {}).get('central') or {}
++        gate = central.get('goal_gate') if isinstance(central.get('goal_gate'), dict) else {}
++        mapping = gate.get('mapping')
++        if op == 'mapping_start' and mapping not in MAPPING_QUIET:
++            return 'MAPPING_NOT_STOPPED:%s' % (str(mapping)[:40] if mapping else 'UNKNOWN')
++        if op == 'mapping_resume' and mapping != 'PAUSED':
++            return 'MAPPING_NOT_PAUSED:%s' % (str(mapping)[:40] if mapping else 'UNKNOWN')
++        return None
+ 
+     def distributed_op_block(self, robot_id, payload):
+         """운영 요청을 지금 전달해도 되는지(None=가능). 접수 때의 조건이 바뀌었으면 전달·재전송하지 않는다. 정지 방향 요청은 항상 가능."""
+@@ -291,6 +303,7 @@
+                 return 'DRIVE_BLOCKED'
+             if self.db.one('SELECT 1 AS x FROM missions WHERE robot_id=? AND status IN ' + UNFINISHED_MISSION, (robot_id,)):
+                 return 'MISSION_ACTIVE'
++            return self.mapping_state_block(robot_id, op)
+         return None
+ 
+     def dispatch_distributed(self, robot_id, mission):
+@@ -408,6 +421,9 @@
+             if op in OPENING_MAPPING_OPS and self.db.one(
+                     'SELECT 1 AS x FROM missions WHERE robot_id=? AND status IN ' + UNFINISHED_MISSION, (robot_id,)):
+                 raise ApiError(409, 'mission_active', '끝나지 않은 이동 임무가 있어 맵핑을 시작·재개할 수 없습니다')
++            blocked = self.mapping_state_block(robot_id, op)
++            if blocked:
++                raise ApiError(409, 'mapping_state_conflict', 'BLOCKED: ' + blocked)
+             now = time.time()
+             cid = 'c_' + uuid.uuid4().hex[:12]
+             payload = {'op': op, 'name': name, 'central_session': view['central_session'], 'map_id': view['map_id'],
+--- a/candidate/fleet_control/server/fleet_server/static/distributed_ops_panel.js
++++ b/candidate/fleet_control/server/fleet_server/static/distributed_ops_panel.js
+@@ -91,6 +91,8 @@
+     ['SAVED_MAP_SELECTION_REQUIRED', 'Central이 저장 지도 모드인데 등록 지도 선택 기록이 없습니다 · 지도를 선택하세요'],
+     ['SAVED_MAP_LIVE_MAP_UNCONFIRMED', '실시간 지도라는 Central 보고가 확인되지 않았습니다'],
+     ['SAVED_MAP_', '선택한 저장 지도의 적용·위치 확인이 끝나지 않았습니다'],
++    ['MAPPING_NOT_STOPPED', '맵핑 시작은 맵핑이 꺼진 상태에서만 가능합니다'],
++    ['MAPPING_NOT_PAUSED', '재개는 정지가 확인된 일시 정지 상태에서만 가능합니다'],
+     ['MAPPING_NOT_READY', '맵핑을 시작할 조건(실시간 지도·위치 TF)이 준비되지 않았습니다'],
+     ['MAPPING_', '맵핑 중이거나 맵핑 세션이 열려 있어 이동 임무를 받지 않습니다'],
+   ];
+@@ -237,7 +239,7 @@
+         if (unfinished) reasons.push('끝나지 않은 이동 임무 있음');
+       }
+       if (op === 'mapping_start' && !['IDLE', 'STOPPED'].includes(gate.mapping)) reasons.push('맵핑 상태 ' + (gate.mapping || 'UNKNOWN'));
+-      if (op === 'mapping_resume' && !['PAUSED', 'PAUSE_REQUESTED'].includes(gate.mapping)) reasons.push('일시 정지 상태 아님');
++      if (op === 'mapping_resume' && gate.mapping !== 'PAUSED') reasons.push('정지가 확인된 일시 정지 상태 아님');
+       if (op === 'save') {
+         if (!['IDLE', 'STOPPED', 'PAUSED'].includes(gate.mapping)) reasons.push('저장 전 PAUSE 또는 STOP 필요');
+         if (gate.state !== 'IDLE') reasons.push('목표 상태 ' + (gate.state || 'UNKNOWN'));

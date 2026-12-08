@@ -1,0 +1,199 @@
+{
+ "scenario": "a3map",
+ "frontier_all": {
+  "requests": 7,
+  "succeeded": 3,
+  "success_rate": 0.429,
+  "final_codes": {
+   "REJECTED:FRONTIER_NO_SAFE_APPROACH": 2,
+   "SUCCEEDED:": 3,
+   "CANCELED:MAPPING_PAUSE": 1,
+   "CANCELED:EDGE_SAFETY_BLOCKED:FAILSAFE_ICP_DEGRADED": 1
+  }
+ },
+ "serialization": {
+  "active_spans": 5,
+  "overlaps": 0,
+  "pending_or_preempted": 0,
+  "reactivated": 0,
+  "nav2_max_concurrent_goals": 1
+ },
+ "motion_vs_gate": {
+  "nonzero_samples": 5935,
+  "outside_gate_goal": 0,
+  "first_outside": [],
+  "goal_spans": 6,
+  "tail_s": 0.8
+ },
+ "known_area_end": {
+  "known_cells": 26766,
+  "free": 25120,
+  "occupied": 1646,
+  "known_m2": 66.92
+ },
+ "invalidations": [
+  [
+   1795938192.457326,
+   "EDGE_SAFETY_BLOCKED:FAILSAFE_ICP_DEGRADED"
+  ],
+  [
+   1795938192.6490693,
+   "EDGE_SAFETY_BLOCKED:FAILSAFE_ICP_DEGRADED"
+  ],
+  [
+   1795938193.8485963,
+   "EDGE_SAFETY_BLOCKED:FAILSAFE_ICP_DEGRADED"
+  ],
+  [
+   1795938308.0507996,
+   "EDGE_SAFETY_BLOCKED:FAILSAFE_ICP_DEGRADED"
+  ],
+  [
+   1795938313.6497262,
+   "OPERATOR_DISARM"
+  ]
+ ],
+ "plans_published": 122,
+ "explore": {
+  "window_s": 120.7,
+  "frontier": {
+   "requests": 6,
+   "succeeded": 3,
+   "success_rate": 0.5,
+   "final_codes": {
+    "REJECTED:FRONTIER_NO_SAFE_APPROACH": 2,
+    "SUCCEEDED:": 3,
+    "ACTIVE:": 1
+   }
+  },
+  "area_start": {
+   "known_cells": 3285,
+   "free": 3144,
+   "occupied": 141,
+   "known_m2": 8.21
+  },
+  "area_end": {
+   "known_cells": 26766,
+   "free": 25120,
+   "occupied": 1646,
+   "known_m2": 66.92
+  },
+  "gt_distance_m": 14.11,
+  "safety_states": [
+   "STALL_PENDING:None"
+  ],
+  "mismatch": {
+   "episodes_over_1s": [],
+   "episodes_all": 0,
+   "explorer_status_sequence": [
+    [
+     -15.0,
+     "exploration_paused"
+    ],
+    [
+     0.0,
+     "exploration_in_progress"
+    ]
+   ]
+  },
+  "odom": {
+   "duration_s": 120.6,
+   "rate_hz": {
+    "lidar_odom": 10.0,
+    "tf_odom_base": 10.0,
+    "odom_nav2": 10.0,
+    "scan": 10.0
+   },
+   "max_gap_s": 0.139,
+   "gt_path_m": 14.11,
+   "odom_path_m": 15.64,
+   "end_relative_error_xy_m": 3.866,
+   "end_relative_error_yaw_deg": 30.44,
+   "tf_publishers_on_tf": 1
+  },
+  "plans_in_window": 113,
+  "needed_new_start_before_pause": false,
+  "after_resume": {
+   "frontier": {
+    "requests": 1,
+    "succeeded": 0,
+    "success_rate": 0.0,
+    "final_codes": {
+     "CANCELED:EDGE_SAFETY_BLOCKED:FAILSAFE_ICP_DEGRADED": 1
+    }
+   },
+   "gt_m": 0.08,
+   "mismatch": {
+    "episodes_over_1s": [],
+    "episodes_all": 0,
+    "explorer_status_sequence": [
+     [
+      -143.8,
+      "exploration_paused"
+     ],
+     [
+      -128.8,
+      "exploration_in_progress"
+     ],
+     [
+      -8.1,
+      "exploration_paused"
+     ],
+     [
+      0.0,
+      "exploration_in_progress"
+     ],
+     [
+      1.2,
+      "exploration_paused"
+     ]
+    ]
+   },
+   "safety_states": [
+    "FAILSAFE_ICP_DEGRADED:None",
+    "STALL_PENDING:None"
+   ]
+  },
+  "total_since_start_s": 251.0,
+  "saved_map": {
+   "counts": {
+    "unknown": 41982,
+    "free": 25120,
+    "occupied": 1646
+   },
+   "mismatch_cells": 0,
+   "yaml": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d6_automap_v1_plan_20261129_K5m3/candidate/central/runs/a3-m1-p1-164013-a3map/maps/a3_final_map.yaml"
+  }
+ },
+ "mismatch_whole": {
+  "episodes_over_1s": [],
+  "episodes_all": 1,
+  "explorer_status_sequence": [
+   [
+    -15.0,
+    "exploration_paused"
+   ],
+   [
+    0.0,
+    "exploration_in_progress"
+   ],
+   [
+    120.7,
+    "exploration_paused"
+   ],
+   [
+    128.8,
+    "exploration_in_progress"
+   ],
+   [
+    130.0,
+    "exploration_paused"
+   ],
+   [
+    245.4,
+    "exploration_paused"
+   ]
+  ]
+ },
+ "ready_s": 10.8
+}

@@ -1,0 +1,77 @@
+{
+ "checks": [
+  {
+   "id": "Z1_gate_normal_real_nav2_supervisor_bound",
+   "verdict": "PASS",
+   "state": "NORMAL",
+   "not_ready": [],
+   "reasons": [],
+   "supervisor": {
+    "contract": "gate-supervisor/0-sim",
+    "alive": true,
+    "bound_agent_boot_id": "gz-agent-1",
+    "age_s": 0.009,
+    "timeout_s": 0.5,
+    "authority": true,
+    "accepted": 588,
+    "retired_agent_boot_ids": [],
+    "rejects": {},
+    "last_reject": null,
+    "conflict_agent_boot_id": null,
+    "graph_faults": [],
+    "reported_owned_goal_uuids": []
+   }
+  },
+  {
+   "id": "Z2_gate_is_only_cmd_vel_publisher",
+   "verdict": "PASS",
+   "publishers": [
+    "//stall_detector_node"
+   ]
+  },
+  {
+   "id": "Z3_normal_mission_via_fleet",
+   "verdict": "FAIL",
+   "http": 201,
+   "uuid": "93c439dadfcb4c76b69283e1a218deb8",
+   "mission": "RECONCILIATION_REQUIRED",
+   "gt": [
+    10.091,
+    -6.98
+   ],
+   "agent_reasons": [
+    "NAV2_STATUS_STALE_OR_UNKNOWN"
+   ],
+   "nav2": {
+    "source": "navigate_to_pose/_action/status",
+    "known": false,
+    "publishers": 1,
+    "active_count": 1,
+    "received_status_array": true,
+    "age_s": 0.01,
+    "last_change_age_s": 0.01,
+    "active_goal_uuids": [
+     "93c439dadfcb4c76b69283e1a218deb8"
+    ],
+    "foreign_active_goal_uuids": []
+   }
+  },
+  {
+   "id": "Z4_fleet_goal_drives",
+   "verdict": "FAIL",
+   "http": 409,
+   "uuid": null,
+   "mission": null,
+   "gt_speed": 0.32,
+   "agent_reasons": [
+    "NAV2_FOREIGN_GOAL_ACTIVE"
+   ]
+  }
+ ],
+ "counts": {
+  "PASS": 2,
+  "FAIL": 2,
+  "BLOCKED": 0,
+  "OBSERVED": 0
+ }
+}

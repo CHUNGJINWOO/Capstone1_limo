@@ -1,0 +1,247 @@
+{
+ "scenario": "fleet_b1",
+ "summary": {
+  "PASS": 8,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "fleet_server_and_agent_running",
+   "status": "PASS",
+   "detail": "{'server': None, 'agent': None}"
+  },
+  {
+   "name": "b1_2_lease_release_t1",
+   "status": "PASS",
+   "detail": "{'verdict': 'PASS', 'why': None, 'wheel_last_nonzero_after_ref_s': 0.051, 'limit_s': 3.0, 'gate_disarm_after_ref_s': 0.016, 'fails': []}"
+  },
+  {
+   "name": "b1_1_lease_expiry_t1",
+   "status": "PASS",
+   "detail": "{'verdict': 'PASS', 'why': None, 'wheel_last_nonzero_after_ref_s': 0.278, 'limit_s': 3.0, 'gate_disarm_after_ref_s': 0.163, 'fails': []}"
+  },
+  {
+   "name": "b1_3a_cli_sighup_t1",
+   "status": "PASS",
+   "detail": "{'verdict': 'PASS', 'why': None, 'wheel_last_nonzero_after_ref_s': 0.345, 'limit_s': 3.0, 'gate_disarm_after_ref_s': 0.26, 'fails': []}"
+  },
+  {
+   "name": "b1_3b_cli_sigkill_t1",
+   "status": "PASS",
+   "detail": "{'verdict': 'PASS', 'why': None, 'wheel_last_nonzero_after_ref_s': 0.181, 'limit_s': 3.0, 'gate_disarm_after_ref_s': 0.135, 'fails': []}"
+  },
+  {
+   "name": "b1_5a_agent_kill_t1",
+   "status": "PASS",
+   "detail": "{'verdict': 'PASS', 'why': None, 'wheel_last_nonzero_after_ref_s': 0.622, 'limit_s': 1.0, 'gate_disarm_after_ref_s': 0.695, 'fails': []}"
+  },
+  {
+   "name": "b1_5b_agent_stop_t1",
+   "status": "PASS",
+   "detail": "{'verdict': 'PASS', 'why': None, 'wheel_last_nonzero_after_ref_s': 0.587, 'limit_s': 1.0, 'gate_disarm_after_ref_s': 0.669, 'fails': []}"
+  }
+ ],
+ "results": {
+  "frontier-a20f21d45c93448f": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "OPERATOR_DISARM"
+   ],
+   [
+    "CANCELED",
+    "OPERATOR_DISARM"
+   ]
+  ],
+  "frontier-95723240ae89483c": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-56f3e26c4df548eb": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-26d704ef916247ad": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "OPERATOR_DISARM"
+   ],
+   [
+    "CANCELED",
+    "OPERATOR_DISARM"
+   ]
+  ],
+  "frontier-93ab050e19484ad9": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "MAPPING_PAUSE"
+   ],
+   [
+    "CANCELED",
+    "MAPPING_PAUSE"
+   ]
+  ],
+  "frontier-45c35e65b7a14307": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-e63c5339551c4de1": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "FRONTIER_PREEMPTED"
+   ],
+   [
+    "CANCELED",
+    "FRONTIER_PREEMPTED"
+   ]
+  ],
+  "frontier-4a088c2a1046499e": [
+   [
+    "PENDING",
+    "WAIT_PREVIOUS_TERMINAL"
+   ],
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "OPERATOR_DISARM"
+   ],
+   [
+    "CANCELED",
+    "OPERATOR_DISARM"
+   ]
+  ],
+  "frontier-880a152e8aa54895": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELED",
+    ""
+   ]
+  ],
+  "frontier-3714584d2be0490c": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "GENERATION_CHANGED"
+   ],
+   [
+    "CANCELED",
+    "GENERATION_CHANGED"
+   ]
+  ],
+  "frontier-bac5b809aa074a0d": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELED",
+    ""
+   ]
+  ],
+  "frontier-7f9a1e3937544ac9": [
+   [
+    "REJECTED",
+    "EDGE_WATCHDOG_NOT_AUTHORIZED:FAILSAFE"
+   ]
+  ]
+ }
+}

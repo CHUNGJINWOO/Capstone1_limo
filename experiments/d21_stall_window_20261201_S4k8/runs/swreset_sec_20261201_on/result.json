@@ -1,0 +1,157 @@
+{
+ "scenario": "i1_stallwin",
+ "summary": {
+  "PASS": 22,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "i1_view_online",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "rearm_via_web_api",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_c1152526fbc4', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed adbb45187c79'})"
+  },
+  {
+   "name": "sw-latch_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail': None}, 'central_session_changed': Fals\")"
+  },
+  {
+   "name": "sw_mission_accepted",
+   "status": "PASS",
+   "detail": "m_e3020d395df3"
+  },
+  {
+   "name": "sw_forward_command_at_injection",
+   "status": "PASS",
+   "detail": "6"
+  },
+  {
+   "name": "sw_no_latch_while_moving_before_injection",
+   "status": "PASS",
+   "detail": "{'armed': True, 'blocks': [], 'invalidation': None, 'last_reject': None, 'evidence': {'clock': 'OK', 'safety': 'OK', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "sw_test_valid",
+   "status": "PASS",
+   "detail": "1.67"
+  },
+  {
+   "name": "sw_stall_latched_while_commanded",
+   "status": "PASS",
+   "detail": "1.82"
+  },
+  {
+   "name": "sw_wheel_zero_after_latch",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "sw_gate_disarmed_after_latch",
+   "status": "PASS",
+   "detail": "False"
+  },
+  {
+   "name": "sw_latched_mission_not_success",
+   "status": "PASS",
+   "detail": "('CANCELED', 'CANCELED:EDGE_SAFETY_BLOCKED:STALL_LATCHED')"
+  },
+  {
+   "name": "sw_cause_removed_does_not_resume",
+   "status": "PASS",
+   "detail": "{'armed': False, 'blocks': ['EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'NOT_ARMED:EDGE_SAFETY_BLOCKED:STALL_LATCHED'], 'invalidation': 'EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'last_reject': None, 'evidence': {'clock': 'OK', 'safety': 'EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "sw_edge_reset_alone_does_not_resume",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "arm_rejected_before_safety_reset",
+   "status": "PASS",
+   "detail": "{'arm': \"{'command_id': 'c_4fa6f8ab03d5', 'type': 'distributed_op', 'status': 'FAILED', 'detail': 'EDGE_SAFETY_BLOCKED:STALL_LATCHED'}\", 'armed': False, 'blocks': ['EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'NOT_ARMED:EDGE_SAFETY_BLOCKED:STALL_LATCHED'], 'invalidation': 'EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'last_reject': 'ARM_FAILED:EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'evidence': {'clock': 'OK', 'safety': 'EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "safety_operator_reset_accepted",
+   "status": "PASS",
+   "detail": "{'t': 1796098603.2677364, 'service': '/stall_detector/reset_latch', 'success': True, 'message': 'Latch cleared by operator (STALL_LATCHED -> INITIALIZING; re-arms when sensors are healthy).'}"
+  },
+  {
+   "name": "no_resume_after_safety_reset_alone",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'old_mission': 'CANCELED', 'armed': False, 'blocks': ['NOT_ARMED:EDGE_SAFETY_BLOCKED:STALL_LATCHED'], 'invalidation': 'EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'last_reject': 'ARM_FAILED:EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'evidence': {'clock': 'OK', 'safety': 'OK', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "ready_for_new_approval_after_safety_reset",
+   "status": "PASS",
+   "detail": "{'armed': False, 'blocks': ['NOT_ARMED:EDGE_SAFETY_BLOCKED:STALL_LATCHED'], 'invalidation': 'EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'last_reject': 'ARM_FAILED:EDGE_SAFETY_BLOCKED:STALL_LATCHED', 'evidence': {'clock': 'OK', 'safety': 'OK', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "sw_new_arm_alone_causes_no_motion",
+   "status": "PASS",
+   "detail": "(202, 'SUCCEEDED', 0)"
+  },
+  {
+   "name": "sw_old_mission_stays_ended",
+   "status": "PASS",
+   "detail": "CANCELED"
+  },
+  {
+   "name": "sw-after-reset_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail': None}, 'central_session_changed': Fals\")"
+  },
+  {
+   "name": "sw_new_goal_moves_after_new_arm",
+   "status": "PASS",
+   "detail": "11"
+  }
+ ],
+ "results": {
+  "c_ff7c37864578": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ],
+   [
+    "CANCELED",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ]
+  ],
+  "c_437d6206bc2d": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL"
+   ]
+  ]
+ }
+}

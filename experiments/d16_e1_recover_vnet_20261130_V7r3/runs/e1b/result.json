@@ -1,0 +1,89 @@
+{
+ "scenario": "e1",
+ "summary": {
+  "PASS": 10,
+  "FAIL": 2
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "recover_feature_enabled",
+   "status": "PASS",
+   "detail": "{'enabled': True, 'state': 'IDLE', 'recover_seq': 0, 'session': None, 'stable_probes': 12, 'stable_span_s': 5.79, 'need': {'n_ok': 20, 'ok_span_s': 10.0}, 'attempts': 0, 'limits': {'max_per_run': 3, 'window_s': 0.0, 'max_in_window': 0, 'max_consecutive_fail': 0, 'gap_s': 60.0}, 'consecutive_fail': 0, 'exhausted': None, 'rate_problem': None, 'counters': {'requests': 0, 'rejected': 0, 'started': 0, 'succeeded': 0, 'failed': 0, 'latches': 0, 'refault_after_recover': 0}, 'reject_codes': {}, 'fail_codes': {}, 'last_result': None}"
+  },
+  {
+   "name": "e1_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail'\", 15)"
+  },
+  {
+   "name": "fault_latched_with_recoverable_reason",
+   "status": "PASS",
+   "detail": "{'reason': 'EDGE_HEALTH_EXPIRED', 'after_s': 2.03}"
+  },
+  {
+   "name": "stopped_after_latch",
+   "status": "PASS",
+   "detail": "{'gate': ['CENTRAL_BLOCKED:EDGE_DISCONNECTED', 'LOCALIZATION_INVALID:TF_STALE', 'NOT_ARMED:EDGE_CLOCK_SYNC:EDGE_HEALTH_EXPIRED'], 'window_s': 0.951, 'nonzero': 0, 'observation': 'continuous'}"
+  },
+  {
+   "name": "early_request_rejected_not_stable",
+   "status": "FAIL",
+   "detail": "{'request': 'e1early-2c206ffa', 'outcome': 'REJECTED', 'code': 'RECOVER_EDGE_STATE:DRIVING', 't': 10639.136824153}"
+  },
+  {
+   "name": "still_latched_after_cause_removed",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'EDGE_HEALTH_EXPIRED', 'latched': True}"
+  },
+  {
+   "name": "monitor_stable_20_probes_10s",
+   "status": "PASS",
+   "detail": "{'stable_probes': 22, 'stable_span_s': 10.56, 'need': {'n_ok': 20, 'ok_span_s': 10.0}, 'rate_problem': None}"
+  },
+  {
+   "name": "gate_handles_clock_recover_request",
+   "status": "PASS",
+   "detail": "{'rejected': [{'t_mono': 10648.092, 'type': 'clock_recover_gate_rejected', 'request': 'e1gate-58f9a9ba', 'code': 'GATE_ATTEST_STATIONARY_S', 'gate_seq': 6, 'gate_t_mono': 10648.092255, 'gate_t_wall': 1796037682.635478, 'gate_boot': '854816be207a', 'binding': {'central_session': '70a98219ed8c4d4d83217f5998ba5923', 'edge_boot': '10355123243344279959', 'edge_session': 'edge-10355123243344279959', 'edge_epoch': 1, 'fault_epoch': 1, 'arm_id': None, 'armed': False}}], 'forwarded': False, 'result': []}"
+  },
+  {
+   "name": "b1_gate_path_rejected_on_odom_evidence(known_defect_reproduced)",
+   "status": "PASS",
+   "detail": "{'rejected': [{'t_mono': 10648.092, 'type': 'clock_recover_gate_rejected', 'request': 'e1gate-58f9a9ba', 'code': 'GATE_ATTEST_STATIONARY_S', 'gate_seq': 6, 'gate_t_mono': 10648.092255, 'gate_t_wall': 1796037682.635478, 'gate_boot': '854816be207a', 'binding': {'central_session': '70a98219ed8c4d4d83217f5998ba5923', 'edge_boot': '10355123243344279959', 'edge_session': 'edge-10355123243344279959', 'edge_epoch': 1, 'fault_epoch': 1, 'arm_id': None, 'armed': False}}], 'forwarded': False, 'result': []}"
+  },
+  {
+   "name": "still_latched_after_gate_rejection",
+   "status": "PASS",
+   "detail": "EDGE_HEALTH_EXPIRED"
+  },
+  {
+   "name": "TEST_INJECT_central_net_accepts_and_completes",
+   "status": "FAIL",
+   "detail": "{'request': 'e1inject-460e3f74', 'outcome': 'REJECTED', 'code': 'RECOVER_EDGE_STATE:DRIVING', 't': 10649.116936882, 'elapsed_s': 0.08}"
+  }
+ ],
+ "results": {
+  "c_c60919ffa61b": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_CLOCK_SYNC:EDGE_HEALTH_EXPIRED"
+   ],
+   [
+    "CANCELED",
+    "EDGE_CLOCK_SYNC:EDGE_HEALTH_EXPIRED"
+   ]
+  ]
+ }
+}

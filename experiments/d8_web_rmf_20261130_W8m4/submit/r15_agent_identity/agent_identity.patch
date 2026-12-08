@@ -1,0 +1,50 @@
+--- a/candidate/fleet_control/agent/limo_robot_agent/limo_robot_agent/distributed_adapter.py
++++ b/candidate/fleet_control/agent/limo_robot_agent/limo_robot_agent/distributed_adapter.py
+@@ -78,6 +78,12 @@
+     return out
+ 
+ 
++def agent_identity(simulated):
++    """서버에 알리는 로봇 종류. 명시적으로 --simulated를 준 실행만 시뮬레이션이고, 그 밖은 실차로 알린다(모르면 더 엄격한 쪽).
++    서버의 저장 지도 환경 판정은 이 값이 아니라 게이트 안전 프로파일을 본다."""
++    return {'mode': 'simulation', 'simulated': True} if simulated is True else {'mode': 'real', 'simulated': False}
++
++
+ class DistributedAgent(Node):
+     def __init__(self, robot_id, log_path=''):
+         super().__init__('d5_fleet_agent')
+@@ -191,7 +197,7 @@
+             active = None if a is None else {'mission_id': a['mission_id'], 'command_id': a['command_id'], 'goal_uuid': None,
+                                              'goal_handle_available': True}
+         pose = (g or {}).get('localization', {}).get('pose') if g else None
+-        state = {'mode': 'simulation', 'simulated': True, 'distributed': bundle,
++        state = {**agent_identity(getattr(self, 'simulated', False)), 'distributed': bundle,
+                  'execution': {'active': active, 'pending_cancel_ids': [],
+                                'nav2_goals': {'known': g is not None, 'publishers': 1 if g is not None else 0, 'active_count': 1 if active else 0}},
+                  'nav2': {'status': (g or {}).get('state', 'UNKNOWN')}}
+@@ -439,11 +445,13 @@
+     ap.add_argument('--token-file', required=True)
+     ap.add_argument('--robot-id', required=True)
+     ap.add_argument('--state-dir', required=True)
++    ap.add_argument('--simulated', action='store_true', help='시뮬레이션·모의 실행에서만. 없으면 실차로 알린다')
+     a, ros_args = ap.parse_known_args(argv)
+     token = open(a.token_file).read().strip()
+     rclpy.init(args=ros_args)
+     node = DistributedAgent(a.robot_id)
+-    info = {'agent_version': 'd5-distributed', 'mode': 'simulation', 'simulated': True, 'missions_enabled': True,
++    node.simulated = a.simulated
++    info = {'agent_version': 'd5-distributed', **agent_identity(a.simulated), 'missions_enabled': True,
+             'interlocks': ['central_goal_gate', 'edge_drive_approval', 'fleet_lease_keepalive']}
+     core = AgentCore(a.robot_id, a.server, token, node.snapshot, node, info, a.state_dir, map_fn=node.map_fn, period_s=0.5,
+                      log=lambda s: print('agent:', s, flush=True))
+--- a/tests/vnet/fleet_scenario.py
++++ b/tests/vnet/fleet_scenario.py
+@@ -29,7 +29,7 @@
+         self.tok = {p.stem: p.read_text().strip() for p in (self.tmp / 'secrets').glob('*.token')}
+         self.server = self.agent = None
+         self.start_server()
+-        self.agent_cmd = ['python3', '-s', '-m', 'limo_robot_agent.distributed_adapter', '--server', f'http://127.0.0.1:{PORT}',
++        self.agent_cmd = ['python3', '-s', '-m', 'limo_robot_agent.distributed_adapter', '--simulated',     # 시뮬레이션 실행임을 명시한다 '--server', f'http://127.0.0.1:{PORT}',
+                           '--token-file', str(self.tmp / 'secrets/agent-limo.token'), '--robot-id', 'limo',
+                           '--state-dir', str(self.tmp / 'agent_state')]
+         self.agent = self.spawn('agent', self.agent_cmd)

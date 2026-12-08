@@ -1,0 +1,12 @@
+# D2 프로파일: Edge 압축 노드(기존 C++ `depth_codec`, 소스 무수정) 파라미터. 실행 파일은 limo_depth_codec 패키지.
+# 상한을 이 센서(640×400 16UC1 = 512,000 B)에 맞게 줄인다(기본은 4096×4096·32 MiB — D1 §3 제안). 코덱은 LIMO 실측 후 ≤3개로 확정: zstd3(기본)·zstd1·rvl.
+# 입력 camera/depth/image_raw, camera/depth/camera_info → 출력 depth/ldc, depth/camera_info(노드 네임스페이스 기준). 실제 이름 매핑은 launch 의 remap 으로.
+depth_codec:
+  ros__parameters:
+    mode: compress
+    codec: zstd3
+    max_queue_age_ms: 200      # 처리 슬롯 체류 상한(로컬 단조 시계): 오래된 프레임은 보내지 않는다
+    input_timeout_ms: 500
+    max_width: 640
+    max_height: 400
+    max_raw_bytes: 1048576     # 1 MiB(원본 512,000 B 의 약 2배) — 압축 폭탄·잘못된 크기 거부

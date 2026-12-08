@@ -1,0 +1,603 @@
+{
+ "note": "v1 vectors replayed under the v1.2 design model; synthetic",
+ "results": [
+  {
+   "id": "V01",
+   "title": "normal first boot: fresh, single writer, Gate-observed idle",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 10.1,
+     "v1_permit": true,
+     "v12_permit": true,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": []
+    }
+   ],
+   "strict_permit_to_deny": 1,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V02",
+   "title": "first boot without Gate idle proof (Nav2 never observed)",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 10.1,
+     "v1_permit": false,
+     "v12_permit": false,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": [
+      "BOOT_NOT_ACCEPTED",
+      "NAV_NOT_IDLE"
+     ]
+    }
+   ],
+   "strict_permit_to_deny": 0,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V03",
+   "title": "A -> B -> A alive: new boot reconciles, old boot answering again = duplicate Gate",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 10.1,
+     "v1_permit": true,
+     "v12_permit": true,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": []
+    },
+    {
+     "t": 11.1,
+     "v1_permit": false,
+     "v12_permit": false,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": [
+      "BOOT_NOT_ACCEPTED",
+      "NAV_NOT_IDLE"
+     ]
+    },
+    {
+     "t": 12.1,
+     "v1_permit": true,
+     "v12_permit": true,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": []
+    },
+    {
+     "t": 13.1,
+     "v1_permit": false,
+     "v12_permit": false,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": [
+      "ALARM:RETIRED_BOOT_ALIVE",
+      "RX_AGE",
+      "SOURCE_AGE"
+     ]
+    }
+   ],
+   "strict_permit_to_deny": 2,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V04",
+   "title": "A -> B, then a RECORDED old A message is replayed (stale): rejected, B stays usable",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 11.1,
+     "v1_permit": true,
+     "v12_permit": true,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": []
+    },
+    {
+     "t": 12.1,
+     "v1_permit": true,
+     "v12_permit": true,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": []
+    }
+   ],
+   "strict_permit_to_deny": 2,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V05",
+   "title": "same boot, reversed: seq 6 fault then seq 5 NORMAL",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 10.3,
+     "v1_permit": false,
+     "v12_permit": false,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": [
+      "GATE_NOT_NORMAL"
+     ]
+    }
+   ],
+   "strict_permit_to_deny": 0,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V05b",
+   "title": "same boot, SAME epoch reversed: seq 6 fault (epoch 3, pending 1) then late seq 5 NORMAL (epoch 3)",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 10.3,
+     "v1_permit": false,
+     "v12_permit": false,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": [
+      "GATE_NOT_NORMAL",
+      "EPOCH_PENDING"
+     ]
+    }
+   ],
+   "strict_permit_to_deny": 0,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V06",
+   "title": "duplicate sequence carrying NORMAL after a fault",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 10.3,
+     "v1_permit": false,
+     "v12_permit": false,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": [
+      "GATE_NOT_NORMAL"
+     ]
+    }
+   ],
+   "strict_permit_to_deny": 0,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V07",
+   "title": "delayed NORMAL: newer seq but published 2 s ago, no fresh echo",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 12.35,
+     "v1_permit": false,
+     "v12_permit": false,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": [
+      "GATE_NOT_NORMAL"
+     ]
+    }
+   ],
+   "strict_permit_to_deny": 0,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V08",
+   "title": "no freshness proof: no published_mono_ns, no echo",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 10.1,
+     "v1_permit": false,
+     "v12_permit": false,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": [
+      "NO_VALID_STATUS"
+     ]
+    }
+   ],
+   "strict_permit_to_deny": 0,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V09",
+   "title": "publisher GID changes within the same boot",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 10.1,
+     "v1_permit": true,
+     "v12_permit": true,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": []
+    },
+    {
+     "t": 10.35,
+     "v1_permit": false,
+     "v12_permit": false,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": [
+      "ALARM:GID_CHANGED_WITHIN_BOOT"
+     ]
+    }
+   ],
+   "strict_permit_to_deny": 1,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V10",
+   "title": "two writers on the status topic (duplicate Gate / impostor)",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 10.1,
+     "v1_permit": false,
+     "v12_permit": false,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": [
+      "NO_VALID_STATUS"
+     ]
+    }
+   ],
+   "strict_permit_to_deny": 0,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V11",
+   "title": "status messages stop: active goal cancelled, no admission",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 10.1,
+     "v1_permit": true,
+     "v12_permit": true,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": []
+    },
+    {
+     "t": 11.3,
+     "v1_permit": false,
+     "v12_permit": false,
+     "v1_cancel": true,
+     "v12_cancel": true,
+     "reasons": [
+      "RX_AGE",
+      "SOURCE_AGE",
+      "OWNED_GOAL_NOT_FINISHED"
+     ]
+    }
+   ],
+   "strict_permit_to_deny": 1,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V12",
+   "title": "NORMAL with fault_epoch_pending > 0 (unpersisted epoch)",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 10.1,
+     "v1_permit": false,
+     "v12_permit": false,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": [
+      "EPOCH_PENDING"
+     ]
+    }
+   ],
+   "strict_permit_to_deny": 0,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V13",
+   "title": "kill before persist: A published epoch 3 (pending 1), new boot B starts at 4",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 12.1,
+     "v1_permit": true,
+     "v12_permit": true,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": []
+    }
+   ],
+   "strict_permit_to_deny": 1,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V14",
+   "title": "Gate restart with an owned goal: cancel, terminal, then admission",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 10.05,
+     "v1_permit": true,
+     "v12_permit": true,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": []
+    },
+    {
+     "t": 11.05,
+     "v1_permit": false,
+     "v12_permit": false,
+     "v1_cancel": true,
+     "v12_cancel": true,
+     "reasons": [
+      "BOOT_NOT_ACCEPTED",
+      "OWNED_GOAL_NOT_FINISHED"
+     ]
+    },
+    {
+     "t": 11.65,
+     "v1_permit": true,
+     "v12_permit": true,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": []
+    }
+   ],
+   "strict_permit_to_deny": 2,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V15",
+   "title": "terminal lost: cancel ACK only, no terminal evidence",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 13.05,
+     "v1_permit": false,
+     "v12_permit": false,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": [
+      "BOOT_NOT_ACCEPTED",
+      "OWNED_GOAL_NOT_FINISHED"
+     ]
+    }
+   ],
+   "strict_permit_to_deny": 0,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V16",
+   "title": "receiver restart with a non-terminal goal in its journal",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 20.1,
+     "v1_permit": false,
+     "v12_permit": false,
+     "v1_cancel": null,
+     "v12_cancel": true,
+     "reasons": [
+      "OWNED_GOAL_NOT_FINISHED"
+     ]
+    }
+   ],
+   "strict_permit_to_deny": 0,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V17",
+   "title": "receiver restart, journal clean, same accepted boot",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 20.1,
+     "v1_permit": true,
+     "v12_permit": true,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": []
+    }
+   ],
+   "strict_permit_to_deny": 1,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V18",
+   "title": "Nav2 ActionServer restart: Gate reports UNOBSERVED until re-proven",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 10.05,
+     "v1_permit": true,
+     "v12_permit": true,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": []
+    },
+    {
+     "t": 10.25,
+     "v1_permit": false,
+     "v12_permit": false,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": [
+      "NAV_NOT_IDLE"
+     ]
+    },
+    {
+     "t": 11.05,
+     "v1_permit": true,
+     "v12_permit": true,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": []
+    }
+   ],
+   "strict_permit_to_deny": 2,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V19",
+   "title": "external goal active (Gate reports an active UUID)",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 10.1,
+     "v1_permit": false,
+     "v12_permit": false,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": [
+      "BOOT_NOT_ACCEPTED",
+      "NAV_NOT_IDLE"
+     ]
+    }
+   ],
+   "strict_permit_to_deny": 0,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V20",
+   "title": "DB rollback: persisted accepted_boot rolled back to A while the live Gate is B",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 20.1,
+     "v1_permit": false,
+     "v12_permit": false,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": [
+      "BOOT_NOT_ACCEPTED",
+      "NAV_NOT_IDLE"
+     ]
+    },
+    {
+     "t": 20.6,
+     "v1_permit": true,
+     "v12_permit": true,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": []
+    }
+   ],
+   "strict_permit_to_deny": 1,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V21",
+   "title": "retired boot alive after rollback is blocked",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 20.1,
+     "v1_permit": false,
+     "v12_permit": false,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": [
+      "ALARM:RETIRED_BOOT_ALIVE",
+      "NO_VALID_STATUS"
+     ]
+    }
+   ],
+   "strict_permit_to_deny": 0,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V22",
+   "title": "unknown contract_version: diagnostics only, no motion",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 10.1,
+     "v1_permit": false,
+     "v12_permit": false,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": [
+      "NO_VALID_STATUS"
+     ]
+    }
+   ],
+   "strict_permit_to_deny": 0,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V23",
+   "title": "legacy r6 status (no v1 fields): no motion",
+   "verdict": "COMPATIBLE",
+   "evidence_only": [
+    {
+     "t": 10.1,
+     "v1_permit": false,
+     "v12_permit": false,
+     "v1_cancel": null,
+     "v12_cancel": false,
+     "reasons": [
+      "NO_VALID_STATUS"
+     ]
+    }
+   ],
+   "strict_permit_to_deny": 0,
+   "strict_any_permit": false
+  },
+  {
+   "id": "V24",
+   "title": "fresh via challenge echo only (different host / no shared clock)",
+   "verdict": "SUPERSEDED",
+   "note": "cross-host freshness via challenge echo is not in the v1.2 model (same-clock-domain only); kept as contract text, test pending"
+  },
+  {
+   "id": "V25",
+   "title": "stale challenge echo (nonce issued 3 s earlier)",
+   "verdict": "SUPERSEDED",
+   "note": "same as V24 (expired echo)"
+  },
+  {
+   "id": "V26",
+   "title": "attestation required: valid OM signature on the current challenge completes reconciliation",
+   "verdict": "SUPERSEDED",
+   "note": "v1 OM record format replaced -> R13"
+  },
+  {
+   "id": "V27",
+   "title": "invalid signature (unregistered key)",
+   "verdict": "SUPERSEDED",
+   "note": "replaced -> A10"
+  },
+  {
+   "id": "V28",
+   "title": "expired attestation challenge (> 5 s)",
+   "verdict": "SUPERSEDED",
+   "note": "replaced -> A09"
+  },
+  {
+   "id": "V29",
+   "title": "reused attestation challenge (replayed record after B2 boot)",
+   "verdict": "SUPERSEDED",
+   "note": "replaced -> A09"
+  },
+  {
+   "id": "V30",
+   "title": "attestation boolean/signature alone cannot replace Gate idle proof",
+   "verdict": "SUPERSEDED",
+   "note": "replaced -> R16"
+  },
+  {
+   "id": "V31",
+   "title": "old mission resumes after Gate restart: stored admission (A, 3) presented under B",
+   "verdict": "SUPERSEDED",
+   "note": "stored command context replaced by reservation generation fence -> A04/R11"
+  }
+ ]
+}

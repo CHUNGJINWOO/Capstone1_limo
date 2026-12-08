@@ -1,0 +1,121 @@
+{
+ "depth_mode": "zstd3",
+ "link_events": {},
+ "topics": {
+  "/scan": {
+   "budget_ms": 300,
+   "windows": {
+    "STEADY": {
+     "expected": 140,
+     "delivered": 139,
+     "loss_pct": 0.71,
+     "stale_discarded": 0,
+     "usable_pct": 99.29,
+     "age_ms": {
+      "p50": 2.05,
+      "p95": 22.22,
+      "p99": 119.53,
+      "max": 204.97
+     },
+     "jitter_p99_ms": 117.64,
+     "max_gap_ms": 303.1,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/imu": {
+   "budget_ms": 100,
+   "windows": {
+    "STEADY": {
+     "expected": 1400,
+     "delivered": 1372,
+     "loss_pct": 2.0,
+     "stale_discarded": 10,
+     "usable_pct": 97.29,
+     "age_ms": {
+      "p50": 1.55,
+      "p95": 11.26,
+      "p99": 81.27,
+      "max": 165.1
+     },
+     "jitter_p99_ms": 20.3,
+     "max_gap_ms": 273.9,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/odom": {
+   "budget_ms": 200,
+   "windows": {
+    "STEADY": {
+     "expected": 700,
+     "delivered": 696,
+     "loss_pct": 0.57,
+     "stale_discarded": 4,
+     "usable_pct": 98.86,
+     "age_ms": {
+      "p50": 1.79,
+      "p95": 15.56,
+      "p99": 182.43,
+      "max": 265.29
+     },
+     "jitter_p99_ms": 23.99,
+     "max_gap_ms": 283.5,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/ctrl": {
+   "budget_ms": 200,
+   "windows": {
+    "STEADY": {
+     "expected": 321,
+     "delivered": 321,
+     "loss_pct": 0.0,
+     "stale_discarded": 2,
+     "usable_pct": 99.38,
+     "age_ms": {
+      "p50": 1.47,
+      "p95": 1.91,
+      "p99": 114.78,
+      "max": 263.98
+     },
+     "jitter_p99_ms": 49.94,
+     "max_gap_ms": 312.6,
+     "integrity_fail": 0
+    }
+   }
+  },
+  "/depth": {
+   "budget_ms": 380,
+   "windows": {
+    "STEADY": {
+     "expected": 210,
+     "delivered": 207,
+     "loss_pct": 1.43,
+     "stale_discarded": 0,
+     "usable_pct": 98.57,
+     "age_ms": {
+      "p50": 4.68,
+      "p95": 38.31,
+      "p99": 207.37,
+      "max": 271.26
+     },
+     "jitter_p99_ms": 64.72,
+     "max_gap_ms": 334.1,
+     "integrity_fail": 0
+    }
+   }
+  }
+ },
+ "env": "ROS_DOMAIN_ID=220\nRMW_IMPLEMENTATION=rmw_zenoh_cpp",
+ "central_logs_tail": {
+  "central.txt": "CENTRAL_DONE rows=2590 ctrl_sent=341 depth_decode_ms_p50=2.68 p99=3.21"
+ },
+ "central_crashed": false,
+ "net_diag": {
+  "snmp_error": "FileNotFoundError(2, 'No such file or directory')",
+  "qdisc_edge": null,
+  "qdisc_central": null
+ }
+}

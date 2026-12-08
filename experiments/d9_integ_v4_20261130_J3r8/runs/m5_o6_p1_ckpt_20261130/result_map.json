@@ -1,0 +1,211 @@
+{
+ "scenario": "map",
+ "summary": {
+  "PASS": 18,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "gazebo_gt_and_gate_observed",
+   "status": "PASS",
+   "detail": "([0.0, -0.0, -0.0, 0.0, 0.0], [])"
+  },
+  {
+   "name": "no_motion_before_arm",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "arm",
+   "status": "PASS",
+   "detail": "{'armed': True, 'block_reasons': [], 'last_reject': None}"
+  },
+  {
+   "name": "operator_goal_via_edge_succeeded",
+   "status": "PASS",
+   "detail": "([(0.6, ('SUCCEEDED', ''))], ['STALL_PENDING:None'], [0.5083, 0.0094, 0.0008, 0.0041, -0.0411])"
+  },
+  {
+   "name": "mapping_start_running",
+   "status": "PASS",
+   "detail": "RUNNING"
+  },
+  {
+   "name": "frontier_goals_through_gate",
+   "status": "PASS",
+   "detail": "{'SUCCEEDED:': 3, 'REJECTED:FRONTIER_NO_SAFE_APPROACH': 3, 'ACTIVE:': 1}"
+  },
+  {
+   "name": "map_grew_while_exploring",
+   "status": "PASS",
+   "detail": "{'known_start': 3260, 'known_end': 22528, 'gt_distance_m': 9.14, 'latches': ['STALL_PENDING:None']}"
+  },
+  {
+   "name": "pause_request_then_paused_with_stationary_evidence",
+   "status": "PASS",
+   "detail": "('PAUSE_REQUESTED', 'PAUSED', {'odom_age_s': 0.015303217005566694, 'stationary_s': 1.1119427210069261}, 1.5037755966186523)"
+  },
+  {
+   "name": "no_motion_while_paused",
+   "status": "PASS",
+   "detail": "(0, 0.0)"
+  },
+  {
+   "name": "save_while_paused_ok",
+   "status": "PASS",
+   "detail": "{'t_mono': 55382.525, 'type': 'save_result', 'ok': True, 'path': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d9_integ_v4_20261130_J3r8/candidate/central/runs/m5_o6_p1_ckpt_20261130-map/maps/d5_pause_map', 'grid_hash': '8fe3da4af9d103a25aedd2892cd374f1ee6f7ff077f217f68f023da079fa5a4f', 'files': {'d5_pause_map.yaml': '019e314bd39fcb400e8fa92d8d2545c1500b8dcca1b8057744db4f476956273b', 'd5_pause_map.pgm': '6304c5bb66c90c3c5cb25d7774626e1415239e80e87b1359f4ae5f050620afd3'}, 'gate_seq': 17, 'gate_t_mono': 55382.525061, 'gate_t_wall': 1796016295.812067, 'gate_boot': '803875de363e', 'binding"
+  },
+  {
+   "name": "save_does_not_overwrite",
+   "status": "PASS",
+   "detail": "{'t_mono': 55382.527, 'type': 'save_rejected', 'code': 'SAVE_TARGET_EXISTS', 'gate_seq': 18, 'gate_t_mono': 55382.5268, 'gate_t_wall': 1796016295.813806, 'gate_boot': '803875de363e', 'binding': {'central_session': '7a56d2f65cc2432babcb867d7ef6462b', 'edge_boot': '3649292785968094982', 'edge_session': 'edge-3649292785968094982', 'edge_epoch': 1, 'fault_epoch': 1, 'arm_id': '78d4c5474361', 'armed': True}}"
+  },
+  {
+   "name": "resume_running",
+   "status": "PASS",
+   "detail": "('RUNNING', [{'t_mono': 55382.525, 'type': 'save_result', 'ok': True, 'path': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d9_integ_v4_20261130_J3r8/candidate/central/runs/m5_o6_p1_ckpt_20261130-map/maps/d5_pause_map', 'grid_hash': '8fe3da4af9d103a25aedd2892cd374f1ee6f7ff077f217f68f023da079fa5a4f', 'files': {'d5_pause_map.yaml': '019e314bd39fcb400e8fa92d8d2545c1500b8dcca1b8057744db4f476956273b', 'd5_pause_map.pgm': '6304c5bb66c90c3c5cb25d7774626e1415239e80e87b1359f4ae5f050620afd3'}, 'gate_seq': 17, 'gate_t_mono': 55382.525061, 'gate_t_wall': 1796016295.812067, 'gate_boot': '803875de36"
+  },
+  {
+   "name": "moves_again_after_resume",
+   "status": "PASS",
+   "detail": "(0.15, [], [('frontier-dd2cd3c201283e21', [('VALIDATING', ''), ('ACTIVE', ''), ('SUCCEEDED', '')]), ('frontier-6b67baafe0435fb3', [('VALIDATING', ''), ('ACTIVE', ''), ('CANCELING', 'MAPPING_PAUSE'), ('CANCELED', 'MAPPING_PAUSE')]), ('frontier-3d2eeae1e9903217', [('VALIDATING', ''), ('ACTIVE', '')])])"
+  },
+  {
+   "name": "save_rejected_while_running",
+   "status": "PASS",
+   "detail": "('RUNNING', {'t_mono': 55387.082, 'type': 'save_rejected', 'code': 'MAPPING_NOT_PAUSED:RUNNING', 'gate_seq': 21, 'gate_t_mono': 55387.08224, 'gate_t_wall': 1796016300.369246, 'gate_boot': '803875de363e', 'binding': {'central_session': '7a56d2f65cc2432babcb867d7ef6462b', 'edge_boot': '3649292785968094982', 'edge_session': 'edge-3649292785968094982', 'edge_epoch': 1, 'fault_epoch': 1, 'arm_id': '78d4c5474361', 'armed': True}})"
+  },
+  {
+   "name": "stop_stopped",
+   "status": "PASS",
+   "detail": "STOPPED"
+  },
+  {
+   "name": "no_motion_after_stop",
+   "status": "PASS",
+   "detail": "(0, 0.0)"
+  },
+  {
+   "name": "save_final_ok",
+   "status": "PASS",
+   "detail": "{'t_mono': 55393.175, 'type': 'save_result', 'ok': True, 'path': '/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d9_integ_v4_20261130_J3r8/candidate/central/runs/m5_o6_p1_ckpt_20261130-map/maps/d5_final_map', 'grid_hash': 'ebaf23354c154747d91ad6ce7a4a47aaf2a0f958629c6c57decb28d6135baa93', 'files': {'d5_final_map.yaml': 'e4c7faf4f8a9022fcb96a832fde67a812e0a9f9a3888b774733bc5bbae36756f', 'd5_final_map.pgm': '886206e575bd231510529216084b56696e876efb30d6a7d58c4d5e2e453da308'}, 'gate_seq': 27, 'gate_t_mono': 55393.174883, 'gate_t_wall': 1796016306.461889, 'gate_boot': '803875de363e', 'binding"
+  }
+ ],
+ "results": {
+  "c2a6d9f249bc": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-3e3f5c131b00347d": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-f3713431c987fec5": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-c5ba4e597c2db5a5": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-995dcdc8f1a7b67e": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-ec52fbb9975103b7": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-dd2cd3c201283e21": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "frontier-6b67baafe0435fb3": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "MAPPING_PAUSE"
+   ],
+   [
+    "CANCELED",
+    "MAPPING_PAUSE"
+   ]
+  ],
+  "frontier-3d2eeae1e9903217": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "MAPPING_STOP"
+   ],
+   [
+    "CANCELED",
+    "MAPPING_STOP"
+   ]
+  ]
+ }
+}

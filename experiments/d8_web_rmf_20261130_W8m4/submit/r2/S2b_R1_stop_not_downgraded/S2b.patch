@@ -1,0 +1,13 @@
+--- a/candidate/gate/goal_gate_core.py
++++ b/candidate/gate/goal_gate_core.py
+@@ -491,7 +491,9 @@
+         if op in ('pause', 'stop'):
+             if self.mapping in ('IDLE', 'STOPPED') and op == 'pause':
+                 return [('event', {'type': 'mapping_rejected', 'op': op, 'code': 'NOT_RUNNING'})]
+-            self.mapping = 'PAUSE_REQUESTED' if op == 'pause' else 'STOP_REQUESTED'
++            # 종료 요청이 확인되기 전의 PAUSE는 받되(끄는 방향) 일시 정지로 낮추지 않는다. 낮추면 확인 뒤 RESUME이 열려 종료한 맵핑이 재개된다.
++            if not (op == 'pause' and self.mapping == 'STOP_REQUESTED'):
++                self.mapping = 'PAUSE_REQUESTED' if op == 'pause' else 'STOP_REQUESTED'
+             actions = [('explore', False), ('event', {'type': 'mapping', 'state': self.mapping})]
+             if self.pending_frontier is not None:
+                 actions.append(self._record(self.pending_frontier.request_id, 'INVALIDATED', 'MAPPING_' + op.upper()))

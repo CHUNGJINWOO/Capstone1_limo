@@ -1,0 +1,9 @@
+--- a/fleet_control/server/fleet_server/static/style.css
++++ b/fleet_control/server/fleet_server/static/style.css
+@@ -313,3 +313,6 @@
+ .map-status-notes{white-space:pre-line;overflow-wrap:anywhere}
+ 
+ /* [2026-12-04] 방문객 링크(QR) 발급·폐기는 온보드 프로파일에서도 보인다. 안내 임무 허가 조건은 서버가 그대로 판정한다. */
++/* [12-04] 평면도·3D 나 캠퍼스 지도를 펼치면 지도 카드 안에서 세로 스크롤한다. 기존 .map-card{overflow:hidden!important} 때문에 아래가 잘려 전체화면에서만 보였다. */
++.map-card:has(#floorplanPanel[open]),.map-card:has(.campus-content:not([hidden])){overflow:hidden auto!important}
++.map-card:has(#floorplanPanel[open])>*,.map-card:has(.campus-content:not([hidden]))>*{flex-shrink:0}

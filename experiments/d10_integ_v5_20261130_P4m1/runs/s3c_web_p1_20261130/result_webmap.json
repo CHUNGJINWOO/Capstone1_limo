@@ -1,0 +1,227 @@
+{
+ "scenario": "webmap",
+ "summary": {
+  "PASS": 23,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "graph_ready_only_not_armed",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "fleet_distributed_view_online",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "motion_not_allowed_before_arm",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "registry_floor_created",
+   "status": "PASS",
+   "detail": "[201, 201, 201]"
+  },
+  {
+   "name": "lease_acquired",
+   "status": "PASS",
+   "detail": "(200, {'robot_id': 'limo', 'owner': 'admin', 'epoch': 1, 'lease_id': 'lease_1', 'acquired_at': 1796016977.9315538, 'expires_at': 1796017277.9315538, 'ttl_s': 300.0, 'note': '', 'remaining_s': 300.0})"
+  },
+  {
+   "name": "arm_via_web_api",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_7b01f5031afd', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 2b7db0c3dfb7'})"
+  },
+  {
+   "name": "arm_alone_causes_no_motion",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "web_mapping_start",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_b63f89d057ec', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'mapping RUNNING'}, 'RUNNING')"
+  },
+  {
+   "name": "mapping_moves_positive_control",
+   "status": "PASS",
+   "detail": "0.501"
+  },
+  {
+   "name": "web_mapping_pause_confirmed",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_3615a920718b', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'mapping PAUSED'}, 'PAUSED')"
+  },
+  {
+   "name": "no_motion_while_paused",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'gt_travel_m': 0.0}"
+  },
+  {
+   "name": "web_mapping_resume",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_1e471e60eab7', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'mapping RUNNING'})"
+  },
+  {
+   "name": "moves_again_after_resume",
+   "status": "PASS",
+   "detail": "0.153"
+  },
+  {
+   "name": "web_mapping_stop_confirmed",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_b70173bbc54d', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'mapping STOPPED'}, 'STOPPED')"
+  },
+  {
+   "name": "no_motion_after_stop",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'gt_travel_m': 0.0}"
+  },
+  {
+   "name": "web_save_registered_unverified",
+   "status": "FAIL",
+   "detail": "{'op': {'command_id': 'c_484ff2a6adf9', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'saved /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d10_integ_v5_20261130_P4m1/candidate/central/runs/s3c_web_p1_20261130-map/maps/s3_map · registered dsave_s3_map#bf5acc611845 (UNVERIFIED · 지도 이미지만, 복구 불가)'}, 'map_version_id': 'dsave_s3_map#bf5acc611845', 'verification_status': None}"
+  },
+  {
+   "name": "live_map_goal_moving",
+   "status": "PASS",
+   "detail": "[]"
+  },
+  {
+   "name": "web_cancel_confirmed_and_stops",
+   "status": "PASS",
+   "detail": "{'request': 'CANCELING', 'final': 'CANCELED', 'last_nonzero_after_cancel_s': 0.379}"
+  },
+  {
+   "name": "link_test_goal_moving",
+   "status": "PASS",
+   "detail": "[]"
+  },
+  {
+   "name": "central_net_sigstop_applied",
+   "status": "PASS",
+   "detail": "1796017029.3469265"
+  },
+  {
+   "name": "link_cut_stops_output",
+   "status": "PASS",
+   "detail": "{'sigstop_wall': 1796017029.3469265, 'last_nonzero_after_s': 0.146, 'gt_travel_after_1s_m': 0.0}"
+  },
+  {
+   "name": "central_net_sigcont_applied",
+   "status": "PASS",
+   "detail": "1796017035.5236218"
+  },
+  {
+   "name": "no_auto_restart_after_link_restore",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'gt_travel_m': 0.0, 'mission': 'CANCELED'}"
+  },
+  {
+   "name": "no_motion_after_disarm",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'gt_travel_m': 0.0}"
+  }
+ ],
+ "results": {
+  "frontier-f4aa170922eb0078": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-b0c619771b6152ae": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-a2590a208adc4033": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-2a0f403927b2c2d1": [
+   [
+    "REJECTED",
+    "FRONTIER_NO_SAFE_APPROACH"
+   ]
+  ],
+  "frontier-ca423631f4c38216": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "MAPPING_PAUSE"
+   ],
+   [
+    "CANCELED",
+    "MAPPING_PAUSE"
+   ]
+  ],
+  "frontier-fcddee3845a5e17d": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "MAPPING_STOP"
+   ],
+   [
+    "CANCELED",
+    "MAPPING_STOP"
+   ]
+  ],
+  "c_5f8117fd4fc6": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL"
+   ]
+  ],
+  "c_9ee62d7b9fc7": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_LINK_LOST"
+   ],
+   [
+    "CANCELED",
+    "EDGE_LINK_LOST"
+   ]
+  ]
+ }
+}

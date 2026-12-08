@@ -1,0 +1,218 @@
+diff -ruN -x __pycache__ -x runs ../d5_clk_s2_20261129_F5q8/candidate/edge_link/central_net.py candidate/edge_link/central_net.py
+--- ../d5_clk_s2_20261129_F5q8/candidate/edge_link/central_net.py	2026-11-29 13:40:16.414012546 +0900
++++ candidate/edge_link/central_net.py	2026-11-29 14:16:19.724008935 +0900
+@@ -123,8 +123,9 @@
+             # [계측] D5_CLOCK_TRACE=1이면 수신·그래프·래치 시각을 events에 남긴다. 감시기에 넘기는 데이터는 그대로다.
+             self.trace_on = os.environ.get('D5_CLOCK_TRACE') == '1'
+             self.trace_sessions, self.trace_probe_seqs, self.trace_graph = set(), set(), {}
+-            self.create_subscription(String, '/edge/clock_health', lambda m: self.on_clock_health(m.data), cqos)
+-            self.create_subscription(String, '/edge/clock_probe_resp', lambda m: self.on_clock_probe(m.data), cqos)
++            self.trace_probe_status, self.trace_tick_mono = None, None
++            self.clock_subscription('/edge/clock_health', lambda m: self.on_clock_health(m.data), cqos)
++            self.clock_subscription('/edge/clock_probe_resp', lambda m: self.on_clock_probe(m.data), cqos)
+             self.probe_pub = self.create_publisher(String, '/central/clock_probe_req', cqos)
+             self.clock.start()
+         self.sensor_topics = ([a.scan_topic, a.odom_topic, a.imu_topic] + (['/camera/depth/ldc', '/camera/depth/camera_info'] if a.depth else [])
+@@ -208,7 +209,23 @@
+         except (ValueError, AttributeError):
+             return None
+ 
++    def clock_subscription(self, topic, callback, qos):
++        """시계 구독. 계측 중에는 '수신 쪽 표본 유실' 사건도 받는다(지원하지 않는 rmw면 사건 없이 구독하고 그 사실을 남긴다)."""
++        if not self.trace_on:
++            return self.create_subscription(String, topic, callback, qos)
++        from rclpy.qos_event import SubscriptionEventCallbacks, UnsupportedEventTypeError
++        lost = SubscriptionEventCallbacks(
++            message_lost=lambda s: self.event('trace_message_lost', topic=topic, total=s.total_count, change=s.total_count_change))
++        try:
++            sub = self.create_subscription(String, topic, callback, qos, event_callbacks=lost)
++            self.event('trace_lost_event', topic=topic, supported=True)
++            return sub
++        except UnsupportedEventTypeError:
++            self.event('trace_lost_event', topic=topic, supported=False)
++            return self.create_subscription(String, topic, callback, qos)
++
+     def on_clock_health(self, data):
++        entered = time.monotonic()                              # [계측] 콜백 진입(전달 + 실행기 대기가 끝난 시각)
+         if self.trace_on:
+             sid = str(self.trace_field(data, 'session_id'))[:8]       # 세션 ID는 무작위 식별자(비밀 아님). 앞 8자만
+             if sid not in self.trace_sessions and len(self.trace_sessions) < 16:
+@@ -216,10 +233,17 @@
+                 self.event('trace_health_first', session=sid)         # 서명 확인 **전**의 첫 수신 시각
+         before = self.clock.monitor.latched_fault
+         self.clock.on_edge_health(data)
+-        if self.trace_on and self.clock.monitor.latched_fault != before:
+-            self.event('trace_monitor_latch', reason=self.clock.monitor.latched_fault, via='health')
++        if self.trace_on:
++            done = time.monotonic()
++            sid, seq = str(self.trace_field(data, 'session_id'))[:8], self.trace_field(data, 'seq')
++            now = self.clock.monitor.edge_sample                # 감시기가 이 표본을 현재 표본으로 삼았는가
++            self.event('trace_health_rx', session=sid, seq=seq, enter_mono=entered, handler_ms=round((done - entered) * 1000, 3),
++                       taken=bool(now and str(now.session_id)[:8] == sid and now.seq == seq))
++            if self.clock.monitor.latched_fault != before:
++                self.event('trace_monitor_latch', reason=self.clock.monitor.latched_fault, via='health')
+ 
+     def on_clock_probe(self, data):
++        entered = time.monotonic()
+         if self.trace_on:
+             seq = self.trace_field(data, 'seq')
+             if type(seq) is int:
+@@ -227,9 +251,18 @@
+                     self.event('trace_probe_second_reply', seq=seq)
+                 self.trace_probe_seqs.add(seq)
+         before = self.clock.monitor.latched_fault
++        rejects = self.clock.rejects() if self.trace_on else None
+         self.clock.on_probe_reply(data)
+-        if self.trace_on and self.clock.monitor.latched_fault != before:
+-            self.event('trace_monitor_latch', reason=self.clock.monitor.latched_fault, via='probe')
++        if self.trace_on:
++            seq, t2 = self.trace_field(data, 'seq'), self.trace_field(data, 't2_e_mono_ns')
++            last = self.clock.monitor.last_probe                # 방금 응답이 감시기의 현재 프로브가 됐는가
++            after = self.clock.rejects()
++            self.event('trace_probe_rx', seq=seq, t2_mono_ns=t2, enter_mono=entered,
++                       handler_ms=round((time.monotonic() - entered) * 1000, 3),
++                       accepted=bool(last and last.seq == seq and last.t2_e_mono_ns == t2),
++                       reject=sorted(k for k, v in after.items() if v != rejects.get(k, 0)))
++            if self.clock.monitor.latched_fault != before:
++                self.event('trace_monitor_latch', reason=self.clock.monitor.latched_fault, via='probe')
+ 
+     def clock_ok(self):
+         return self.clock is None or self.clock_gate.ok
+@@ -240,6 +273,11 @@
+             self.guard.block, self.guard.connected = self.sensor_block, False
+         if self.clock is None:
+             return
++        if self.trace_on:                              # [계측] 실행기가 10 ms 주기를 30 ms 넘게 놓친 구간(처리 지연의 근거)
++            mono = time.monotonic()
++            if self.trace_tick_mono is not None and mono - self.trace_tick_mono > 0.03:
++                self.event('trace_tick_gap', gap_ms=round((mono - self.trace_tick_mono) * 1000, 1))
++            self.trace_tick_mono = mono
+         if self.trace_on:                              # [계측] ROS 그래프에 발행자가 반영된 시각(100 Hz, 해상도 10 ms)
+             for topic in ('/edge/clock_health', '/edge/clock_probe_resp'):
+                 n = self.count_publishers(topic)
+@@ -249,10 +287,17 @@
+         probe = self.clock.due_probe()                 # t1은 발행 직전에 찍힌다
+         if probe is not None:
+             self.probe_pub.publish(String(data=probe))
++            if self.trace_on:
++                self.event('trace_probe_tx', seq=self.trace_field(probe, 'seq'))
+         now_ns = time.monotonic_ns()
+         st = self.clock.latest()
+         if st is not None:
+             self.clock_gate.feed(st, st['issued_mono_ns'])     # 감시기가 만든 시각 기준: 같은 상태를 다시 읽어도 새로워지지 않는다
++            if self.trace_on and st.get('probe_seq') != self.trace_probe_status:
++                # [계측] 감시기의 평가에 어느 프로브가 쓰였는가(래치 뒤의 상태는 계산에 쓰지 않으므로 latched도 남긴다)
++                self.trace_probe_status = st.get('probe_seq')
++                self.event('trace_probe_used', seq=st.get('probe_seq'), ok=st.get('ok'), latched=st.get('latched_fault'),
++                           bound_lo_ns=st.get('bound_lo_ns'), bound_hi_ns=st.get('bound_hi_ns'), issued_mono_ns=st.get('issued_mono_ns'))
+         changed = self.clock_gate.check(now_ns)
+         self.guard.clock_offset_ns, self.guard.clock_uncertainty_ns = self.clock_gate.offsets()
+         if changed is not None:
+diff -ruN -x __pycache__ -x runs ../d5_clk_s2_20261129_F5q8/candidate/edge_link/edge_clock_reporter.py candidate/edge_link/edge_clock_reporter.py
+--- ../d5_clk_s2_20261129_F5q8/candidate/edge_link/edge_clock_reporter.py	2026-11-29 13:40:16.413012526 +0900
++++ candidate/edge_link/edge_clock_reporter.py	2026-11-29 14:16:19.724008935 +0900
+@@ -52,6 +52,7 @@
+         self.lock = threading.Lock()
+         self.pending = None
+         self.traced = set()                                # [계측] 이미 기록한 단계
++        self.match_counts = {}                             # [계측] 발행자별 맺어진 구독자 수(바뀔 때만 기록)
+         qos = QOS[a.clock_qos]
+         self.health_pub = self.create_publisher(String, '/edge/clock_health', qos)
+         self.resp_pub = self.create_publisher(String, '/edge/clock_probe_resp', qos)
+@@ -62,6 +63,8 @@
+         self.poller = clock_link.ChronyPoller(source, self._sample, self._error)
+         self.create_timer(0.05, self.flush, clock=rclpy.clock.Clock(clock_type=rclpy.clock.ClockType.STEADY_TIME))
+         self.errors = 0
++        if TRACE:                                          # [계측] 매칭 시각 해상도 10 ms(발행 타이머와 분리)
++            self.create_timer(0.01, self.trace_match, clock=rclpy.clock.Clock(clock_type=rclpy.clock.ClockType.STEADY_TIME))
+         self.poller.start()
+ 
+     def _sample(self, line, bias_ns):                      # chrony 스레드
+@@ -75,9 +78,13 @@
+             print('edge_clock: chrony 질의 실패 %s (누적 %d)' % (why, self.errors), flush=True)
+ 
+     def trace_match(self):
+-        """[계측] 상대 구독자가 처음 맺어진 시각(=이 발행자의 표본이 전달될 수 있는 첫 시점). 20 Hz로 보므로 해상도는 50 ms."""
++        """[계측] **발행자 쪽**에서 구독자가 맺어진 시각과 수의 변화. 수신 쪽이 받을 준비가 됐다는 뜻은 아니다."""
+         for name, pub in (('health', self.health_pub), ('probe_resp', self.resp_pub)):
+-            if name not in self.traced and pub.get_subscription_count() > 0:
++            n = pub.get_subscription_count()
++            if self.match_counts.get(name, 0) != n:
++                self.match_counts[name] = n
++                trace('match_count', pub=name, count=n, session=self.session_id[:8])
++            if name not in self.traced and n > 0:
+                 self.traced.add(name)
+                 trace('matched_' + name, session=self.session_id[:8])
+ 
+@@ -92,8 +99,14 @@
+         if TRACE and 'health' in self.traced and 'first_matched_publish' not in self.traced:
+             self.traced.add('first_matched_publish')
+             trace('first_matched_publish', seq=self.seq, session=self.session_id[:8])
+-        self.health_pub.publish(String(data=clock_link.health_message(
+-            'edge', self.robot_id, self.boot_id, self.session_id, self.seq, item[0], item[1], self.key, self.declared)))
++        data = clock_link.health_message(
++            'edge', self.robot_id, self.boot_id, self.session_id, self.seq, item[0], item[1], self.key, self.declared)
++        subs = self.health_pub.get_subscription_count() if TRACE else 0
++        wall, mono = time.time(), time.monotonic()           # [계측] 발행 호출 직전 시각
++        self.health_pub.publish(String(data=data))
++        if TRACE:                                            # 기록은 발행 뒤에 해서 발행을 늦추지 않는다
++            trace('health_publish', seq=self.seq, session=self.session_id[:8], matched=subs, pub_wall=wall, pub_mono=mono,
++                  call_ms=round((time.monotonic() - mono) * 1000, 3), sample_age_ms=round((mono - item[2]) * 1000, 3))
+ 
+     def on_probe(self, m):
+         t2_mono = time.monotonic_ns()
+@@ -103,7 +116,16 @@
+             bias, raw_bias = self.bias_ns, self.source.raw_bias_ns
+         reply = clock_link.probe_reply(m.data, self.robot_id, self.boot_id, bias, self.key, t2_mono, t2_wall, t2_raw, raw_bias)
+         if reply is not None:
++            mono = time.monotonic()
+             self.resp_pub.publish(String(data=reply))
++            if TRACE:
++                # t2_mono_ns는 응답 본문에 실리는 값이라 Central 기록과 대조하면 **어느 보고기의 응답인지** 알 수 있다(본문 변경 없음).
++                try:
++                    seq = json.loads(m.data).get('seq')
++                except (ValueError, AttributeError):
++                    seq = None
++                trace('probe_reply', probe_seq=seq, t2_mono_ns=t2_mono, session=self.session_id[:8], pub_mono=mono,
++                      matched=self.resp_pub.get_subscription_count())
+ 
+ 
+ def main():
+diff -ruN -x __pycache__ -x runs ../d5_clk_s2_20261129_F5q8/tests/vnet/clock_scenario.py tests/vnet/clock_scenario.py
+--- ../d5_clk_s2_20261129_F5q8/tests/vnet/clock_scenario.py	2026-11-29 13:44:28.237781496 +0900
++++ tests/vnet/clock_scenario.py	2026-11-29 14:16:19.724008935 +0900
+@@ -93,6 +93,8 @@
+         n_ev = len(events(out))
+         tf = time.time()
+         d.ctl(inject)
++        with open(os.path.join(out, 'inject_ref.json'), 'w') as g:   # [계측] 공식 판정의 시작점. 주입 뒤에 써서 주입을 늦추지 않는다
++            json.dump({'tf_wall': tf, 'command': inject}, g)
+         seen = {'disarm': None, 'gate_reason': None}
+         end = tf + max(6.0, limit + 3.0)
+         while time.time() < end:
+diff -ruN -x __pycache__ -x runs ../d5_clk_s2_20261129_F5q8/tests/vnet/run_vnet.sh tests/vnet/run_vnet.sh
+--- ../d5_clk_s2_20261129_F5q8/tests/vnet/run_vnet.sh	2026-11-29 13:40:52.350717559 +0900
++++ tests/vnet/run_vnet.sh	2026-11-29 14:16:19.724008935 +0900
+@@ -201,7 +201,7 @@
+   env "${LINK_ENV[@]}" $(secenv safety_gate) "${SECX[@]}" python3 -s -u "$SAFETY_PY" --ros-args -r __node:=stall_detector_node -r /cmd_vel:=/cmd_vel_locked \
+     "${P[@]}" >> "$OUT/safety.log" 2>&1 & echo $! > "$OUT/safety.pid"; PIDS+=($!); }
+ start_clock() { local key="${1:-limo-01}" name="${2:-clock}"; env "${LINK_ENV[@]}" $(secenv edge_clock) "${SECX[@]}" python3 -s -u "$EXP/candidate/edge_link/edge_clock_reporter.py" \
+-    --robot-id limo-01 --hmac-key-file "$CLKDIR/$key.hmac" --chrony-source "synthetic:$OUT/clock_edge.json" --allow-synthetic-clock \
++    --robot-id limo-01 --hmac-key-file "$CLKDIR/$key.hmac" --chrony-source "synthetic:$OUT/${3:-clock_edge}.json" --allow-synthetic-clock \
+     --clock-qos "${D5_CLOCK_QOS:-reliable}" --edge-profile "${D5_EDGE_PROFILE:-mock}" >> "$OUT/$name.log" 2>&1 & echo $! > "$OUT/$name.pid"; PIDS+=($!); }
+ # D5_CLOCK_DEFER=1: Edge 시계 보고기를 띄우지 않고 시작한다(시험이 clock_start로 늦게 띄움 — 초기 준비 상태 시험).
+ [ "$CLOCK" = 1 ] && [ "${D5_CLOCK_DEFER:-0}" != 1 ] && start_clock
+@@ -273,7 +273,12 @@
+       clock_stop) kill -STOP "$(cat "$OUT/clock.pid")";;
+       clock_cont) kill -CONT "$(cat "$OUT/clock.pid")";;
+       clock_forge) start_clock forge clock_forge;;
+-      clock_second) start_clock limo-01 clock_second;;
++      # [진단] D5_SECOND_BIAS_NS: 두 번째 보고기만 벽시각 편향을 가진 합성 시계를 쓴다 → 그 응답이 계산에 들어가면 오차가 움직인다.
++      #        허용 오차 20 ms보다 작은 값(|편향| ≤ 10 ms)만 받는다. 미지정이면 기존과 같다.
++      clock_second) if [ -n "${D5_SECOND_BIAS_NS:-}" ]; then
++          [[ "$D5_SECOND_BIAS_NS" =~ ^-?[0-9]{1,8}$ ]] && [ "${D5_SECOND_BIAS_NS#-}" -le 10000000 ] || { echo "SECOND_BIAS_REFUSED" >&2; exit 78; }
++          printf '{"wall_bias_ns": %d}' "$D5_SECOND_BIAS_NS" > "$OUT/clock_edge_second.json"; start_clock limo-01 clock_second clock_edge_second
++        else start_clock limo-01 clock_second; fi;;
+       monitor_hang) touch "$OUT/clock_hang";;
+       netem\ *) tc qdisc replace dev veth_e root netem ${cmd#netem }; CN tc qdisc replace dev veth_c root netem ${cmd#netem };;
+       netem_e\ *) tc qdisc replace dev veth_e root netem ${cmd#netem_e };;

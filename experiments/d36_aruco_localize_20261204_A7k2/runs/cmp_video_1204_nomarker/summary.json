@@ -1,0 +1,69 @@
+{
+ "opencv": "4.5.4",
+ "threads": 1,
+ "mode": "video",
+ "summary": {
+  "frames": 4372,
+  "inputs": [
+   "../../local_data/field_video/mapvideo_1204b/video_mapvideo_1204b_142321/seg001.mp4",
+   "../../local_data/field_video/mapvideo_1204b/video_mapvideo_1204b_142321/seg002.mp4",
+   "../../local_data/field_video/mapvideo_1204b/video_mapvideo_1204b_142321/seg003.mp4",
+   "../../local_data/field_video/mapvideo_1204b/video_mapvideo_1204b_143458/seg001.mp4",
+   "../../local_data/field_video/mapvideo_1204b/video_mapvideo_1204b_143458/seg002.mp4",
+   "../../local_data/field_video/mapvideo_1204b/video_mapvideo_1204b_144508/seg001.mp4",
+   "../../local_data/field_video/mapvideo_1204p/video_mapvideo_1204p_151119/seg001.mp4",
+   "../../local_data/field_video/mapvideo_1204p/video_mapvideo_1204p_151707/seg001.mp4",
+   "../../local_data/field_video/mapvideo_1204p/video_mapvideo_1204p_151707/seg002.mp4",
+   "../../local_data/field_video/mapvideo_1204q/video_mapvideo_1204q_153032/seg001.mp4",
+   "../../local_data/field_video/mapvideo_1204q/video_mapvideo_1204q_153032/seg002.mp4",
+   "../../local_data/field_video/mapvideo_1204q/video_mapvideo_1204q_153032/seg003.mp4",
+   "../../local_data/field_video/mapvideo_1204r/video_mapvideo_1204r_155033/seg001.mp4",
+   "../../local_data/field_video/mapvideo_1204r/video_mapvideo_1204r_155033/seg002.mp4",
+   "../../local_data/field_video/mapvideo_1204r/video_mapvideo_1204r_160040/seg001.mp4",
+   "../../local_data/field_video/mapvideo_1204r/video_mapvideo_1204r_160918/seg001.mp4",
+   "../../local_data/field_video/mapvideo_1204r/video_mapvideo_1204r_160918/seg002.mp4",
+   "../../local_data/field_video/mapvideo_1204s/video_mapvideo_1204s_162416/seg001.mp4",
+   "../../local_data/field_video/mapvideo_1204s/video_mapvideo_1204s_162416/seg002.mp4"
+  ],
+  "step": 15,
+  "expect": {},
+  "aruco/subpix": {
+   "time": {
+    "mean_ms": 8.93,
+    "p50_ms": 8.83,
+    "p95_ms": 13.61,
+    "max_ms": 29.32
+   },
+   "cpu_mean_ms": 25.75,
+   "expected_hits": {},
+   "unexpected_ids": {
+    "17": 4
+   },
+   "unexpected_usable_size": 0
+  },
+  "april/subpix": {
+   "time": {
+    "mean_ms": 8.93,
+    "p50_ms": 8.83,
+    "p95_ms": 13.7,
+    "max_ms": 33.08
+   },
+   "cpu_mean_ms": 25.95,
+   "expected_hits": {},
+   "unexpected_ids": {},
+   "unexpected_usable_size": 0
+  },
+  "april/apriltag": {
+   "time": {
+    "mean_ms": 47.39,
+    "p50_ms": 49.47,
+    "p95_ms": 69.91,
+    "max_ms": 93.55
+   },
+   "cpu_mean_ms": 64.51,
+   "expected_hits": {},
+   "unexpected_ids": {},
+   "unexpected_usable_size": 0
+  }
+ }
+}

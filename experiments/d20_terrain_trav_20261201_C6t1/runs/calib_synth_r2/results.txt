@@ -1,0 +1,128 @@
+case                               imu   status     acc | err h[mm] pitch roll[deg] | std h[mm] pitch | flags
+flat_h0.17                         True  CANDIDATE  24 | 0.0 0.001 -0.0 | 0.01 0.0008 | HEIGHT_OUTSIDE_MEASURED_RANGE
+flat_h0.17                         False CANDIDATE  24 | 0.0 0.001 -0.0 | 0.01 0.0008 | HEIGHT_OUTSIDE_MEASURED_RANGE;NO_IMU
+flat_h0.18                         True  CANDIDATE  24 | 0.0 0.0 -0.0 | 0.01 0.0008 | 
+flat_h0.18                         False CANDIDATE  24 | 0.0 0.0 -0.0 | 0.01 0.0008 | NO_IMU
+flat_h0.19                         True  CANDIDATE  24 | 0.0 -0.001 -0.0 | 0.01 0.0008 | 
+flat_h0.19                         False CANDIDATE  24 | 0.0 -0.001 -0.0 | 0.01 0.0008 | NO_IMU
+flat_h0.20                         True  CANDIDATE  24 | 0.0 0.001 -0.0 | 0.02 0.0011 | 
+flat_h0.20                         False CANDIDATE  24 | 0.0 0.001 -0.0 | 0.02 0.0011 | NO_IMU
+flat_h0.21                         True  CANDIDATE  24 | -0.1 -0.004 -0.0 | 0.02 0.0011 | HEIGHT_OUTSIDE_MEASURED_RANGE
+flat_h0.21                         False CANDIDATE  24 | -0.1 -0.004 -0.0 | 0.02 0.0011 | HEIGHT_OUTSIDE_MEASURED_RANGE;NO_IMU
+flat_pitch0                        True  CANDIDATE  24 | 0.1 0.004 -0.0 | 0.02 0.0013 | VISIBLE_FLOOR_NOT_PARALLEL_TO_NOMINAL_BODY
+flat_pitch0                        False CANDIDATE  24 | 0.1 0.004 -0.0 | 0.02 0.0013 | NO_IMU
+flat_pitch4                        True  CANDIDATE  24 | 0.0 -0.003 -0.0 | 0.02 0.0011 | VISIBLE_FLOOR_NOT_PARALLEL_TO_NOMINAL_BODY
+flat_pitch4                        False CANDIDATE  24 | 0.0 -0.003 -0.0 | 0.02 0.0011 | NO_IMU
+flat_pitch6                        True  CANDIDATE  24 | 0.1 0.004 -0.0 | 0.02 0.0014 | VISIBLE_FLOOR_NOT_PARALLEL_TO_NOMINAL_BODY
+flat_pitch6                        False CANDIDATE  24 | 0.1 0.004 -0.0 | 0.02 0.0014 | NO_IMU
+flat_pitch10                       True  SUSPECT    24 | 0.0 0.002 -0.0 | 0.02 0.0023 | ANGLE_FAR_FROM_NOMINAL;VISIBLE_FLOOR_NOT_PARALLEL_TO_NOMINAL_BODY
+flat_pitch10                       False SUSPECT    24 | 0.0 0.002 -0.0 | 0.02 0.0023 | ANGLE_FAR_FROM_NOMINAL;NO_IMU
+flat_roll-3                        True  CANDIDATE  24 | 0.0 0.0 0.0 | 0.02 0.0013 | VISIBLE_FLOOR_NOT_PARALLEL_TO_NOMINAL_BODY
+flat_roll-3                        False CANDIDATE  24 | 0.0 0.0 0.0 | 0.02 0.0013 | NO_IMU
+flat_roll-1                        True  CANDIDATE  24 | 0.0 0.0 0.0 | 0.02 0.001 | 
+flat_roll-1                        False CANDIDATE  24 | 0.0 0.0 0.0 | 0.02 0.001 | NO_IMU
+flat_roll+1                        True  CANDIDATE  24 | 0.0 0.0 0.0 | 0.01 0.0008 | 
+flat_roll+1                        False CANDIDATE  24 | 0.0 0.0 0.0 | 0.01 0.0008 | NO_IMU
+flat_roll+3                        True  CANDIDATE  24 | 0.0 0.0 0.0 | 0.01 0.0009 | VISIBLE_FLOOR_NOT_PARALLEL_TO_NOMINAL_BODY
+flat_roll+3                        False CANDIDATE  24 | 0.0 0.0 0.0 | 0.01 0.0009 | NO_IMU
+flat_noise0.006                    True  CANDIDATE  24 | 0.0 -0.001 -0.0 | 0.03 0.0016 | 
+flat_noise0.006                    False CANDIDATE  24 | 0.0 -0.001 -0.0 | 0.03 0.0016 | NO_IMU
+flat_noise0.01                     True  CANDIDATE  24 | 0.0 -0.001 -0.001 | 0.04 0.0028 | 
+flat_noise0.01                     False CANDIDATE  24 | 0.0 -0.001 -0.001 | 0.04 0.0028 | NO_IMU
+flat_noise0.02                     True  CANDIDATE  24 | -0.2 -0.011 -0.001 | 0.09 0.0062 | 
+flat_noise0.02                     False CANDIDATE  24 | -0.2 -0.011 -0.001 | 0.09 0.0062 | NO_IMU
+flat_dropout0.3                    True  CANDIDATE  24 | 0.0 -0.001 -0.0 | 0.02 0.0011 | 
+flat_dropout0.3                    False CANDIDATE  24 | 0.0 -0.001 -0.0 | 0.02 0.0011 | NO_IMU
+flat_dropout0.6                    True  CANDIDATE  24 | 0.0 -0.001 -0.0 | 0.02 0.0016 | 
+flat_dropout0.6                    False CANDIDATE  24 | 0.0 -0.001 -0.0 | 0.02 0.0016 | NO_IMU
+flat_dropout0.85                   True  REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+flat_dropout0.85                   False REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+flat_dropout0.97                   True  REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+flat_dropout0.97                   False REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+flat_missing_patch                 True  CANDIDATE  24 | 0.0 -0.001 -0.0 | 0.01 0.0008 | 
+flat_missing_patch                 False CANDIDATE  24 | 0.0 -0.001 -0.0 | 0.01 0.0008 | NO_IMU
+depth_scale0.91                    True  CANDIDATE  24 | -17.1 -0.001 -0.0 | 0.01 0.0008 | HEIGHT_OUTSIDE_MEASURED_RANGE
+depth_scale0.91                    False CANDIDATE  24 | -17.1 -0.001 -0.0 | 0.01 0.0008 | HEIGHT_OUTSIDE_MEASURED_RANGE;NO_IMU
+depth_scale0.97                    True  CANDIDATE  24 | -5.7 -0.001 -0.0 | 0.01 0.0008 | 
+depth_scale0.97                    False CANDIDATE  24 | -5.7 -0.001 -0.0 | 0.01 0.0008 | NO_IMU
+depth_scale1.03                    True  CANDIDATE  24 | 5.7 -0.001 -0.0 | 0.02 0.0012 | 
+depth_scale1.03                    False CANDIDATE  24 | 5.7 -0.001 -0.0 | 0.02 0.0012 | NO_IMU
+ramp_up_5                          True  REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+ramp_up_5                          False REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+ramp_up_5_verified                 True  REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+ramp_up_5_verified                 False REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+ramp_up_10                         True  REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+ramp_up_10                         False REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+ramp_up_10_verified                True  REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+ramp_up_10_verified                False REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+ramp_down_5                        True  REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+ramp_down_5                        False REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+ramp_down_5_verified               True  REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+ramp_down_5_verified               False REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+cross_ahead_5                      True  CANDIDATE  24 | 0.7 0.051 -4.846 | 0.67 0.033 | VISIBLE_FLOOR_NOT_PARALLEL_TO_NOMINAL_BODY
+cross_ahead_5                      False CANDIDATE  24 | 0.7 0.051 -4.846 | 0.67 0.033 | NO_IMU
+cross_ahead_5_verified             True  SUSPECT    24 | 0.7 0.051 -4.846 | 0.67 0.033 | DIFFERS_FROM_VERIFIED_CALIBRATION;VISIBLE_FLOOR_NOT_PARALLEL_TO_NOMINAL_BODY
+cross_ahead_5_verified             False SUSPECT    24 | 0.7 0.051 -4.846 | 0.67 0.033 | DIFFERS_FROM_VERIFIED_CALIBRATION;NO_IMU
+stairs_up_05_30                    True  REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+stairs_up_05_30                    False REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+stairs_up_05_30_verified           True  REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+stairs_up_05_30_verified           False REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+stairs_up_10_30                    True  REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+stairs_up_10_30                    False REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+stairs_up_10_30_verified           True  REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+stairs_up_10_30_verified           False REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+stairs_down_05_30                  True  REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+stairs_down_05_30                  False REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+stairs_down_05_30_verified         True  REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+stairs_down_05_30_verified         False REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+drop_06                            True  REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+drop_06                            False REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+drop_06_verified                   True  REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+drop_06_verified                   False REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+drop_30                            True  REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+drop_30                            False REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+drop_30_verified                   True  REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+drop_30_verified                   False REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+hole                               True  REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+hole                               False REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+hole_verified                      True  REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+hole_verified                      False REJECTED    0 | None None None | None None | NOT_ENOUGH_ACCEPTED_FRAMES
+box_05                             True  CANDIDATE  24 | 0.0 -0.002 -0.0 | 0.01 0.0008 | 
+box_05                             False CANDIDATE  24 | 0.0 -0.002 -0.0 | 0.01 0.0008 | NO_IMU
+box_05_verified                    True  CANDIDATE  24 | 0.0 -0.002 -0.0 | 0.01 0.0008 | 
+box_05_verified                    False CANDIDATE  24 | 0.0 -0.002 -0.0 | 0.01 0.0008 | NO_IMU
+box_10                             True  CANDIDATE  24 | 0.0 -0.001 -0.0 | 0.01 0.001 | 
+box_10                             False CANDIDATE  24 | 0.0 -0.001 -0.0 | 0.01 0.001 | NO_IMU
+box_10_verified                    True  CANDIDATE  24 | 0.0 -0.001 -0.0 | 0.01 0.001 | 
+box_10_verified                    False CANDIDATE  24 | 0.0 -0.001 -0.0 | 0.01 0.001 | NO_IMU
+slope_from_0.2m_2                  True  CANDIDATE  24 | 3.9 1.997 -0.0 | 0.02 0.0012 | VISIBLE_FLOOR_NOT_PARALLEL_TO_NOMINAL_BODY
+slope_from_0.2m_2                  False CANDIDATE  24 | 3.9 1.997 -0.0 | 0.02 0.0012 | NO_IMU
+slope_from_0.2m_2_verified         True  SUSPECT    24 | 3.9 1.997 -0.0 | 0.02 0.0012 | DIFFERS_FROM_VERIFIED_CALIBRATION;VISIBLE_FLOOR_NOT_PARALLEL_TO_NOMINAL_BODY
+slope_from_0.2m_2_verified         False SUSPECT    24 | 3.9 1.997 -0.0 | 0.02 0.0012 | DIFFERS_FROM_VERIFIED_CALIBRATION;NO_IMU
+on_uniform_ramp_2                  True  SUSPECT    24 | 0.0 -0.001 -0.0 | 0.01 0.0008 | ROBOT_ON_SLOPE_OR_IMU_BIAS
+on_uniform_ramp_2                  False CANDIDATE  24 | 0.0 -0.001 -0.0 | 0.01 0.0008 | NO_IMU
+slope_from_0.2m_5                  True  CANDIDATE  24 | 9.4 4.998 -0.0 | 0.02 0.0017 | VISIBLE_FLOOR_NOT_PARALLEL_TO_NOMINAL_BODY
+slope_from_0.2m_5                  False CANDIDATE  24 | 9.4 4.998 -0.0 | 0.02 0.0017 | NO_IMU
+slope_from_0.2m_5_verified         True  SUSPECT    24 | 9.4 4.998 -0.0 | 0.02 0.0017 | DIFFERS_FROM_VERIFIED_CALIBRATION;VISIBLE_FLOOR_NOT_PARALLEL_TO_NOMINAL_BODY
+slope_from_0.2m_5_verified         False SUSPECT    24 | 9.4 4.998 -0.0 | 0.02 0.0017 | DIFFERS_FROM_VERIFIED_CALIBRATION;NO_IMU
+on_uniform_ramp_5                  True  SUSPECT    24 | 0.0 -0.001 -0.0 | 0.01 0.0008 | ROBOT_ON_SLOPE_OR_IMU_BIAS
+on_uniform_ramp_5                  False CANDIDATE  24 | 0.0 -0.001 -0.0 | 0.01 0.0008 | NO_IMU
+slope_from_0.2m_10                 True  SUSPECT    24 | 17.4 10.015 -0.0 | 0.02 0.0027 | HEIGHT_OUTSIDE_MEASURED_RANGE;ANGLE_FAR_FROM_NOMINAL;VISIBLE_FLOOR_NOT_PARALLEL_TO_NOMINAL_BODY
+slope_from_0.2m_10                 False SUSPECT    24 | 17.4 10.015 -0.0 | 0.02 0.0027 | HEIGHT_OUTSIDE_MEASURED_RANGE;ANGLE_FAR_FROM_NOMINAL;NO_IMU
+slope_from_0.2m_10_verified        True  SUSPECT    24 | 17.4 10.015 -0.0 | 0.02 0.0027 | HEIGHT_OUTSIDE_MEASURED_RANGE;ANGLE_FAR_FROM_NOMINAL;DIFFERS_FROM_VERIFIED_CALIBRATION;VISIBLE_FLOOR_NOT_PARALLEL_TO_NOMINAL_BODY
+slope_from_0.2m_10_verified        False SUSPECT    24 | 17.4 10.015 -0.0 | 0.02 0.0027 | HEIGHT_OUTSIDE_MEASURED_RANGE;ANGLE_FAR_FROM_NOMINAL;DIFFERS_FROM_VERIFIED_CALIBRATION;NO_IMU
+on_uniform_ramp_10                 True  SUSPECT    24 | 0.0 -0.001 -0.0 | 0.01 0.0008 | ROBOT_ON_SLOPE_OR_IMU_BIAS
+on_uniform_ramp_10                 False CANDIDATE  24 | 0.0 -0.001 -0.0 | 0.01 0.0008 | NO_IMU
+drop_platform_ground_seen          True  SUSPECT    24 | 80.0 0.001 -0.0 | 0.04 0.0024 | HEIGHT_OUTSIDE_MEASURED_RANGE;HEIGHT_FAR_FROM_MEASURED
+drop_platform_ground_seen          False SUSPECT    24 | 80.0 0.001 -0.0 | 0.04 0.0024 | HEIGHT_OUTSIDE_MEASURED_RANGE;HEIGHT_FAR_FROM_MEASURED;NO_IMU
+near_box_wide                      True  SUSPECT    24 | -38.8 0.074 -0.0 | 0.02 0.0013 | HEIGHT_OUTSIDE_MEASURED_RANGE;HEIGHT_FAR_FROM_MEASURED
+near_box_wide                      False SUSPECT    24 | -38.8 0.074 -0.0 | 0.02 0.0013 | HEIGHT_OUTSIDE_MEASURED_RANGE;HEIGHT_FAR_FROM_MEASURED;NO_IMU
+flat cases with estimate: 38, |err| max height 0.20 mm, pitch 0.011 deg, roll 0.001 deg
+terrain           imu=True  cases 17, CANDIDATE  5, wrong-or-unverifiable CANDIDATE 3 ['cross_ahead_5', 'slope_from_0.2m_2', 'slope_from_0.2m_5']
+terrain           imu=False cases 17, CANDIDATE  5, wrong-or-unverifiable CANDIDATE 3 ['cross_ahead_5', 'slope_from_0.2m_2', 'slope_from_0.2m_5']
+terrain_verified  imu=True  cases 15, CANDIDATE  2, wrong-or-unverifiable CANDIDATE 0 []
+terrain_verified  imu=False cases 15, CANDIDATE  2, wrong-or-unverifiable CANDIDATE 0 []
+on_slope          imu=True  cases  3, CANDIDATE  0, wrong-or-unverifiable CANDIDATE 0 []
+on_slope          imu=False cases  3, CANDIDATE  3, wrong-or-unverifiable CANDIDATE 3 ['on_uniform_ramp_2', 'on_uniform_ramp_5', 'on_uniform_ramp_10']
+scale             imu=True  cases  3, CANDIDATE  3, wrong-or-unverifiable CANDIDATE 3 ['depth_scale0.91', 'depth_scale0.97', 'depth_scale1.03']
+scale             imu=False cases  3, CANDIDATE  3, wrong-or-unverifiable CANDIDATE 3 ['depth_scale0.91', 'depth_scale0.97', 'depth_scale1.03']

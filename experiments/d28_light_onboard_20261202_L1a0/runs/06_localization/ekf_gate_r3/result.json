@@ -1,0 +1,74 @@
+[
+ {
+  "name": "gate",
+  "injected": [
+   "odom_nan_cov",
+   "imu_nan_cov",
+   "odom_nan_value",
+   "imu_inf_value",
+   "odom_huge"
+  ],
+  "out_n": 298,
+  "out_nonfinite": 0,
+  "late_n": 203,
+  "late_nonfinite": 0,
+  "x_end": 1.174292715146941,
+  "y_end": 0.632393832042018,
+  "tf_n": 298,
+  "tf_nonfinite": 0,
+  "tf_pairs": [
+   [
+    "odom",
+    "base_footprint"
+   ]
+  ],
+  "tf_publishers": [
+   "ekf_filter_node"
+  ],
+  "rate_hz": 29.79884367672646,
+  "cpu_percent_of_core": {
+   "ekf": 1.5999379155289375,
+   "gate": 7.09972450015966
+  },
+  "alive": {
+   "ekf": true,
+   "gate": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "name": "bypass_control",
+  "injected": [
+   "odom_nan_cov",
+   "imu_nan_cov",
+   "odom_nan_value",
+   "imu_inf_value",
+   "odom_huge"
+  ],
+  "out_n": 300,
+  "out_nonfinite": 209,
+  "late_n": 204,
+  "late_nonfinite": 204,
+  "x_end": NaN,
+  "y_end": NaN,
+  "tf_n": 300,
+  "tf_nonfinite": 209,
+  "tf_pairs": [
+   [
+    "odom",
+    "base_footprint"
+   ]
+  ],
+  "tf_publishers": [
+   "ekf_filter_node"
+  ],
+  "rate_hz": 29.9997878205195,
+  "cpu_percent_of_core": {
+   "ekf": 1.899986561966235
+  },
+  "alive": {
+   "ekf": true
+  },
+  "verdict": "CONTROL_CONTAMINATED"
+ }
+]

@@ -1,0 +1,92 @@
+{
+ "scenario": "sp1_stop_wdstop",
+ "summary": {
+  "PASS": 9,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "sp1_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'mission_id': 'm_7cd5a8142f34', 'robot_id': 'limo', 'type': 'navigate_to_pose', 'goal': {'frame_id': 'map', 'x': 0.8, 'y': 0.05, 'yaw_rad': 0.0}, 'status': 'QU\", 19)"
+  },
+  {
+   "name": "nonzero_output_before_fault",
+   "status": "PASS",
+   "detail": "{'rows_last_0p5s': 19, 'armed': True, 'blocks': [], 'invalidation': None, 'last_reject': None, 'evidence': {'clock': 'OK', 'safety': 'OK', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "final_wheel_zero_within_limit",
+   "status": "PASS",
+   "detail": "{'wheel_last_nonzero_ms': 301, 'gate_disarm_ms': 698, 'gate_reason': 'EDGE_WATCHDOG_STATUS_STALE', 'limit_ms': 600}"
+  },
+  {
+   "name": "gate_disarms_within_limit",
+   "status": "PASS",
+   "detail": "{'wheel_last_nonzero_ms': 301, 'gate_disarm_ms': 698, 'gate_reason': 'EDGE_WATCHDOG_STATUS_STALE', 'limit_ms': 1500}"
+  },
+  {
+   "name": "no_resume_without_new_request",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'mission': 'CANCELED', 'armed': False, 'blocks': ['EDGE_NOT_READY:HOLD:EDGE_TIMEOUT_STOPPED:WATCHDOG_STATUS_STALE', 'NOT_ARMED:EDGE_WATCHDOG_STATUS_STALE'], 'invalidation': 'EDGE_WATCHDOG_STATUS_STALE', 'last_reject': None, 'evidence': {'clock': 'OK', 'safety': 'OK', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "no_motion_from_arm_alone",
+   "status": "PASS",
+   "detail": "{'arm': 'SUCCEEDED', 'armed': True, 'blocks': [], 'invalidation': 'EDGE_WATCHDOG_STATUS_STALE', 'last_reject': None, 'evidence': {'clock': 'OK', 'safety': 'OK', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "new_arm_succeeds_with_valid_evidence",
+   "status": "PASS",
+   "detail": "{'arm': \"{'command_id': 'c_d7945b86a82a', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 639499c7e99b'}\", 'armed': True, 'blocks': [], 'invalidation': 'EDGE_WATCHDOG_STATUS_STALE', 'last_reject': None, 'evidence': {'clock': 'OK', 'safety': 'OK', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "new_mission_moves",
+   "status": "PASS",
+   "detail": "{'http': 201, 'armed': True, 'blocks': [], 'invalidation': 'EDGE_WATCHDOG_STATUS_STALE', 'last_reject': None, 'evidence': {'clock': 'OK', 'safety': 'OK', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  }
+ ],
+ "results": {
+  "c_eac78241d863": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_WATCHDOG_STATUS_STALE"
+   ],
+   [
+    "CANCELED",
+    "EDGE_WATCHDOG_STATUS_STALE"
+   ]
+  ],
+  "c_8fc7e79ea395": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "USER_CANCEL"
+   ],
+   [
+    "CANCELED",
+    "USER_CANCEL"
+   ]
+  ]
+ }
+}

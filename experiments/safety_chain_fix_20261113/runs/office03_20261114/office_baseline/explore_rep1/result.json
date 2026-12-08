@@ -1,0 +1,116 @@
+{
+ "variant": "baseline",
+ "scenario": "explore",
+ "rep": "1",
+ "supervisor": false,
+ "duration_s": 150.0,
+ "distance_gt_m": 0.0,
+ "min_lidar_range_m": 0.872,
+ "min_centre_dist_to_tinyrobot_m": 1.446,
+ "tinyrobot_contact_conservative": false,
+ "min_centre_dist_to_box_m": null,
+ "final_pose": [
+  10.09,
+  -6.98,
+  -0.0
+ ],
+ "last_translation_s": null,
+ "stop_episodes": [
+  {
+   "start": 1.987,
+   "duration_s": 31.6,
+   "kind": "SAFETY_FAULT",
+   "gate": "FAILSAFE_SENSOR_TIMEOUT",
+   "memory_block": null,
+   "open_at_end": false
+  },
+  {
+   "start": 37.991,
+   "duration_s": 21.2,
+   "kind": "SAFETY_FAULT",
+   "gate": "FAILSAFE_SENSOR_TIMEOUT",
+   "memory_block": null,
+   "open_at_end": false
+  },
+  {
+   "start": 59.895,
+   "duration_s": 10.9,
+   "kind": "SAFETY_FAULT",
+   "gate": "FAILSAFE_SENSOR_TIMEOUT",
+   "memory_block": null,
+   "open_at_end": false
+  },
+  {
+   "start": 75.195,
+   "duration_s": 41.7,
+   "kind": "SAFETY_FAULT",
+   "gate": "FAILSAFE_SENSOR_TIMEOUT",
+   "memory_block": null,
+   "open_at_end": false
+  },
+  {
+   "start": 121.304,
+   "duration_s": 28.7,
+   "kind": "SAFETY_FAULT",
+   "gate": "FAILSAFE_SENSOR_TIMEOUT",
+   "memory_block": null,
+   "open_at_end": true
+  }
+ ],
+ "normal_stops": 0,
+ "normal_stop_total_s": 0,
+ "gate_state_changes": [],
+ "gate_state_samples": {
+  "FAILSAFE_SENSOR_TIMEOUT": 300
+ },
+ "nav_goals": 6,
+ "goal_terminal": {
+  "SUCCEEDED": 0,
+  "CANCELED": 0,
+  "ABORTED": 5
+ },
+ "goals_started_after": [
+  [
+   2.333,
+   "3171d650"
+  ],
+  [
+   34.435,
+   "9372f218"
+  ],
+  [
+   65.319,
+   "623a0a27"
+  ],
+  [
+   96.516,
+   "744c8d77"
+  ],
+  [
+   128.427,
+   "9cc268a2"
+  ],
+  [
+   132.326,
+   "93d4a7c3"
+  ]
+ ],
+ "mem_block_events": [],
+ "mem_last": null,
+ "supervisor_events": [],
+ "injections": [],
+ "cm_gap_while_moving_s": null,
+ "nav_cmd_interval_s": {
+  "n": 2109,
+  "median": 0.05,
+  "p99": 0.101,
+  "max": 5.184
+ },
+ "cm_out_interval_s": null,
+ "gate_out_interval_s": {
+  "n": 7249,
+  "median": 0.02,
+  "p99": 0.022,
+  "max": 0.023
+ }
+}

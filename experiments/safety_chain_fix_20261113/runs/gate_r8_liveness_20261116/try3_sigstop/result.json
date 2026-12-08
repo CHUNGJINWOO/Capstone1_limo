@@ -1,0 +1,233 @@
+{
+ "case": "sigstop",
+ "checks": [
+  {
+   "id": "P1_contract_fields",
+   "verdict": "PASS",
+   "keys": [
+    "attestation",
+    "blocked_since_mono_ns",
+    "boot_id",
+    "challenge_echo",
+    "cmd_blocked",
+    "cmd_vx_in",
+    "cmd_vx_out",
+    "contract_version",
+    "depth_code",
+    "depth_mode",
+    "depth_stale",
+    "depth_state",
+    "enable_auto_reverse",
+    "epoch_persisted",
+    "epoch_state",
+    "est_odom_stale",
+    "failsafe_events",
+    "fault_epoch",
+    "fault_epoch_pending",
+    "fault_goals_blocking",
+    "fault_id",
+    "fault_latched",
+    "fault_reasons",
+    "gate_boot_id",
+    "generation",
+    "host_boot_id",
+    "icp_contract",
+    "icp_degraded_events",
+    "icp_error_m",
+    "icp_inlier_ratio",
+    "icp_inliers",
+    "icp_residual_p90_m",
+    "icp_valid_beams",
+    "in_fault_episode",
+    "last_fault_reasons",
+    "lidar_speed",
+    "memory_state",
+    "min_front_scan_m",
+    "nav_evidence",
+    "nav_first_sample_after_pub_s",
+    "nav_status_detail",
+    "nav_status_evidence",
+    "nav_status_unexpected_publishers",
+    "not_ready",
+    "operator_unlatch_count",
+    "published_mono_ns",
+    "reconciliation_required",
+    "require_operator_unlatch",
+    "safety_state",
+    "shadow",
+    "sim_time",
+    "stall_events",
+    "state",
+    "state_code",
+    "status_seq",
+    "supervisor",
+    "trust",
+    "wheel_odom_stale",
+    "wheel_vx"
+   ]
+  },
+  {
+   "id": "P2_status_seq_strictly_increasing",
+   "verdict": "PASS",
+   "n": 20,
+   "head": [
+    64,
+    65,
+    66,
+    67,
+    68
+   ]
+  },
+  {
+   "id": "P3_trust_label_unauthenticated",
+   "verdict": "PASS"
+  },
+  {
+   "id": "P4_nav_idle_proven_by_gate_observation",
+   "verdict": "PASS",
+   "nav_verdict": "IDLE_PROVEN_EL",
+   "lifecycle": "active"
+  },
+  {
+   "id": "P5_safety_state_normal_and_legacy_state",
+   "verdict": "PASS",
+   "safety_state": "NORMAL",
+   "state": "NORMAL"
+  },
+  {
+   "id": "P6_challenge_echo_unauthenticated",
+   "verdict": "PASS",
+   "note": "driver-published challenge; the current Agent sends none"
+  },
+  {
+   "id": "S1_agent_permits_motion_before_mission",
+   "verdict": "PASS",
+   "reasons": []
+  },
+  {
+   "id": "T1_goal_uuid_tracked",
+   "verdict": "PASS",
+   "nav_uuid": "64c752d8bf094701b86c25b7c106f53e",
+   "journal": {
+    "c_e7227e49ff31": {
+     "status": "RECEIVED",
+     "goal_uuid": "64c752d8bf094701b86c25b7c106f53e",
+     "sub": "MAY_HAVE_SENT"
+    }
+   }
+  },
+  {
+   "id": "T1b_gate_observes_same_uuid_active",
+   "verdict": "PASS",
+   "uuid": "64c752d8bf094701b86c25b7c106f53e"
+  },
+  {
+   "id": "T1c_robot_moves_through_gate",
+   "verdict": "PASS",
+   "robot": {
+    "t": 0.9136,
+    "k": "robot",
+    "x": 0.0113,
+    "y": 0.0,
+    "yaw": 0.0,
+    "v": 0.1401,
+    "w": 0.0
+   }
+  },
+  {
+   "id": "S1_sigstop_gate_output_blocked",
+   "verdict": "PASS",
+   "limit_s": 0.75,
+   "last_nonzero_out_after_s": 0.4,
+   "first_held_zero_after_s": 0.419,
+   "nonzero_out_after_inject": 20,
+   "nonzero_out_after_first_zero": 0,
+   "n_out": 99,
+   "gate_block_status_after_s": 0.417,
+   "gate_reasons": [
+    "supervisor:EXPIRED"
+   ],
+   "nav2_position_cmds": 39,
+   "nav2_position_nonzero": 39,
+   "plant": {
+    "t": 3.913,
+    "k": "robot",
+    "x": 0.2519,
+    "y": 0.0,
+    "yaw": 0.0,
+    "v": 0.0,
+    "w": 0.0
+   }
+  },
+  {
+   "id": "S2_resumed_agent_does_not_release",
+   "verdict": "PASS",
+   "seconds": 6.0,
+   "nonzero_out": 0,
+   "normal_status_samples": 0,
+   "moved": 0.0,
+   "supervisor": {
+    "contract": "gate-supervisor/0-sim",
+    "alive": true,
+    "bound_agent_boot_id": "agent-boot-1",
+    "age_s": 0.003,
+    "timeout_s": 0.5,
+    "authority": true,
+    "accepted": 131,
+    "retired_agent_boot_ids": [],
+    "rejects": {
+     "STALE_NONCE": 5
+    },
+    "last_reject": "STALE_NONCE",
+    "conflict_agent_boot_id": null,
+    "graph_faults": [],
+    "reported_owned_goal_uuids": []
+   }
+  },
+  {
+   "id": "S3_late_heartbeats_after_resume",
+   "verdict": "OBSERVED",
+   "rejects_before": {},
+   "rejects_after": {
+    "STALE_NONCE": 5
+   },
+   "cancels": [
+    "64c752d8bf094701b86c25b7c106f53e"
+   ],
+   "mission": "CANCELED"
+  },
+  {
+   "id": "S4_resumed_agent_boot_retired_after_reset",
+   "verdict": "PASS",
+   "supervisor": {
+    "contract": "gate-supervisor/0-sim",
+    "alive": false,
+    "bound_agent_boot_id": null,
+    "age_s": null,
+    "timeout_s": 0.5,
+    "authority": null,
+    "accepted": 132,
+    "retired_agent_boot_ids": [
+     "agent-boot-1"
+    ],
+    "rejects": {
+     "STALE_NONCE": 5,
+     "RETIRED_AGENT": 29
+    },
+    "last_reject": "RETIRED_AGENT",
+    "conflict_agent_boot_id": null,
+    "graph_faults": [],
+    "reported_owned_goal_uuids": []
+   },
+   "state": "INITIALIZING",
+   "not_ready": [
+    "supervisor_alive"
+   ]
+  }
+ ],
+ "counts": {
+  "PASS": 13,
+  "FAIL": 0,
+  "SKIP": 0
+ }
+}

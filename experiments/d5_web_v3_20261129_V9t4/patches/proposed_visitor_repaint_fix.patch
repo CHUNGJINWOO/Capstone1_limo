@@ -1,0 +1,10 @@
+--- a/candidate/fleet_control/server/fleet_server/static/visitor.js
++++ b/candidate/fleet_control/server/fleet_server/static/visitor.js
+@@ -123,6 +123,7 @@
+     b.disabled = true;
+     try {
+       const r = await api('/requests', { method: 'POST', body: { destination_id: b.dataset.go } });
++      painted.delete($('vList'));     // 누를 때 잠근 버튼이 남은 목록은 다음에 서버 값으로 다시 그린다(내용이 같아도)
+       state.request = r.request_id; store(K_REQUEST, r.request_id); renderRequest(r); err(''); if (!r.terminal) poll();
+     } catch (ex) {
+       if (ex.status === 401) return linkProblem(ex.message);

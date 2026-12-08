@@ -1,0 +1,68 @@
+{
+ "checks": [
+  {
+   "id": "Z1_gate_normal_real_nav2_supervisor_bound",
+   "verdict": "FAIL",
+   "state": "FAILSAFE_SENSOR_TIMEOUT",
+   "not_ready": [
+    "nav_action_idle_proven",
+    "nav_status_evidence"
+   ],
+   "reasons": [],
+   "supervisor": {
+    "contract": "gate-supervisor/0-sim",
+    "alive": true,
+    "bound_agent_boot_id": "gz-agent-1",
+    "age_s": 0.007,
+    "timeout_s": 0.5,
+    "authority": true,
+    "accepted": 1044,
+    "retired_agent_boot_ids": [],
+    "rejects": {},
+    "last_reject": null,
+    "conflict_agent_boot_id": null,
+    "graph_faults": [],
+    "reported_owned_goal_uuids": []
+   }
+  },
+  {
+   "id": "Z2_gate_is_only_cmd_vel_publisher",
+   "verdict": "PASS",
+   "publishers": [
+    "//stall_detector_node"
+   ]
+  },
+  {
+   "id": "Z3_fleet_mission_A_goal_on_real_nav2",
+   "verdict": "FAIL",
+   "http": 409,
+   "uuid": null,
+   "mission": null,
+   "gt_speed": 0.0,
+   "agent_reasons": [
+    "GATE_R7_STATE_INVALID",
+    "GATE_NOT_NORMAL:FAILSAFE_SENSOR_TIMEOUT",
+    "GATE_FAULT_LATCHED",
+    "NAV2_STATUS_STALE_OR_UNKNOWN"
+   ],
+   "agent_active": null,
+   "foreign": []
+  },
+  {
+   "id": "Z3b_fleet_normal_terminal",
+   "verdict": "FAIL",
+   "mission": null
+  },
+  {
+   "id": "Z4_sigkill_prerequisite",
+   "verdict": "SKIP",
+   "reason": "normal Fleet mission did not complete"
+  }
+ ],
+ "counts": {
+  "PASS": 1,
+  "FAIL": 3,
+  "BLOCKED": 0,
+  "OBSERVED": 0
+ }
+}

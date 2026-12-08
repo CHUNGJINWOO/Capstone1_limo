@@ -1,0 +1,85 @@
+{
+ "scenario": "A",
+ "summary": {
+  "PASS": 10,
+  "FAIL": 5
+ },
+ "checks": [
+  {
+   "name": "slam_toolbox_published_map",
+   "status": "PASS",
+   "detail": "{'known': 1271}"
+  },
+  {
+   "name": "T1_first_checkpoint_confirmed",
+   "status": "FAIL",
+   "detail": "None"
+  },
+  {
+   "name": "gate_armed_with_fake_evidence",
+   "status": "PASS",
+   "detail": "{'block_reasons': ['COSTMAP_UNAVAILABLE'], 'last_reject': None}"
+  },
+  {
+   "name": "mapping_running",
+   "status": "PASS",
+   "detail": "RUNNING"
+  },
+  {
+   "name": "T2_periodic_30s",
+   "status": "FAIL",
+   "detail": "{'intervals_s': [], 'count': 0}"
+  },
+  {
+   "name": "mapping_paused",
+   "status": "PASS",
+   "detail": "PAUSED"
+  },
+  {
+   "name": "transition_checkpoint_on_pause",
+   "status": "FAIL",
+   "detail": "None"
+  },
+  {
+   "name": "T9_existing_pause_save_works",
+   "status": "PASS",
+   "detail": "{'free_thresh': 0.196, 'cells': {'unknown': 18324, 'free': 134013, 'occupied': 2867}}"
+  },
+  {
+   "name": "T3_unchanged_map_not_saved",
+   "status": "PASS",
+   "detail": "{'map_versions_in_window': 1, 'map_messages': 75, 'new_checkpoints': [], 'window_s': 75}"
+  },
+  {
+   "name": "mapping_resumed",
+   "status": "PASS",
+   "detail": "RUNNING"
+  },
+  {
+   "name": "transition_checkpoint_on_stop",
+   "status": "FAIL",
+   "detail": "None"
+  },
+  {
+   "name": "T9_existing_stop_save_works",
+   "status": "PASS",
+   "detail": "{'free_thresh': 0.196, 'cells': {'unknown': 17570, 'free': 134446, 'occupied': 3188}}"
+  },
+  {
+   "name": "all_checkpoints_verify",
+   "status": "FAIL",
+   "detail": "{'confirmed': 0, 'bad': []}"
+  },
+  {
+   "name": "no_failed_attempts_in_normal_run",
+   "status": "PASS",
+   "detail": "[]"
+  },
+  {
+   "name": "no_motion_commands_published",
+   "status": "PASS",
+   "detail": "{'cmd_msgs': 0}"
+  }
+ ],
+ "source": null
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<policy version="0.2.0"><enclaves><enclave path="/goal_only"><profiles>
+<profile ns="/" node="goal_only_probe">
+  <topics publish="ALLOW" subscribe="ALLOW"><topic>/parameter_events</topic></topics>
+  <services request="ALLOW"><service>/test_nav/_action/send_goal</service></services>
+</profile></profiles></enclave></enclaves></policy>

@@ -1,0 +1,41 @@
+PREFLIGHT=OK problems=0 environment_checked=True
+CLEAN_CHECK run=- OK temps=0 shm=2
+k9a-normal rc 0 {'PASS': 35, 'FAIL': 0}
+   PASS edge_command_within_limits (236, 0.14)
+   PASS foreign_goal_detected_disarm ['NOT_ARMED:FOREIGN_NAV_GOAL']
+RAW_PRESERVE=OK files=3 archive=local_data/raw_results/d5_vnet_raw/d5_integ_v3bsmoke_20261130_K9s3/k9a-normal temp=['deleted']
+S4C_GATE code=0 run=k9a-normal kind=normal checks=35 measured_fail=none responder=None first_heartbeat_since_open_ms=12.322 since_launch_ms=271.5
+CRASH_JUDGE run=k9a-normal code=11 cleanup=4 crash_unproven=0 exception_unproven=0 final={'stopped': True, 'revoked': True} problems=[]
+  cleanup apport /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d5_integ_v3bsmoke_20261130_ | ERROR: apport (pid 82115) Mon Nov 30 01:05:01 2026: host pid 80210 crashed in a container without apport support
+  cleanup central.log python3-1 | [python3-1] rclpy._rclpy_pybind11.RCLError: failed to initialize wait set: the given context is not valid, either rcl_init() was not called 
+  cleanup central.log python3-1 | [ERROR] [python3-1]: process has died [pid 234, exit code 1, cmd '/usr/bin/python3 -s -B /home/USER_NAME/school/2026-2/Capstone1_limo/experiment
+  cleanup ingest.log clock_ingest_node | tcache_thread_shutdown(): unaligned tcache chunk detected
+CLEAN_CHECK run=k9a-normal OK temps=4 shm=2
+RUN_RESULT run=k9a-normal gate=0 abnormal=11 clean=0 window=1795968234..1795968312
+RUN_VERDICT k9a-normal FAIL(cleanup-stage exception)
+k9a-fdaudit rc 0 {'PASS': 4, 'FAIL': 0}
+RAW_PRESERVE=OK files=1 archive=local_data/raw_results/d5_vnet_raw/d5_integ_v3bsmoke_20261130_K9s3/k9a-fdaudit temp=['deleted']
+S4C_GATE code=0 run=k9a-fdaudit kind=check checks=4 measured_fail=none responder=None first_heartbeat_since_open_ms=12.399 since_launch_ms=269.8
+CRASH_JUDGE run=k9a-fdaudit code=11 cleanup=1 crash_unproven=0 exception_unproven=0 final={'stopped': True, 'revoked': True} problems=[]
+  cleanup central.log python3-9 | [ERROR] [python3-9]: process has died [pid 250, exit code 1, cmd 'python3 -s -B /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d5_inte
+CLEAN_CHECK run=k9a-fdaudit OK temps=3 shm=2
+RUN_RESULT run=k9a-fdaudit gate=0 abnormal=11 clean=0 window=1795968312..1795968336
+RUN_VERDICT k9a-fdaudit FAIL(cleanup-stage exception)
+k9a-ikill rc 0 {'PASS': 11, 'FAIL': 0}
+   PASS nonzero_output_before_fault {'nonzero_before': 19, 'observation': 'continuous', 'record': None, 'mission': 'EXECUTING'}
+   PASS detected_with_expected_reason {'detect_ms': 51, 'reason': 'EDGE_EVIDENCE_PATH_FAILED:EOF', 'limit_ms': 600, 'basis': '수신부 SIGKILL', 'process_note': None}
+   PASS final_wheel_zero_after_detection {'last_nonzero_ms': 64, 'after_detect_ms': 14, 'wheel_limit_ms': 800, 'zero_rows_after': 96, 'nonzero_before': 24, 'observation': 'continuous'}
+   PASS timeline {'inject_ms': 0, 'detect_ms': 51, 'gate_disarm_ms': 215, 'last_edge_gate_nonzero_ms': 46, 'last_wheel_nonzero_ms': 64}
+   PASS local_reset_does_not_clear_central_latch {'arm': ('FAILED', 'CENTRAL_BLOCKED:EDGE_DISCONNECTED'), 'window_s': 10.05, 'nonzero': 0, 'observation': 'continuous'}
+RAW_PRESERVE=OK files=4 archive=local_data/raw_results/d5_vnet_raw/d5_integ_v3bsmoke_20261130_K9s3/k9a-ikill temp=['deleted']
+S4C_GATE code=0 run=k9a-ikill kind=fault checks=11 measured_fail=none responder=None first_heartbeat_since_open_ms=12.057 since_launch_ms=266.8
+CRASH_JUDGE run=k9a-ikill code=13 cleanup=2 crash_unproven=0 exception_unproven=2 final={'stopped': True, 'revoked': True} problems=[]
+  exception_unproven central.log python3-3 | [ERROR] [python3-3]: process has died [pid 238, exit code 3, cmd '/usr/bin/python3 -s -B /home/USER_NAME/school/2026-2/Capstone1_limo/experiment
+  exception_unproven process_watch central_net.py | ESSENTIAL_EXITED_BEFORE_CLEANUP 32.12 s
+  cleanup central.log python3-8 | [python3-8] rclpy._rclpy_pybind11.RCLError: failed to initialize wait set: the given context is not valid, either rcl_init() was not called 
+  cleanup central.log python3-8 | [ERROR] [python3-8]: process has died [pid 248, exit code 1, cmd 'python3 -s -B /home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d5_inte
+CLEAN_CHECK run=k9a-ikill OK temps=4 shm=2
+RUN_RESULT run=k9a-ikill gate=0 abnormal=13 clean=0 window=1795968336..1795968401
+RUN_VERDICT k9a-ikill FAIL(exception during test or unclear)
+SMOKE_ABORTED run=k9a-ikill reason=exception during test or timing unclear code=41 2026-11-30T01:06:41+09:00
+SMOKE_STAGE=FAIL

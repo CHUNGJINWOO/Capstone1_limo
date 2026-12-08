@@ -1,0 +1,778 @@
+{
+ "flat_1127_a": {
+  "frames": 60,
+  "frame": "camera_depth_optical_frame",
+  "k": {
+   "fx": 476.464111328125,
+   "fy": 476.464111328125,
+   "cx": 318.8085632324219,
+   "cy": 196.40089416503906
+  },
+  "motion": {
+   "odom_tf_samples": 0,
+   "note": "정지 여부를 확인할 자료 없음"
+  },
+  "valid_frac_by_row_band": {
+   "0-50": 0.5,
+   "50-100": 0.693,
+   "100-150": 0.769,
+   "150-200": 0.544,
+   "200-250": 0.02,
+   "250-300": 0.465,
+   "300-350": 0.64,
+   "350-400": 0.598
+  },
+  "global_to_1.8m": {
+   "points": 13978,
+   "inlier_frac": 0.992,
+   "rms_mm": 2.23,
+   "optical_pitch_deg": 2.842,
+   "optical_roll_deg": -0.017,
+   "optical_h_m": 0.1846,
+   "link_pitch_deg": 2.842,
+   "link_roll_deg": -0.017,
+   "link_h_m": 0.1846
+  },
+  "by_distance_window": {
+   "0.35-0.80": {
+    "points": 11676,
+    "inlier_frac": 1.0,
+    "rms_mm": 1.97,
+    "optical_pitch_deg": 2.547,
+    "optical_roll_deg": 0.059,
+    "optical_h_m": 0.182,
+    "link_pitch_deg": 2.547,
+    "link_roll_deg": 0.059,
+    "link_h_m": 0.182
+   },
+   "0.45-1.00": {
+    "points": 10628,
+    "inlier_frac": 1.0,
+    "rms_mm": 2.21,
+    "optical_pitch_deg": 2.842,
+    "optical_roll_deg": -0.075,
+    "optical_h_m": 0.1849,
+    "link_pitch_deg": 2.842,
+    "link_roll_deg": -0.075,
+    "link_h_m": 0.1849
+   },
+   "0.60-1.20": {
+    "points": 5978,
+    "inlier_frac": 1.0,
+    "rms_mm": 1.86,
+    "optical_pitch_deg": 3.349,
+    "optical_roll_deg": -0.355,
+    "optical_h_m": 0.1917,
+    "link_pitch_deg": 3.349,
+    "link_roll_deg": -0.355,
+    "link_h_m": 0.1917
+   },
+   "0.80-1.50": {
+    "points": 2235,
+    "inlier_frac": 0.979,
+    "rms_mm": 1.71,
+    "optical_pitch_deg": 3.883,
+    "optical_roll_deg": -0.452,
+    "optical_h_m": 0.2,
+    "link_pitch_deg": 3.883,
+    "link_roll_deg": -0.452,
+    "link_h_m": 0.2
+   },
+   "1.00-1.90": {
+    "points": 423
+   },
+   "0.50-1.20": {
+    "points": 8962,
+    "inlier_frac": 1.0,
+    "rms_mm": 2.19,
+    "optical_pitch_deg": 3.061,
+    "optical_roll_deg": -0.175,
+    "optical_h_m": 0.1876,
+    "link_pitch_deg": 3.061,
+    "link_roll_deg": -0.175,
+    "link_h_m": 0.1876
+   },
+   "0.45-1.40": {
+    "points": 10984,
+    "inlier_frac": 0.996,
+    "rms_mm": 2.28,
+    "optical_pitch_deg": 2.945,
+    "optical_roll_deg": -0.078,
+    "optical_h_m": 0.186,
+    "link_pitch_deg": 2.945,
+    "link_roll_deg": -0.078,
+    "link_h_m": 0.186
+   }
+  },
+  "left_right": {
+   "left": {
+    "points": 6609,
+    "inlier_frac": 0.993,
+    "rms_mm": 1.6,
+    "optical_pitch_deg": 3.19,
+    "optical_roll_deg": -0.504,
+    "optical_h_m": 0.1901,
+    "link_pitch_deg": 3.19,
+    "link_roll_deg": -0.504,
+    "link_h_m": 0.1901
+   },
+   "right": {
+    "points": 6429,
+    "inlier_frac": 0.995,
+    "rms_mm": 2.0,
+    "optical_pitch_deg": 2.45,
+    "optical_roll_deg": -0.066,
+    "optical_h_m": 0.1801,
+    "link_pitch_deg": 2.45,
+    "link_roll_deg": -0.066,
+    "link_h_m": 0.1801
+   }
+  },
+  "residual_vs_distance": [
+   {
+    "z_m": 0.35,
+    "n": 2927,
+    "median_mm": 0.91,
+    "robust_sigma_mm": 1.86
+   },
+   {
+    "z_m": 0.45,
+    "n": 3615,
+    "median_mm": 0.12,
+    "robust_sigma_mm": 2.55
+   },
+   {
+    "z_m": 0.55,
+    "n": 2622,
+    "median_mm": -0.78,
+    "robust_sigma_mm": 1.68
+   },
+   {
+    "z_m": 0.65,
+    "n": 1673,
+    "median_mm": -0.92,
+    "robust_sigma_mm": 1.86
+   },
+   {
+    "z_m": 0.75,
+    "n": 1441,
+    "median_mm": -0.84,
+    "robust_sigma_mm": 3.0
+   },
+   {
+    "z_m": 0.85,
+    "n": 927,
+    "median_mm": 0.2,
+    "robust_sigma_mm": 2.49
+   },
+   {
+    "z_m": 0.95,
+    "n": 569,
+    "median_mm": 2.81,
+    "robust_sigma_mm": 2.33
+   }
+  ],
+  "single_frame_height_noise": [
+   {
+    "z_m": 0.45,
+    "single_frame_sigma_mm": 2.3,
+    "p99_abs_mm": 5.09
+   },
+   {
+    "z_m": 0.65,
+    "single_frame_sigma_mm": 2.63,
+    "p99_abs_mm": 7.25
+   },
+   {
+    "z_m": 0.85,
+    "single_frame_sigma_mm": 3.37,
+    "p99_abs_mm": 8.95
+   },
+   {
+    "z_m": 1.05,
+    "single_frame_sigma_mm": 3.7,
+    "p99_abs_mm": 9.64
+   }
+  ],
+  "pitch_sensitivity_deg_per_px_cy": 0.12,
+  "tf_optical_axis_in_camera_link_pitch_yaw_deg": [
+   -0.0,
+   0.0
+  ],
+  "pointcloud_vs_depth": [
+   {
+    "organized": [
+     640,
+     400
+    ],
+    "frame": "camera_depth_optical_frame",
+    "points": 256000,
+    "valid_points": 135580,
+    "depth_valid_pixels": 135580,
+    "compared": 135580,
+    "du_px_median": 0.0,
+    "dv_px_median": -0.0,
+    "du_px_p99abs": 0.0,
+    "dv_px_p99abs": 0.0,
+    "dz_mm_p99abs": 0.0002
+   },
+   {
+    "organized": [
+     640,
+     400
+    ],
+    "frame": "camera_depth_optical_frame",
+    "points": 256000,
+    "valid_points": 133404,
+    "depth_valid_pixels": 133404,
+    "compared": 133404,
+    "du_px_median": 0.0,
+    "dv_px_median": -0.0,
+    "du_px_p99abs": 0.0,
+    "dv_px_p99abs": 0.0,
+    "dz_mm_p99abs": 0.0002
+   },
+   {
+    "organized": [
+     640,
+     400
+    ],
+    "frame": "camera_depth_optical_frame",
+    "points": 256000,
+    "valid_points": 132832,
+    "depth_valid_pixels": 132832,
+    "compared": 132832,
+    "du_px_median": 0.0,
+    "dv_px_median": -0.0,
+    "du_px_p99abs": 0.0,
+    "dv_px_p99abs": 0.0,
+    "dz_mm_p99abs": 0.0002
+   },
+   {
+    "organized": [
+     640,
+     400
+    ],
+    "frame": "camera_depth_optical_frame",
+    "points": 256000,
+    "valid_points": 133796,
+    "depth_valid_pixels": 133796,
+    "compared": 133796,
+    "du_px_median": 0.0,
+    "dv_px_median": -0.0,
+    "du_px_p99abs": 0.0,
+    "dv_px_p99abs": 0.0,
+    "dz_mm_p99abs": 0.0002
+   },
+   {
+    "organized": [
+     640,
+     400
+    ],
+    "frame": "camera_depth_optical_frame",
+    "points": 256000,
+    "valid_points": 135612,
+    "depth_valid_pixels": 135612,
+    "compared": 135612,
+    "du_px_median": 0.0,
+    "dv_px_median": -0.0,
+    "du_px_p99abs": 0.0,
+    "dv_px_p99abs": 0.0,
+    "dz_mm_p99abs": 0.0002
+   }
+  ]
+ },
+ "flat_1127_b": {
+  "frames": 60,
+  "frame": "camera_depth_optical_frame",
+  "k": {
+   "fx": 476.464111328125,
+   "fy": 476.464111328125,
+   "cx": 318.8085632324219,
+   "cy": 196.40089416503906
+  },
+  "motion": {
+   "odom_tf_samples": 0,
+   "note": "정지 여부를 확인할 자료 없음"
+  },
+  "valid_frac_by_row_band": {
+   "0-50": 0.531,
+   "50-100": 0.706,
+   "100-150": 0.775,
+   "150-200": 0.541,
+   "200-250": 0.02,
+   "250-300": 0.475,
+   "300-350": 0.643,
+   "350-400": 0.605
+  },
+  "global_to_1.8m": {
+   "points": 14262,
+   "inlier_frac": 0.991,
+   "rms_mm": 2.23,
+   "optical_pitch_deg": 2.86,
+   "optical_roll_deg": -0.028,
+   "optical_h_m": 0.1847,
+   "link_pitch_deg": 2.86,
+   "link_roll_deg": -0.028,
+   "link_h_m": 0.1847
+  },
+  "by_distance_window": {
+   "0.35-0.80": {
+    "points": 11826,
+    "inlier_frac": 1.0,
+    "rms_mm": 1.97,
+    "optical_pitch_deg": 2.563,
+    "optical_roll_deg": 0.064,
+    "optical_h_m": 0.1821,
+    "link_pitch_deg": 2.563,
+    "link_roll_deg": 0.064,
+    "link_h_m": 0.1821
+   },
+   "0.45-1.00": {
+    "points": 10841,
+    "inlier_frac": 1.0,
+    "rms_mm": 2.21,
+    "optical_pitch_deg": 2.864,
+    "optical_roll_deg": -0.085,
+    "optical_h_m": 0.1851,
+    "link_pitch_deg": 2.864,
+    "link_roll_deg": -0.085,
+    "link_h_m": 0.1851
+   },
+   "0.60-1.20": {
+    "points": 6092,
+    "inlier_frac": 1.0,
+    "rms_mm": 1.84,
+    "optical_pitch_deg": 3.337,
+    "optical_roll_deg": -0.363,
+    "optical_h_m": 0.1914,
+    "link_pitch_deg": 3.337,
+    "link_roll_deg": -0.363,
+    "link_h_m": 0.1914
+   },
+   "0.80-1.50": {
+    "points": 2366,
+    "inlier_frac": 0.979,
+    "rms_mm": 1.69,
+    "optical_pitch_deg": 3.861,
+    "optical_roll_deg": -0.469,
+    "optical_h_m": 0.1996,
+    "link_pitch_deg": 3.861,
+    "link_roll_deg": -0.469,
+    "link_h_m": 0.1996
+   },
+   "1.00-1.90": {
+    "points": 446
+   },
+   "0.50-1.20": {
+    "points": 9139,
+    "inlier_frac": 1.0,
+    "rms_mm": 2.17,
+    "optical_pitch_deg": 3.08,
+    "optical_roll_deg": -0.19,
+    "optical_h_m": 0.1877,
+    "link_pitch_deg": 3.08,
+    "link_roll_deg": -0.19,
+    "link_h_m": 0.1877
+   },
+   "0.45-1.40": {
+    "points": 11217,
+    "inlier_frac": 0.995,
+    "rms_mm": 2.28,
+    "optical_pitch_deg": 2.961,
+    "optical_roll_deg": -0.091,
+    "optical_h_m": 0.1861,
+    "link_pitch_deg": 2.961,
+    "link_roll_deg": -0.091,
+    "link_h_m": 0.1861
+   }
+  },
+  "left_right": {
+   "left": {
+    "points": 6835,
+    "inlier_frac": 0.993,
+    "rms_mm": 1.56,
+    "optical_pitch_deg": 3.204,
+    "optical_roll_deg": -0.509,
+    "optical_h_m": 0.1902,
+    "link_pitch_deg": 3.204,
+    "link_roll_deg": -0.509,
+    "link_h_m": 0.1902
+   },
+   "right": {
+    "points": 6463,
+    "inlier_frac": 0.995,
+    "rms_mm": 2.0,
+    "optical_pitch_deg": 2.448,
+    "optical_roll_deg": -0.058,
+    "optical_h_m": 0.1801,
+    "link_pitch_deg": 2.448,
+    "link_roll_deg": -0.058,
+    "link_h_m": 0.1801
+   }
+  },
+  "residual_vs_distance": [
+   {
+    "z_m": 0.35,
+    "n": 2975,
+    "median_mm": 0.9,
+    "robust_sigma_mm": 1.91
+   },
+   {
+    "z_m": 0.45,
+    "n": 3700,
+    "median_mm": 0.11,
+    "robust_sigma_mm": 2.62
+   },
+   {
+    "z_m": 0.55,
+    "n": 2662,
+    "median_mm": -0.71,
+    "robust_sigma_mm": 1.69
+   },
+   {
+    "z_m": 0.65,
+    "n": 1677,
+    "median_mm": -0.94,
+    "robust_sigma_mm": 1.79
+   },
+   {
+    "z_m": 0.75,
+    "n": 1481,
+    "median_mm": -0.6,
+    "robust_sigma_mm": 2.88
+   },
+   {
+    "z_m": 0.85,
+    "n": 948,
+    "median_mm": 0.07,
+    "robust_sigma_mm": 2.4
+   },
+   {
+    "z_m": 0.95,
+    "n": 618,
+    "median_mm": 2.66,
+    "robust_sigma_mm": 2.43
+   }
+  ],
+  "single_frame_height_noise": [
+   {
+    "z_m": 0.45,
+    "single_frame_sigma_mm": 2.28,
+    "p99_abs_mm": 5.12
+   },
+   {
+    "z_m": 0.65,
+    "single_frame_sigma_mm": 2.64,
+    "p99_abs_mm": 7.52
+   },
+   {
+    "z_m": 0.85,
+    "single_frame_sigma_mm": 3.4,
+    "p99_abs_mm": 9.28
+   },
+   {
+    "z_m": 1.05,
+    "single_frame_sigma_mm": 3.61,
+    "p99_abs_mm": 8.87
+   }
+  ],
+  "pitch_sensitivity_deg_per_px_cy": 0.1198,
+  "tf_optical_axis_in_camera_link_pitch_yaw_deg": [
+   -0.0,
+   0.0
+  ],
+  "pointcloud_vs_depth": [
+   {
+    "organized": [
+     640,
+     400
+    ],
+    "frame": "camera_depth_optical_frame",
+    "points": 256000,
+    "valid_points": 137540,
+    "depth_valid_pixels": 137540,
+    "compared": 137540,
+    "du_px_median": 0.0,
+    "dv_px_median": -0.0,
+    "du_px_p99abs": 0.0,
+    "dv_px_p99abs": 0.0,
+    "dz_mm_p99abs": 0.0002
+   },
+   {
+    "organized": [
+     640,
+     400
+    ],
+    "frame": "camera_depth_optical_frame",
+    "points": 256000,
+    "valid_points": 137408,
+    "depth_valid_pixels": 137408,
+    "compared": 137408,
+    "du_px_median": 0.0,
+    "dv_px_median": -0.0,
+    "du_px_p99abs": 0.0,
+    "dv_px_p99abs": 0.0,
+    "dz_mm_p99abs": 0.0002
+   },
+   {
+    "organized": [
+     640,
+     400
+    ],
+    "frame": "camera_depth_optical_frame",
+    "points": 256000,
+    "valid_points": 137292,
+    "depth_valid_pixels": 137292,
+    "compared": 137292,
+    "du_px_median": 0.0,
+    "dv_px_median": -0.0,
+    "du_px_p99abs": 0.0,
+    "dv_px_p99abs": 0.0,
+    "dz_mm_p99abs": 0.0002
+   },
+   {
+    "organized": [
+     640,
+     400
+    ],
+    "frame": "camera_depth_optical_frame",
+    "points": 256000,
+    "valid_points": 138264,
+    "depth_valid_pixels": 138264,
+    "compared": 138264,
+    "du_px_median": 0.0,
+    "dv_px_median": -0.0,
+    "du_px_p99abs": 0.0,
+    "dv_px_p99abs": 0.0,
+    "dz_mm_p99abs": 0.0002
+   },
+   {
+    "organized": [
+     640,
+     400
+    ],
+    "frame": "camera_depth_optical_frame",
+    "points": 256000,
+    "valid_points": 136988,
+    "depth_valid_pixels": 136988,
+    "compared": 136988,
+    "du_px_median": 0.0,
+    "dv_px_median": -0.0,
+    "du_px_p99abs": 0.0,
+    "dv_px_p99abs": 0.0,
+    "dz_mm_p99abs": 0.0002
+   }
+  ]
+ },
+ "f5depth_1130": {
+  "frames": 60,
+  "frame": "camera_color_optical_frame",
+  "k": {
+   "fx": 454.8288879394531,
+   "fy": 454.8288879394531,
+   "cx": 330.599609375,
+   "cy": 242.05123901367188
+  },
+  "motion": {
+   "odom_tf_samples": 225,
+   "x_range_m": 0.0122,
+   "y_range_m": 0.0096,
+   "yaw_range_deg": 0.432,
+   "note": "바퀴/융합 odom 추정값. 실제 정지의 독립 증거는 아님"
+  },
+  "valid_frac_by_row_band": {
+   "0-50": 0.0,
+   "50-100": 0.0,
+   "100-150": 0.046,
+   "150-200": 0.089,
+   "200-250": 0.0,
+   "250-300": 0.0,
+   "300-350": 0.334,
+   "350-400": 0.686
+  },
+  "global_to_1.8m": {
+   "points": 8350,
+   "inlier_frac": 1.0,
+   "rms_mm": 1.89,
+   "optical_pitch_deg": 1.135,
+   "optical_roll_deg": -0.325,
+   "optical_h_m": 0.186,
+   "link_pitch_deg": 1.843,
+   "link_roll_deg": 0.165,
+   "link_h_m": 0.1856
+  },
+  "by_distance_window": {
+   "0.35-0.80": {
+    "points": 6516,
+    "inlier_frac": 1.0,
+    "rms_mm": 1.78,
+    "optical_pitch_deg": 1.054,
+    "optical_roll_deg": -0.322,
+    "optical_h_m": 0.1851,
+    "link_pitch_deg": 1.762,
+    "link_roll_deg": 0.167,
+    "link_h_m": 0.1847
+   },
+   "0.45-1.00": {
+    "points": 7985,
+    "inlier_frac": 1.0,
+    "rms_mm": 1.82,
+    "optical_pitch_deg": 1.049,
+    "optical_roll_deg": -0.331,
+    "optical_h_m": 0.1851,
+    "link_pitch_deg": 1.757,
+    "link_roll_deg": 0.158,
+    "link_h_m": 0.1847
+   },
+   "0.60-1.20": {
+    "points": 5313,
+    "inlier_frac": 1.0,
+    "rms_mm": 1.95,
+    "optical_pitch_deg": 1.197,
+    "optical_roll_deg": -0.343,
+    "optical_h_m": 0.1869,
+    "link_pitch_deg": 1.905,
+    "link_roll_deg": 0.146,
+    "link_h_m": 0.1866
+   },
+   "0.80-1.50": {
+    "points": 1834,
+    "inlier_frac": 1.0,
+    "rms_mm": 2.16,
+    "optical_pitch_deg": 1.482,
+    "optical_roll_deg": -0.353,
+    "optical_h_m": 0.1916,
+    "link_pitch_deg": 2.191,
+    "link_roll_deg": 0.138,
+    "link_h_m": 0.1913
+   },
+   "1.00-1.90": {
+    "points": 365
+   },
+   "0.50-1.20": {
+    "points": 8348,
+    "inlier_frac": 1.0,
+    "rms_mm": 1.89,
+    "optical_pitch_deg": 1.133,
+    "optical_roll_deg": -0.325,
+    "optical_h_m": 0.186,
+    "link_pitch_deg": 1.841,
+    "link_roll_deg": 0.164,
+    "link_h_m": 0.1856
+   },
+   "0.45-1.40": {
+    "points": 8350,
+    "inlier_frac": 1.0,
+    "rms_mm": 1.89,
+    "optical_pitch_deg": 1.135,
+    "optical_roll_deg": -0.325,
+    "optical_h_m": 0.186,
+    "link_pitch_deg": 1.843,
+    "link_roll_deg": 0.165,
+    "link_h_m": 0.1856
+   }
+  },
+  "left_right": {
+   "left": {
+    "points": 3822,
+    "inlier_frac": 1.0,
+    "rms_mm": 1.67,
+    "optical_pitch_deg": 1.116,
+    "optical_roll_deg": -0.537,
+    "optical_h_m": 0.1865,
+    "link_pitch_deg": 1.825,
+    "link_roll_deg": -0.048,
+    "link_h_m": 0.1862
+   },
+   "right": {
+    "points": 3996,
+    "inlier_frac": 1.0,
+    "rms_mm": 1.88,
+    "optical_pitch_deg": 1.103,
+    "optical_roll_deg": 0.074,
+    "optical_h_m": 0.1871,
+    "link_pitch_deg": 1.809,
+    "link_roll_deg": 0.564,
+    "link_h_m": 0.1865
+   }
+  },
+  "residual_vs_distance": [
+   {
+    "z_m": 0.45,
+    "n": 1787,
+    "median_mm": -0.08,
+    "robust_sigma_mm": 1.73
+   },
+   {
+    "z_m": 0.55,
+    "n": 2316,
+    "median_mm": 0.14,
+    "robust_sigma_mm": 1.79
+   },
+   {
+    "z_m": 0.65,
+    "n": 1779,
+    "median_mm": -0.06,
+    "robust_sigma_mm": 1.85
+   },
+   {
+    "z_m": 0.75,
+    "n": 1177,
+    "median_mm": -0.14,
+    "robust_sigma_mm": 1.84
+   },
+   {
+    "z_m": 0.85,
+    "n": 654,
+    "median_mm": -0.05,
+    "robust_sigma_mm": 2.17
+   },
+   {
+    "z_m": 0.95,
+    "n": 403,
+    "median_mm": -0.09,
+    "robust_sigma_mm": 2.28
+   },
+   {
+    "z_m": 1.05,
+    "n": 200,
+    "median_mm": 1.23,
+    "robust_sigma_mm": 2.82
+   }
+  ],
+  "single_frame_height_noise": [
+   {
+    "z_m": 0.45,
+    "single_frame_sigma_mm": 1.9,
+    "p99_abs_mm": 4.89
+   },
+   {
+    "z_m": 0.65,
+    "single_frame_sigma_mm": 2.39,
+    "p99_abs_mm": 6.35
+   },
+   {
+    "z_m": 0.85,
+    "single_frame_sigma_mm": 3.1,
+    "p99_abs_mm": 7.79
+   },
+   {
+    "z_m": 1.05,
+    "single_frame_sigma_mm": 4.18,
+    "p99_abs_mm": 9.28
+   }
+  ],
+  "pitch_sensitivity_deg_per_px_cy": 0.1258,
+  "tf_optical_axis_in_camera_link_pitch_yaw_deg": [
+   -0.709,
+   -0.22
+  ],
+  "pointcloud_vs_depth": []
+ },
+ "flat_1127_a_vs_b_median_depth_diff_mm": {
+  "pixels": 61288,
+  "median_abs": 1.0,
+  "p95_abs": 6.0
+ }
+}

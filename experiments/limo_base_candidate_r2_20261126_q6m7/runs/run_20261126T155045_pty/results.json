@@ -1,0 +1,135 @@
+[
+ {
+  "binary": "r2_tsan",
+  "case": "stream",
+  "ages_ms": {
+   "/limo_status": {
+    "n": 100,
+    "min": 0.194,
+    "p50": 0.722,
+    "max": 2.286
+   },
+   "/imu": {
+    "n": 100,
+    "min": 0.194,
+    "p50": 1.251,
+    "max": 1.671
+   },
+   "/odom": {
+    "n": 100,
+    "min": 0.332,
+    "p50": 1.004,
+    "max": 23.049
+   }
+  },
+  "msgs": 300,
+  "last_status_stamp": 1795675848631654702,
+  "exit": 66,
+  "hung": false,
+  "elapsed_s": 0.264,
+  "log_stale": false,
+  "log_resumed": false,
+  "log_link_lost": false,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_write_failed": 0,
+  "log_sanitizer": true
+ },
+ {
+  "binary": "r2_tsan",
+  "case": "stream_then_idle",
+  "msgs_during_stream": 150,
+  "msgs_after_stop": 0,
+  "max_stamp_after_stop_gt_last": false,
+  "msgs_after_resume": 75,
+  "exit": 66,
+  "hung": false,
+  "elapsed_s": 0.215,
+  "log_stale": true,
+  "log_resumed": true,
+  "log_link_lost": false,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_write_failed": 0,
+  "log_sanitizer": true
+ },
+ {
+  "binary": "r2_tsan",
+  "case": "disconnect",
+  "exit": 66,
+  "hung": false,
+  "elapsed_s": 0.172,
+  "msgs_after_disconnect": 0,
+  "self_exit": true,
+  "log_stale": false,
+  "log_resumed": false,
+  "log_link_lost": true,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_write_failed": 0,
+  "log_sanitizer": true
+ },
+ {
+  "binary": "r2_tsan",
+  "case": "sim_time_no_clock",
+  "ages_ms": {
+   "/limo_status": null,
+   "/imu": null,
+   "/odom": null
+  },
+  "msgs": 0,
+  "exit": 66,
+  "hung": false,
+  "elapsed_s": 0.264,
+  "log_stale": false,
+  "log_resumed": false,
+  "log_link_lost": false,
+  "log_dropping": true,
+  "log_terminate": false,
+  "log_write_failed": 0,
+  "log_sanitizer": true
+ },
+ {
+  "binary": "r2_tsan",
+  "case": "write_backpressure",
+  "note_backpressure": "write_failed>0이어야 버퍼가 실제로 찬 것(0이면 이 경우는 판정 불가)",
+  "exit": 66,
+  "hung": false,
+  "elapsed_s": 0.214,
+  "log_stale": true,
+  "log_resumed": false,
+  "log_link_lost": false,
+  "log_dropping": false,
+  "log_terminate": false,
+  "log_write_failed": 3,
+  "log_sanitizer": true
+ },
+ {
+  "binary": "r2_tsan",
+  "case": "sigint_load_x5",
+  "exits": [
+   66
+  ],
+  "exit_counts": {
+   "66": 5
+  },
+  "hung": 0,
+  "elapsed_max_s": 0.265,
+  "terminate_logs": 0,
+  "sanitizer_logs": 5
+ },
+ {
+  "binary": "r2_tsan",
+  "case": "repeat_idle_x5",
+  "exits": [
+   66
+  ],
+  "exit_counts": {
+   "66": 5
+  },
+  "hung": 0,
+  "elapsed_max_s": 0.315,
+  "terminate_logs": 0,
+  "sanitizer_logs": 5
+ }
+]

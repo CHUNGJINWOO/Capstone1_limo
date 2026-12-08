@@ -1,0 +1,89 @@
+[
+ {
+  "name": "P1_single_frame_depth_noise",
+  "variant": "fixed",
+  "verdict": "FAIL",
+  "detail": "travelled 0.622 m (a 1-2 frame Depth blip 0.5 m ahead must not hold the robot; needs > 1.2 m)",
+  "what": "A Depth-only point cluster exists for 0.35 s (1-2 Depth frames) and then lies in the Depth blind band: unconfirmed noise must not be remembered forever",
+  "min_gap_m": 0.409,
+  "collision": false,
+  "final_pose": [
+   0.622,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.6844,
+    "INITIALIZING",
+    [
+     "memory_status:MISSING"
+    ]
+   ],
+   [
+    -6.8037,
+    "NORMAL",
+    []
+   ],
+   [
+    0.4161,
+    "STALL_PENDING",
+    []
+   ],
+   [
+    0.6155,
+    "NORMAL",
+    []
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 1085,
+  "n_cm_out": 29
+ },
+ {
+  "name": "P2_drifted_cell_blocks_then_operator_release",
+  "variant": "fixed",
+  "verdict": "FAIL",
+  "detail": "stopped while blocked: True; no blocked_by_memory report in the status (policy v1 has none); moved after operator release 0.0 m",
+  "what": "A real low obstacle 0.27 m beside the path (0.16 m clear of the body). After it left the Depth view the odometry drifts 0.17 m sideways, which moves the remembered cell into the approach footprint: the robot must stop WITHOUT a Gate fault, report why and how to resume, and continue after the operator release",
+  "min_gap_m": 0.14,
+  "collision": false,
+  "final_pose": [
+   0.9,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.6874,
+    "INITIALIZING",
+    [
+     "memory_status:MISSING"
+    ]
+   ],
+   [
+    -6.787,
+    "NORMAL",
+    []
+   ],
+   [
+    0.3732,
+    "STALL_PENDING",
+    []
+   ],
+   [
+    0.6128,
+    "NORMAL",
+    []
+   ]
+  ],
+  "injections": [
+   [
+    12.0032,
+    "call /collision_monitor/clear_memory_near"
+   ]
+  ],
+  "n_gate_out": 1285,
+  "n_cm_out": 35
+ }
+]

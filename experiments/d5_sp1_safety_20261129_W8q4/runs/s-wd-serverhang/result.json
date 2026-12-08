@@ -1,0 +1,20 @@
+{
+ "scenario": "wd_serverhang",
+ "summary": {
+  "PASS": 1,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "fleet_distributed_view_online",
+   "status": "PASS",
+   "detail": "['CENTRAL_BLOCKED:WAIT_EDGE_SESSION', 'LOCALIZATION_INVALID:NO_MAP_TF', 'MAP_UNAVAILABLE', 'COSTMAP_UNAVAILABLE', 'NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:edge_boot,edge_session,edge_epoch,map_id,map_version,arm_id']"
+  },
+  {
+   "name": "chain_ready_watchdog_authorized",
+   "status": "FAIL",
+   "detail": "{'wd': {'t': 1795896245.069882, 'kind': 'wd', 'state': 'FAILSAFE', 'reason': 'AGENT_HEARTBEAT_LOST', 'last_fault': 'AGENT_HEARTBEAT_LOST', 'heartbeat_age_s': 54.095, 'agent_boot_id': 'c9cf73d1cb844f51b4491075925055cd:2f83b0a0b0e4', 'nav_active': None, 'forwarded': 212}, 'safety': {'t': 1795896245.1480718, 'kind': 'gate', 'state': 'NORMAL', 'cmd_blocked': False, 'fault_latched': False, 'fault_reasons': []}, 'relay': {'t': 1795896245.0471022, 'kind': 'relay', 'accepted': 127, 'stale_token': 0, 'replayed': 0, 'no_agent': 0, 'bad': 0, 'cancel_timeout': 28}, 'gate': ['CENTRAL_BLOCKED:WAIT_EDGE_SESS"
+  }
+ ],
+ "results": {}
+}

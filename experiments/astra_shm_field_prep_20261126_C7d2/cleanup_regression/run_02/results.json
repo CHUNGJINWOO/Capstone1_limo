@@ -1,0 +1,52 @@
+[
+  {
+    "case": "normal",
+    "exit": 0,
+    "cleanup_exit": "0",
+    "remaining_leaders": [],
+    "guard_alive": true,
+    "active_groups": [],
+    "cleanup_log": "launch pid=16 신호=TERM\nobserver pid=25 신호=TERM\njournal pid=7 종료=143\nlaunch pid=16 종료=0\nobserver pid=25 종료=0\n",
+    "pass": true
+  },
+  {
+    "case": "error",
+    "exit": 42,
+    "cleanup_exit": "0",
+    "remaining_leaders": [],
+    "guard_alive": true,
+    "active_groups": [],
+    "cleanup_log": "launch pid=281 신호=TERM\nobserver pid=290 신호=TERM\njournal pid=272 종료=143\nlaunch pid=281 종료=0\nobserver pid=290 종료=0\n",
+    "pass": true
+  },
+  {
+    "case": "sigint",
+    "exit": 130,
+    "cleanup_exit": "0",
+    "remaining_leaders": [],
+    "guard_alive": true,
+    "active_groups": [],
+    "cleanup_log": "launch pid=546 신호=TERM\nobserver pid=555 신호=TERM\njournal pid=537 종료=143\nlaunch pid=546 종료=0\nobserver pid=555 종료=0\n",
+    "pass": true
+  },
+  {
+    "case": "sigterm",
+    "exit": 143,
+    "cleanup_exit": "0",
+    "remaining_leaders": [],
+    "guard_alive": true,
+    "active_groups": [],
+    "cleanup_log": "launch pid=812 신호=TERM\nobserver pid=821 신호=TERM\njournal pid=803 종료=143\nlaunch pid=812 종료=0\nobserver pid=821 종료=0\n",
+    "pass": true
+  },
+  {
+    "case": "stubborn",
+    "exit": 0,
+    "cleanup_exit": "1",
+    "remaining_leaders": [],
+    "guard_alive": true,
+    "active_groups": [],
+    "cleanup_log": "launch pid=1078 신호=TERM\nobserver pid=1087 신호=TERM\nstubborn pid=1096 신호=TERM\nstubborn pid=1096 신호=KILL\njournal pid=1069 종료=143\nlaunch pid=1078 종료=0\nobserver pid=1087 종료=0\nstubborn pid=1096 종료=137\n",
+    "pass": true
+  }
+]

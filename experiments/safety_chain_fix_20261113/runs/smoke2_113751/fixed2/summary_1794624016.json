@@ -1,0 +1,193 @@
+[
+ {
+  "name": "R1a_depth_cells_static",
+  "variant": "fixed2",
+  "verdict": "MEASURED/UNVERIFIED",
+  "detail": "no memory_points received (UNVERIFIED)",
+  "what": "Depth-only obstacles at 2.0/1.0/0.6 m, robot at rest: remembered cells must coincide with the obstacles",
+  "min_gap_m": 0.419,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7326,
+    "INITIALIZING",
+    [
+     "scan_slam:MISSING",
+     "memory_status:MISSING"
+    ]
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 787,
+  "n_cm_out": 20
+ },
+ {
+  "name": "R1c_depth_low_obstacle_approach",
+  "variant": "fixed2",
+  "verdict": "FAIL",
+  "detail": "travelled 0.0 m before stopping (obstacle 1.5 m ahead, needs > 0.6), min gap +1.311 m, at rest at end: True",
+  "what": "Low obstacle seen only by Depth, 1.5 m ahead: the robot must approach normally, then stop without touching it",
+  "min_gap_m": 1.311,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7323,
+    "INITIALIZING",
+    [
+     "scan_slam:MISSING",
+     "memory_status:MISSING"
+    ]
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 1187,
+  "n_cm_out": 320
+ },
+ {
+  "name": "R6c_monitor_rate_odom_tf_lag_0.22",
+  "variant": "fixed2",
+  "verdict": "MEASURED/UNVERIFIED",
+  "detail": "MEASUREMENT ONLY: controller input interval median 0.049 s; monitor output interval median 0.049 s, p99 0.053 s, max 0.054 s (Gate watchdog 0.25 s); Gate zero commands 400/400; speed ratio 0.0",
+  "what": "Free driving while odom->base_footprint is published at 10 Hz and stamped 0.22 s in the past (as the F4 relay does): measures the Collision Monitor output interval",
+  "min_gap_m": 9.9,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7223,
+    "INITIALIZING",
+    [
+     "scan_slam:MISSING",
+     "memory_status:MISSING"
+    ]
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 887,
+  "n_cm_out": 200
+ },
+ {
+  "name": "N2_corridor_0p80_passable",
+  "variant": "fixed2",
+  "verdict": "FAIL",
+  "detail": "speed ratio 0.0 (>= 0.9), min gap +0.290 m, states []",
+  "what": "0.80 m corridor: must pass at normal speed",
+  "min_gap_m": 0.29,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7291,
+    "INITIALIZING",
+    [
+     "scan_slam:MISSING",
+     "memory_status:MISSING"
+    ]
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 887,
+  "n_cm_out": 200
+ },
+ {
+  "name": "N4_thin_pole_stop",
+  "variant": "fixed2",
+  "verdict": "FAIL",
+  "detail": "robot travelled only 0.0 m: it did not approach the obstacle at all (stopped far away), min gap +1.327 m",
+  "what": "Thin pole (chair leg, r 12.5 mm) 1.5 m ahead: stop before contact",
+  "min_gap_m": 1.327,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7203,
+    "INITIALIZING",
+    [
+     "scan_slam:MISSING",
+     "memory_status:MISSING"
+    ]
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 1087,
+  "n_cm_out": 280
+ },
+ {
+  "name": "N6_ghost_removed_in_view",
+  "variant": "fixed2",
+  "verdict": "FAIL",
+  "detail": "travelled 0.0 m after the obstacle was removed (must continue, > 0.5 m)",
+  "what": "Pole removed while in view: memory must release it and driving must continue (clearing)",
+  "min_gap_m": 0.577,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7288,
+    "INITIALIZING",
+    [
+     "scan_slam:MISSING",
+     "memory_status:MISSING"
+    ]
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 1087,
+  "n_cm_out": 280
+ },
+ {
+  "name": "N7_ghost_removed_in_blind_zone",
+  "variant": "fixed2",
+  "verdict": "PASS",
+  "detail": "final x 0.000 m (obstacle was at 0.30 m; must not drive through its last seen position), min gap while present +0.127 m",
+  "what": "Pole removed inside the LiDAR blind band: no evidence of free space, must stay stopped (fail closed)",
+  "min_gap_m": 0.127,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.645,
+    "INITIALIZING",
+    [
+     "memory_status:MISSING",
+     "tf:odom<-base_footprint:LookupException",
+     "tf:base_footprint<-laser_link:LookupException",
+     "tf:base_footprint<-camera_color_optical_frame:LookupException"
+    ]
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 886,
+  "n_cm_out": 200
+ }
+]

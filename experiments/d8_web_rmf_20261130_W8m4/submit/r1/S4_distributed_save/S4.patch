@@ -1,0 +1,580 @@
+--- a/candidate/fleet_control/agent/limo_robot_agent/limo_robot_agent/distributed_adapter.py
++++ b/candidate/fleet_control/agent/limo_robot_agent/limo_robot_agent/distributed_adapter.py
+@@ -9,12 +9,15 @@
+ 실행: python3 -m limo_robot_agent.distributed_adapter --server URL --token-file F --robot-id ID --state-dir DIR
+ """
+ import argparse
++import base64
++import hashlib
+ import json
+ import math
+ import os
+ import sys
+ import threading
+ import time
++from pathlib import Path
+ 
+ import rclpy
+ from nav_msgs.msg import OccupancyGrid
+@@ -38,6 +41,41 @@
+ # RECONCILIATION_REQUIRED로 끝낸다(서버에 '실행 중'으로 남지 않게). 값은 서버 침묵 예산과 같은 3.0 s.
+ CENTRAL_SILENCE_S = 3.0
+ MAPPING_DONE = {'mapping_start': 'RUNNING', 'mapping_resume': 'RUNNING', 'mapping_pause': 'PAUSED', 'mapping_stop': 'STOPPED'}
++OP_TIMEOUT_S = 25.0
++SAVE_UPLOAD_TIMEOUT_S = 20.0        # 게이트 저장 확인 뒤 등록에 쓰는 시간(서버 화면의 대기 40 s 안)
++SAVE_FILE_LIMIT = 40 * 1024 * 1024
++
++
++def op_rejection(item, ev):
++    """[D8] 게이트 사건이 **이 운영 요청**의 거부·실패면 사유 코드, 아니면 None.
++
++    앞의 구현은 종류만 보아, 다른 요청의 거부(예: RESUME 거부)가 대기 중인 PAUSE·STOP을 실패로 만들 수 있었다."""
++    op, kind = item['op'], ev.get('type')
++    if op.startswith('mapping_'):
++        mine = kind == 'mapping_rejected' and ev.get('op') == op.split('_', 1)[1]
++    elif op in ('arm', 'confirm_localization', 'save'):
++        mine = kind == {'arm': 'arm_rejected', 'confirm_localization': 'localization_rejected', 'save': 'save_rejected'}[op]
++    else:
++        mine = False
++    return str(ev.get('code') or kind) if mine else None
++
++
++def read_saved_map(path, reported):
++    """[D8] 게이트가 보고한 저장 경로의 YAML·PGM을 읽고 보고한 해시와 대조한다. 실패는 예외(등록하지 않음)."""
++    out, total = {}, 0
++    for ext in ('yaml', 'pgm'):
++        f = Path(str(path) + '.' + ext)
++        want = (reported or {}).get(f.name)
++        if f.is_symlink() or not f.is_file():
++            raise ValueError('FILES_NOT_READABLE:' + f.name)
++        total += f.stat().st_size
++        if total > SAVE_FILE_LIMIT:
++            raise ValueError('TOO_LARGE')
++        data = f.read_bytes()
++        if not isinstance(want, str) or hashlib.sha256(data).hexdigest() != want:
++            raise ValueError('HASH_MISMATCH:' + f.name)
++        out[ext] = (data, want)
++    return out
+ 
+ 
+ class DistributedAgent(Node):
+@@ -212,9 +250,29 @@
+         elif op == 'confirm_localization':
+             msg = {'op': op, 'map_id': p.get('map_id')}
+         with self.lock:
+-            self.ops.append({'op': op, 'ack': ack, 'since': time.monotonic(), 'events': len(self.events)})
++            self.ops.append({'op': op, 'ack': ack, 'since': time.monotonic(), 'events': len(self.events),
++                             'name': p.get('name'), 'command_id': cmd.get('command_id'),
++                             'registry_target': p.get('registry_target') if op == 'save' else None})
+         self.op_pub.publish(String(data=json.dumps(msg)))
+         ack('ACCEPTED', 'sent to Central gate; waiting for state evidence')
++
++    # ---- [D8] 저장 지도 등록 ----
++    def _start_save_upload(self, item, ev):
++        """rclpy 타이머를 막지 않게 별도 스레드에서 읽고 올린다. 결과 (done, failed)는 다음 tick이 읽는다."""
++        path = str(ev.get('path'))
++        item['upload'] = upload = {'since': time.monotonic(), 'result': None, 'path': path}
++
++        def work():
++            try:
++                files = read_saved_map(path, ev.get('files'))
++                body = {'robot_id': self.core.robot_id, 'agent_boot_id': self.core.boot_id, 'command_id': item['command_id'],
++                        'gate_sha256': {k + '_sha256': v[1] for k, v in files.items()}, 'grid_hash': ev.get('grid_hash'),
++                        **{k + '_b64': base64.b64encode(v[0]).decode('ascii') for k, v in files.items()}}
++                res = self.core.http.post('/agent/distributed-save', body, timeout=SAVE_UPLOAD_TIMEOUT_S - 2)
++                upload['result'] = ('saved %s · registered %s (UNVERIFIED · 지도 이미지만, 복구 불가)' % (path, res['map_version_id']), None)
++            except Exception as exc:                       # noqa: BLE001 — 저장은 됐고 등록만 실패했음을 구분해 올린다
++                upload['result'] = (None, ('SAVED_NOT_REGISTERED: %s; files %s' % (exc, path))[:300])
++        threading.Thread(target=work, daemon=True).start()
+ 
+     # ---- 게이트 결과 ----
+     def on_event(self, m):
+@@ -348,15 +406,25 @@
+                     elif op == 'confirm_localization' and (g.get('localization') or {}).get('ok'):
+                         done = 'localization confirmed'
+                 for ev in new:
+-                    if ev.get('type') in ('arm_rejected', 'mapping_rejected', 'localization_rejected', 'save_rejected'):
+-                        failed = ev.get('code')
+-                    if op == 'save' and ev.get('type') == 'save_result':
+-                        done = ('saved ' + str(ev.get('path'))) if ev.get('ok') else None
+-                        failed = None if ev.get('ok') else 'SAVE_FAILED'
++                    failed = op_rejection(item, ev) or failed
++                    if (op == 'save' and ev.get('type') == 'save_result'
++                            and Path(str(ev.get('path'))).name == item.get('name')):
++                        if not ev.get('ok'):
++                            failed = 'SAVE_FAILED'
++                        elif not item.get('registry_target'):
++                            done = 'saved %s · Registry 미등록(층 미지정)' % ev.get('path')
++                        elif 'upload' not in item:
++                            self._start_save_upload(item, ev)
++                upload = item.get('upload')
++                if upload is not None:
++                    if upload['result'] is not None:
++                        done, failed = upload['result']
++                    elif now - upload['since'] > SAVE_UPLOAD_TIMEOUT_S:
++                        done, failed = None, 'SAVED_REGISTRATION_UNCONFIRMED: no server answer; check the map list; files %s' % upload['path']
+                 if done:
+                     item['ack']('SUCCEEDED', done)
+                     self.ops.remove(item)
+-                elif failed or now - item['since'] > 25:
++                elif failed or (upload is None and now - item['since'] > OP_TIMEOUT_S):
+                     item['ack']('FAILED', str(failed or 'NO_STATE_EVIDENCE_TIMEOUT'))
+                     self.ops.remove(item)
+ 
+--- a/candidate/fleet_control/server/fleet_server/distributed_gate.py
++++ b/candidate/fleet_control/server/fleet_server/distributed_gate.py
+@@ -6,8 +6,11 @@
+ 세대 결속: 임무는 접수 순간의 central_session·Edge boot/session/epoch·map_id/version·arm_id와 Lease에 묶이고, 하나라도 달라지면
+ 전달하지 않는다. 전달된 임무의 Lease가 사라지면 취소 명령을 보낸다. 서버 재시작 시 이전 임무는 기존 규칙대로 무효화된다.
+ """
++import base64
++import hashlib
+ import json
+ import math
++import re
+ import time
+ import uuid
+ 
+@@ -24,7 +27,13 @@
+ # 맵핑과 항법은 동시에 켜지지 않는다. 기존 규칙(맵핑 세션이 STOPPED가 되기 전에는 이동 차단)과 같게 게이트가 IDLE/STOPPED를
+ # 보고할 때만 임무를 연다. PAUSED·*_REQUESTED·값 없음은 모두 차단한다(모르면 차단).
+ MAPPING_QUIET = ('IDLE', 'STOPPED')
+-MAP_WRONG_STATES = ('SELECTION_RECORD_INVALID', 'REGISTRY_MAP_INTEGRITY_FAILED', 'REGISTRY_MAP_QUARANTINED', 'SELECTED_NOT_APPLIED', 'CONTENT_MISMATCH')
++# MAP_INVALID: 지도 자체를 주행에 쓸 수 없다고 확인된 상태. 진행 임무를 취소하고, 승인(arm)이 남아 있으면 disarm도 요청한다.
++MAP_INVALID_STATES = ('SELECTION_RECORD_INVALID', 'SELECTION_REQUIRED', 'REGISTRY_UNAVAILABLE', 'REGISTRY_MAP_INTEGRITY_FAILED',
++                      'REGISTRY_MAP_QUARANTINED', 'REGISTRY_MAP_REVOKED', 'MAP_UNVERIFIED', 'CONTENT_MISMATCH')
++# 적용이 어긋난 상태는 진행 임무만 취소한다. 보고가 잠깐 없는 LIVE_MAP_UNCONFIRMED는 새 승인만 막는다(게이트가 자체 판정).
++MAP_WRONG_STATES = MAP_INVALID_STATES + ('SELECTED_NOT_APPLIED', 'APPLIED_MODE_UNCONFIRMED')
++SAVE_NAME_RE = re.compile(r'[A-Za-z0-9_-]{1,64}')
++SAVE_FILE_LIMIT = 40 * 1024 * 1024     # 두 파일의 원본 크기 합. HTTP 본문 상한(MAX_MAPPING_BUNDLE)이 먼저 적용된다
+ OP_PENDING_WINDOW_S = 40.0      # 명령 TTL 10 s + Agent 증거 대기 25 s 보다 길게. 지나면 게이트 상태 보고가 기준이다.
+ UNFINISHED_MISSION = "('QUEUED','DISPATCHED','ACCEPTED','EXECUTING','CANCELING','RECONCILIATION_REQUIRED')"
+ 
+@@ -256,9 +265,22 @@
+ 
+     def drive_op_map_block(self, robot_id, op):
+         """저장 지도를 선택한 동안: 맵핑 시작·재개는 선택 해제가 먼저이고, arm은 적용·위치추정 확인(READY) 뒤에만."""
+-        if op in OPENING_MAPPING_OPS:
+-            return 'SAVED_MAP_SELECTED' if self.central_map_selection(robot_id) else None
+-        return self.saved_map_block(robot_id)
++        if op in OPENING_MAPPING_OPS and self.central_map_selection(robot_id):
++            return 'SAVED_MAP_SELECTED'
++        return self.saved_map_block(robot_id)          # 선택이 없어도 실시간 지도가 확인돼야 한다
++
++    def mapping_state_block(self, robot_id, op):
++        """[D8] 시작은 맵핑이 꺼진 상태에서만, 재개는 정지가 확인된 PAUSED에서만. 모르면 차단(None=가능)."""
++        if op not in OPENING_MAPPING_OPS:
++            return None
++        central = (((self.robots.get(robot_id) or {}).get('state') or {}).get('distributed') or {}).get('central') or {}
++        gate = central.get('goal_gate') if isinstance(central.get('goal_gate'), dict) else {}
++        mapping = gate.get('mapping')
++        if op == 'mapping_start' and mapping not in MAPPING_QUIET:
++            return 'MAPPING_NOT_STOPPED:%s' % (str(mapping)[:40] if mapping else 'UNKNOWN')
++        if op == 'mapping_resume' and mapping != 'PAUSED':
++            return 'MAPPING_NOT_PAUSED:%s' % (str(mapping)[:40] if mapping else 'UNKNOWN')
++        return None
+ 
+     def distributed_op_block(self, robot_id, payload):
+         """운영 요청을 지금 전달해도 되는지(None=가능). 접수 때의 조건이 바뀌었으면 전달·재전송하지 않는다. 정지 방향 요청은 항상 가능."""
+@@ -286,6 +308,7 @@
+                 return 'DRIVE_BLOCKED'
+             if self.db.one('SELECT 1 AS x FROM missions WHERE robot_id=? AND status IN ' + UNFINISHED_MISSION, (robot_id,)):
+                 return 'MISSION_ACTIVE'
++            return self.mapping_state_block(robot_id, op)
+         return None
+ 
+     def dispatch_distributed(self, robot_id, mission):
+@@ -309,6 +332,7 @@
+ 
+     def check_distributed_missions(self, robot_id):
+         """상태 보고마다: Lease를 잃은 진행 임무는 취소를 요청한다(취소 접수 ≠ 실제 종료, 종료는 게이트 결과로만 반영)."""
++        self.disarm_for_invalid_map(robot_id)
+         session = runtime_view(self.robots[robot_id])['central_session']
+         for m in self.db.q("SELECT * FROM missions WHERE robot_id=? AND status IN ('DISPATCHED','ACCEPTED','EXECUTING','CANCELING')", (robot_id,)):
+             adm = self.distributed_admission(m['mission_id'])
+@@ -334,6 +358,29 @@
+                 # 앞선 취소의 결과가 없는데 목표가 아직 추적 중이면 간격 제한 안에서 다시 요청한다.
+                 self.cancel_mission(m['mission_id'], who)
+ 
++    def disarm_for_invalid_map(self, robot_id):
++        """[D8] 주행 승인이 남은 채 지도가 쓸 수 없게 되면(검증 폐기·거부·격리·변조·선택 해제) 정지 방향 disarm을 요청한다.
++
++        앞 disarm의 결과가 나오기 전에는 다시 만들지 않는다. 지도가 다시 VERIFIED가 돼도 arm은 운영자가 새로 해야 한다."""
++        r = self.robots.get(robot_id)
++        view = runtime_view(r) if r else {}
++        if view.get('central') != 'ONLINE':
++            return
++        central = ((r.get('state') or {}).get('distributed') or {}).get('central') or {}
++        gate = central.get('goal_gate') if isinstance(central.get('goal_gate'), dict) else {}
++        if gate.get('armed') is not True:
++            return
++        state = self.central_map_view(robot_id)['state']
++        if state not in MAP_INVALID_STATES or 'disarm' in self.pending_distributed_ops(robot_id):
++            return
++        now = time.time()
++        cid = 'c_' + uuid.uuid4().hex[:12]
++        payload = {'op': 'disarm', 'name': '', 'central_session': view['central_session'], 'map_id': view['map_id'],
++                   'operator': 'server:map-invalid', 'lease_epoch': None}
++        self.db.x('INSERT INTO commands(command_id,robot_id,mission_id,type,payload_json,status,seq,created_at,expires_at) VALUES(?,?,?,?,?,?,?,?,?)',
++                  (cid, robot_id, None, 'distributed_op', json.dumps(payload), 'PENDING', self.db.next_seq('cmd_seq'), now, now + 10.0))
++        self.db.event('map_invalid_disarm', 'saved map unusable (%s): disarm requested' % state, robot_id, level='warning')
++
+     def request_distributed_op(self, robot_id, principal, body):
+         """관리자 전용 운영 요청(arm·disarm·맵핑·저장·위치 확정). 결과는 Agent의 ACK와 게이트 상태로 확인한다."""
+         from .service import ApiError
+@@ -345,8 +392,13 @@
+         if op not in OPS:
+             raise ApiError(400, 'bad_op', 'op must be one of ' + ','.join(OPS))
+         name = body.get('name', '')
+-        if op == 'save' and not (isinstance(name, str) and name.replace('_', '').replace('-', '').isalnum() and len(name) <= 64):
++        if op == 'save' and not (isinstance(name, str) and SAVE_NAME_RE.fullmatch(name)):
+             raise ApiError(400, 'bad_name', 'save requires a simple name')
++        # [D8] 층을 지정한 SAVE는 저장 뒤 UNVERIFIED MapVersion으로 등록한다. 지정하지 않으면 Central에 파일만 남는다.
++        if op != 'save' and (body.get('floor_id') is not None or body.get('area_id') is not None):
++            raise ApiError(400, 'bad_op', 'floor_id/area_id are only valid for save')
++        if op == 'save' and body.get('floor_id') is None and body.get('area_id') is not None:
++            raise ApiError(400, 'invalid_floor', 'area_id requires floor_id')
+         with self.lock, self.db.transaction():
+             r = self.robots.get(robot_id)
+             if r is None:
+@@ -379,10 +431,16 @@
+             if op in OPENING_MAPPING_OPS and self.db.one(
+                     'SELECT 1 AS x FROM missions WHERE robot_id=? AND status IN ' + UNFINISHED_MISSION, (robot_id,)):
+                 raise ApiError(409, 'mission_active', '끝나지 않은 이동 임무가 있어 맵핑을 시작·재개할 수 없습니다')
++            blocked = self.mapping_state_block(robot_id, op)
++            if blocked:
++                raise ApiError(409, 'mapping_state_conflict', 'BLOCKED: ' + blocked)
++            target = self._save_target(body) if op == 'save' and body.get('floor_id') is not None else None
+             now = time.time()
+             cid = 'c_' + uuid.uuid4().hex[:12]
+             payload = {'op': op, 'name': name, 'central_session': view['central_session'], 'map_id': view['map_id'],
+                        'operator': principal.name, 'lease_epoch': lease['epoch'] if lease else None}
++            if target:
++                payload['registry_target'] = target
+             self.db.x('INSERT INTO commands(command_id,robot_id,mission_id,type,payload_json,status,seq,created_at,expires_at) VALUES(?,?,?,?,?,?,?,?,?)',
+                       (cid, robot_id, None, 'distributed_op', json.dumps(payload), 'PENDING', self.db.next_seq('cmd_seq'), now, now + 10.0))
+             self.db.event('distributed_op', f'{principal.name}: {op}', robot_id)
+@@ -395,3 +453,86 @@
+         if c is None:
+             raise ApiError(404, 'unknown_command', 'no such distributed operation')
+         return c
++
++    # ------------------------------------------------------------ [D8] 분산 SAVE → Registry
++    def distributed_save_register(self, robot_id, boot, body):
++        """접수된 SAVE 운영 요청을 맡은 Agent가 게이트가 저장한 PGM·YAML을 올린다. 항상 UNVERIFIED, pose graph 없음.
++
++        확인: 이 Agent 세션이 맡은 SAVE 명령, 등록 대상 층이 요청에 있음, 게이트가 보고한 해시(Agent가 전달)와 받은 바이트 일치,
++        기존 업로드 검증(미탐색 칸이 자유 공간이 되는 임계값 거부 포함). 같은 명령의 재전송은 첫 결과를 돌려준다."""
++        from .map_registry import MapRegistryError, parse_ros_map_yaml
++        from .service import ApiError
++        if not self.gate_enabled():
++            raise ApiError(409, 'central_goal_gate_unavailable', 'Central 목표 게이트 연결이 꺼져 있습니다')
++        reg = self.map_registry
++        if reg is None:
++            raise ApiError(404, 'registry_unavailable', 'map registry unavailable')
++        with self.lock:
++            self.check_session(robot_id, boot)
++            c = self.db.one("SELECT * FROM commands WHERE command_id=? AND robot_id=? AND type='distributed_op'",
++                            (body.get('command_id'), robot_id))
++            payload = json.loads(c['payload_json']) if c else {}
++            target = payload.get('registry_target')
++            if not c or payload.get('op') != 'save' or not target or c['owner_boot_id'] != boot:
++                raise ApiError(403, 'invalid_save_command', 'owned save command with a registry target required')
++            try:
++                yaml_bytes = base64.b64decode(body['yaml_b64'], validate=True)
++                pgm_bytes = base64.b64decode(body['pgm_b64'], validate=True)
++            except (KeyError, TypeError, ValueError):
++                raise ApiError(400, 'invalid_map', 'yaml_b64 and pgm_b64 required')
++            if not yaml_bytes or not pgm_bytes or len(yaml_bytes) + len(pgm_bytes) > SAVE_FILE_LIMIT:
++                raise ApiError(413, 'too_large', 'empty or oversized map files')
++            checks = {'yaml_sha256': hashlib.sha256(yaml_bytes).hexdigest(), 'pgm_sha256': hashlib.sha256(pgm_bytes).hexdigest()}
++            claimed = body.get('gate_sha256')
++            if not isinstance(claimed, dict) or {k: claimed.get(k) for k in checks} != checks:
++                raise ApiError(422, 'transfer_corrupt', 'received files differ from the hashes the gate reported')
++            key = 'distributed_save:' + c['command_id']
++            done = self.db.one('SELECT v FROM meta WHERE k=?', (key,))
++            if done:
++                previous = json.loads(done['v'])
++                if previous['sha256'] != checks:
++                    raise ApiError(409, 'save_conflict', 'this save was already registered with different files')
++                return dict(previous, duplicate=True)
++            if c['status'] not in ('SENT', 'ACCEPTED', 'EXECUTING'):
++                raise ApiError(409, 'save_not_active', 'command is %s: a late upload is refused' % c['status'])
++            session = 'dsave_' + c['command_id']
++            request = {'floor_id': target['floor_id'], 'area_id': target.get('area_id'), 'threshold_policy': 'reject',
++                       'lineage': {'mapping_mode': 'NEW_MAP', 'session_id': session}}
++            try:
++                # 게이트는 <이름>.yaml/<이름>.pgm으로 저장한다. 번들 규칙은 map.pgm이므로 image 줄만 바꾸고 원본 해시를 남긴다
++                # (register_map_bundle_from_dir의 정규화와 같은 방식). 다른 파일을 가리키는 YAML은 받지 않는다.
++                image = parse_ros_map_yaml(yaml_bytes, expected_image_name='')['image']
++                if image not in (payload['name'] + '.pgm', 'map.pgm'):
++                    raise ApiError(422, 'map_registry_rejected', 'map.yaml image %r is not the saved file' % image[:80])
++                stored = re.sub(r'(?m)^(\s*image\s*:\s*).*$', r'\1map.pgm', yaml_bytes.decode('utf-8'), count=1).encode('utf-8')
++                expected = {'yaml_sha256': hashlib.sha256(stored).hexdigest(), 'pgm_sha256': checks['pgm_sha256']}
++                prep = reg._prepare_web_upload(request, stored, pgm_bytes, None, None, expected, payload['operator'])
++                grid = body.get('grid_hash')
++                evidence = dict(prep['evidence'], method='distributed_save', command_id=c['command_id'], robot_id=robot_id,
++                                gate_saved_sha256=checks, image_line_normalized_from=image,
++                                operator=payload['operator'], agent_boot_id=boot, central_session=payload.get('central_session'),
++                                gate_grid_hash=grid[:128] if isinstance(grid, str) else None,
++                                posegraph='NOT_SAVED (Central gate saves raster only; mapping cannot be continued from this version)',
++                                restore_capability='RASTER_ONLY_NOT_RESTORABLE', saved_name=payload['name'],
++                                field_verification='UNVERIFIED (saved from the live SLAM map; no localization or navigation trial)')
++                result = reg.register_map_bundle(
++                    floor_id=target['floor_id'], label=('dsave_' + payload['name'])[:64], yaml_bytes=prep['yaml_bytes'], pgm_bytes=pgm_bytes,
++                    posegraph_bytes=None, posegraph_data_bytes=None, source_mode='SLAM_SAVED_BUNDLE',
++                    verification_status='UNVERIFIED', verification_evidence=evidence,
++                    expected_checksums=prep['expected_checksums'], actor=robot_id, actor_role='agent')
++                mvid = result['map_version']['map_version_id']
++                if prep['area_id'] is not None:
++                    reg.link_map_version_area(mvid, prep['area_id'], actor=robot_id)
++                if result['created']:
++                    reg.record_lineage(mvid, parent_map_version_id=None, mapping_mode='NEW_MAP', session_id=session, actor=robot_id)
++                integrity = reg.verify_bundle_integrity(mvid)
++                if not integrity.get('ok'):
++                    raise ApiError(500, 'registry_integrity_failed', 'registered map bundle integrity check failed')
++            except MapRegistryError as exc:
++                raise ApiError(422 if exc.status in (409, 422) else exc.status, 'map_registry_rejected',
++                               ('%s: %s' % (getattr(exc, 'code', 'rejected'), exc))[:300])
++            out = {'map_version_id': mvid, 'created': result['created'], 'sha256': checks, 'area_id': prep['area_id'],
++                   'verification_status': result['map_version'].get('verification_status')}
++            self.db.x('INSERT INTO meta(k,v) VALUES(?,?)', (key, json.dumps(out)))
++            self.db.event('distributed_save_registered', 'map version %s (UNVERIFIED)' % mvid, robot_id, data={'map_version_id': mvid})
++            return out
+--- a/candidate/fleet_control/server/fleet_server/http_api.py
++++ b/candidate/fleet_control/server/fleet_server/http_api.py
+@@ -321,6 +321,22 @@
+                     if not isinstance(rid,str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,64}',rid): raise ApiError(400,'bad_robot_id','invalid robot id')
+                     if not p.can_act_as_agent(rid): raise ApiError(403,'forbidden','agent identity mismatch')
+                     return self._send(200, fleet.map_save_agent(rid, b.get('agent_boot_id'), b))
++                finally: upload_slots.release()
++            if sub == '/agent/distributed-save':
++                if method != 'POST': raise ApiError(405,'method_not_allowed','POST only')
++                if p.role != 'agent':
++                    self.close_connection=True; raise ApiError(403,'forbidden','agent role required')   # 본문을 읽기 전에 거절
++                if not upload_slots.acquire(timeout=MAP_UPLOAD_WAIT_S):
++                    self.close_connection=True; raise ApiError(503,'busy','map upload busy')
++                try:
++                    raw=self._raw_body_limited(MAX_MAPPING_BUNDLE)
++                    try: b=json.loads(raw)
++                    except ValueError: raise ApiError(400,'bad_json','invalid JSON')
++                    if not isinstance(b,dict): raise ApiError(400,'bad_json','object required')
++                    rid=b.get('robot_id')
++                    if not isinstance(rid,str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,64}',rid): raise ApiError(400,'bad_robot_id','invalid robot id')
++                    if not p.can_act_as_agent(rid): raise ApiError(403,'forbidden','agent identity mismatch')
++                    return self._send(200, fleet.distributed_save_register(rid, b.get('agent_boot_id'), b))
+                 finally: upload_slots.release()
+             if sub == '/agent/mapping-map':
+                 if method != 'POST': raise ApiError(405,'method_not_allowed','POST only')
+--- a/candidate/fleet_control/server/fleet_server/map_apply.py
++++ b/candidate/fleet_control/server/fleet_server/map_apply.py
+@@ -133,7 +133,7 @@
+                            'content_sha256': identity['content_sha256'] if current else None,
+                            'identity_sha256': identity_digest(identity) if current else None}}
+         if rec is None:
+-            return out
++            return dict(out, state=self._unselected_map_state(view))
+         out['selected'] = {k: rec.get(k) for k in ('map_version_id', 'central_map_id', 'central_map_version', 'selected_by',
+                                                    'selected_at', 'verification_status')}
+         # 선택한 등록 지도의 건물·층·구역. '선택 기록'의 위치이며 로봇이 그 층에 있다는 증거가 아니다(state를 함께 본다).
+@@ -145,12 +145,23 @@
+         if rec.get('invalid'):
+             return state('SELECTION_RECORD_INVALID')
+         mvid = rec['map_version_id']
+-        if self.map_registry is None or self._map_row(mvid) is None or not self._map_integrity_ok(mvid):
++        # [D8] 검증 상태는 선택 시점의 사본이 아니라 지금의 Registry 값으로 판정한다(선택 뒤 폐기·거부 반영). 조회 실패는 통과가 아니다.
++        try:
++            row = self._map_row(mvid) if self.map_registry is not None else None
++        except Exception:
++            return state('REGISTRY_UNAVAILABLE')
++        if row is None or not self._map_integrity_ok(mvid):
+             return state('REGISTRY_MAP_INTEGRITY_FAILED')
+         if self._map_quarantined(mvid) is not False:
+             return state('REGISTRY_MAP_QUARANTINED')
++        status = row['verification_status']
++        out['selected']['current_verification_status'] = status
++        if status in ('REVOKED', 'REJECTED'):
++            return state('REGISTRY_MAP_REVOKED')
+         if (view.get('map_id'), view.get('map_version')) != (rec['central_map_id'], rec['central_map_version']):
+             return state('SELECTED_NOT_APPLIED')
++        if view.get('slam') != 'SAVED_MAP':
++            return state('APPLIED_MODE_UNCONFIRMED')       # 이름이 같아도 저장 지도 모드라는 Central 보고가 없으면 적용이 아니다
+         if not current:
+             return state('APPLIED_GRID_NOT_RECEIVED')
+         diff = differences(rec['expected'], identity)
+@@ -159,7 +170,27 @@
+             return state('CONTENT_MISMATCH')
+         if view.get('localization') != 'CONFIRMED':
+             return state('LOCALIZATION_UNCONFIRMED')
++        # [D8] 적용과 위치추정 확인(위치추정 시험)은 UNVERIFIED 지도로도 할 수 있지만, 주행 승인(arm·임무)은 VERIFIED만 연다.
++        if status != 'VERIFIED':
++            return state('MAP_UNVERIFIED')
+         return state('READY')
++
++    def _unselected_map_state(self, view):
++        """[D8] 선택한 저장 지도가 없을 때의 상태. NONE(지도 검사 통과)은 **지금의** Central 보고가 실시간 SLAM이라고 확인할 때뿐이다.
++
++        판정 근거는 게이트가 낸 지도의 live 값(Agent가 'LIVE'/'SAVED_MAP'으로 옮김)이며 지도 이름으로 추측하지 않는다. 보고가 없거나
++        낡았으면(view가 비면) 통과시키지 않고, 실시간이라면서 등록 지도 ID를 대는 모순된 보고도 거부한다. 거짓 'LIVE' 보고 자체는
++        서버가 알아낼 수 없다(게이트 쪽 검증 증거가 필요)."""
++        mode = view.get('slam')
++        if mode == 'SAVED_MAP':
++            return 'SELECTION_REQUIRED'
++        if mode != 'LIVE':
++            return 'LIVE_MAP_UNCONFIRMED'
++        try:
++            registered = self.map_registry is not None and self._map_row(view.get('map_id')) is not None
++        except Exception:
++            return 'REGISTRY_UNAVAILABLE'
++        return 'LIVE_MAP_UNCONFIRMED' if registered else 'NONE'
+ 
+     def _registry_location(self, map_version_id):
+         """Map Registry에서 시설·건물·층·구역 이름을 읽는다(읽기 전용). 확인할 수 없으면 None."""
+--- a/candidate/fleet_control/server/fleet_server/safety.py
++++ b/candidate/fleet_control/server/fleet_server/safety.py
+@@ -67,6 +67,17 @@
+         mv = state.get('map_version_id')
+         if not valid_epoch(me) or not valid_epoch(le) or not valid_id(mv) or state.get('localization_map_version_id') != mv or state.get('map_verified') is not True or state.get('localization_status') != 'CONFIRMED':
+             return self._sc_fail(robot_id, 'MAP_OR_LOCALIZATION_NOT_CONFIRMED')
++        # [D8] Agent가 불러올 때 받은 map_verified는 그 뒤의 폐기·거부를 모른다. Registry가 연결돼 있으면 지금 상태가 VERIFIED이고
++        # 격리되지 않았다고 확인될 때만 통과한다(없음·조회 실패는 거부). Registry가 없는 구성은 Agent 보고만 쓰는 기존 동작이다.
++        if getattr(self, 'map_registry', None) is not None:
++            try:
++                row = self._map_row(mv)
++            except Exception:
++                return self._sc_fail(robot_id, 'MAP_STATUS_UNKNOWN')
++            if row is None or row['verification_status'] != 'VERIFIED':
++                return self._sc_fail(robot_id, 'MAP_NOT_VERIFIED_IN_REGISTRY')
++            if self._map_quarantined(mv) is not False:
++                return self._sc_fail(robot_id, 'MAP_QUARANTINED_OR_UNKNOWN')
+         execution = state.get('execution')
+         if not isinstance(execution,dict) or 'active' not in execution or not isinstance(execution.get('nav2_goals'),dict):
+             return self._sc_fail(robot_id, 'EXECUTION_REPORT_INVALID')
+--- a/candidate/fleet_control/server/fleet_server/static/app.js
++++ b/candidate/fleet_control/server/fleet_server/static/app.js
+@@ -1495,6 +1495,8 @@
+       getMissions: () => data?.missions || [],
+       isConnected: () => !serverDisconnected(),
+       getServerBoot: () => data?.server?.boot_id || null,
++      // [D8] SAVE를 등록할 층·구역: 건물 화면에서 고른 값(맵핑·지도 저장 패널과 같은 선택).
++      getSelection: () => ({ floorId: registryState.selectedFloorId, areaId: registryState.selectedAreaId }),
+     });
+   }
+   // Phase 4: robot readiness and services (admin actions are server- and supervisor-checked).
+--- a/candidate/fleet_control/server/fleet_server/static/distributed_ops_panel.js
++++ b/candidate/fleet_control/server/fleet_server/static/distributed_ops_panel.js
+@@ -40,6 +40,12 @@
+     REGISTRY_MAP_INTEGRITY_FAILED: '등록 지도 파일 확인 실패(이동 차단)',
+     REGISTRY_MAP_QUARANTINED: '격리된 지도(이동 차단)',
+     SELECTION_RECORD_INVALID: '선택 기록 손상(이동 차단) · 선택 해제 필요',
++    SELECTION_REQUIRED: 'Central이 저장 지도 모드인데 선택 기록 없음(이동 차단) · 등록 지도 선택 필요',
++    LIVE_MAP_UNCONFIRMED: '저장 지도 선택 없음 · 실시간 지도 보고 미확인(이동 차단)',
++    APPLIED_MODE_UNCONFIRMED: '선택한 지도 이름 일치 · 저장 지도 모드 보고 없음(이동 차단)',
++    REGISTRY_UNAVAILABLE: '지도 등록 정보를 조회할 수 없음(이동 차단)',
++    MAP_UNVERIFIED: '지도 적용·위치추정 확인됨 · 검증되지 않은 지도(이동 차단)',
++    REGISTRY_MAP_REVOKED: '검증이 폐기·거부된 지도(이동 차단)',
+   };
+   /** 저장 지도 상태 문구. '적용됨'은 서버가 READY/LOCALIZATION_UNCONFIRMED로 확인한 경우에만 보인다. */
+   function centralMapLabel(robot, connected) {
+@@ -47,7 +53,8 @@
+     if (!view || !CENTRAL_MAP_LABEL[view.state]) return '저장 지도 상태 미확인';
+     const name = view.selected && view.selected.map_version_id ? ` · ${view.selected.map_version_id}` : '';
+     const diff = view.differences && view.differences.length ? ` (${view.differences.join(', ')})` : '';
+-    return CENTRAL_MAP_LABEL[view.state] + diff + name;
++    const status = view.selected && view.selected.current_verification_status;
++    return CENTRAL_MAP_LABEL[view.state] + diff + name + (status ? ` · 검증 상태 ${status}` : '');
+   }
+ 
+   /* 차단 코드 설명. 코드(원문)는 항상 함께 보여 준다: 설명은 이해를 돕는 것이고 판정 근거는 코드다.
+@@ -79,7 +86,13 @@
+     ['CANCEL_UNCONFIRMED', '이전 목표의 종료가 확인되지 않았습니다'],
+     ['CENTRAL_STALE', 'Central 보고가 낡았습니다'], ['CENTRAL_OFFLINE', 'Central과 연결되지 않았습니다'],
+     ['EDGE_STALE', 'LIMO 보고가 낡았습니다'], ['EDGE_OFFLINE', 'LIMO와 연결되지 않았습니다'],
++    ['SAVED_MAP_MAP_UNVERIFIED', '검증되지 않은 지도입니다 · 위치추정 시험만 가능하며 주행은 검증(VERIFIED) 뒤에만 엽니다'],
++    ['SAVED_MAP_REGISTRY_MAP_REVOKED', '검증이 폐기·거부된 지도입니다 · 다른 지도를 선택해야 합니다'],
++    ['SAVED_MAP_SELECTION_REQUIRED', 'Central이 저장 지도 모드인데 등록 지도 선택 기록이 없습니다 · 지도를 선택하세요'],
++    ['SAVED_MAP_LIVE_MAP_UNCONFIRMED', '실시간 지도라는 Central 보고가 확인되지 않았습니다'],
+     ['SAVED_MAP_', '선택한 저장 지도의 적용·위치 확인이 끝나지 않았습니다'],
++    ['MAPPING_NOT_STOPPED', '맵핑 시작은 맵핑이 꺼진 상태에서만 가능합니다'],
++    ['MAPPING_NOT_PAUSED', '재개는 정지가 확인된 일시 정지 상태에서만 가능합니다'],
+     ['MAPPING_NOT_READY', '맵핑을 시작할 조건(실시간 지도·위치 TF)이 준비되지 않았습니다'],
+     ['MAPPING_', '맵핑 중이거나 맵핑 세션이 열려 있어 이동 임무를 받지 않습니다'],
+   ];
+@@ -217,7 +230,7 @@
+         if (d.unresolved) reasons.push('이전 이동 결과 불명: ' + d.unresolved);
+         const saved = d.central_map && d.central_map.state;
+         if (op === 'arm' && saved && !['NONE', 'READY'].includes(saved)) reasons.push('저장 지도 미확인: ' + saved);
+-        if (op !== 'arm' && saved && saved !== 'NONE') reasons.push('저장 지도 선택 해제 필요');
++        if (op !== 'arm' && saved && saved !== 'NONE') reasons.push(d.central_map.selected ? '저장 지도 선택 해제 필요' : '지도 상태 미확인: ' + saved);
+       }
+       if (op === 'arm' && gate.armed === true) reasons.push('이미 arm 상태');
+       if (op === 'mapping_start' || op === 'mapping_resume') {
+@@ -226,7 +239,7 @@
+         if (unfinished) reasons.push('끝나지 않은 이동 임무 있음');
+       }
+       if (op === 'mapping_start' && !['IDLE', 'STOPPED'].includes(gate.mapping)) reasons.push('맵핑 상태 ' + (gate.mapping || 'UNKNOWN'));
+-      if (op === 'mapping_resume' && !['PAUSED', 'PAUSE_REQUESTED'].includes(gate.mapping)) reasons.push('일시 정지 상태 아님');
++      if (op === 'mapping_resume' && gate.mapping !== 'PAUSED') reasons.push('정지가 확인된 일시 정지 상태 아님');
+       if (op === 'save') {
+         if (!['IDLE', 'STOPPED', 'PAUSED'].includes(gate.mapping)) reasons.push('저장 전 PAUSE 또는 STOP 필요');
+         if (gate.state !== 'IDLE') reasons.push('목표 상태 ' + (gate.state || 'UNKNOWN'));
+@@ -241,6 +254,8 @@
+     const tail = detail ? ` · ${detail}` : '';
+     if (status === 'SUCCEEDED') return { done: true, ok: true, text: '성공(게이트 상태 확인)' + tail };
+     if (status === 'RECONCILIATION_REQUIRED') return { done: true, ok: false, text: '결과 불명 · 운영자 확인 필요' + tail };
++    if (FINAL.includes(status) && String(detail || '').startsWith('SAVED_NOT_REGISTERED')) return { done: true, ok: false, text: '지도 파일은 저장됨 · Registry 등록 실패' + tail };
++    if (FINAL.includes(status) && String(detail || '').startsWith('SAVED_REGISTRATION_UNCONFIRMED')) return { done: true, ok: false, text: '지도 파일은 저장됨 · 등록 결과 미확인(지도 목록 확인)' + tail };
+     if (FINAL.includes(status)) return { done: true, ok: false, text: `실패/거부: ${status}` + tail };
+     return { done: false, ok: false, text: `접수됨 · 결과 대기 (${status || 'UNKNOWN'})` + tail };
+   }
+@@ -282,7 +297,15 @@
+     };
+   }
+ 
+-  function mount(host, { request, getMe, getRobot, getMissions, isConnected, getServerBoot, confirmFn }) {
++  /** SAVE를 어디에 남길지. 선택한 층이 없으면 Central 파일 저장만 한다(등록하지 않음). */
++  function saveTarget(selection) {
++    const floor = selection && selection.floorId;
++    if (!floor) return { body: {}, note: '층 미선택 · SAVE는 Central에 PGM·YAML만 저장하고 Registry에 등록하지 않습니다' };
++    const body = selection.areaId ? { floor_id: floor, area_id: selection.areaId } : { floor_id: floor };
++    return { body, note: `SAVE 뒤 층 ${floor}${selection.areaId ? ' · 구역 ' + selection.areaId : ''}에 UNVERIFIED로 등록(지도 이미지만 · pose graph·복구 자료 없음 · 주행에는 검증 필요)` };
++  }
++
++  function mount(host, { request, getMe, getRobot, getMissions, isConnected, getServerBoot, confirmFn, getSelection }) {
+     const doc = host.ownerDocument;
+     const el = (tag, text, cls) => { const n = doc.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
+     const title = el('h2', '분산 운영 (Central 게이트)');
+@@ -306,7 +329,8 @@
+     const place = el('p', '건물·층 미확인', 'small'); place.id = 'distLocation';
+     const evidenceNote = el('p', '안전 증거 미수신', 'small'); evidenceNote.id = 'distEvidenceNote';
+     const evidenceList = el('ul', null, 'small'); evidenceList.id = 'distEvidence';
+-    host.append(title, motion, why, stopNotice, evidenceNote, evidenceList, mapping, row, name, place, savedState, savedRow, savedHelp, log);
++    const saveNote = el('p', '', 'small'); saveNote.id = 'distSaveTarget';
++    host.append(title, motion, why, stopNotice, evidenceNote, evidenceList, mapping, row, name, saveNote, place, savedState, savedRow, savedHelp, log);
+     let shownRobot = null;
+     const tracker = createTracker({ request, onChange: () => render() });
+ 
+@@ -323,6 +347,7 @@
+       evidenceList.replaceChildren(...safety.items.map((i) => el('li', `${i.label}: ${i.ok ? '정상' : '차단 · ' + explainReason(i.code)}`, i.ok ? 'muted' : 'warn')));
+       place.textContent = locationLabel(robot, connected);
+       mapping.textContent = mappingLabel(robot, connected);
++      saveNote.textContent = saveTarget(getSelection ? getSelection() : null).note;
+       savedState.textContent = centralMapLabel(robot, connected);
+       const mayChange = Boolean(connected && !savedBusy && me && me.role === 'admin' && robot && robot.online && robot.lease && robot.lease.owner === me.name
+         && robot.distributed && robot.distributed.goal_gate_connected);
+@@ -339,7 +364,7 @@
+       if (!robot) return;
+       if (MOVING.includes(op) && !(confirmFn || ((t) => root().confirm(t)))(`${robot.robot_id}: '${op}' 요청은 로봇 이동을 허용할 수 있습니다. 보낼까요?`)) return;
+       const body = { op, lease_epoch: robot.lease ? robot.lease.epoch : null };
+-      if (op === 'save') body.name = name.value.trim();
++      if (op === 'save') Object.assign(body, { name: name.value.trim() }, saveTarget(getSelection ? getSelection() : null).body);
+       await tracker.send(robot.robot_id, op, body, getServerBoot());
+     });
+     async function changeMap(action) {
+@@ -368,5 +393,5 @@
+     return { render, tracker, stop: () => clearInterval(timer) };
+   }
+ 
+-  return { explainReason, safetyEvidence, locationLabel, OPS, STOP_OPS, SOFTWARE_STOP_NOTICE, createCancelRequester, newCancelId, centralMapLabel, cancelState, mappingLabel, motionSummary, readiness, evaluate, describe, createTracker, mount };
++  return { saveTarget, explainReason, safetyEvidence, locationLabel, OPS, STOP_OPS, SOFTWARE_STOP_NOTICE, createCancelRequester, newCancelId, centralMapLabel, cancelState, mappingLabel, motionSummary, readiness, evaluate, describe, createTracker, mount };
+ });

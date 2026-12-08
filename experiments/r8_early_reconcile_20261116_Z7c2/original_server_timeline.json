@@ -1,0 +1,62 @@
+[
+  {
+    "wall_s": 1794833080.372476,
+    "kind": "safety_gate_changed",
+    "message": "safety_gate: INITIALIZING -> NORMAL"
+  },
+  {
+    "wall_s": 1794833080.3725224,
+    "kind": "nav2_changed",
+    "message": "nav2: UNAVAILABLE -> READY"
+  },
+  {
+    "wall_s": 1794833084.732477,
+    "kind": "mission_created",
+    "message": "mission m_f43d1fcafc1c -> (1.00, 0.00, yaw 0.00) by operator"
+  },
+  {
+    "wall_s": 1794833084.7335668,
+    "kind": "command_created",
+    "message": "command c_c4eaeee59c5c created for mission m_f43d1fcafc1c"
+  },
+  {
+    "wall_s": 1794833084.9031923,
+    "kind": "mission_status",
+    "message": "mission m_f43d1fcafc1c: QUEUED -> DISPATCHED (command delivered to agent)"
+  },
+  {
+    "wall_s": 1794833085.18844,
+    "kind": "mission_status",
+    "message": "mission m_f43d1fcafc1c: DISPATCHED -> ACCEPTED (goal accepted by Nav2)"
+  },
+  {
+    "wall_s": 1794833085.199412,
+    "kind": "safety_gate_changed",
+    "message": "safety_gate: NORMAL -> STALL_PENDING"
+  },
+  {
+    "wall_s": 1794833085.1995687,
+    "kind": "nav2_changed",
+    "message": "nav2: READY -> ACTIVE_GOAL"
+  },
+  {
+    "wall_s": 1794833085.2023938,
+    "kind": "mission_status",
+    "message": "mission m_f43d1fcafc1c: ACCEPTED -> RECONCILIATION_REQUIRED (safety context missing, stale or changed)"
+  },
+  {
+    "wall_s": 1794833085.4803424,
+    "kind": "safety_gate_changed",
+    "message": "safety_gate: STALL_PENDING -> FAILSAFE_SENSOR_TIMEOUT"
+  },
+  {
+    "wall_s": 1794833088.4802837,
+    "kind": "mission_status",
+    "message": "mission m_f43d1fcafc1c: RECONCILIATION_REQUIRED -> CANCELED (canceled due to safety fault: SERVER_RECONCILIATION_REQUIRED)"
+  },
+  {
+    "wall_s": 1794833088.487983,
+    "kind": "nav2_changed",
+    "message": "nav2: ACTIVE_GOAL -> READY"
+  }
+]

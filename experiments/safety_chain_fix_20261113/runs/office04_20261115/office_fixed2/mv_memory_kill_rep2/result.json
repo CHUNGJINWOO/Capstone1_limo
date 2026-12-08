@@ -1,0 +1,140 @@
+{
+ "variant": "fixed2",
+ "scenario": "mv_memory_kill",
+ "rep": "2",
+ "supervisor": true,
+ "note": null,
+ "distance_gt_m": 0.931,
+ "final_pose_world": [
+  11.013,
+  -7.069,
+  -0.03
+ ],
+ "final_dist_to_goal_m": 2.279,
+ "yaw_travel_rad": 0.41,
+ "goal_events": [
+  [
+   0.0007,
+   "9dd1555a",
+   2
+  ],
+  [
+   3.0363,
+   "9dd1555a",
+   3
+  ],
+  [
+   3.0427,
+   "9dd1555a",
+   "CANCELED"
+  ],
+  [
+   22.6416,
+   "a010469a",
+   2
+  ],
+  [
+   22.642,
+   "a010469a",
+   3
+  ],
+  [
+   22.662,
+   "a010469a",
+   "CANCELED"
+  ]
+ ],
+ "goal_terminal": {
+  "SUCCEEDED": 0,
+  "CANCELED": 2,
+  "ABORTED": 0
+ },
+ "time_to_first_success_s": null,
+ "min_body_gap_gt_m": {},
+ "geometric_overlap": null,
+ "physical_contact": "UNVERIFIED (no contact sensor in this test)",
+ "stop_episodes": [],
+ "gate_state_changes": [
+  [
+   0.1636,
+   "STALL_PENDING",
+   [],
+   false
+  ],
+  [
+   0.2236,
+   "NORMAL",
+   [],
+   false
+  ],
+  [
+   3.0241,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "memory_status:NO_ARRIVAL"
+   ],
+   true
+  ]
+ ],
+ "mem_block_events": [],
+ "supervisor_events": [
+  [
+   3.3764,
+   "HOLD",
+   1,
+   0,
+   "cancel_all_goals"
+  ],
+  [
+   19.3763,
+   "HOLD",
+   1,
+   0,
+   "approve_refused"
+  ],
+  [
+   22.8761,
+   "HOLD",
+   2,
+   1,
+   "cancel_all_goals"
+  ]
+ ],
+ "injections": [
+  [
+   2.6452,
+   "SIGKILL obstacle_memory_node.py",
+   0.321
+  ],
+  [
+   17.6402,
+   "operator approval: /sim_supervisor/approve_restart",
+   null
+  ]
+ ],
+ "cm_gap_while_moving_s": {
+  "n": 15,
+  "median": 0.044,
+  "p99": 0.044,
+  "max": 0.044,
+  "over_watchdog_0p25": 0
+ },
+ "fault_while_moving": {
+  "injected_at_s": 2.645,
+  "gt_speed_at_injection_mps": 0.321,
+  "valid_moving_injection": true,
+  "gate_fault_detect_s": 0.379,
+  "gate_fault_reasons": [
+   "memory_status:NO_ARRIVAL"
+  ],
+  "first_zero_command_s": 0.379,
+  "robot_at_rest_s": 0.574,
+  "gt_extra_distance_m": 0.1231,
+  "goal_cancel_s": 0.391,
+  "goal_cancel_status": "CANCELING",
+  "gt_distance_rest_to_approval_m": 0.0,
+  "gt_distance_approval_to_new_goal_m": 0.0,
+  "gt_distance_after_new_goal_m": 0.0,
+  "new_goals_started_before_approval": []
+ }
+}

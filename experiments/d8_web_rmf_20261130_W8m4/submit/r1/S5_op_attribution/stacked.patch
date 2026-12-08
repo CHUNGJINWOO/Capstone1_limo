@@ -1,0 +1,63 @@
+--- a/candidate/fleet_control/agent/limo_robot_agent/limo_robot_agent/distributed_adapter.py
++++ b/candidate/fleet_control/agent/limo_robot_agent/limo_robot_agent/distributed_adapter.py
+@@ -15,6 +15,7 @@
+ import sys
+ import threading
+ import time
++from pathlib import Path
+ 
+ import rclpy
+ from nav_msgs.msg import OccupancyGrid
+@@ -38,6 +39,23 @@
+ # RECONCILIATION_REQUIRED로 끝낸다(서버에 '실행 중'으로 남지 않게). 값은 서버 침묵 예산과 같은 3.0 s.
+ CENTRAL_SILENCE_S = 3.0
+ MAPPING_DONE = {'mapping_start': 'RUNNING', 'mapping_resume': 'RUNNING', 'mapping_pause': 'PAUSED', 'mapping_stop': 'STOPPED'}
++OP_TIMEOUT_S = 25.0
++
++
++def op_rejection(item, ev):
++    """[D8] 게이트 사건이 **이 운영 요청**의 거부·실패면 사유 코드, 아니면 None.
++
++    앞의 구현은 종류만 보아, 다른 요청의 거부(예: RESUME 거부)가 대기 중인 PAUSE·STOP을 실패로 만들 수 있었다."""
++    op, kind = item['op'], ev.get('type')
++    if op.startswith('mapping_'):
++        mine = kind == 'mapping_rejected' and ev.get('op') == op.split('_', 1)[1]
++    elif op in ('arm', 'confirm_localization', 'save'):
++        mine = kind == {'arm': 'arm_rejected', 'confirm_localization': 'localization_rejected', 'save': 'save_rejected'}[op]
++    else:
++        mine = False
++    return str(ev.get('code') or kind) if mine else None
++
++
+ 
+ 
+ class DistributedAgent(Node):
+@@ -212,7 +230,7 @@
+         elif op == 'confirm_localization':
+             msg = {'op': op, 'map_id': p.get('map_id')}
+         with self.lock:
+-            self.ops.append({'op': op, 'ack': ack, 'since': time.monotonic(), 'events': len(self.events)})
++            self.ops.append({'op': op, 'ack': ack, 'since': time.monotonic(), 'events': len(self.events), 'name': p.get('name')})
+         self.op_pub.publish(String(data=json.dumps(msg)))
+         ack('ACCEPTED', 'sent to Central gate; waiting for state evidence')
+ 
+@@ -348,15 +366,15 @@
+                     elif op == 'confirm_localization' and (g.get('localization') or {}).get('ok'):
+                         done = 'localization confirmed'
+                 for ev in new:
+-                    if ev.get('type') in ('arm_rejected', 'mapping_rejected', 'localization_rejected', 'save_rejected'):
+-                        failed = ev.get('code')
+-                    if op == 'save' and ev.get('type') == 'save_result':
++                    failed = op_rejection(item, ev) or failed
++                    if (op == 'save' and ev.get('type') == 'save_result'
++                            and Path(str(ev.get('path'))).name == item.get('name')):
+                         done = ('saved ' + str(ev.get('path'))) if ev.get('ok') else None
+                         failed = None if ev.get('ok') else 'SAVE_FAILED'
+                 if done:
+                     item['ack']('SUCCEEDED', done)
+                     self.ops.remove(item)
+-                elif failed or now - item['since'] > 25:
++                elif failed or now - item['since'] > OP_TIMEOUT_S:
+                     item['ack']('FAILED', str(failed or 'NO_STATE_EVIDENCE_TIMEOUT'))
+                     self.ops.remove(item)
+ 

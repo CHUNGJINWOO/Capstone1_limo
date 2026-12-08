@@ -1,0 +1,18 @@
+--- ../overnight_integration_20261127_N9k3/deployed_reconstruct/src/limo_capstone/config/c103_mapping_overlay.yaml	2026-11-27 00:53:54.730966420 +0900
++++ nav2_lidar_c2/c103_mapping_overlay.yaml	2026-11-27 05:39:33.383648142 +0900
+@@ -1,4 +1,6 @@
+ memory_layer:
++  # [C2 2026-11-27 후보] LiDAR 가 TF 상 z=-0.034 m 라 Humble 기본 하한 0.0 에 전부 걸러졌다. 하한만 낮춘다(TF·Depth 불변)
++  min_obstacle_height: -0.10
+   plugin: nav2_costmap_2d::ObstacleLayer
+   enabled: true
+   observation_sources: memory scan_clear
+@@ -12,6 +14,8 @@
+     obstacle_max_range: 2.5
+     obstacle_min_range: 0.0
+   scan_clear:
++    # [C2 2026-11-27 후보] LiDAR 가 TF 상 z=-0.034 m 라 Humble 기본 하한 0.0 에 전부 걸러졌다. 하한만 낮춘다(TF·Depth 불변)
++    min_obstacle_height: -0.10
+     topic: /scan
+     data_type: LaserScan
+     marking: false

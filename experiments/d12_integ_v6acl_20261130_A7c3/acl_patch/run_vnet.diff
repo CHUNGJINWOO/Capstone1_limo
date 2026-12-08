@@ -1,0 +1,23 @@
+--- acl_patch/run_vnet.sh.orig	2026-11-30 15:00:26.916364681 +0900
++++ tests/vnet/run_vnet.sh	2026-11-30 15:00:26.931364860 +0900
+@@ -170,6 +170,9 @@
+   find "$EXP/candidate/central" -maxdepth 1 -type f -print0 | sort -z | xargs -0 sha256sum; } > "$OUT/env.txt"
+ bg() { local name="$1"; shift; "$@" > "$OUT/$name.log" 2>&1 & PIDS+=($!); echo "$!" > "$OUT/$name.pid"; }
+ SECX=(); [ "${D5_SEC:-0}" = 1 ] && SECX=("$EXP/security/secure_exec.sh")
++# [d12 ACL 1단계] D5_ACL_RMW_WRAP가 있으면 SECX로 띄우는 Edge 쪽 프로세스 **각각**에 ACL 수정 rmw 래퍼를 붙인다(프로세스 단위).
++#   시계 수신부 쌍(spawn_clock_pair → clock_ingest·central_net)은 SECX가 아니라 --wrap으로 뜨므로 대상이 아니다(기존 라이브러리·기존 신원 검사 유지).
++[ -n "${D5_ACL_RMW_WRAP:-}" ] && { [ -x "$D5_ACL_RMW_WRAP" ] || { echo "ACL_RMW_WRAP_MISSING" >&2; exit 78; }; SECX+=("$D5_ACL_RMW_WRAP"); }
+ # CPU 부하 주입(선택): D5_CPU_STRESS=N이면 N개의 순수 계산 루프를 이 실행 동안 돌린다(코어 고정 없음 — 모든 프로세스와 경쟁).
+ for i in $(seq 1 "${D5_CPU_STRESS:-0}"); do [ "${D5_CPU_STRESS:-0}" != 0 ] && bg "stress$i" ${D5_STRESS_CPUS:+taskset -c $D5_STRESS_CPUS} python3 -I -c 'import time
+ end = time.monotonic() + 600
+@@ -257,6 +260,10 @@
+   bash "$HERE/local_side.sh" "$IPC" "$HERE/driver.py" "$OUT" "$SCEN" mode:=distributed_mapping_locked depth:=true \
+   "decoder_executable:=$CODEC_ORIG" "scan_core:=$SCAN_CORE" "capstone_config:=$CFG" "tf_audit_executable:=$D3EV/build/tf_audit" "${LAUNCHWD[@]}" &
+ LOCAL=$!; PIDS+=($LOCAL)
++# [d12 ACL 1단계] 그래프가 뜬 뒤 실제 적재 범위를 두 번 기록한다(읽기 전용, PID namespace 안에서 실행해야 보인다).
++if [ -n "${D5_ACL_SCOPE_CHECK:-}" ]; then
++  ( for t in 35 60; do sleep $([ $t = 35 ] && echo 35 || echo 25); python3 -I "$D5_ACL_SCOPE_CHECK" --run "$RUN_ID" --json > "$OUT/rmw_scope_t$t.json" 2> "$OUT/rmw_scope_t$t.err"; echo "rc=$?" >> "$OUT/rmw_scope_t$t.err"; done ) &
++fi
+ # 제어 루프
+ n=0
+ while kill -0 $LOCAL 2>/dev/null; do

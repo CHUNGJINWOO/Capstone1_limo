@@ -1,0 +1,19 @@
+/c1_nav2_audit/collision_monitor:
+  ros__parameters:
+    cmd_vel_in_topic: vel_in
+    cmd_vel_out_topic: vel_out
+    base_frame_id: base_test
+    odom_frame_id: base_test
+    base_shift_correction: false
+    transform_tolerance: 0.02
+    source_timeout: 0.18
+    polygons: [stop_zone]
+    stop_zone:
+      type: polygon
+      action_type: stop
+      max_points: 1
+      points: [0.4, 0.25, 0.4, -0.25, -0.4, -0.25, -0.4, 0.25]
+    observation_sources: [scan]
+    scan:
+      type: scan
+      topic: scan

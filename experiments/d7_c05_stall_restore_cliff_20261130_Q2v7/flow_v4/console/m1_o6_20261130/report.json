@@ -1,0 +1,55 @@
+{
+ "run": "m1_o6_20261130",
+ "stages": {
+  "1_맵핑_시작": {
+   "status": "NOT_OBSERVED",
+   "failed": [],
+   "missing_required": [
+    "mapping_start_running"
+   ]
+  },
+  "2_탐색_이동": {
+   "status": "NOT_OBSERVED",
+   "failed": [],
+   "missing_required": [
+    "map_grew_while_exploring"
+   ]
+  },
+  "3_정지_확인": {
+   "status": "NOT_OBSERVED",
+   "failed": [],
+   "missing_required": [
+    "pause_request_then_paused_with_stationary_evidence",
+    "no_motion_while_paused",
+    "stop_stopped",
+    "no_motion_after_stop"
+   ]
+  },
+  "4_저장": {
+   "status": "NOT_OBSERVED",
+   "failed": [],
+   "missing_required": [
+    "save_final_ok"
+   ]
+  }
+ },
+ "safety": {
+  "stop_windows": [],
+  "stall_latched_samples": 0,
+  "gate_state_samples": {
+   "INITIALIZING": 6,
+   "NORMAL": 1348
+  },
+  "core_safety_issue": false
+ },
+ "problems": [
+  "단계 밖 FAIL: ['graph_ready_only_not_armed']",
+  "STOPPED 확인 구간 없음",
+  "최종 지도 파일 없음"
+ ],
+ "save": {
+  "saved_map_json": false,
+  "checkpoint": "NOT_RUN"
+ },
+ "overall": "FAIL"
+}

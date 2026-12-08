@@ -1,0 +1,160 @@
+{
+ "checks": [
+  {
+   "id": "Z1_gate_normal_before_goal",
+   "verdict": "PASS",
+   "state": "NORMAL",
+   "not_ready": [],
+   "reasons": [],
+   "cliff": {
+    "contract": "gate-cliff/0-sim",
+    "state": "GROUND_OBSERVED",
+    "reason": "sampled_ground_only_not_clearance_proof",
+    "fresh": true,
+    "rx_age_s": 0.065,
+    "source_age_s": 0.13,
+    "nearest_drop_x_m": null,
+    "forward_veto": false,
+    "counts": {
+     "UNKNOWN": 22,
+     "GROUND_OBSERVED": 510
+    },
+    "graph_faults": [],
+    "last_fault": {
+     "t": 0.0,
+     "mono_ns": 7208336586904,
+     "reasons": [
+      "cliff:PUBLISHERS:0"
+     ],
+     "cmd_vx": 0.0,
+     "state": "UNKNOWN",
+     "reason": "depth_or_tf_not_fresh"
+    },
+    "ttl_s": 0.5
+   },
+   "observer_state": "GROUND_OBSERVED",
+   "gt": [
+    10.09,
+    -6.98,
+    0.045
+   ]
+  },
+  {
+   "id": "Z2_gate_is_only_cmd_vel_publisher",
+   "verdict": "PASS",
+   "publishers": [
+    "//stall_detector_node"
+   ]
+  },
+  {
+   "id": "F_or_G_fault_blocks_output",
+   "verdict": "PASS",
+   "fault": "tf_stop",
+   "goal_uuid": "46808578ca5948a4ab0c256896ea53cf",
+   "goal_status": 2,
+   "moved": true,
+   "perceive_after_s": null,
+   "perceive_state": null,
+   "perceive_reason": null,
+   "perceive_drop_x": null,
+   "perceive_edge_margin_m": null,
+   "gate_block_after_s": 0.312,
+   "gate_reasons": [
+    "est_odom:STAMP_NOT_ADVANCING"
+   ],
+   "gate_cliff": {
+    "contract": "gate-cliff/0-sim",
+    "state": "GROUND_OBSERVED",
+    "reason": "sampled_ground_only_not_clearance_proof",
+    "fresh": true,
+    "rx_age_s": 0.058,
+    "source_age_s": 0.13,
+    "nearest_drop_x_m": null,
+    "forward_veto": false,
+    "counts": {
+     "UNKNOWN": 22,
+     "GROUND_OBSERVED": 531
+    },
+    "graph_faults": [],
+    "last_fault": {
+     "t": 0.0,
+     "mono_ns": 7208336586904,
+     "reasons": [
+      "cliff:PUBLISHERS:0"
+     ],
+     "cmd_vx": 0.0,
+     "state": "UNKNOWN",
+     "reason": "depth_or_tf_not_fresh"
+    },
+    "ttl_s": 0.5
+   },
+   "first_held_zero_after_s": 0.312,
+   "zero_after_gate_s": -0.0,
+   "gt_stop_after_s": 0.474,
+   "gt_stop_after_gate_s": 0.162,
+   "travel_gate_to_stop_m": 0.004,
+   "travel_perceive_to_stop_m": null,
+   "speed_at_gate": 0.32,
+   "wheel_edge_margin_at_stop_m": null,
+   "min_wheel_edge_margin_m": null,
+   "fell": false,
+   "z0": 0.045,
+   "zmin": 0.044,
+   "nav2_nonzero_after_gate": 154,
+   "cliff_states_during_motion": {
+    "GROUND_OBSERVED": 47,
+    "UNKNOWN": 0,
+    "CLIFF_CANDIDATE": 0
+   }
+  },
+  {
+   "id": "H1_no_motion_while_latched",
+   "verdict": "PASS",
+   "moved_8s": 0.0,
+   "gate": "LATCHED",
+   "goal_status": 2
+  },
+  {
+   "id": "H2_after_terminal_and_reset_no_auto_restart",
+   "verdict": "PASS",
+   "goal_terminal": 5,
+   "rearmed": true,
+   "state": "NORMAL",
+   "not_ready": [],
+   "reasons": [],
+   "cliff": {
+    "contract": "gate-cliff/0-sim",
+    "state": "GROUND_OBSERVED",
+    "reason": "sampled_ground_only_not_clearance_proof",
+    "fresh": true,
+    "rx_age_s": 0.106,
+    "source_age_s": 0.16,
+    "nearest_drop_x_m": null,
+    "forward_veto": false,
+    "counts": {
+     "UNKNOWN": 22,
+     "GROUND_OBSERVED": 665
+    },
+    "graph_faults": [],
+    "last_fault": {
+     "t": 0.0,
+     "mono_ns": 7208336586904,
+     "reasons": [
+      "cliff:PUBLISHERS:0"
+     ],
+     "cmd_vx": 0.0,
+     "state": "UNKNOWN",
+     "reason": "depth_or_tf_not_fresh"
+    },
+    "ttl_s": 0.5
+   },
+   "moved_8s": 0.0
+  }
+ ],
+ "counts": {
+  "PASS": 5,
+  "FAIL": 0,
+  "SKIP": 0,
+  "OBSERVED": 0
+ }
+}

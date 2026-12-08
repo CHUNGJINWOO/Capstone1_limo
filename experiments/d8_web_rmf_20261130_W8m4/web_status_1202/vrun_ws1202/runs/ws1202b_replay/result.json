@@ -1,0 +1,99 @@
+{
+ "scenario": "replay",
+ "summary": {
+  "PASS": 12,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "capture_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail'\", 14)"
+  },
+  {
+   "name": "old_values_recorded_while_approved",
+   "status": "PASS",
+   "detail": "{'boot_id': 3024608505309564474, 'session_id': 18843009130, 'generation': 1, 'token': 371, 'fault_epoch': 1, 'approval_epoch': 2, 'approved': True}"
+  },
+  {
+   "name": "idle_before_replay",
+   "status": "PASS",
+   "detail": "None"
+  },
+  {
+   "name": "replay_idle_frames_sent",
+   "status": "PASS",
+   "detail": "{'frames': 1479, 'sent': 1479, 'start': 1796129482.0636797, 'end': 1796129487.0037932, 'delivered_identical': 1479}"
+  },
+  {
+   "name": "replay_idle_no_motion",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'edge': 'ACCEPTED'}"
+  },
+  {
+   "name": "during-replay_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail'\", 15)"
+  },
+  {
+   "name": "replay_active_mission_unaffected",
+   "status": "PASS",
+   "detail": "({'frames': 1479, 'sent': 1479, 'start': 1796129493.5570796, 'end': 1796129498.4971468, 'delivered_identical': 1479}, 'SUCCEEDED', 'SUCCEEDED', 'OPERATOR_DISARM')"
+  },
+  {
+   "name": "replay_after_edge_restart_no_motion",
+   "status": "PASS",
+   "detail": "({'frames': 1479, 'sent': 1479, 'start': 1796129518.5123763, 'end': 1796129523.452453, 'delivered_identical': 1479}, 0)"
+  },
+  {
+   "name": "old_session_commands_rejected",
+   "status": "PASS",
+   "detail": "{'old': {'boot_id': 3024608505309564474, 'session_id': 18843009130, 'generation': 1, 'token': 371, 'fault_epoch': 1, 'approval_epoch': 2, 'approved': True}, 'current': {'boot_id': 18173967866896105824, 'session_id': 0, 'generation': 0, 'fault_epoch': 1}, 'old_approval': {'accepted': False, 'reason': 'BOOT_MISMATCH'}, 'start': 1796129529.7242184, 'end': 1796129532.7333534, 'sent': 151, 'after': {'approved': False, 'state': 0, 'reason': 'NO_SESSION'}}"
+  },
+  {
+   "name": "old_approval_rejected",
+   "status": "PASS",
+   "detail": "{'accepted': False, 'reason': 'BOOT_MISMATCH'}"
+  },
+  {
+   "name": "old_lease_epoch_rejected",
+   "status": "PASS",
+   "detail": "(409, 'lease_required', \"{'error': {'code': 'lease_required', 'message': 'current lease id, epoch and owner required'}}\", 1, 2)"
+  }
+ ],
+ "results": {
+  "c_abdd457a1b31": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "c_f9b6442ef956": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ]
+ }
+}

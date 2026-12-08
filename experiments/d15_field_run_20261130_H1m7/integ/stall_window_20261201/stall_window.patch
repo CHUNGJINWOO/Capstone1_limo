@@ -1,0 +1,59 @@
+--- ../../candidate/safety/stall_detector_node.py	2026-11-30 00:46:07.387768484 +0900
++++ candidate/stall_detector_node.py	2026-12-01 06:38:05.715401730 +0900
+@@ -153,6 +153,20 @@
+ }
+ 
+ 
++def lidar_window_speed(window, min_span):
++    """[후보 12-01] 시간 창의 가장 오래된 위치와 최신 위치의 거리 ÷ 시간. 창이 min_span보다 짧으면 None(판정에 쓰지 않는다).
++
++    window: (수신 시각[s], x, y) 순서열. 학습 메모: 0.2 s(표본 3개)로 재면 위치 잡음 5 mm만으로 0.025 m/s를 넘는다.
++    같은 잡음을 0.8 s에 나누면 약 1/4이 되어, 서 있는 로봇이 '움직임'으로 보이는 일이 줄어든다.
++    """
++    if len(window) < 2:
++        return None
++    t0, x0, y0 = window[0]
++    t1, x1, y1 = window[-1]
++    span = t1 - t0
++    return math.hypot(x1 - x0, y1 - y0) / span if span >= min_span and span > 0.0 else None
++
++
+ def stamp_sec(header):
+     return header.stamp.sec + header.stamp.nanosec * 1e-9
+ 
+@@ -277,6 +291,9 @@
+         self.declare_parameter('wheel_vel_threshold', 0.060)
+         self.declare_parameter('lidar_vel_stall_threshold', 0.025)
+         self.declare_parameter('stall_confirm_duration_sec', 1.5)
++        # [후보 12-01] > 0 이면 LiDAR 속도를 이 길이의 시간 창으로도 재고, 기존 3표본 속도와 **작은 쪽**을 쓴다.
++        # 작은 쪽만 쓰므로 같은 입력에서 STALL 확정이 기존보다 늦어지거나 사라지지 않는다. 0(기본) = 기존과 동일.
++        self.declare_parameter('lidar_vel_window_sec', 0.0)
+         self.declare_parameter('sensor_timeout_sec', 0.38)
+         self.declare_parameter('depth_mode', 'required')  # Options: 'required', 'optional', 'disabled'
+         self.declare_parameter('publish_virtual_bumper', True)
+@@ -377,6 +394,10 @@
+         self.wheel_thresh = float(self.get_parameter('wheel_vel_threshold').value)
+         self.lidar_stall_thresh = float(self.get_parameter('lidar_vel_stall_threshold').value)
+         self.confirm_dur = float(self.get_parameter('stall_confirm_duration_sec').value)
++        self.lidar_window = float(self.get_parameter('lidar_vel_window_sec').value)
++        if not 0.0 <= self.lidar_window <= 1.0:           # 더 긴 창은 이동 시작 구간을 정지로 볼 수 있어 받지 않는다
++            raise ValueError('lidar_vel_window_sec은 0(끔) 또는 1.0 s 이하: %r' % self.lidar_window)
++        self.lidar_win = deque()
+         self.sensor_timeout = float(self.get_parameter('sensor_timeout_sec').value)
+         self.depth_mode = str(self.get_parameter('depth_mode').value).lower()
+         self.pub_bumper = bool(self.get_parameter('publish_virtual_bumper').value)
+@@ -1343,6 +1364,14 @@
+         else:
+             self.lidar_speed_short = abs(self.lidar_vx)
+ 
++        if self.lidar_window > 0.0:
++            self.lidar_win.append((t_sec, px, py))
++            while t_sec - self.lidar_win[0][0] > self.lidar_window + 0.05:   # 0.05 s = 10 Hz 수신 흔들림 여유
++                self.lidar_win.popleft()
++            long_speed = lidar_window_speed(self.lidar_win, 0.6 * self.lidar_window)
++            if long_speed is not None:
++                self.lidar_speed_short = min(self.lidar_speed_short, long_speed)
++
+     def cb_scan(self, msg: LaserScan):
+         self.last_scan_sim_t = self.get_clock().now().nanoseconds * 1e-9
+         self.streams['scan'].on(self.last_scan_sim_t, stamp_sec(msg.header))

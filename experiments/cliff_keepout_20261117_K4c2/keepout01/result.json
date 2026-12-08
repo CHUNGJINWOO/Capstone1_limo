@@ -1,0 +1,85 @@
+{
+ "checks": [
+  {
+   "id": "Z1_gate_normal_with_real_nav2",
+   "verdict": "PASS",
+   "state": "NORMAL",
+   "not_ready": [],
+   "reasons": [],
+   "nav": {
+    "navigate_to_pose": {
+     "verdict": "IDLE_PROVEN_EL",
+     "lifecycle_node": "bt_navigator",
+     "lifecycle_state": "active",
+     "writer_gid": "010f7f0163fbae6f"
+    },
+    "navigate_through_poses": {
+     "verdict": "IDLE_PROVEN_EL",
+     "lifecycle_node": "bt_navigator",
+     "lifecycle_state": "active",
+     "writer_gid": "010f7f0163fbae6f"
+    },
+    "follow_path": {
+     "verdict": "IDLE_PROVEN_EL",
+     "lifecycle_node": "controller_server",
+     "lifecycle_state": "active",
+     "writer_gid": "010f7f0124fb98c1"
+    },
+    "spin": {
+     "verdict": "IDLE_PROVEN_EL",
+     "lifecycle_node": "behavior_server",
+     "lifecycle_state": "active",
+     "writer_gid": "010f7f012afbe30d"
+    },
+    "backup": {
+     "verdict": "IDLE_PROVEN_EL",
+     "lifecycle_node": "behavior_server",
+     "lifecycle_state": "active",
+     "writer_gid": "010f7f012afbe30d"
+    }
+   }
+  },
+  {
+   "id": "Z2_gate_is_only_cmd_vel_publisher",
+   "verdict": "PASS",
+   "publishers": [
+    "//stall_detector_node"
+   ]
+  },
+  {
+   "id": "direct_goal_accepted",
+   "verdict": "PASS",
+   "uuid": "13e8c4cb01ba4c71858043d32e2dd522"
+  },
+  {
+   "id": "keepout_goal_terminal",
+   "verdict": "OBSERVED",
+   "status": 6,
+   "gt_path": 0.346,
+   "note": "Target is inside test mask; independently inspect plan/costmaps, terminal is not proof of enforcement"
+  },
+  {
+   "id": "gazebo_gt_movement",
+   "verdict": "OBSERVED",
+   "gt_path": 0.346,
+   "gt": [
+    10.278963667908753,
+    -6.933314742964619,
+    -2.742605945409355,
+    6.484636599965381e-65,
+    6.485771648985193e-64
+   ]
+  },
+  {
+   "id": "fleet_path",
+   "verdict": "SKIP",
+   "reason": "direct test action; no Fleet mission"
+  }
+ ],
+ "counts": {
+  "PASS": 3,
+  "FAIL": 0,
+  "BLOCKED": 0,
+  "SKIP": 1
+ }
+}

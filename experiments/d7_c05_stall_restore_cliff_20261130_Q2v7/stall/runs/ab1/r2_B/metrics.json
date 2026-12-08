@@ -1,0 +1,107 @@
+{
+ "run": "r2_B",
+ "valid": true,
+ "invalid_reasons": [],
+ "run_finished": true,
+ "controller_params_recorded": false,
+ "log_counts": {
+  "goal_reached": 0,
+  "progress_failed": 4,
+  "plan_failed": 2,
+  "collision_ahead": 1,
+  "stall_latched_log": 1,
+  "explore_stopped": 1,
+  "process_died": 7
+ },
+ "died_before_stop": [],
+ "topic_counts": {
+  "/cmd_vel": 8022,
+  "/explore/status": 1,
+  "/stall_detector/status_json": 1630,
+  "/tf": 13749,
+  "/odom_nav2": 1605,
+  "/odometry/lidar_odom": 1600,
+  "/map": 180,
+  "/tf_static": 3,
+  "/cmd_vel_raw": 3356,
+  "/ground_truth/world_odom": 10080,
+  "/clock": 159838,
+  "/global_costmap/costmap": 120,
+  "/ground_truth/odom": 10079,
+  "/local_costmap/published_footprint": 894,
+  "/scan": 1599,
+  "/explore/frontiers": 90,
+  "/plan": 152,
+  "/local_costmap/costmap": 295,
+  "/navigate_to_pose/_action/status": 95
+ },
+ "window": {
+  "window_s": [
+   5.3,
+   125.3
+  ],
+  "complete": true,
+  "contact": {
+   "status": "UNCERTAIN",
+   "episodes": null,
+   "episodes_seen": 0,
+   "first": null,
+   "ground_liveness": {
+    "max_gap_s": {
+     "fl_wheel_collision": null,
+     "fr_wheel_collision": null,
+     "rl_wheel_collision": null,
+     "rr_wheel_collision": null
+    },
+    "alive": false
+   }
+  },
+  "stall": {
+   "latch_entries": 0,
+   "first_latch_sim_s": null,
+   "pending_entries": 7,
+   "state_samples": {
+    "NORMAL": 1198,
+    "STALL_PENDING": 15
+   }
+  },
+  "area_m2_at_end_of_window": 73.88
+ },
+ "rtf": 0.895,
+ "sim_span_s": [
+  5.3,
+  165.14
+ ],
+ "contact": {
+  "status": "UNCERTAIN_NO_GROUND_CONTACT_SEEN",
+  "ground_contact_samples": 0,
+  "episodes": null,
+  "first": null,
+  "all": []
+ },
+ "stall": {
+  "latch_entries": 1,
+  "first_latch_sim_s": 150.76,
+  "pending_entries": 17,
+  "state_samples": {
+   "NORMAL": 1405,
+   "STALL_PENDING": 81,
+   "STALL_LATCHED": 144
+  }
+ },
+ "map": {
+  "messages": 180,
+  "area_60s": 63.16,
+  "area_120s": 73.88,
+  "area_end": 91.08
+ },
+ "truth_path_m": 10.816,
+ "clearance": {
+  "min_clearance_m": 0.0123,
+  "at_sim_s": 128.97,
+  "nearest": "lounge_architecture/wall_mid_w",
+  "samples_below_5mm": 0,
+  "samples": 1472
+ },
+ "plan_messages": 152
+}

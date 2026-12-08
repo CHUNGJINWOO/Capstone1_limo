@@ -1,0 +1,858 @@
+{
+ "plan": "long",
+ "end_reason": "TIME",
+ "explorer_stop": null,
+ "frontier_outcomes": {
+  "SUCCEEDED:": 3,
+  "REJECTED:FRONTIER_NO_SAFE_APPROACH": 1,
+  "REJECTED:PATH_THROUGH_UNKNOWN": 1,
+  "CANCELED:EDGE_SAFETY_BLOCKED:STALL_LATCHED": 7
+ },
+ "frontier_succeeded": 3,
+ "gt_distance_m": 6.33,
+ "mapping_seconds": 329.8,
+ "known_cells": 19689,
+ "free_cells": 18716,
+ "occupied_cells": 973,
+ "resolution": 0.05000000074505806,
+ "known_area_m2": 49.2,
+ "min_path_clearance_m": 0.20510429456921644,
+ "interventions": [
+  {
+   "mapping": "PAUSE_REQUESTED",
+   "armed": false,
+   "invalidation": "EDGE_SAFETY_BLOCKED:STALL_LATCHED",
+   "latches": [
+    "STALL_LATCHED:None",
+    "STALL_PENDING:None"
+   ],
+   "tag": "explore_long",
+   "ok": true,
+   "action": "resume"
+  },
+  {
+   "mapping": "PAUSED",
+   "armed": false,
+   "invalidation": "EDGE_SAFETY_BLOCKED:STALL_LATCHED",
+   "latches": [
+    "INITIALIZING:None",
+    "STALL_LATCHED:None",
+    "STALL_PENDING:None"
+   ],
+   "tag": "explore_long",
+   "ok": true,
+   "action": "resume"
+  },
+  {
+   "mapping": "PAUSED",
+   "armed": false,
+   "invalidation": "EDGE_SAFETY_BLOCKED:STALL_LATCHED",
+   "latches": [
+    "INITIALIZING:None",
+    "STALL_LATCHED:None",
+    "STALL_PENDING:None"
+   ],
+   "tag": "explore_long",
+   "ok": true,
+   "action": "resume"
+  },
+  {
+   "mapping": "PAUSED",
+   "armed": false,
+   "invalidation": "EDGE_SAFETY_BLOCKED:STALL_LATCHED",
+   "latches": [
+    "INITIALIZING:None",
+    "STALL_LATCHED:None",
+    "STALL_PENDING:None"
+   ],
+   "tag": "explore_long",
+   "ok": true,
+   "action": "resume"
+  },
+  {
+   "mapping": "PAUSED",
+   "armed": false,
+   "invalidation": "EDGE_SAFETY_BLOCKED:STALL_LATCHED",
+   "latches": [
+    "INITIALIZING:None",
+    "STALL_LATCHED:None",
+    "STALL_PENDING:None"
+   ],
+   "tag": "explore_long",
+   "ok": true,
+   "action": "resume"
+  },
+  {
+   "mapping": "PAUSED",
+   "armed": false,
+   "invalidation": "EDGE_SAFETY_BLOCKED:STALL_LATCHED",
+   "latches": [
+    "INITIALIZING:None",
+    "STALL_LATCHED:None",
+    "STALL_PENDING:None"
+   ],
+   "tag": "explore_long",
+   "ok": true,
+   "action": "resume"
+  },
+  {
+   "mapping": "PAUSED",
+   "armed": false,
+   "invalidation": "EDGE_SAFETY_BLOCKED:STALL_LATCHED",
+   "latches": [
+    "INITIALIZING:None",
+    "STALL_LATCHED:None",
+    "STALL_PENDING:None"
+   ],
+   "tag": "explore_long",
+   "ok": false,
+   "blocks": [
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED",
+    "NOT_ARMED:EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ]
+  },
+  {
+   "mapping": "PAUSED",
+   "armed": false,
+   "invalidation": "EDGE_SAFETY_BLOCKED:STALL_LATCHED",
+   "latches": [
+    "STALL_LATCHED:None"
+   ],
+   "tag": "before_save",
+   "ok": false,
+   "blocks": [
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED",
+    "NOT_ARMED:EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ]
+  }
+ ],
+ "explorer_goal_status": {
+  "frontier-fb2c3ff12fd09b90": "SUCCEEDED",
+  "frontier-02bb1f12f978aa25": "ABORTED",
+  "frontier-dc0afa2b0b708775": "SUCCEEDED",
+  "frontier-3a0c91f977b74fb0": "SUCCEEDED",
+  "frontier-271d5c9572791a8f": "ABORTED",
+  "frontier-5b222cf544aacac0": "CANCELED",
+  "frontier-9f9fd834b97c0b88": "CANCELED",
+  "frontier-fbbaf6ce0302b327": "CANCELED",
+  "frontier-c06d015866917243": "CANCELED",
+  "frontier-765756f96c6c41cd": "CANCELED",
+  "frontier-07114ff15e103367": "CANCELED",
+  "frontier-b36e15690c086b7b": "CANCELED"
+ },
+ "targets": {
+  "029ec0327332": [
+   0.6,
+   0.0
+  ],
+  "frontier-fb2c3ff12fd09b90": [
+   0.19039628289143118,
+   -0.2576285381863528
+  ],
+  "frontier-dc0afa2b0b708775": [
+   1.343385201836508,
+   0.7923714774598665
+  ],
+  "frontier-3a0c91f977b74fb0": [
+   1.0826440829761128,
+   -1.9076285627732688
+  ],
+  "frontier-5b222cf544aacac0": [
+   -1.3673559535317321,
+   -0.8582018454273825
+  ],
+  "frontier-9f9fd834b97c0b88": [
+   -1.3673559535317321,
+   -0.8582018454273825
+  ],
+  "frontier-fbbaf6ce0302b327": [
+   -1.3673559535317321,
+   -0.8582018454273825
+  ],
+  "frontier-c06d015866917243": [
+   -1.3673559535317321,
+   -0.8582018454273825
+  ],
+  "frontier-765756f96c6c41cd": [
+   -1.3673559535317321,
+   -0.8582018454273825
+  ],
+  "frontier-07114ff15e103367": [
+   -1.3673559535317321,
+   -0.8582018454273825
+  ],
+  "frontier-b36e15690c086b7b": [
+   -1.3673559535317321,
+   -0.8582018454273825
+  ]
+ },
+ "samples": [
+  {
+   "t": 4.1,
+   "tag": "explore_long",
+   "known": 3301,
+   "travel_m": 0.07,
+   "mapping": "RUNNING",
+   "armed": true,
+   "state": "ACTIVE",
+   "invalidation": null,
+   "pose": [
+    0.5404,
+    -0.0191,
+    -0.5522
+   ]
+  },
+  {
+   "t": 8.1,
+   "tag": "explore_long",
+   "known": 5923,
+   "travel_m": 0.14,
+   "mapping": "RUNNING",
+   "armed": true,
+   "state": "ACTIVE",
+   "invalidation": null,
+   "pose": [
+    0.5705,
+    0.0921,
+    -1.3132
+   ]
+  },
+  {
+   "t": 12.1,
+   "tag": "explore_long",
+   "known": 5923,
+   "travel_m": 0.34,
+   "mapping": "RUNNING",
+   "armed": true,
+   "state": "ACTIVE",
+   "invalidation": null,
+   "pose": [
+    0.5253,
+    -0.0754,
+    -2.047
+   ]
+  },
+  {
+   "t": 16.1,
+   "tag": "explore_long",
+   "known": 9606,
+   "travel_m": 0.7,
+   "mapping": "RUNNING",
+   "armed": true,
+   "state": "ACTIVE",
+   "invalidation": null,
+   "pose": [
+    0.2832,
+    -0.3451,
+    -2.9701
+   ]
+  },
+  {
+   "t": 20.2,
+   "tag": "explore_long",
+   "known": 9606,
+   "travel_m": 0.8,
+   "mapping": "RUNNING",
+   "armed": true,
+   "state": "ACTIVE",
+   "invalidation": null,
+   "pose": [
+    0.2356,
+    -0.345,
+    2.8586
+   ]
+  },
+  {
+   "t": 24.2,
+   "tag": "explore_long",
+   "known": 10728,
+   "travel_m": 0.87,
+   "mapping": "RUNNING",
+   "armed": true,
+   "state": "ACTIVE",
+   "invalidation": null,
+   "pose": [
+    0.1955,
+    -0.4185,
+    2.1975
+   ]
+  },
+  {
+   "t": 28.2,
+   "tag": "explore_long",
+   "known": 10728,
+   "travel_m": 0.95,
+   "mapping": "RUNNING",
+   "armed": true,
+   "state": "ACTIVE",
+   "invalidation": null,
+   "pose": [
+    0.1266,
+    -0.4426,
+    1.4822
+   ]
+  },
+  {
+   "t": 32.2,
+   "tag": "explore_long",
+   "known": 12611,
+   "travel_m": 1.38,
+   "mapping": "RUNNING",
+   "armed": true,
+   "state": "ACTIVE",
+   "invalidation": null,
+   "pose": [
+    0.3265,
+    -0.0312,
+    0.7424
+   ]
+  },
+  {
+   "t": 36.2,
+   "tag": "explore_long",
+   "known": 13924,
+   "travel_m": 1.95,
+   "mapping": "RUNNING",
+   "armed": true,
+   "state": "ACTIVE",
+   "invalidation": null,
+   "pose": [
+    0.7729,
+    0.2526,
+    0.4241
+   ]
+  },
+  {
+   "t": 40.2,
+   "tag": "explore_long",
+   "known": 15768,
+   "travel_m": 2.46,
+   "mapping": "RUNNING",
+   "armed": true,
+   "state": "ACTIVE",
+   "invalidation": null,
+   "pose": [
+    1.2294,
+    0.4752,
+    0.7156
+   ]
+  },
+  {
+   "t": 44.2,
+   "tag": "explore_long",
+   "known": 16690,
+   "travel_m": 2.74,
+   "mapping": "RUNNING",
+   "armed": true,
+   "state": "ACTIVE",
+   "invalidation": null,
+   "pose": [
+    1.4655,
+    0.673,
+    1.6134
+   ]
+  },
+  {
+   "t": 48.3,
+   "tag": "explore_long",
+   "known": 16690,
+   "travel_m": 2.9,
+   "mapping": "RUNNING",
+   "armed": true,
+   "state": "ACTIVE",
+   "invalidation": null,
+   "pose": [
+    1.5262,
+    0.8062,
+    2.4404
+   ]
+  },
+  {
+   "t": 52.3,
+   "tag": "explore_long",
+   "known": 16754,
+   "travel_m": 3.02,
+   "mapping": "RUNNING",
+   "armed": true,
+   "state": "ACTIVE",
+   "invalidation": null,
+   "pose": [
+    1.4473,
+    0.8653,
+    -3.0601
+   ]
+  },
+  {
+   "t": 56.3,
+   "tag": "explore_long",
+   "known": 16754,
+   "travel_m": 3.09,
+   "mapping": "RUNNING",
+   "armed": true,
+   "state": "ACTIVE",
+   "invalidation": null,
+   "pose": [
+    1.3799,
+    0.8973,
+    -2.3786
+   ]
+  },
+  {
+   "t": 60.3,
+   "tag": "explore_long",
+   "known": 17192,
+   "travel_m": 3.39,
+   "mapping": "RUNNING",
+   "armed": true,
+   "state": "ACTIVE",
+   "invalidation": null,
+   "pose": [
+    1.3095,
+    0.7488,
+    -1.5692
+   ]
+  },
+  {
+   "t": 64.3,
+   "tag": "explore_long",
+   "known": 17721,
+   "travel_m": 3.96,
+   "mapping": "RUNNING",
+   "armed": true,
+   "state": "ACTIVE",
+   "invalidation": null,
+   "pose": [
+    1.3222,
+    0.1753,
+    -1.5429
+   ]
+  },
+  {
+   "t": 68.3,
+   "tag": "explore_long",
+   "known": 18502,
+   "travel_m": 4.52,
+   "mapping": "RUNNING",
+   "armed": true,
+   "state": "ACTIVE",
+   "invalidation": null,
+   "pose": [
+    1.3204,
+    -0.3807,
+    -1.5484
+   ]
+  },
+  {
+   "t": 72.4,
+   "tag": "explore_long",
+   "known": 18858,
+   "travel_m": 5.08,
+   "mapping": "RUNNING",
+   "armed": true,
+   "state": "ACTIVE",
+   "invalidation": null,
+   "pose": [
+    1.3129,
+    -0.9763,
+    -1.654
+   ]
+  },
+  {
+   "t": 76.4,
+   "tag": "explore_long",
+   "known": 19336,
+   "travel_m": 5.65,
+   "mapping": "RUNNING",
+   "armed": true,
+   "state": "ACTIVE",
+   "invalidation": null,
+   "pose": [
+    1.2641,
+    -1.5202,
+    -1.7759
+   ]
+  },
+  {
+   "t": 80.4,
+   "tag": "explore_long",
+   "known": 19689,
+   "travel_m": 6.05,
+   "mapping": "RUNNING",
+   "armed": true,
+   "state": "ACTIVE",
+   "invalidation": null,
+   "pose": [
+    1.2076,
+    -1.928,
+    -2.4859
+   ]
+  },
+  {
+   "t": 84.4,
+   "tag": "explore_long",
+   "known": 19689,
+   "travel_m": 6.1,
+   "mapping": "RUNNING",
+   "armed": true,
+   "state": "ACTIVE",
+   "invalidation": null,
+   "pose": [
+    1.187,
+    -1.9426,
+    -2.73
+   ]
+  },
+  {
+   "t": 88.4,
+   "tag": "explore_long",
+   "known": 19689,
+   "travel_m": 6.17,
+   "mapping": "RUNNING",
+   "armed": true,
+   "state": "ACTIVE",
+   "invalidation": null,
+   "pose": [
+    1.1968,
+    -1.9571,
+    2.9563
+   ]
+  },
+  {
+   "t": 92.5,
+   "tag": "explore_long",
+   "known": 19689,
+   "travel_m": 6.24,
+   "mapping": "RUNNING",
+   "armed": true,
+   "state": "ACTIVE",
+   "invalidation": null,
+   "pose": [
+    1.1537,
+    -2.0101,
+    2.323
+   ]
+  },
+  {
+   "t": 96.5,
+   "tag": "explore_long",
+   "known": 19689,
+   "travel_m": 6.33,
+   "mapping": "PAUSE_REQUESTED",
+   "armed": false,
+   "state": "IDLE",
+   "invalidation": "EDGE_SAFETY_BLOCKED:STALL_LATCHED",
+   "pose": [
+    1.0848,
+    -1.9647,
+    2.0477
+   ]
+  },
+  {
+   "t": 121.2,
+   "tag": "explore_long",
+   "known": 19689,
+   "travel_m": 6.33,
+   "mapping": "PAUSED",
+   "armed": false,
+   "state": "IDLE",
+   "invalidation": "EDGE_SAFETY_BLOCKED:STALL_LATCHED",
+   "pose": [
+    1.0848,
+    -1.9647,
+    2.0477
+   ]
+  },
+  {
+   "t": 145.6,
+   "tag": "explore_long",
+   "known": 19689,
+   "travel_m": 6.33,
+   "mapping": "PAUSED",
+   "armed": false,
+   "state": "IDLE",
+   "invalidation": "EDGE_SAFETY_BLOCKED:STALL_LATCHED",
+   "pose": [
+    1.0848,
+    -1.9647,
+    2.0477
+   ]
+  },
+  {
+   "t": 169.0,
+   "tag": "explore_long",
+   "known": 19689,
+   "travel_m": 6.33,
+   "mapping": "PAUSED",
+   "armed": false,
+   "state": "IDLE",
+   "invalidation": "EDGE_SAFETY_BLOCKED:STALL_LATCHED",
+   "pose": [
+    1.0848,
+    -1.9647,
+    2.0477
+   ]
+  },
+  {
+   "t": 192.4,
+   "tag": "explore_long",
+   "known": 19689,
+   "travel_m": 6.33,
+   "mapping": "PAUSED",
+   "armed": false,
+   "state": "IDLE",
+   "invalidation": "EDGE_SAFETY_BLOCKED:STALL_LATCHED",
+   "pose": [
+    1.0848,
+    -1.9647,
+    2.0477
+   ]
+  },
+  {
+   "t": 215.8,
+   "tag": "explore_long",
+   "known": 19689,
+   "travel_m": 6.33,
+   "mapping": "PAUSED",
+   "armed": false,
+   "state": "IDLE",
+   "invalidation": "EDGE_SAFETY_BLOCKED:STALL_LATCHED",
+   "pose": [
+    1.0848,
+    -1.9647,
+    2.0477
+   ]
+  },
+  {
+   "t": 239.2,
+   "tag": "explore_long",
+   "known": 19689,
+   "travel_m": 6.33,
+   "mapping": "PAUSED",
+   "armed": false,
+   "state": "IDLE",
+   "invalidation": "EDGE_SAFETY_BLOCKED:STALL_LATCHED",
+   "pose": [
+    1.0848,
+    -1.9647,
+    2.0477
+   ]
+  },
+  {
+   "t": 278.3,
+   "tag": "explore_long",
+   "known": 19689,
+   "travel_m": 6.33,
+   "mapping": "PAUSED",
+   "armed": false,
+   "state": "IDLE",
+   "invalidation": "EDGE_SAFETY_BLOCKED:STALL_LATCHED",
+   "pose": [
+    1.0848,
+    -1.9647,
+    2.0477
+   ]
+  }
+ ],
+ "local_resets": [
+  {
+   "n": 1,
+   "t": 1796096755.7748716,
+   "pose": [
+    1.0848,
+    -1.9647,
+    2.0477
+   ],
+   "reply": "std_srvs.srv.Trigger_Response(success=True, message='Latch cleared by operator (STALL_LATCHED -> INITIALIZING; re-arms when sensors are healthy).')",
+   "cleared": false
+  },
+  {
+   "n": 2,
+   "t": 1796096780.0758233,
+   "pose": [
+    1.0848,
+    -1.9647,
+    2.0477
+   ],
+   "reply": "std_srvs.srv.Trigger_Response(success=True, message='Latch cleared by operator (STALL_LATCHED -> INITIALIZING; re-arms when sensors are healthy).')",
+   "cleared": false
+  },
+  {
+   "n": 3,
+   "t": 1796096803.5560071,
+   "pose": [
+    1.0848,
+    -1.9647,
+    2.0477
+   ],
+   "reply": "std_srvs.srv.Trigger_Response(success=True, message='Latch cleared by operator (STALL_LATCHED -> INITIALIZING; re-arms when sensors are healthy).')",
+   "cleared": false
+  },
+  {
+   "n": 4,
+   "t": 1796096826.8488543,
+   "pose": [
+    1.0848,
+    -1.9647,
+    2.0477
+   ],
+   "reply": "std_srvs.srv.Trigger_Response(success=True, message='Latch cleared by operator (STALL_LATCHED -> INITIALIZING; re-arms when sensors are healthy).')",
+   "cleared": false
+  },
+  {
+   "n": 5,
+   "t": 1796096850.3559911,
+   "pose": [
+    1.0848,
+    -1.9647,
+    2.0477
+   ],
+   "reply": "std_srvs.srv.Trigger_Response(success=True, message='Latch cleared by operator (STALL_LATCHED -> INITIALIZING; re-arms when sensors are healthy).')",
+   "cleared": false
+  },
+  {
+   "n": 6,
+   "t": 1796096873.7157497,
+   "pose": [
+    1.0848,
+    -1.9647,
+    2.0477
+   ],
+   "reply": "std_srvs.srv.Trigger_Response(success=True, message='Latch cleared by operator (STALL_LATCHED -> INITIALIZING; re-arms when sensors are healthy).')",
+   "cleared": false
+  }
+ ],
+ "boxes": [],
+ "depth_status_counts": {},
+ "frontier_exclusion": {
+  "ever_excluded_positions": [
+   [
+    5.16,
+    -0.25
+   ],
+   [
+    4.73,
+    -1.01
+   ],
+   [
+    0.04,
+    3.49
+   ]
+  ],
+  "final_frontiers": [
+   {
+    "cells": 75,
+    "excluded": true,
+    "xy": [
+     0.04,
+     3.49
+    ]
+   },
+   {
+    "cells": 40,
+    "excluded": false,
+    "xy": [
+     -2.18,
+     -1.45
+    ]
+   },
+   {
+    "cells": 32,
+    "excluded": false,
+    "xy": [
+     -1.49,
+     2.67
+    ]
+   },
+   {
+    "cells": 17,
+    "excluded": false,
+    "xy": [
+     3.06,
+     -4.02
+    ]
+   },
+   {
+    "cells": 17,
+    "excluded": true,
+    "xy": [
+     4.59,
+     -1.0
+    ]
+   },
+   {
+    "cells": 17,
+    "excluded": false,
+    "xy": [
+     3.72,
+     0.94
+    ]
+   },
+   {
+    "cells": 8,
+    "excluded": false,
+    "xy": [
+     0.22,
+     -3.81
+    ]
+   },
+   {
+    "cells": 12,
+    "excluded": false,
+    "xy": [
+     -1.08,
+     2.37
+    ]
+   },
+   {
+    "cells": 19,
+    "excluded": false,
+    "xy": [
+     8.4,
+     -0.75
+    ]
+   },
+   {
+    "cells": 10,
+    "excluded": false,
+    "xy": [
+     -1.68,
+     2.28
+    ]
+   },
+   {
+    "cells": 7,
+    "excluded": false,
+    "xy": [
+     -1.55,
+     1.86
+    ]
+   },
+   {
+    "cells": 13,
+    "excluded": false,
+    "xy": [
+     -1.71,
+     4.2
+    ]
+   },
+   {
+    "cells": 10,
+    "excluded": false,
+    "xy": [
+     6.1,
+     0.86
+    ]
+   },
+   {
+    "cells": 14,
+    "excluded": false,
+    "xy": [
+     8.07,
+     0.86
+    ]
+   }
+  ],
+  "final_excluded_cells": 92,
+  "final_candidate_cells": 199
+ }
+}

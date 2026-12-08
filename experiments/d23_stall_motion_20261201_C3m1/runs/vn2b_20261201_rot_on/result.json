@@ -1,0 +1,103 @@
+{
+ "scenario": "i1_stallrot",
+ "summary": {
+  "PASS": 12,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "i1_view_online",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "rearm_via_web_api",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_704f24d93ed9', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed a68b367ce6a7'})"
+  },
+  {
+   "name": "rot-out_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail': None}, 'central_session_changed': Fals\")"
+  },
+  {
+   "name": "rot_first_mission_accepted",
+   "status": "PASS",
+   "detail": "m_291b28a46220"
+  },
+  {
+   "name": "rot_normal_motion_completes_without_latch",
+   "status": "PASS",
+   "detail": "('SUCCEEDED', 'SUCCEEDED')"
+  },
+  {
+   "name": "rearm_via_web_api",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_5b97871c02a5', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 072bdba62aae'})"
+  },
+  {
+   "name": "rot_in_place_command_seen",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail': None}, 'central_session_changed': Fals\", 15)"
+  },
+  {
+   "name": "rot_test_valid",
+   "status": "PASS",
+   "detail": "1.4"
+  },
+  {
+   "name": "rot_stall_latched",
+   "status": "PASS",
+   "detail": "1.62"
+  },
+  {
+   "name": "rot_wheel_zero_after_latch",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "rot_gate_disarmed_after_latch",
+   "status": "PASS",
+   "detail": "False"
+  }
+ ],
+ "results": {
+  "c_8842b9afe470": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "c_7a38802944c5": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ],
+   [
+    "CANCELED",
+    "EDGE_SAFETY_BLOCKED:STALL_LATCHED"
+   ]
+  ]
+ }
+}

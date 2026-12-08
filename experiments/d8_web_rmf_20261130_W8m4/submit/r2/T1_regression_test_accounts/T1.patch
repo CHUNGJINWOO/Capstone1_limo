@@ -1,0 +1,239 @@
+--- a/candidate/fleet_control/tests/test_map_registry_http_upload.py
++++ b/candidate/fleet_control/tests/test_map_registry_http_upload.py
+@@ -120,7 +120,7 @@
+         body = {'floor_id': floor, 'label': label, 'source_mode': 'IMPORTED_STATIC',
+                 'yaml_b64': b64(y if y is not None else yml()), 'pgm_b64': b64(g if g is not None else pgm())}
+         body.update(extra or {})
+-        return self.req('POST', '/api/v1/map-registry/maps', token or self.op, body,
++        return self.req('POST', '/api/v1/map-registry/maps', token or self.admin, body,
+                         headers={'Idempotency-Key': idem} if idem else None)
+ 
+     def read_robot(self):
+@@ -146,7 +146,7 @@
+         body = {'floor_id': 'fl-a1', 'label': 'x', 'yaml_b64': b64(yml()), 'pgm_b64': b64(pgm())}
+         self.assertEqual(self.req('POST', '/api/v1/map-registry/maps', None, body)[0], 401)
+         self.assertEqual(self.req('POST', '/api/v1/map-registry/maps', 'bad-token', body)[0], 401)
+-        for who in (self.viewer, self.agent):
++        for who in (self.viewer, self.agent, self.op):               # 일반 운영자도 등록 불가
+             for route in ('facilities', 'buildings', 'floors', 'maps'):
+                 st, b = self.req('POST', f'/api/v1/map-registry/{route}', who, body)
+                 self.assertEqual(st, 403, (route, who))
+@@ -154,8 +154,8 @@
+         self.assertEqual(self.reg.list_map_versions(floor_id='fl-a1').__len__(), 1)   # nothing registered
+         for method in ('PUT', 'DELETE'):
+             self.assertEqual(self.req(method, '/api/v1/map-registry/maps', self.admin)[0], 405)
+-        # operator and admin may register
+-        self.assertEqual(self.upload('op_ok', token=self.op)[0], 201)
++        # only an admin may register
++        self.assertEqual(self.upload('op_no', token=self.op)[0], 403)
+         self.assertEqual(self.upload('adm_ok', g=pgm(seed=3), token=self.admin)[0], 201)
+ 
+     # ------------------------------------------------------------------ non-exposed routes
+@@ -207,23 +207,23 @@
+         st, ev = self.req('GET', '/api/v1/map-registry/events?limit=50', self.viewer)
+         regs = [e for e in ev['events'] if e['event_type'] == 'MAP_VERSION_REGISTERED' and e['entity_id'] == mv['map_version_id']]
+         self.assertEqual(len(regs), 1)
+-        self.assertEqual(regs[0]['actor'], 'operator')
++        self.assertEqual(regs[0]['actor'], 'admin')
+         self.assertNotIn('yaml_b64', json.dumps(regs[0]))
+         enc = urllib.parse.quote(mv['map_version_id'], safe='')
+         st, h = self.req('GET', f'/api/v1/map-registry/maps/{enc}/history', self.viewer)
+         self.assertEqual(st, 200)
+-        self.assertEqual([(x['from_status'], x['to_status'], x['actor']) for x in h['history']], [('NONE', 'UNVERIFIED', 'operator')])
++        self.assertEqual([(x['from_status'], x['to_status'], x['actor']) for x in h['history']], [('NONE', 'UNVERIFIED', 'admin')])
+ 
+     def test_hierarchy_routes_idempotent(self):
+-        st, b = self.req('POST', '/api/v1/map-registry/facilities', self.op, {'facility_id': 'fac-2', 'name': 'Second'})
++        st, b = self.req('POST', '/api/v1/map-registry/facilities', self.admin, {'facility_id': 'fac-2', 'name': 'Second'})
+         self.assertEqual(st, 201)
+-        st, _ = self.req('POST', '/api/v1/map-registry/facilities', self.op, {'facility_id': 'fac-2', 'name': 'Second'})
++        st, _ = self.req('POST', '/api/v1/map-registry/facilities', self.admin, {'facility_id': 'fac-2', 'name': 'Second'})
+         self.assertEqual(st, 201)                      # same attributes: safe re-create
+-        st, b = self.req('POST', '/api/v1/map-registry/facilities', self.op, {'facility_id': 'fac-2', 'name': 'Different'})
++        st, b = self.req('POST', '/api/v1/map-registry/facilities', self.admin, {'facility_id': 'fac-2', 'name': 'Different'})
+         self.assertEqual(st, 409)
+-        self.assertEqual(self.req('POST', '/api/v1/map-registry/buildings', self.op, {'building_id': 'bld-b', 'facility_id': 'fac-2', 'name': 'Hall B'})[0], 201)
+-        self.assertEqual(self.req('POST', '/api/v1/map-registry/floors', self.op, {'floor_id': 'fl-b1', 'building_id': 'bld-b', 'level_name': 'L1', 'elevation_m': 0})[0], 201)
+-        self.assertEqual(self.req('POST', '/api/v1/map-registry/buildings', self.op, {'building_id': 'bld-x', 'facility_id': 'nope', 'name': 'X'})[0], 404)
++        self.assertEqual(self.req('POST', '/api/v1/map-registry/buildings', self.admin, {'building_id': 'bld-b', 'facility_id': 'fac-2', 'name': 'Hall B'})[0], 201)
++        self.assertEqual(self.req('POST', '/api/v1/map-registry/floors', self.admin, {'floor_id': 'fl-b1', 'building_id': 'bld-b', 'level_name': 'L1', 'elevation_m': 0})[0], 201)
++        self.assertEqual(self.req('POST', '/api/v1/map-registry/buildings', self.admin, {'building_id': 'bld-x', 'facility_id': 'nope', 'name': 'X'})[0], 404)
+ 
+     # ------------------------------------------------------------------ duplicate / conflict / geometry
+     def test_duplicate_idempotency_and_geometry_policy(self):
+@@ -277,7 +277,7 @@
+             'yaml_sha256': hashlib.sha256(y).hexdigest(), 'pgm_sha256': hashlib.sha256(g).hexdigest()}})
+         self.assertEqual(st, 201)
+         # bad base64 -> 400 ; verification_status bypass -> 422
+-        st, _ = self.req('POST', '/api/v1/map-registry/maps', self.op, {'floor_id': 'fl-a1', 'label': 'b64', 'yaml_b64': '%%%', 'pgm_b64': b64(pgm())})
++        st, _ = self.req('POST', '/api/v1/map-registry/maps', self.admin, {'floor_id': 'fl-a1', 'label': 'b64', 'yaml_b64': '%%%', 'pgm_b64': b64(pgm())})
+         self.assertEqual(st, 400)
+         self.assertEqual(self.upload('bypass', extra={'verification_status': 'VERIFIED'})[0], 422)
+         # per-field decoded limit -> 413 (checked before decoding)
+@@ -286,7 +286,7 @@
+         self.assertEqual(b['error']['code'], 'too_large')
+         # whole-body limit enforced from Content-Length before reading -> 413 and the server stays healthy
+         self.reg.max_http_write_bytes = 4096
+-        st, b = self.req('POST', '/api/v1/map-registry/maps', self.op, raw=b'{"pad":"' + b'x' * 9000 + b'"}')
++        st, b = self.req('POST', '/api/v1/map-registry/maps', self.admin, raw=b'{"pad":"' + b'x' * 9000 + b'"}')
+         self.assertEqual(st, 413)
+         self.assertEqual(self.req('GET', '/api/v1/health')[0], 200)
+         # failures left no new rows/files beyond the one valid upload ('ck_ok')
+--- a/candidate/fleet_control/tests/test_map_upload_resources.py
++++ b/candidate/fleet_control/tests/test_map_upload_resources.py
+@@ -13,14 +13,14 @@
+    try:
+     for _ in range(2):
+      s=socket.create_connection(('127.0.0.1',self.t.port),timeout=3);s.settimeout(3)
+-     request=f'POST /api/v1/map-registry/maps HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer {self.t.op}\r\nContent-Length: 1000000\r\n\r\n{{'.encode()
++     request=f'POST /api/v1/map-registry/maps HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer {self.t.admin}\r\nContent-Length: 1000000\r\n\r\n{{'.encode()
+      s.sendall(request);sockets.append(s)
+     time.sleep(.25)
+     c=http.client.HTTPConnection('127.0.0.1',self.t.port,timeout=3)
+-    c.request('POST','/api/v1/map-registry/maps',body=b'{}',headers={'Authorization':'Bearer '+self.t.op,'Content-Type':'application/json'})
++    c.request('POST','/api/v1/map-registry/maps',body=b'{}',headers={'Authorization':'Bearer '+self.t.admin,'Content-Type':'application/json'})
+     resp=c.getresponse();self.assertEqual(resp.status,503);resp.read();c.close()
+     for s in sockets:self.assertIn(b' 408 ',s.recv(1024))
+-    self.assertEqual(self.t.req('POST','/api/v1/map-registry/maps',self.t.op,{})[0],400)
++    self.assertEqual(self.t.req('POST','/api/v1/map-registry/maps',self.t.admin,{})[0],400)
+    finally:
+     for s in sockets:s.close()
+  def test_two_simultaneous_megabyte_bodies(self):
+@@ -28,7 +28,7 @@
+   def worker(i):
+    try:
+     data=json.dumps({'facility_id':'large'+str(i),'name':'large','padding':'x'*(1024*1024)}).encode()
+-    start.wait();results.append(self.t.req('POST','/api/v1/map-registry/facilities',self.t.op,raw=data)[0])
++    start.wait();results.append(self.t.req('POST','/api/v1/map-registry/facilities',self.t.admin,raw=data)[0])
+    except Exception as exc:errors.append(exc)
+   threads=[threading.Thread(target=worker,args=(i,)) for i in range(2)]
+   for t in threads:t.start()
+@@ -38,17 +38,17 @@
+  def test_disconnected_client_is_logged_and_slot_released(self):
+   with self.assertLogs('fleet_server.http_api',level='INFO') as logs:
+    s=socket.create_connection(('127.0.0.1',self.t.port),timeout=3)
+-   s.sendall(f'POST /api/v1/map-registry/maps HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer {self.t.op}\r\nContent-Length: 1000\r\n\r\n{{'.encode())
++   s.sendall(f'POST /api/v1/map-registry/maps HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer {self.t.admin}\r\nContent-Length: 1000\r\n\r\n{{'.encode())
+    s.setsockopt(socket.SOL_SOCKET,socket.SO_LINGER,struct.pack('ii',1,0));s.close()
+    deadline=time.monotonic()+3
+    while not logs.output and time.monotonic()<deadline:time.sleep(.02)
+   self.assertTrue(any('client connection closed' in line for line in logs.output))
+-  self.assertEqual(self.t.req('POST','/api/v1/map-registry/maps',self.t.op,{})[0],400)
++  self.assertEqual(self.t.req('POST','/api/v1/map-registry/maps',self.t.admin,{})[0],400)
+  def test_unexpected_server_error_remains_visible(self):
+   errors=io.StringIO()
+   with contextlib.redirect_stderr(errors),patch.object(self.t.reg,'dispatch_write',side_effect=RuntimeError('injected internal failure')):
+-   self.assertEqual(self.t.req('POST','/api/v1/map-registry/maps',self.t.op,{})[0],500)
++   self.assertEqual(self.t.req('POST','/api/v1/map-registry/maps',self.t.admin,{})[0],500)
+   self.assertIn('injected internal failure',errors.getvalue())
+-  self.assertEqual(self.t.req('POST','/api/v1/map-registry/maps',self.t.op,{})[0],400)
++  self.assertEqual(self.t.req('POST','/api/v1/map-registry/maps',self.t.admin,{})[0],400)
+ 
+ if __name__=='__main__':unittest.main(verbosity=2)
+--- a/candidate/fleet_control/tests/test_r3_r4_http.py
++++ b/candidate/fleet_control/tests/test_r3_r4_http.py
+@@ -11,7 +11,7 @@
+ class Tests(unittest.TestCase):
+  def setUp(self):
+   self.tmp=tempfile.TemporaryDirectory();p=Path(self.tmp.name);init_tokens(str(p),str(p/'sec'),['r'])
+-  self.agent=(p/'sec/agent-r.token').read_text().strip();self.op=(p/'sec/operator.token').read_text().strip();self.viewer=(p/'sec/viewer.token').read_text().strip()
++  self.agent=(p/'sec/agent-r.token').read_text().strip();self.op=(p/'sec/operator.token').read_text().strip();self.viewer=(p/'sec/viewer.token').read_text().strip();self.admin=(p/'sec/admin.token').read_text().strip()
+   self.db=DB(str(p/'db'));self.f=Fleet(self.db,SimpleNamespace(offline_after_s=10,command_ttl_s=120,resend_after_s=.1))
+   self.s=Servers(self.f,Auth(str(p)),['127.0.0.1'],0);self.port=self.s.srvs[0].server_address[1]
+   self.t=threading.Thread(target=self.s.serve_forever,daemon=True);self.t.start()
+@@ -27,13 +27,15 @@
+   self.assertEqual(self.req('POST','/agent/reconcile',self.agent,{'robot_id':'r','agent_boot_id':'b','journal':{},'journal_ok':True,'execution':ex})[0],200)
+   st={'safety_gate':{'boot_id':'synthetic-gate','status':'NORMAL','age_s':0.,'fault_epoch':1,'fault_latched':False,'cmd_blocked':False,'movement_permitted':True},'operation_mode':'NAVIGATION','operation_revision':1,'map_epoch':1,'localization_epoch':1,'map_version_id':'m','localization_map_version_id':'m','map_verified':True,'localization_status':'CONFIRMED','execution':ex}
+   self.assertEqual(self.req('POST','/agent/state',self.agent,{'robot_id':'r','agent_boot_id':'b','seq':1,'state':st})[0],200)
+-  status,lease=self.req('POST','/robots/r/lock',self.op,{'action':'acquire'});self.assertEqual(status,200)
++  self.assertEqual(self.req('POST','/robots/r/lock',self.op,{'action':'acquire'})[0],403)   # 제어는 admin만
++  status,lease=self.req('POST','/robots/r/lock',self.admin,{'action':'acquire'});self.assertEqual(status,200)
+   body={'robot_id':'r','goal':{'frame_id':'map','x':1,'y':2},'idempotency_key':'http-a','lease_epoch':lease['epoch']}
+   self.assertEqual(self.req('POST','/missions',self.viewer,body)[0],403)
+-  self.assertEqual(self.req('POST','/missions',self.op,{k:v for k,v in body.items() if k!='lease_epoch'})[0],409)
+-  code,mission=self.req('POST','/missions',self.op,body);self.assertEqual(code,201)
+-  code,repeat=self.req('POST','/missions',self.op,body);self.assertEqual(code,200);self.assertEqual(mission['mission_id'],repeat['mission_id'])
++  self.assertEqual(self.req('POST','/missions',self.op,body)[0],403)
++  self.assertEqual(self.req('POST','/missions',self.admin,{k:v for k,v in body.items() if k!='lease_epoch'})[0],409)
++  code,mission=self.req('POST','/missions',self.admin,body);self.assertEqual(code,201)
++  code,repeat=self.req('POST','/missions',self.admin,body);self.assertEqual(code,200);self.assertEqual(mission['mission_id'],repeat['mission_id'])
+   st['safety_gate'].update(status='FAILSAFE_SENSOR_TIMEOUT',fault_latched=True,cmd_blocked=True,fault_epoch=2,movement_permitted=False)
+   code,result=self.req('POST','/agent/state',self.agent,{'robot_id':'r','agent_boot_id':'b','seq':2,'state':st});self.assertEqual(code,200);self.assertEqual(result['commands'],[])
+-  self.assertEqual(self.req('POST','/missions',self.op,{**body,'idempotency_key':'fault'})[0],409)
++  self.assertEqual(self.req('POST','/missions',self.admin,{**body,'idempotency_key':'fault'})[0],409)
+ if __name__=='__main__':unittest.main(verbosity=2)
+--- a/candidate/fleet_control/tests/test_safety_context_v1_http.py
++++ b/candidate/fleet_control/tests/test_safety_context_v1_http.py
+@@ -9,10 +9,12 @@
+   self.assertEqual(self.req('POST','/agent/reconcile',self.agent,{'robot_id':'r','agent_boot_id':'b','journal':{},'journal_ok':True,'execution':ex})[0],200)
+   st={'safety_gate':{'boot_id':'g','status':'NORMAL','age_s':0.,'fault_epoch':1,'fault_latched':False,'cmd_blocked':False,'movement_permitted':True},'operation_mode':'NAVIGATION','operation_revision':1,'map_epoch':1,'localization_epoch':1,'map_version_id':'m','localization_map_version_id':'m','map_verified':True,'localization_status':'CONFIRMED','execution':ex}
+   self.assertEqual(self.req('POST','/agent/state',self.agent,{'robot_id':'r','agent_boot_id':'b','seq':1,'state':st})[0],200)
+-  status,lease=self.req('POST','/robots/r/lock',self.op,{'action':'acquire'});self.assertEqual(status,200)
++  self.assertEqual(self.req('POST','/robots/r/lock',self.op,{'action':'acquire'})[0],403)
++  status,lease=self.req('POST','/robots/r/lock',self.admin,{'action':'acquire'});self.assertEqual(status,200)
+   body={'robot_id':'r','goal':{'frame_id':'map','x':1,'y':2},'idempotency_key':'http-a','lease_epoch':lease['epoch']}
+-  self.assertEqual(self.req('POST','/missions',self.op,body)[0],201)
+-  self.assertEqual(self.req('POST','/missions',self.op,body)[0],200)
++  self.assertEqual(self.req('POST','/missions',self.op,body)[0],403)
++  self.assertEqual(self.req('POST','/missions',self.admin,body)[0],201)
++  self.assertEqual(self.req('POST','/missions',self.admin,body)[0],200)
+   code,result=self.req('POST','/agent/state',self.agent,{'robot_id':'r','agent_boot_id':'b','seq':2,'state':st})
+   self.assertEqual(code,200);self.assertEqual(result['lease']['epoch'],lease['epoch'])
+   self.assertEqual(result['commands'][0]['payload']['safety_context']['gate_boot_id'],'g')
+--- a/candidate/fleet_control/tests/test_server_agent_safety_e2e.py
++++ b/candidate/fleet_control/tests/test_server_agent_safety_e2e.py
+@@ -12,7 +12,8 @@
+   self.a=AgentCore('r','http://127.0.0.1:'+str(self.port),self.agent,self.robot.snapshot,self.robot,{'boot_id':'b'},str(self.root if hasattr(self,'root') else self.tmp.name),log=lambda x:None,require_safety_context=True)
+   self.robot.session_fn=self.a.session_snapshot; self.robot.execution_allowed=self.a.is_execution_allowed; self.robot.on_command_meta=self.a.record_command_meta
+   self.a._hello(); self.seq=0
+-  code,self.lease=self.req('POST','/robots/r/lock',self.op,{'action':'acquire'});self.assertEqual(code,200)
++  self.assertEqual(self.req('POST','/robots/r/lock',self.op,{'action':'acquire'})[0],403)
++  code,self.lease=self.req('POST','/robots/r/lock',self.admin,{'action':'acquire'});self.assertEqual(code,200)
+   self.tick(); self.tick()
+  def tick(self):
+   self.seq+=1
+@@ -22,7 +23,7 @@
+   for cmd in resp['commands']: self.a._on_command(cmd)
+   return resp
+  def mission(self,key='m'):
+-  return self.req('POST','/missions',self.op,{'robot_id':'r','idempotency_key':key,'lease_epoch':self.lease['epoch'],'goal':{'frame_id':'map','x':1,'y':2}})
++  return self.req('POST','/missions',self.admin,{'robot_id':'r','idempotency_key':key,'lease_epoch':self.lease['epoch'],'goal':{'frame_id':'map','x':1,'y':2}})
+  def test_http_admission_and_fault(self):
+   code,m=self.mission();self.assertEqual(code,201);resp=self.tick();self.assertEqual(len(resp['commands']),1)
+   self.robot._run_tasks();self.assertEqual(len(self.robot.nav.sent_goals),1)
+@@ -59,7 +60,7 @@
+   self.tick();self.assertEqual(self.mission()[0],409);self.assertEqual(len(self.robot.nav.sent_goals),0)
+  def test_lease_release_before_submission_blocks(self):
+   self.assertEqual(self.mission()[0],201);self.tick()
+-  self.assertEqual(self.req('POST','/robots/r/lock',self.op,{'action':'release'})[0],200)
++  self.assertEqual(self.req('POST','/robots/r/lock',self.admin,{'action':'release'})[0],200)
+   self.tick();self.robot._run_tasks();self.assertEqual(len(self.robot.nav.sent_goals),0)
+  def test_expiry_during_wait_blocks_send(self):
+   self.assertEqual(self.mission()[0],201);resp=self.tick();expiry=resp['commands'][0]['expires_at']
+--- a/candidate/fleet_control/tests/test_static_dashboard.py
++++ b/candidate/fleet_control/tests/test_static_dashboard.py
+@@ -119,9 +119,10 @@
+         self.assertEqual(self.api('POST', '/robots/ROBOT_USER/lock', self.viewer, {'action': 'acquire'})[0], 403)
+ 
+         # Operator acquires lease, creates mission with lease_epoch, and cancels
+-        code, lease = self.api('POST', '/robots/ROBOT_USER/lock', self.op, {'action': 'acquire', 'ttl_s': 30, 'note': 'ui test'})
++        self.assertEqual(self.api('POST', '/robots/ROBOT_USER/lock', self.op, {'action': 'acquire'})[0], 403)   # 제어는 admin만
++        code, lease = self.api('POST', '/robots/ROBOT_USER/lock', self.admin, {'action': 'acquire', 'ttl_s': 30, 'note': 'ui test'})
+         self.assertEqual(code, 200)
+-        code, m = self.api('POST', '/missions', self.op, {
++        code, m = self.api('POST', '/missions', self.admin, {
+             'robot_id': 'ROBOT_USER',
+             'type': 'navigate_to_pose',
+             'goal': {'frame_id': 'map', 'x': 1.2, 'y': 0.4, 'yaw_rad': 0.0},
+@@ -129,8 +130,9 @@
+             'idempotency_key': 'ui-test-1',
+         })
+         self.assertEqual(code, 201)
+-        self.assertEqual(self.api('POST', f"/missions/{m['mission_id']}/cancel", self.op, {})[0], 202)
+-        self.assertEqual(self.api('POST', '/robots/ROBOT_USER/lock', self.op, {'action': 'release'})[0], 200)
++        self.assertEqual(self.api('POST', f"/missions/{m['mission_id']}/cancel", self.op, {})[0], 403)
++        self.assertEqual(self.api('POST', f"/missions/{m['mission_id']}/cancel", self.admin, {})[0], 202)
++        self.assertEqual(self.api('POST', '/robots/ROBOT_USER/lock', self.admin, {'action': 'release'})[0], 200)
+         self.assertEqual(self.api('GET', '/missions?limit=200', self.viewer)[0], 200)
+ 
+ 

@@ -1,0 +1,48 @@
+{
+ "name": "R2b_scan_lagging_2s",
+ "variant": "fixed",
+ "verdict": "PASS",
+ "detail": "robot at rest 0.907 s after the fault (limit 2.0), Gate command zero after 0.661 s, Gate states after fault ['FAILSAFE_SENSOR_TIMEOUT'], min gap +0.727 m",
+ "what": "From t=3 s scans arrive at 10 Hz with advancing stamps that are 2 s old (delayed pipeline)",
+ "min_gap_m": 0.727,
+ "collision": false,
+ "final_pose": [
+  0.499,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.6795,
+   "INITIALIZING",
+   [
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -5.9386,
+   "NORMAL",
+   []
+  ],
+  [
+   0.3815,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   0.6212,
+   "NORMAL",
+   []
+  ],
+  [
+   3.9228,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "collision_monitor:NO_OUTPUT_WHILE_INPUT_LIVE"
+   ]
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 985,
+ "n_cm_out": 28
+}

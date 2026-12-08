@@ -1,0 +1,25 @@
+--- a/candidate/central/map_checkpoint_node.py
++++ b/candidate/central/map_checkpoint_node.py
+@@ -116,9 +116,11 @@
+         for path in self.store.recover():
+             self.get_logger().warn('이전 저장이 중단된 폴더를 INTERRUPTED로 표시: %s' % path)
+         self.history = core.GridHistory()
+-        self.context = None
++        # [fix1] 속성 이름 gate_context: rclpy Node에는 읽기 전용 속성 'context'(DDS 컨텍스트)가 있어 self.context에 값을 넣으면
++        # AttributeError로 노드가 시작하지 못한다(격리 시험 isoA-175758에서 확인).
++        self.gate_context = None
+         self.scheduler = core.Scheduler(float(g('period_s')))
+-        self.checkpointer = core.Checkpointer(self.store, self.saver, self.history, lambda: self.context, self.scheduler,
++        self.checkpointer = core.Checkpointer(self.store, self.saver, self.history, lambda: self.gate_context, self.scheduler,
+                                               int(g('min_free_mb')) * 1024 * 1024,
+                                               ros_now_ns=lambda: self.get_clock().now().nanoseconds,
+                                               log=lambda s: self.get_logger().info(s))
+@@ -141,7 +143,7 @@
+             ctx = context_from_gate(json.loads(msg.data))
+         except ValueError:
+             return
+-        self.context = ctx
++        self.gate_context = ctx
+         with self.robot.lock:
+             self.robot.pose = ctx.get('pose') if ctx else None
+         if ctx:

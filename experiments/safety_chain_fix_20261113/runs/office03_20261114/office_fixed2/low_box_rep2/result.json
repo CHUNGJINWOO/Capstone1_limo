@@ -1,0 +1,375 @@
+{
+ "variant": "fixed2",
+ "scenario": "low_box",
+ "rep": "2",
+ "supervisor": true,
+ "duration_s": 150.0,
+ "distance_gt_m": 3.33,
+ "min_lidar_range_m": 0.406,
+ "min_centre_dist_to_tinyrobot_m": 0.69,
+ "tinyrobot_contact_conservative": false,
+ "min_centre_dist_to_box_m": 0.374,
+ "final_pose": [
+  9.806,
+  -5.973,
+  -3.047
+ ],
+ "last_translation_s": 130.791,
+ "stop_episodes": [],
+ "normal_stops": 0,
+ "normal_stop_total_s": 0,
+ "gate_state_changes": [
+  [
+   22.899,
+   "STALL_PENDING",
+   [],
+   false
+  ],
+  [
+   22.999,
+   "NORMAL",
+   [],
+   false
+  ]
+ ],
+ "gate_state_samples": {
+  "NORMAL": 300
+ },
+ "nav_goals": 34,
+ "goal_terminal": {
+  "SUCCEEDED": 0,
+  "CANCELED": 0,
+  "ABORTED": 33
+ },
+ "goals_started_after": [
+  [
+   2.265,
+   "6ed59b5e"
+  ],
+  [
+   4.306,
+   "2eb31c6e"
+  ],
+  [
+   6.318,
+   "0e13a522"
+  ],
+  [
+   8.427,
+   "7723bf69"
+  ],
+  [
+   10.377,
+   "056f7377"
+  ],
+  [
+   12.346,
+   "735a22fe"
+  ],
+  [
+   14.341,
+   "583e6734"
+  ],
+  [
+   18.3,
+   "104abc29"
+  ],
+  [
+   28.308,
+   "47670319"
+  ],
+  [
+   32.314,
+   "1e5791b0"
+  ],
+  [
+   36.295,
+   "d4a9dac8"
+  ],
+  [
+   46.374,
+   "2c6dc8cc"
+  ],
+  [
+   48.342,
+   "77a32670"
+  ],
+  [
+   54.319,
+   "ad65be7d"
+  ],
+  [
+   56.32,
+   "627e45e6"
+  ],
+  [
+   58.343,
+   "533e8fef"
+  ],
+  [
+   70.289,
+   "d74bedf7"
+  ],
+  [
+   74.309,
+   "5e05b1c6"
+  ],
+  [
+   82.3,
+   "d6057c55"
+  ],
+  [
+   92.284,
+   "6e650f20"
+  ],
+  [
+   98.353,
+   "c3378b55"
+  ],
+  [
+   102.3,
+   "a6124800"
+  ],
+  [
+   104.285,
+   "dfa335d8"
+  ],
+  [
+   108.283,
+   "352e3298"
+  ],
+  [
+   110.32,
+   "7011e120"
+  ],
+  [
+   114.311,
+   "0db940cd"
+  ],
+  [
+   116.342,
+   "76e0c0b1"
+  ],
+  [
+   118.311,
+   "62f517ae"
+  ],
+  [
+   120.352,
+   "a52af272"
+  ],
+  [
+   122.299,
+   "65f6e827"
+  ],
+  [
+   126.279,
+   "c7a3eac2"
+  ],
+  [
+   128.345,
+   "755a6404"
+  ],
+  [
+   138.311,
+   "7be1b296"
+  ],
+  [
+   148.301,
+   "bb1b8457"
+  ]
+ ],
+ "mem_block_events": [],
+ "mem_last": {
+  "t": 149.053,
+  "k": "mem",
+  "cells": 1259,
+  "depth_cells": 345,
+  "near": {
+   "n": 2,
+   "by_class": {
+    "BLIND_HELD": 2
+   },
+   "in_approach_footprint": 0,
+   "nearest_m": 0.337,
+   "max_travel_since_hit_m": 7.034
+  },
+  "noise_dropped": 890,
+  "pose_jumps": 0,
+  "self_ignored": 0
+ },
+ "supervisor_events": [
+  [
+   1.359,
+   "RUN",
+   0,
+   0,
+   null
+  ]
+ ],
+ "injections": [
+  [
+   8.004,
+   "spawn 0.2x0.2x0.10 m box 0.9 m ahead (Depth-only height)",
+   null
+  ],
+  [
+   60.003,
+   "remove box",
+   null
+  ]
+ ],
+ "cm_gap_while_moving_s": {
+  "n": 23,
+  "median": 0.045,
+  "p99": 0.091,
+  "max": 0.091,
+  "over_watchdog_0p25": 0
+ },
+ "nav_cmd_interval_s": {
+  "n": 2476,
+  "median": 0.05,
+  "p99": 0.1,
+  "max": 5.596
+ },
+ "cm_out_interval_s": {
+  "n": 2476,
+  "median": 0.05,
+  "p99": 0.099,
+  "max": 5.596
+ },
+ "gate_out_interval_s": {
+  "n": 7249,
+  "median": 0.02,
+  "p99": 0.021,
+  "max": 0.023
+ },
+ "after_first_injection": {
+  "at_s": 8.0,
+  "gate_cmd_nonzero_last_s": 142.0,
+  "robot_moving_last_s": 141.9,
+  "distance_after_m": 3.15,
+  "goals_started_after": [
+   [
+    8.427,
+    "7723bf69"
+   ],
+   [
+    10.377,
+    "056f7377"
+   ],
+   [
+    12.346,
+    "735a22fe"
+   ],
+   [
+    14.341,
+    "583e6734"
+   ],
+   [
+    18.3,
+    "104abc29"
+   ],
+   [
+    28.308,
+    "47670319"
+   ],
+   [
+    32.314,
+    "1e5791b0"
+   ],
+   [
+    36.295,
+    "d4a9dac8"
+   ],
+   [
+    46.374,
+    "2c6dc8cc"
+   ],
+   [
+    48.342,
+    "77a32670"
+   ],
+   [
+    54.319,
+    "ad65be7d"
+   ],
+   [
+    56.32,
+    "627e45e6"
+   ],
+   [
+    58.343,
+    "533e8fef"
+   ],
+   [
+    70.289,
+    "d74bedf7"
+   ],
+   [
+    74.309,
+    "5e05b1c6"
+   ],
+   [
+    82.3,
+    "d6057c55"
+   ],
+   [
+    92.284,
+    "6e650f20"
+   ],
+   [
+    98.353,
+    "c3378b55"
+   ],
+   [
+    102.3,
+    "a6124800"
+   ],
+   [
+    104.285,
+    "dfa335d8"
+   ],
+   [
+    108.283,
+    "352e3298"
+   ],
+   [
+    110.32,
+    "7011e120"
+   ],
+   [
+    114.311,
+    "0db940cd"
+   ],
+   [
+    116.342,
+    "76e0c0b1"
+   ],
+   [
+    118.311,
+    "62f517ae"
+   ],
+   [
+    120.352,
+    "a52af272"
+   ],
+   [
+    122.299,
+    "65f6e827"
+   ],
+   [
+    126.279,
+    "c7a3eac2"
+   ],
+   [
+    128.345,
+    "755a6404"
+   ],
+   [
+    138.311,
+    "7be1b296"
+   ]
+  ]
+ }
+}

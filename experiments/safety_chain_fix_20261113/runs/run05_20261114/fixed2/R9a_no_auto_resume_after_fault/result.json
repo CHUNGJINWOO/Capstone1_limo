@@ -1,0 +1,52 @@
+{
+ "name": "R9a_no_auto_resume_after_fault",
+ "variant": "fixed2",
+ "verdict": "PASS",
+ "detail": "distance travelled after the sensor came back: 0.0 m (must stay 0 without an operator reset); final Gate state FAILSAFE_SENSOR_TIMEOUT",
+ "what": "LiDAR lost for 2 s, then healthy again; the old Nav2 goal keeps commanding (with a 1.5 s pause): the robot must NOT resume by itself",
+ "min_gap_m": 9.9,
+ "collision": false,
+ "final_pose": [
+  0.342,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.668,
+   "INITIALIZING",
+   [
+    "scan_slam:MISSING",
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -6.1663,
+   "NORMAL",
+   []
+  ],
+  [
+   0.1731,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   0.4134,
+   "NORMAL",
+   []
+  ],
+  [
+   2.2934,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "scan:STAMP_NOT_ADVANCING",
+    "lidar_odom:STAMP_NOT_ADVANCING",
+    "est_odom:STAMP_NOT_ADVANCING",
+    "scan_slam:NO_ARRIVAL"
+   ]
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 1034,
+ "n_cm_out": 220
+}

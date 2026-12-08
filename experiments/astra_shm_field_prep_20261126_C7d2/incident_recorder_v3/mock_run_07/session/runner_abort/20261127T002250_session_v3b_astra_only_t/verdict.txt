@@ -1,0 +1,6 @@
+VERDICT: FAIL (stage=astra_only, legacy=False, run=run_v3_astra_only_t_20261127T002250)
+  FAIL: abort.txt: USB 과전류 증가: {"ports": 2, "total": 1, "nonzero": {"usb3-port1": 1}}
+  FAIL: usb_oc_alert.txt: {"ports": 2, "total": 1, "nonzero": {"usb3-port1": 1}}
+  FAIL: USB 과전류 카운터 증가
+  NOTE: 기존 cannot undeclare 오류 27건(이전 기준 27)
+  NOTE: Astra 단계(uptime s): container_process_started=20702.55, lib_load=20702.55, instantiate=20702.55, device_connected=20702.76, wait_device_ready=20702.76, open_device_start=20702.76, device_opened=20702.76, starting_device=20702.96, set_depth_mode=20702.96, depth_stream_started=20702.96, all_devices_connected=20703.16, node_loaded=20703.16, xyz_instantiate=20703.16, error_line=20713.57

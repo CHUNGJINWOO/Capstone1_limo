@@ -1,0 +1,45 @@
+{
+ "name": "N1_open_space",
+ "variant": "fixed3",
+ "verdict": "PASS",
+ "detail": "speed ratio 1.0 (>= 0.9), min gap +9.900 m, states ['STALL_PENDING', 'NORMAL']",
+ "what": "Free driving: full speed, no fault",
+ "min_gap_m": 9.9,
+ "collision": false,
+ "final_pose": [
+  1.472,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.6174,
+   "INITIALIZING",
+   [
+    "scan_slam:MISSING",
+    "memory:BLOCKING:BOOT",
+    "tf:odom<-base_footprint:LookupException",
+    "tf:base_footprint<-laser_link:LookupException",
+    "tf:base_footprint<-camera_color_optical_frame:LookupException"
+   ]
+  ],
+  [
+   -6.7986,
+   "NORMAL",
+   []
+  ],
+  [
+   0.2022,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   0.4219,
+   "NORMAL",
+   []
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 885,
+ "n_cm_out": 200
+}

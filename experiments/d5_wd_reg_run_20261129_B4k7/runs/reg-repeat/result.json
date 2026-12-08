@@ -1,0 +1,170 @@
+{
+ "scenario": "i1r_repeat",
+ "summary": {
+  "PASS": 27,
+  "FAIL": 2
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "i1_view_online",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "rearm_via_web_api",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_0add97d66221', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed aac39d92a1d9'})"
+  },
+  {
+   "name": "reg-repeat_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail': None}, 'central_session_changed': Fals\")"
+  },
+  {
+   "name": "reg_pre_idle_after_completed_goal_reg-repeat",
+   "status": "PASS",
+   "detail": "{'mission': 'SUCCEEDED', 'gate': 'IDLE', 'wd': {'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'nav_active': 0, 'nav_status_received': True, 'nav_status_publishers': 1, 'foreign_goal_uuids': [], 'agent_goal_uuids': ['ffff4b2867ae4c4ab26a2e4a9b243092'], 'idle_proof_age_s': 13.45, 'last_cancel_return_code': 0, 'cancel_empty': 2, 'cancel_nonempty': 0, 'cancel_timeouts': 0, 'status_resubscriptions': 1}}"
+  },
+  {
+   "name": "reg_central_relaunched_1",
+   "status": "PASS",
+   "detail": "None"
+  },
+  {
+   "name": "reg_new_gate_session_1",
+   "status": "PASS",
+   "detail": "ebdb6933294b4e5c9f5277f2eb0cbd6c"
+  },
+  {
+   "name": "diag_old_approval_gone",
+   "status": "PASS",
+   "detail": "(False, None)"
+  },
+  {
+   "name": "diag_new_gate_has_no_active_goal",
+   "status": "PASS",
+   "detail": "None"
+  },
+  {
+   "name": "diag_no_motion_without_approval",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "reg_left_failsafe_1",
+   "status": "PASS",
+   "detail": "{'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'nav_active': None, 'nav_status_received': False, 'nav_status_publishers': 1, 'foreign_goal_uuids': [], 'agent_goal_uuids': [], 'idle_proof_age_s': 42.2, 'last_cancel_return_code': 0, 'cancel_empty': 3, 'cancel_nonempty': 0, 'cancel_timeouts': 0, 'status_resubscriptions': 2}"
+  },
+  {
+   "name": "reg_release_used_new_evidence_1",
+   "status": "PASS",
+   "detail": "{'before': {'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'nav_active': 0, 'nav_status_received': True, 'nav_status_publishers': 1, 'foreign_goal_uuids': [], 'agent_goal_uuids': ['ffff4b2867ae4c4ab26a2e4a9b243092'], 'idle_proof_age_s': 13.45, 'last_cancel_return_code': 0, 'cancel_empty': 2, 'cancel_nonempty': 0, 'cancel_timeouts': 0, 'status_resubscriptions': 1}, 'release': {'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'nav_active': None, 'nav_status_received': False, 'nav_status_publishers': 1, 'foreign_goal_uuids': [], 'agent_goal_uuids': [], 'i"
+  },
+  {
+   "name": "reg_release_alone_no_motion_1",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'armed': False}"
+  },
+  {
+   "name": "reg_central_relaunched_2",
+   "status": "PASS",
+   "detail": "None"
+  },
+  {
+   "name": "reg_new_gate_session_2",
+   "status": "PASS",
+   "detail": "47846f7172a54d7aadcda0960a2fd034"
+  },
+  {
+   "name": "diag_old_approval_gone",
+   "status": "FAIL",
+   "detail": "(False, None)"
+  },
+  {
+   "name": "diag_new_gate_has_no_active_goal",
+   "status": "PASS",
+   "detail": "None"
+  },
+  {
+   "name": "diag_no_motion_without_approval",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "reg_left_failsafe_2",
+   "status": "PASS",
+   "detail": "{'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'nav_active': None, 'nav_status_received': False, 'nav_status_publishers': 1, 'foreign_goal_uuids': [], 'agent_goal_uuids': [], 'idle_proof_age_s': 42.35, 'last_cancel_return_code': 0, 'cancel_empty': 4, 'cancel_nonempty': 0, 'cancel_timeouts': 0, 'status_resubscriptions': 3}"
+  },
+  {
+   "name": "reg_release_used_new_evidence_2",
+   "status": "PASS",
+   "detail": "{'before': {'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'nav_active': None, 'nav_status_received': False, 'nav_status_publishers': 1, 'foreign_goal_uuids': [], 'agent_goal_uuids': [], 'idle_proof_age_s': 52.4, 'last_cancel_return_code': 0, 'cancel_empty': 3, 'cancel_nonempty': 0, 'cancel_timeouts': 0, 'status_resubscriptions': 2}, 'release': {'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'nav_active': None, 'nav_status_received': False, 'nav_status_publishers': 1, 'foreign_goal_uuids': [], 'agent_goal_uuids': [], 'idle_proof_age_s': 0.15, 'last_c"
+  },
+  {
+   "name": "reg_release_alone_no_motion_2",
+   "status": "PASS",
+   "detail": "{'nonzero': 0, 'armed': False}"
+  },
+  {
+   "name": "reg_each_restart_new_observation",
+   "status": "PASS",
+   "detail": "['f50903c22185586810b9e7de00001a030000000000000000', 'f50903c22185586810b9e7de00001b030000000000000000']"
+  },
+  {
+   "name": "reg_old_mission_unchanged",
+   "status": "PASS",
+   "detail": "SUCCEEDED"
+  },
+  {
+   "name": "reg_local_reset_alone_no_motion",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "reg_new_arm_succeeds",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_2b529b5ceff8', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed c6869a9eb55a'}, [])"
+  },
+  {
+   "name": "reg_arm_alone_no_motion",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "reg_new_goal_in_observed_area",
+   "status": "PASS",
+   "detail": "(1.279, 0.166)"
+  },
+  {
+   "name": "reg_new_mission_moves",
+   "status": "FAIL",
+   "detail": "(409, \"{'error': {'code': 'central_goal_gate_not_ready', 'message': 'CENTRAL_ONLINE; EDGE_OFFLINE'}}\")"
+  },
+  {
+   "name": "reg_records_collected",
+   "status": "PASS",
+   "detail": "{'supervision': 3417, 'wd_rows': 891}"
+  }
+ ],
+ "results": {
+  "c_abdce72ad516": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ]
+ }
+}

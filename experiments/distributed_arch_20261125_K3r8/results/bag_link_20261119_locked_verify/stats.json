@@ -1,0 +1,231 @@
+{
+ "/cmd_vel_locked": {
+  "type": "geometry_msgs/msg/Twist",
+  "count": 532,
+  "span_s": 13.438,
+  "eff_hz": 39.515,
+  "gap_ms": {
+   "p50": 0.1,
+   "p95": 153.1,
+   "p99": 282.3,
+   "max": 396.2
+  }
+ },
+ "/cmd_vel_raw": {
+  "type": "geometry_msgs/msg/Twist",
+  "count": 130,
+  "span_s": 13.397,
+  "eff_hz": 9.629,
+  "gap_ms": {
+   "p50": 52.9,
+   "p95": 312.9,
+   "p99": 752.4,
+   "max": 1222.9
+  }
+ },
+ "/explore/frontiers": {
+  "type": "visualization_msgs/msg/MarkerArray",
+  "count": 2,
+  "span_s": 0.0,
+  "eff_hz": 28542.071,
+  "gap_ms": {
+   "p50": 0.0,
+   "p95": 0.0,
+   "p99": 0.0,
+   "max": 0.0
+  }
+ },
+ "/imu": {
+  "type": "sensor_msgs/msg/Imu",
+  "count": 968,
+  "span_s": 13.537,
+  "eff_hz": 71.433,
+  "gap_ms": {
+   "p50": 0.3,
+   "p95": 68.9,
+   "p99": 125.5,
+   "max": 219.7
+  },
+  "recv_minus_stamp_ms": {
+   "p50": 74.7,
+   "p95": 162.3,
+   "max": 349.9,
+   "min": -21.5,
+   "note": "includes unknown clock offset between hosts"
+  }
+ },
+ "/limo_status": {
+  "type": "limo_msgs/msg/LimoStatus",
+  "count": 13,
+  "span_s": 6.051,
+  "eff_hz": 1.983,
+  "gap_ms": {
+   "p50": 499.5,
+   "p95": 1060.7,
+   "p99": 1576.4,
+   "max": 1705.3
+  }
+ },
+ "/map": {
+  "type": "nav_msgs/msg/OccupancyGrid",
+  "count": 6,
+  "span_s": 8.076,
+  "eff_hz": 0.619,
+  "gap_ms": {
+   "p50": 1007.8,
+   "p95": 3446.6,
+   "p99": 3917.2,
+   "max": 4034.8
+  },
+  "recv_minus_stamp_ms": {
+   "p50": 170.7,
+   "p95": 264.5,
+   "max": 288.3,
+   "min": 130.2,
+   "note": "includes unknown clock offset between hosts"
+  }
+ },
+ "/map_metadata": {
+  "type": "nav_msgs/msg/MapMetaData",
+  "count": 10,
+  "span_s": 10.73,
+  "eff_hz": 0.839,
+  "gap_ms": {
+   "p50": 1007.4,
+   "p95": 2007.6,
+   "p99": 2014.3,
+   "max": 2015.9
+  }
+ },
+ "/odom": {
+  "type": "nav_msgs/msg/Odometry",
+  "count": 383,
+  "span_s": 12.498,
+  "eff_hz": 30.564,
+  "gap_ms": {
+   "p50": 6.7,
+   "p95": 148.8,
+   "p99": 263.9,
+   "max": 1035.7
+  },
+  "recv_minus_stamp_ms": {
+   "p50": 937.9,
+   "p95": 1089.8,
+   "max": 1159.2,
+   "min": -21.3,
+   "note": "includes unknown clock offset between hosts"
+  }
+ },
+ "/odom_nav2": {
+  "type": "nav_msgs/msg/Odometry",
+  "count": 114,
+  "span_s": 11.5,
+  "eff_hz": 9.826,
+  "gap_ms": {
+   "p50": 0.1,
+   "p95": 329.6,
+   "p99": 2069.1,
+   "max": 2337.3
+  },
+  "recv_minus_stamp_ms": {
+   "p50": 694.3,
+   "p95": 2017.6,
+   "max": 2112.6,
+   "min": 90.5,
+   "note": "includes unknown clock offset between hosts"
+  }
+ },
+ "/odometry/lidar_odom": {
+  "type": "nav_msgs/msg/Odometry",
+  "count": 114,
+  "span_s": 12.905,
+  "eff_hz": 8.757,
+  "gap_ms": {
+   "p50": 0.1,
+   "p95": 327.2,
+   "p99": 2169.1,
+   "max": 2513.8
+  },
+  "recv_minus_stamp_ms": {
+   "p50": 997.1,
+   "p95": 2057.8,
+   "max": 2245.0,
+   "min": 87.0,
+   "note": "includes unknown clock offset between hosts"
+  }
+ },
+ "/scan": {
+  "type": "sensor_msgs/msg/LaserScan",
+  "count": 63,
+  "span_s": 13.045,
+  "eff_hz": 4.753,
+  "gap_ms": {
+   "p50": 105.7,
+   "p95": 654.8,
+   "p99": 1019.4,
+   "max": 1353.9
+  },
+  "recv_minus_stamp_ms": {
+   "p50": 98.1,
+   "p95": 169.0,
+   "max": 212.0,
+   "min": 79.3,
+   "note": "includes unknown clock offset between hosts"
+  }
+ },
+ "/scan_slam": {
+  "type": "sensor_msgs/msg/LaserScan",
+  "count": 68,
+  "span_s": 13.045,
+  "eff_hz": 5.136,
+  "gap_ms": {
+   "p50": 102.9,
+   "p95": 615.5,
+   "p99": 824.9,
+   "max": 878.9
+  },
+  "recv_minus_stamp_ms": {
+   "p50": 104.6,
+   "p95": 165.9,
+   "max": 233.4,
+   "min": 80.4,
+   "note": "includes unknown clock offset between hosts"
+  }
+ },
+ "/stall_detector/status_json": {
+  "type": "std_msgs/msg/String",
+  "count": 113,
+  "span_s": 13.346,
+  "eff_hz": 8.392,
+  "gap_ms": {
+   "p50": 0.1,
+   "p95": 764.1,
+   "p99": 1211.0,
+   "max": 1322.9
+  }
+ },
+ "/tf": {
+  "type": "tf2_msgs/msg/TFMessage",
+  "count": 111,
+  "span_s": 13.469,
+  "eff_hz": 8.167,
+  "gap_ms": {
+   "p50": 19.3,
+   "p95": 501.8,
+   "p99": 1477.2,
+   "max": 4186.7
+  }
+ },
+ "/tf_static": {
+  "type": "tf2_msgs/msg/TFMessage",
+  "count": 2,
+  "span_s": 0.0,
+  "eff_hz": 22737.091,
+  "gap_ms": {
+   "p50": 0.0,
+   "p95": 0.0,
+   "p99": 0.0,
+   "max": 0.0
+  }
+ }
+}

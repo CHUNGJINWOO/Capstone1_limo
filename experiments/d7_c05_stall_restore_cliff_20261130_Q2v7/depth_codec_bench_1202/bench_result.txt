@@ -1,0 +1,27 @@
+Model name:                              Intel(R) Core(TM) i7-14650HX
+core=cpu2 governor=powersave load=2.41 2.15 2.98 2026-12-02T00:30:52+09:00
+== floor
+frames 60 640x400 raw 512000 bytes | zstd 1.4.8 zlib 1.2.11
+crc32(raw) median 0.382 ms
+raw        encode ms p50 0.44 p90 0.45 max 0.56 | decode p50 0.42 | bytes p50 512040 p90 512040 ratio 1.00 | encode CPU at 29 Hz 1.3 % of one core | bit-exact yes
+rvl        encode ms p50 1.17 p90 1.18 max 1.19 | decode p50 1.04 | bytes p50 90096 p90 90708 ratio 5.68 | encode CPU at 29 Hz 3.4 % of one core | bit-exact yes
+zstd1      encode ms p50 1.24 p90 1.25 max 1.39 | decode p50 0.75 | bytes p50 63313 p90 64368 ratio 8.09 | encode CPU at 29 Hz 3.6 % of one core | bit-exact yes
+zstd3      encode ms p50 1.29 p90 1.31 max 1.33 | decode p50 0.76 | bytes p50 59947 p90 60826 ratio 8.54 | encode CPU at 29 Hz 3.7 % of one core | bit-exact yes
+shuf_zstd1 encode ms p50 1.37 p90 1.38 max 1.41 | decode p50 0.93 | bytes p50 69140 p90 70040 ratio 7.41 | encode CPU at 29 Hz 4.0 % of one core | bit-exact yes
+== case
+frames 60 640x400 raw 512000 bytes | zstd 1.4.8 zlib 1.2.11
+crc32(raw) median 0.382 ms
+raw        encode ms p50 0.44 p90 0.45 max 0.57 | decode p50 0.42 | bytes p50 512040 p90 512040 ratio 1.00 | encode CPU at 29 Hz 1.3 % of one core | bit-exact yes
+rvl        encode ms p50 1.17 p90 1.18 max 1.19 | decode p50 1.07 | bytes p50 101664 p90 102172 ratio 5.04 | encode CPU at 29 Hz 3.4 % of one core | bit-exact yes
+zstd1      encode ms p50 1.25 p90 1.41 max 1.87 | decode p50 0.77 | bytes p50 62995 p90 63653 ratio 8.13 | encode CPU at 29 Hz 3.6 % of one core | bit-exact yes
+zstd3      encode ms p50 1.28 p90 1.30 max 1.30 | decode p50 0.78 | bytes p50 60922 p90 61521 ratio 8.40 | encode CPU at 29 Hz 3.7 % of one core | bit-exact yes
+shuf_zstd1 encode ms p50 1.35 p90 1.36 max 1.37 | decode p50 0.91 | bytes p50 63942 p90 64527 ratio 8.01 | encode CPU at 29 Hz 3.9 % of one core | bit-exact yes
+== floor (2회째)
+frames 60 640x400 raw 512000 bytes | zstd 1.4.8 zlib 1.2.11
+crc32(raw) median 0.383 ms
+raw        encode ms p50 0.44 p90 0.46 max 0.57 | decode p50 0.42 | bytes p50 512040 p90 512040 ratio 1.00 | encode CPU at 29 Hz 1.3 % of one core | bit-exact yes
+rvl        encode ms p50 1.17 p90 1.18 max 1.19 | decode p50 1.05 | bytes p50 90096 p90 90708 ratio 5.68 | encode CPU at 29 Hz 3.4 % of one core | bit-exact yes
+zstd1      encode ms p50 1.23 p90 1.24 max 1.26 | decode p50 0.75 | bytes p50 63313 p90 64368 ratio 8.09 | encode CPU at 29 Hz 3.6 % of one core | bit-exact yes
+zstd3      encode ms p50 1.29 p90 1.30 max 1.36 | decode p50 0.76 | bytes p50 59947 p90 60826 ratio 8.54 | encode CPU at 29 Hz 3.7 % of one core | bit-exact yes
+shuf_zstd1 encode ms p50 1.37 p90 1.38 max 1.41 | decode p50 0.94 | bytes p50 69140 p90 70040 ratio 7.41 | encode CPU at 29 Hz 4.0 % of one core | bit-exact yes
+load_after=2.46 2.16 2.98 freq=801291

@@ -1,0 +1,93 @@
+[
+ {
+  "name": "N1_open_space",
+  "variant": "fixed",
+  "verdict": "PASS",
+  "detail": "speed ratio 1.0 (>= 0.9), min gap +9.900 m, states ['STALL_PENDING', 'NORMAL']",
+  "what": "Free driving: full speed, no fault",
+  "min_gap_m": 9.9,
+  "collision": false,
+  "final_pose": [
+   1.433,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7241,
+    "INITIALIZING",
+    [
+     "scan_slam:MISSING",
+     "memory_status:MISSING"
+    ]
+   ],
+   [
+    -6.8639,
+    "NORMAL",
+    []
+   ],
+   [
+    0.4366,
+    "STALL_PENDING",
+    []
+   ],
+   [
+    0.6366,
+    "NORMAL",
+    []
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 887,
+  "n_cm_out": 49
+ },
+ {
+  "name": "N4_thin_pole_stop",
+  "variant": "fixed",
+  "verdict": "PASS",
+  "detail": "travelled 1.27 m, at rest at end: True, min gap +0.057 m",
+  "what": "Thin pole (chair leg, r 12.5 mm) 1.5 m ahead: stop before contact",
+  "min_gap_m": 0.057,
+  "collision": false,
+  "final_pose": [
+   1.27,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7074,
+    "INITIALIZING",
+    [
+     "scan_slam:MISSING",
+     "memory_status:MISSING"
+    ]
+   ],
+   [
+    -6.8265,
+    "NORMAL",
+    []
+   ],
+   [
+    0.3953,
+    "STALL_PENDING",
+    []
+   ],
+   [
+    0.6141,
+    "NORMAL",
+    []
+   ],
+   [
+    10.9373,
+    "FAILSAFE_SENSOR_TIMEOUT",
+    [
+     "collision_monitor:NO_OUTPUT_WHILE_INPUT_LIVE"
+    ]
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 1086,
+  "n_cm_out": 52
+ }
+]

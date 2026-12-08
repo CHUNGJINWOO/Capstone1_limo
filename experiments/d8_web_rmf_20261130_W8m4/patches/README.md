@@ -1,0 +1,2 @@
+- `d8_fleet_control_on_v3e_final.patch`: 최종 후보 전체(V3e `candidate/` 대비 -p1). `submit/r1/S7_goal_retry_rmf_bid/S7.patch`와 같다.
+- `d8_fleet_control_on_v3e.patch`: **대체됨.** S1 강화(허용 목록·실시간 지도 확인·disarm) 전의 1차 후보다. 기록으로만 보존하며 적용하지 않는다.

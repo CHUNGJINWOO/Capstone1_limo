@@ -1,0 +1,65 @@
+{
+ "scenario": "i1_stallwin",
+ "summary": {
+  "PASS": 7,
+  "FAIL": 1
+ },
+ "checks": [
+  {
+   "name": "chain_ready",
+   "status": "PASS",
+   "detail": "['NOT_ARMED']"
+  },
+  {
+   "name": "i1_view_online",
+   "status": "PASS",
+   "detail": "['NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:arm_id']"
+  },
+  {
+   "name": "rearm_via_web_api",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_514cbb077677', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed 3585733d2721'})"
+  },
+  {
+   "name": "sw-latch_moving",
+   "status": "PASS",
+   "detail": "(201, \"{'cancel': {'requested': False, 'attempts': 0, 'state': 'NONE', 'goal_tracked': False, 'auto_retry_allowed': False, 'manual_retry_allowed': False, 'last_detail': None}, 'central_session_changed': Fals\")"
+  },
+  {
+   "name": "sw_mission_accepted",
+   "status": "PASS",
+   "detail": "m_2eb6765c9acf"
+  },
+  {
+   "name": "sw_no_latch_while_moving_before_injection",
+   "status": "PASS",
+   "detail": "{'armed': True, 'blocks': [], 'invalidation': None, 'last_reject': None, 'evidence': {'clock': 'OK', 'safety': 'OK', 'watchdog': 'OK', 'edge_gate_watch': 'OK', 'declared': 'OK', 'sim_clock': 'NOT_REQUIRED'}}"
+  },
+  {
+   "name": "sw_forward_command_at_injection",
+   "status": "PASS",
+   "detail": "25"
+  },
+  {
+   "name": "sw_stall_latched_within_8s",
+   "status": "FAIL",
+   "detail": "8.02"
+  }
+ ],
+ "results": {
+  "c_0078d6b1274f": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ]
+ }
+}

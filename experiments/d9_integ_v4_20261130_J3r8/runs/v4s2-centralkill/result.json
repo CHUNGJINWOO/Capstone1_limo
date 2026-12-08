@@ -1,0 +1,81 @@
+{
+ "scenario": "wd_centralkill",
+ "summary": {
+  "PASS": 12,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "fleet_distributed_view_online",
+   "status": "PASS",
+   "detail": "['CENTRAL_BLOCKED:WAIT_EDGE_SESSION', 'LOCALIZATION_INVALID:NO_MAP_TF', 'MAP_UNAVAILABLE', 'COSTMAP_UNAVAILABLE', 'NOT_ARMED', 'GATE_CONTEXT_INCOMPLETE:edge_boot,edge_session,edge_epoch,map_id,map_version,arm_id', 'SAVED_MAP_LIVE_MAP_UNCONFIRMED']"
+  },
+  {
+   "name": "chain_ready_watchdog_authorized",
+   "status": "PASS",
+   "detail": "{'wd': {'t': 1796014877.923094, 'kind': 'wd', 'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'last_fault': None, 'heartbeat_age_s': 0.03, 'agent_boot_id': '7a5ef841d2a34fe6ab16b4f3063ba77e:bedcb03bf5b2', 'nav_active': None, 'forwarded': 10, 'boot_id': 'b46ff778c19748dcadf1f4cc7bfd3e55', 'ready_to_submit': True, 'trips': 0, 'rearms': 1, 'nav_status_publishers': 1, 'nav_status_gid': 'f50903c221853c2093ffa1ce000019030000000000000000', 'nav_status_received': False, 'status_resubscriptions': 1, 'agent_goal_uuids': [], 'foreign_goal_uuids': [], 'idle_proof_age_s': 0.251, 'last_"
+  },
+  {
+   "name": "arm_succeeded",
+   "status": "PASS",
+   "detail": "(202, {'command_id': 'c_c387bad24f8b', 'type': 'distributed_op', 'status': 'SUCCEEDED', 'detail': 'armed b8c8badcdeba'})"
+  },
+  {
+   "name": "no_motion_before_mission",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "final_output_moving_through_full_chain",
+   "status": "PASS",
+   "detail": "{'mission': (201, 'EXECUTING'), 'final_nonzero': 25, 'raw_nonzero': 27}"
+  },
+  {
+   "name": "single_expected_writers",
+   "status": "PASS",
+   "detail": "{'/fleet/nav_cmd_vel': ['edge_command_gate'], '/cmd_vel_raw': ['fleet_motion_watchdog'], '/cmd_vel_locked': ['stall_detector_node'], '/fleet/agent_heartbeat': ['d5_edge_supervision']}"
+  },
+  {
+   "name": "central_gate_process_killed_once",
+   "status": "PASS",
+   "detail": "[256]"
+  },
+  {
+   "name": "centralkill_final_output_stops_within_limit",
+   "status": "PASS",
+   "detail": "{'last_nonzero_ms': 305, 'limit_ms': 800, 'basis': '같음', 'watchdog_first_non_authorized': (320, 'FAILSAFE', 'AGENT_HEARTBEAT_LOST'), 'safety': {'t': 1796014889.1309872, 'kind': 'gate', 'state': 'NORMAL', 'cmd_blocked': False, 'fault_latched': False, 'fault_reasons': []}, 'edge': 'LINK_LOST'}"
+  },
+  {
+   "name": "centralkill_timeline_recorded",
+   "status": "PASS",
+   "detail": "{'last_heartbeat_ms': -12, 'last_edge_gate_nonzero_ms': 285, 'last_watchdog_nonzero_ms': 285, 'last_safety_gate_nonzero_ms': 306, 'last_wheel_nonzero_ms': 305, 'watchdog_first_block_ms': 320, 'safety_first_block_ms': None}"
+  },
+  {
+   "name": "centralkill_stays_zero",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "centralkill_mission_needs_reconciliation",
+   "status": "PASS",
+   "detail": "('RECONCILIATION_REQUIRED', 'central gate silent 3.1 s; goal outcome unknown')"
+  },
+  {
+   "name": "centralkill_no_resume_without_new_request",
+   "status": "PASS",
+   "detail": "{'final_nonzero_after_recovery': 0, 'watchdog_state': ['FAILSAFE'], 'mission': 'RECONCILIATION_REQUIRED'}"
+  }
+ ],
+ "results": {
+  "c_40aa4a00e7f4": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ]
+  ]
+ }
+}

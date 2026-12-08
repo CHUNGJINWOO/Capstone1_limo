@@ -1,0 +1,109 @@
+{
+ "depth_mode": "none",
+ "link_events": {},
+ "topics": {
+  "/scan": {
+   "sent": 150,
+   "delivered": 150,
+   "loss_pct": 0.0,
+   "duplicates": 0,
+   "reordered": 0,
+   "content_or_integrity_fail": 0,
+   "budget_ms": 300,
+   "age_ms": {
+    "p50": 1.05,
+    "p95": 1.33,
+    "p99": 1.43,
+    "max": 1.71
+   },
+   "stale_over_budget": 0,
+   "jitter_ms": {
+    "p95": 0.55,
+    "p99": 0.67
+   },
+   "max_gap_ms": 100.7
+  },
+  "/imu": {
+   "sent": 1500,
+   "delivered": 1500,
+   "loss_pct": 0.0,
+   "duplicates": 0,
+   "reordered": 0,
+   "content_or_integrity_fail": 0,
+   "budget_ms": 100,
+   "age_ms": {
+    "p50": 0.71,
+    "p95": 0.99,
+    "p99": 1.09,
+    "max": 1.36
+   },
+   "stale_over_budget": 0,
+   "jitter_ms": {
+    "p95": 0.49,
+    "p99": 0.59
+   },
+   "max_gap_ms": 10.7
+  },
+  "/odom": {
+   "sent": 750,
+   "delivered": 750,
+   "loss_pct": 0.0,
+   "duplicates": 0,
+   "reordered": 0,
+   "content_or_integrity_fail": 0,
+   "budget_ms": 200,
+   "age_ms": {
+    "p50": 1.05,
+    "p95": 1.42,
+    "p99": 1.53,
+    "max": 1.98
+   },
+   "stale_over_budget": 0,
+   "jitter_ms": {
+    "p95": 0.64,
+    "p99": 0.74
+   },
+   "max_gap_ms": 20.8
+  },
+  "/ctrl": {
+   "sent": 341,
+   "delivered": 341,
+   "loss_pct": 0.0,
+   "duplicates": 0,
+   "reordered": 0,
+   "content_or_integrity_fail": 0,
+   "budget_ms": 200,
+   "age_ms": {
+    "p50": 0.72,
+    "p95": 1.09,
+    "p99": 1.27,
+    "max": 1.36
+   },
+   "stale_over_budget": 0,
+   "jitter_ms": {
+    "p95": 0.56,
+    "p99": 0.73
+   },
+   "max_gap_ms": 50.8
+  }
+ },
+ "bandwidth": {
+  "window_s": 23.1,
+  "edge_to_central_kbit_s": 525.9,
+  "central_to_edge_kbit_s": 28.9,
+  "total_kbit_s": 554.7
+ },
+ "resources": {
+  "edge": {
+   "cpu_mean": 34.3,
+   "cpu_max": 45.7,
+   "rss_max_mb": 139.2
+  },
+  "central": {
+   "cpu_mean": 45.7,
+   "cpu_max": 51.7,
+   "rss_max_mb": 139.5
+  }
+ },
+ "central_depth_decode_ms_p50": 0.0
+}

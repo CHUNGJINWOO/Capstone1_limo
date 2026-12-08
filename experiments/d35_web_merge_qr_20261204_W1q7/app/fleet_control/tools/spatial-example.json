@@ -1,0 +1,255 @@
+{
+  "new_buildings": [
+    {
+      "building_id": "alpha",
+      "facility_id": "demo",
+      "name": "Alpha Hall"
+    },
+    {
+      "building_id": "beta",
+      "facility_id": "demo",
+      "name": "Beta Hall"
+    }
+  ],
+  "floors": [
+    {
+      "floor_id": "alpha-f1",
+      "building_id": "alpha",
+      "floor_number": 1,
+      "level_name": "1F",
+      "label": "Alpha 1F",
+      "basis": "synthetic",
+      "height_m": 2.6,
+      "floor_to_floor_m": 3.2,
+      "elevation_z_m": 0.0,
+      "outline": [
+        [
+          0,
+          0
+        ],
+        [
+          18,
+          0
+        ],
+        [
+          18,
+          10
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "corridors": [
+        [
+          0,
+          4,
+          18,
+          7
+        ]
+      ],
+      "rooms": [
+        {
+          "name": "Demo room",
+          "rect": [
+            0,
+            0,
+            7,
+            4
+          ]
+        }
+      ],
+      "doors": [
+        [
+          2,
+          4,
+          3,
+          4,
+          "room"
+        ]
+      ],
+      "visitor_visible": true,
+      "visitor_model_visible": true,
+      "new_floor": {
+        "building_id": "alpha",
+        "level_name": "1F",
+        "elevation_m": 0.0
+      }
+    },
+    {
+      "floor_id": "alpha-f2",
+      "building_id": "alpha",
+      "floor_number": 2,
+      "level_name": "2F",
+      "label": "Alpha 2F",
+      "basis": "synthetic",
+      "height_m": 2.6,
+      "floor_to_floor_m": 3.2,
+      "elevation_z_m": 3.2,
+      "outline": [
+        [
+          0,
+          0
+        ],
+        [
+          18,
+          0
+        ],
+        [
+          18,
+          10
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "corridors": [
+        [
+          0,
+          4,
+          18,
+          7
+        ]
+      ],
+      "rooms": [
+        {
+          "name": "Demo room",
+          "rect": [
+            0,
+            0,
+            7,
+            4
+          ]
+        }
+      ],
+      "doors": [
+        [
+          2,
+          4,
+          3,
+          4,
+          "room"
+        ]
+      ],
+      "visitor_visible": true,
+      "visitor_model_visible": true,
+      "new_floor": {
+        "building_id": "alpha",
+        "level_name": "2F",
+        "elevation_m": 3.2
+      }
+    },
+    {
+      "floor_id": "beta-f2",
+      "building_id": "beta",
+      "floor_number": 2,
+      "level_name": "2F",
+      "label": "Beta 2F",
+      "basis": "synthetic",
+      "height_m": 2.6,
+      "floor_to_floor_m": 3.2,
+      "elevation_z_m": 3.2,
+      "outline": [
+        [
+          0,
+          0
+        ],
+        [
+          18,
+          0
+        ],
+        [
+          18,
+          10
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "corridors": [
+        [
+          0,
+          4,
+          18,
+          7
+        ]
+      ],
+      "rooms": [
+        {
+          "name": "Demo room",
+          "rect": [
+            0,
+            0,
+            7,
+            4
+          ]
+        }
+      ],
+      "doors": [
+        [
+          2,
+          4,
+          3,
+          4,
+          "room"
+        ]
+      ],
+      "visitor_visible": false,
+      "visitor_model_visible": true,
+      "new_floor": {
+        "building_id": "beta",
+        "level_name": "2F",
+        "elevation_m": 3.2
+      }
+    }
+  ],
+  "complex": {
+    "schema_version": 1,
+    "datum": {
+      "connection_elevation_z_m": 3.2
+    },
+    "buildings": {
+      "alpha": {
+        "name": "Alpha Hall",
+        "code": "A",
+        "connection_floor_id": "alpha-f2",
+        "campus_pose": {
+          "offset_x_m": 0,
+          "offset_z_m": 0,
+          "yaw_deg": 0
+        }
+      },
+      "beta": {
+        "name": "Beta Hall",
+        "code": "B",
+        "connection_floor_id": "beta-f2",
+        "campus_pose": {
+          "offset_x_m": 26,
+          "offset_z_m": 0,
+          "yaw_deg": 0
+        }
+      }
+    },
+    "connections": [
+      {
+        "id": "demo-bridge",
+        "label": "Demo bridge",
+        "from_building": "alpha",
+        "from_floor": "alpha-f2",
+        "from_local": [
+          18,
+          6
+        ],
+        "to_building": "beta",
+        "to_floor": "beta-f2",
+        "to_local": [
+          0,
+          6
+        ],
+        "elevation_z_m": 3.2
+      }
+    ]
+  }
+}

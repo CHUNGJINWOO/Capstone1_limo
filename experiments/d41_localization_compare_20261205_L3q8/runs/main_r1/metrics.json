@@ -1,0 +1,520 @@
+{
+ "self_amcl_p0": {
+  "kind": "amcl",
+  "init": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "samples": 670,
+  "duration_s": 369.4,
+  "first_tf_s": 0.6,
+  "estimator": {
+   "fit_p5_p50_p95": [
+    0.711,
+    0.815,
+    0.94
+   ],
+   "ray_p5_p50_p95": [
+    0.083,
+    0.116,
+    0.541
+   ],
+   "frac_fit_ge_060": 0.997,
+   "frac_fit_lt_040": 0.0,
+   "loss_episodes_3s": 0,
+   "fit_ok_5samples_at_s": 2.8
+  },
+  "odom_only": {
+   "fit_p5_p50_p95": [
+    0.661,
+    0.781,
+    0.928
+   ],
+   "ray_p5_p50_p95": [
+    0.0,
+    0.066,
+    0.468
+   ],
+   "frac_fit_ge_060": 0.978,
+   "frac_fit_lt_040": 0.0,
+   "loss_episodes_3s": 0,
+   "fit_ok_5samples_at_s": 2.8
+  },
+  "corr_steps_over_20cm_or_10deg": 0,
+  "corr_step_max_m_deg": [
+   0.05,
+   2.0
+  ],
+  "amcl_cov": {
+   "poses": 161,
+   "frac_cov_ok": 1.0,
+   "first_cov_ok_s": 0.6
+  },
+  "cpu": {
+   "amcl": {
+    "cpu_pct_of_1core": 2.2,
+    "peak_rss_mb": 33
+   },
+   "map_server": {
+    "cpu_pct_of_1core": 1.2,
+    "peak_rss_mb": 33
+   }
+  },
+  "cpu_samples_gone": 0,
+  "graph": {
+   "map_publishers": 1,
+   "tf_publishers": [
+    "amcl",
+    "rosbag2_player"
+   ]
+  },
+  "diff_to_slamloc_p0": {
+   "m_p50_p95_max": [
+    0.62,
+    1.44,
+    1.44
+   ],
+   "deg_p50_p95_max": [
+    1.8,
+    7.8,
+    9.7
+   ]
+  },
+  "diff_to_recorded_slam": {
+   "m_p50_p95_end": [
+    0.27,
+    0.49,
+    0.27
+   ],
+   "deg_p50_p95_end": [
+    2.7,
+    7.5,
+    2.7
+   ]
+  }
+ },
+ "self_amcl_p1": {
+  "kind": "amcl",
+  "init": [
+   0.5,
+   0.0,
+   0.349
+  ],
+  "samples": 665,
+  "duration_s": 369.4,
+  "first_tf_s": 0.9,
+  "estimator": {
+   "fit_p5_p50_p95": [
+    0.648,
+    0.789,
+    0.829
+   ],
+   "ray_p5_p50_p95": [
+    0.036,
+    0.072,
+    0.494
+   ],
+   "frac_fit_ge_060": 0.98,
+   "frac_fit_lt_040": 0.0,
+   "loss_episodes_3s": 0,
+   "fit_ok_5samples_at_s": 9.5
+  },
+  "odom_only": {
+   "fit_p5_p50_p95": [
+    0.187,
+    0.221,
+    0.445
+   ],
+   "ray_p5_p50_p95": [
+    0.103,
+    0.191,
+    0.238
+   ],
+   "frac_fit_ge_060": 0.0,
+   "frac_fit_lt_040": 0.756,
+   "loss_episodes_3s": 5,
+   "fit_ok_5samples_at_s": null
+  },
+  "corr_steps_over_20cm_or_10deg": 0,
+  "corr_step_max_m_deg": [
+   0.05,
+   2.6
+  ],
+  "amcl_cov": {
+   "poses": 161,
+   "frac_cov_ok": 1.0,
+   "first_cov_ok_s": 0.9
+  },
+  "cpu": {
+   "amcl": {
+    "cpu_pct_of_1core": 2.3,
+    "peak_rss_mb": 33
+   },
+   "map_server": {
+    "cpu_pct_of_1core": 1.2,
+    "peak_rss_mb": 33
+   }
+  },
+  "cpu_samples_gone": 0,
+  "graph": {
+   "map_publishers": 1,
+   "tf_publishers": [
+    "amcl",
+    "rosbag2_player"
+   ]
+  },
+  "recovered_to_p0_run_at_s": 21.0,
+  "end_diff_to_p0_m_deg": [
+   0.12,
+   0.5
+  ],
+  "diff_to_recorded_slam": {
+   "m_p50_p95_end": [
+    0.35,
+    0.5,
+    0.35
+   ],
+   "deg_p50_p95_end": [
+    2.1,
+    8.9,
+    2.1
+   ]
+  }
+ },
+ "self_amcl_p2": {
+  "kind": "amcl",
+  "init": [
+   2.1,
+   2.1,
+   1.571
+  ],
+  "samples": 666,
+  "duration_s": 369.4,
+  "first_tf_s": 0.9,
+  "estimator": {
+   "fit_p5_p50_p95": [
+    0.036,
+    0.755,
+    0.804
+   ],
+   "ray_p5_p50_p95": [
+    0.0,
+    0.082,
+    0.292
+   ],
+   "frac_fit_ge_060": 0.551,
+   "frac_fit_lt_040": 0.425,
+   "loss_episodes_3s": 4,
+   "fit_ok_5samples_at_s": 160.9
+  },
+  "odom_only": {
+   "fit_p5_p50_p95": [
+    0.012,
+    0.031,
+    0.062
+   ],
+   "ray_p5_p50_p95": [
+    0.0,
+    0.03,
+    0.052
+   ],
+   "frac_fit_ge_060": 0.0,
+   "frac_fit_lt_040": 1.0,
+   "loss_episodes_3s": 1,
+   "fit_ok_5samples_at_s": null
+  },
+  "corr_steps_over_20cm_or_10deg": 8,
+  "corr_step_max_m_deg": [
+   0.75,
+   162.8
+  ],
+  "amcl_cov": {
+   "poses": 161,
+   "frac_cov_ok": 0.503,
+   "first_cov_ok_s": 0.9
+  },
+  "cpu": {
+   "amcl": {
+    "cpu_pct_of_1core": 2.4,
+    "peak_rss_mb": 33
+   },
+   "map_server": {
+    "cpu_pct_of_1core": 1.2,
+    "peak_rss_mb": 33
+   }
+  },
+  "cpu_samples_gone": 0,
+  "graph": {
+   "map_publishers": 1,
+   "tf_publishers": [
+    "amcl",
+    "rosbag2_player"
+   ]
+  },
+  "recovered_to_p0_run_at_s": 176.0,
+  "end_diff_to_p0_m_deg": [
+   0.04,
+   0.4
+  ],
+  "diff_to_recorded_slam": {
+   "m_p50_p95_end": [
+    0.29,
+    3.98,
+    0.29
+   ],
+   "deg_p50_p95_end": [
+    2.3,
+    141.8,
+    2.3
+   ]
+  }
+ },
+ "self_slamloc_p0": {
+  "kind": "slamloc",
+  "init": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "samples": 671,
+  "duration_s": 369.4,
+  "first_tf_s": 0.1,
+  "estimator": {
+   "fit_p5_p50_p95": [
+    0.553,
+    0.683,
+    0.951
+   ],
+   "ray_p5_p50_p95": [
+    0.097,
+    0.158,
+    0.683
+   ],
+   "frac_fit_ge_060": 0.921,
+   "frac_fit_lt_040": 0.024,
+   "loss_episodes_3s": 1,
+   "fit_ok_5samples_at_s": 2.4
+  },
+  "odom_only": {
+   "fit_p5_p50_p95": [
+    0.667,
+    0.782,
+    0.928
+   ],
+   "ray_p5_p50_p95": [
+    0.0,
+    0.066,
+    0.46
+   ],
+   "frac_fit_ge_060": 0.978,
+   "frac_fit_lt_040": 0.0,
+   "loss_episodes_3s": 0,
+   "fit_ok_5samples_at_s": 2.4
+  },
+  "corr_steps_over_20cm_or_10deg": 6,
+  "corr_step_max_m_deg": [
+   1.4,
+   10.6
+  ],
+  "pose_cov": {
+   "poses": 35,
+   "cov_xx_p50": 0.009,
+   "cov_yaw_p50": 0.0002
+  },
+  "cpu": {
+   "slam_toolbox": {
+    "cpu_pct_of_1core": 3.8,
+    "peak_rss_mb": 51
+   }
+  },
+  "cpu_samples_gone": 0,
+  "graph": {
+   "map_publishers": 1,
+   "tf_publishers": [
+    "rosbag2_player",
+    "slam_toolbox"
+   ]
+  },
+  "diff_to_recorded_slam": {
+   "m_p50_p95_end": [
+    0.9,
+    1.57,
+    1.57
+   ],
+   "deg_p50_p95_end": [
+    0.8,
+    6.9,
+    0.8
+   ]
+  }
+ },
+ "self_slamloc_p1": {
+  "kind": "slamloc",
+  "init": [
+   0.5,
+   0.0,
+   0.349
+  ],
+  "samples": 671,
+  "duration_s": 369.4,
+  "first_tf_s": 0.1,
+  "estimator": {
+   "fit_p5_p50_p95": [
+    0.395,
+    0.667,
+    0.748
+   ],
+   "ray_p5_p50_p95": [
+    0.083,
+    0.427,
+    0.477
+   ],
+   "frac_fit_ge_060": 0.665,
+   "frac_fit_lt_040": 0.055,
+   "loss_episodes_3s": 2,
+   "fit_ok_5samples_at_s": 72.9
+  },
+  "odom_only": {
+   "fit_p5_p50_p95": [
+    0.188,
+    0.219,
+    0.45
+   ],
+   "ray_p5_p50_p95": [
+    0.101,
+    0.191,
+    0.242
+   ],
+   "frac_fit_ge_060": 0.0,
+   "frac_fit_lt_040": 0.753,
+   "loss_episodes_3s": 6,
+   "fit_ok_5samples_at_s": null
+  },
+  "corr_steps_over_20cm_or_10deg": 7,
+  "corr_step_max_m_deg": [
+   1.89,
+   7.5
+  ],
+  "pose_cov": {
+   "poses": 35,
+   "cov_xx_p50": 0.0092,
+   "cov_yaw_p50": 0.0002
+  },
+  "cpu": {
+   "slam_toolbox": {
+    "cpu_pct_of_1core": 3.8,
+    "peak_rss_mb": 51
+   }
+  },
+  "cpu_samples_gone": 0,
+  "graph": {
+   "map_publishers": 1,
+   "tf_publishers": [
+    "rosbag2_player",
+    "slam_toolbox"
+   ]
+  },
+  "recovered_to_p0_run_at_s": 134.2,
+  "end_diff_to_p0_m_deg": [
+   0.14,
+   2.3
+  ],
+  "diff_to_recorded_slam": {
+   "m_p50_p95_end": [
+    1.02,
+    1.68,
+    1.68
+   ],
+   "deg_p50_p95_end": [
+    1.4,
+    5.0,
+    1.4
+   ]
+  }
+ },
+ "self_slamloc_p2": {
+  "kind": "slamloc",
+  "init": [
+   2.1,
+   2.1,
+   1.571
+  ],
+  "samples": 667,
+  "duration_s": 369.4,
+  "first_tf_s": 0.1,
+  "estimator": {
+   "fit_p5_p50_p95": [
+    0.026,
+    0.149,
+    0.224
+   ],
+   "ray_p5_p50_p95": [
+    0.0,
+    0.091,
+    0.101
+   ],
+   "frac_fit_ge_060": 0.0,
+   "frac_fit_lt_040": 1.0,
+   "loss_episodes_3s": 1,
+   "fit_ok_5samples_at_s": null
+  },
+  "odom_only": {
+   "fit_p5_p50_p95": [
+    0.013,
+    0.031,
+    0.064
+   ],
+   "ray_p5_p50_p95": [
+    0.0,
+    0.03,
+    0.052
+   ],
+   "frac_fit_ge_060": 0.0,
+   "frac_fit_lt_040": 1.0,
+   "loss_episodes_3s": 1,
+   "fit_ok_5samples_at_s": null
+  },
+  "corr_steps_over_20cm_or_10deg": 3,
+  "corr_step_max_m_deg": [
+   0.28,
+   4.8
+  ],
+  "pose_cov": {
+   "poses": 35,
+   "cov_xx_p50": 0.0032,
+   "cov_yaw_p50": 0.0002
+  },
+  "cpu": {
+   "slam_toolbox": {
+    "cpu_pct_of_1core": 3.5,
+    "peak_rss_mb": 51
+   }
+  },
+  "cpu_samples_gone": 0,
+  "graph": {
+   "map_publishers": 1,
+   "tf_publishers": [
+    "rosbag2_player",
+    "slam_toolbox"
+   ]
+  },
+  "recovered_to_p0_run_at_s": null,
+  "end_diff_to_p0_m_deg": [
+   6.1,
+   67.0
+  ],
+  "diff_to_recorded_slam": {
+   "m_p50_p95_end": [
+    4.35,
+    4.83,
+    4.83
+   ],
+   "deg_p50_p95_end": [
+    66.2,
+    72.5,
+    66.2
+   ]
+  }
+ }
+}

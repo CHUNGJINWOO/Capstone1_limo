@@ -1,0 +1,23 @@
+{
+ "scenario": "stale_command",
+ "run": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/overnight_integration_20261127_N9k3/offline_s0/runs/v3c2_fault01_stale_command_t1",
+ "checks": [
+  [
+   "전제: MAPPING 중 로봇 이동",
+   true
+  ],
+  [
+   "PAUSE → PAUSED",
+   true
+  ],
+  [
+   "전제: 정지 중 RESUME 이 서버에 접수됨(202)",
+   true
+  ],
+  [
+   "38 s 이상 지난 RESUME 이 실행되지 않음",
+   true
+  ]
+ ],
+ "fail": 0
+}

@@ -1,0 +1,799 @@
+{
+ "sensors": {
+  "n": 44,
+  "cpu_all_mean_max": [
+   4.0,
+   7.1
+  ],
+  "busiest_core_mean": 30.7,
+  "temp_median_max": [
+   58.0,
+   68.0
+  ],
+  "load_max": 0.12,
+  "mem_avail_min_mb": 5524,
+  "throttle_max": 3,
+  "cmd_vel_publishers_max": 0,
+  "rates_mean_min": {
+   "/camera/depth/camera_info": [
+    28.3,
+    0
+   ],
+   "/scan": [
+    9.3,
+    0
+   ]
+  },
+  "top_proc_cpu%_rssMB": [
+   [
+    51.3,
+    140,
+    "astra_camera_container"
+   ],
+   [
+    1.2,
+    22,
+    "ydlidar_ros2_driver_node"
+   ],
+   [
+    1.0,
+    25,
+    "robot_state_publisher"
+   ],
+   [
+    1.0,
+    22,
+    "static_tf_base_to_camera"
+   ],
+   [
+    1.0,
+    22,
+    "static_tf_base_footprint_to_base_link"
+   ]
+  ],
+  "per_core_mean_max": {
+   "cpu0": [
+    11.1,
+    36.3
+   ],
+   "cpu1": [
+    2.7,
+    28.2
+   ],
+   "cpu2": [
+    9.2,
+    38.8
+   ],
+   "cpu3": [
+    1.1,
+    6.9
+   ],
+   "cpu4": [
+    7.3,
+    35.9
+   ],
+   "cpu5": [
+    3.6,
+    15.7
+   ],
+   "cpu6": [
+    19.6,
+    38.6
+   ],
+   "cpu7": [
+    4.4,
+    37.3
+   ],
+   "cpu8": [
+    1.9,
+    4.0
+   ],
+   "cpu9": [
+    1.1,
+    4.9
+   ],
+   "cpu10": [
+    0.8,
+    2.9
+   ],
+   "cpu11": [
+    0.5,
+    3.8
+   ],
+   "cpu12": [
+    0.3,
+    6.8
+   ],
+   "cpu13": [
+    0.3,
+    2.9
+   ],
+   "cpu14": [
+    0.2,
+    2.0
+   ],
+   "cpu15": [
+    0.2,
+    2.0
+   ]
+  },
+  "per_second_worst_ms_p50_p99_max": {
+   "/camera/depth/camera_info": {
+    "age": [
+     1.5,
+     1.8,
+     1.8
+    ],
+    "gap": [
+     40.0,
+     41.5,
+     41.5
+    ]
+   },
+   "/scan": {
+    "age": [
+     101.0,
+     102.2,
+     102.2
+    ],
+    "gap": [
+     100.4,
+     101.6,
+     101.6
+    ]
+   }
+  },
+  "mem_avail_first_last_mb": [
+   5566,
+   5560
+  ]
+ },
+ "slam": {
+  "n": 44,
+  "cpu_all_mean_max": [
+   6.2,
+   30.7
+  ],
+  "busiest_core_mean": 31.5,
+  "temp_median_max": [
+   62.0,
+   83.0
+  ],
+  "load_max": 0.18,
+  "mem_avail_min_mb": 5355,
+  "throttle_max": 3,
+  "cmd_vel_publishers_max": 0,
+  "rates_mean_min": {
+   "/camera/depth/camera_info": [
+    29.0,
+    28.3
+   ],
+   "/map": [
+    1.0,
+    0
+   ],
+   "/odometry/lidar_odom": [
+    9.9,
+    4.9
+   ],
+   "/scan": [
+    10.0,
+    9.7
+   ]
+  },
+  "top_proc_cpu%_rssMB": [
+   [
+    51.4,
+    141,
+    "astra_camera_container"
+   ],
+   [
+    8.9,
+    66,
+    "lidar_scan_matcher_odom_node"
+   ],
+   [
+    1.9,
+    23,
+    "static_tf_base_to_camera"
+   ],
+   [
+    1.9,
+    23,
+    "static_tf_base_footprint_to_base_link"
+   ],
+   [
+    1.8,
+    41,
+    "slam_toolbox"
+   ]
+  ],
+  "per_core_mean_max": {
+   "cpu0": [
+    9.4,
+    50.0
+   ],
+   "cpu1": [
+    10.2,
+    37.6
+   ],
+   "cpu2": [
+    11.2,
+    33.7
+   ],
+   "cpu3": [
+    3.6,
+    26.5
+   ],
+   "cpu4": [
+    9.0,
+    45.1
+   ],
+   "cpu5": [
+    12.7,
+    36.4
+   ],
+   "cpu6": [
+    11.8,
+    38.2
+   ],
+   "cpu7": [
+    8.3,
+    42.2
+   ],
+   "cpu8": [
+    4.6,
+    30.7
+   ],
+   "cpu9": [
+    3.8,
+    28.4
+   ],
+   "cpu10": [
+    3.1,
+    28.7
+   ],
+   "cpu11": [
+    3.4,
+    30.1
+   ],
+   "cpu12": [
+    2.2,
+    27.7
+   ],
+   "cpu13": [
+    1.9,
+    24.0
+   ],
+   "cpu14": [
+    2.0,
+    24.8
+   ],
+   "cpu15": [
+    1.8,
+    25.7
+   ]
+  },
+  "per_second_worst_ms_p50_p99_max": {
+   "/scan": {
+    "age": [
+     101.1,
+     102.0,
+     102.0
+    ],
+    "gap": [
+     100.5,
+     101.6,
+     101.6
+    ]
+   },
+   "/camera/depth/camera_info": {
+    "age": [
+     1.4,
+     1.7,
+     1.7
+    ],
+    "gap": [
+     39.6,
+     40.8,
+     40.8
+    ]
+   },
+   "/odometry/lidar_odom": {
+    "age": [
+     115.0,
+     127.6,
+     127.6
+    ],
+    "gap": [
+     106.9,
+     118.7,
+     118.7
+    ]
+   },
+   "/map": {
+    "age": [
+     149.0,
+     218.8,
+     218.8
+    ],
+    "gap": [
+     1000.0,
+     1000.8,
+     1000.8
+    ]
+   }
+  },
+  "mem_avail_first_last_mb": [
+   5442,
+   5358
+  ]
+ },
+ "ekf": {
+  "n": 44,
+  "cpu_all_mean_max": [
+   6.1,
+   17.7
+  ],
+  "busiest_core_mean": 28.0,
+  "temp_median_max": [
+   58.0,
+   75.0
+  ],
+  "load_max": 0.59,
+  "mem_avail_min_mb": 5304,
+  "throttle_max": 3,
+  "cmd_vel_publishers_max": 0,
+  "rates_mean_min": {
+   "/camera/depth/camera_info": [
+    29.0,
+    28.2
+   ],
+   "/map": [
+    1.0,
+    0.8
+   ],
+   "/odometry/f5_improved": [
+    9.8,
+    6.5
+   ],
+   "/odometry/lidar_odom": [
+    10.0,
+    9.7
+   ],
+   "/scan": [
+    10.0,
+    9.7
+   ]
+  },
+  "top_proc_cpu%_rssMB": [
+   [
+    50.9,
+    142,
+    "astra_camera_container"
+   ],
+   [
+    8.3,
+    66,
+    "lidar_scan_matcher_odom_node"
+   ],
+   [
+    2.0,
+    42,
+    "slam_toolbox"
+   ],
+   [
+    1.8,
+    30,
+    "ekf_f5_improved_node"
+   ],
+   [
+    1.2,
+    26,
+    "robot_state_publisher"
+   ]
+  ],
+  "per_core_mean_max": {
+   "cpu0": [
+    11.2,
+    32.3
+   ],
+   "cpu1": [
+    8.6,
+    36.9
+   ],
+   "cpu2": [
+    13.2,
+    36.0
+   ],
+   "cpu3": [
+    5.4,
+    35.6
+   ],
+   "cpu4": [
+    12.5,
+    25.5
+   ],
+   "cpu5": [
+    6.5,
+    35.4
+   ],
+   "cpu6": [
+    11.7,
+    34.7
+   ],
+   "cpu7": [
+    7.4,
+    34.7
+   ],
+   "cpu8": [
+    5.3,
+    19.0
+   ],
+   "cpu9": [
+    4.0,
+    16.7
+   ],
+   "cpu10": [
+    3.4,
+    12.9
+   ],
+   "cpu11": [
+    2.9,
+    13.9
+   ],
+   "cpu12": [
+    1.8,
+    11.9
+   ],
+   "cpu13": [
+    1.6,
+    11.9
+   ],
+   "cpu14": [
+    1.3,
+    13.9
+   ],
+   "cpu15": [
+    1.1,
+    13.7
+   ]
+  },
+  "per_second_worst_ms_p50_p99_max": {
+   "/camera/depth/camera_info": {
+    "age": [
+     1.3,
+     1.6,
+     1.6
+    ],
+    "gap": [
+     39.4,
+     40.7,
+     40.7
+    ]
+   },
+   "/scan": {
+    "age": [
+     101.1,
+     102.2,
+     102.2
+    ],
+    "gap": [
+     100.4,
+     101.6,
+     101.6
+    ]
+   },
+   "/odometry/lidar_odom": {
+    "age": [
+     113.9,
+     122.9,
+     122.9
+    ],
+    "gap": [
+     106.6,
+     118.6,
+     118.6
+    ]
+   },
+   "/map": {
+    "age": [
+     155.7,
+     210.8,
+     210.8
+    ],
+    "gap": [
+     999.9,
+     1000.9,
+     1000.9
+    ]
+   },
+   "/odometry/f5_improved": {
+    "age": [
+     123.3,
+     130.6,
+     130.6
+    ],
+    "gap": [
+     160.2,
+     161.0,
+     161.0
+    ]
+   }
+  },
+  "mem_avail_first_last_mb": [
+   5321,
+   5312
+  ]
+ },
+ "navdepth": {
+  "n": 1093,
+  "cpu_all_mean_max": [
+   10.9,
+   13.9
+  ],
+  "busiest_core_mean": 29.4,
+  "temp_median_max": [
+   70.0,
+   92.0
+  ],
+  "load_max": 2.93,
+  "mem_avail_min_mb": 4894,
+  "throttle_max": 3,
+  "cmd_vel_publishers_max": 0,
+  "rates_mean_min": {
+   "/camera/depth/camera_info": [
+    29.0,
+    27.9
+   ],
+   "/cmd_vel_locked": [
+    50.0,
+    48.6
+   ],
+   "/depth_obstacles/points": [
+    3.2,
+    1.9
+   ],
+   "/global_costmap/costmap": [
+    0.8,
+    0
+   ],
+   "/local_costmap/costmap": [
+    1.7,
+    1.0
+   ],
+   "/map": [
+    1.0,
+    1.0
+   ],
+   "/odometry/f5_improved": [
+    9.8,
+    7.8
+   ],
+   "/odometry/lidar_odom": [
+    10.0,
+    9.6
+   ],
+   "/scan": [
+    10.0,
+    9.6
+   ],
+   "/stall_detector/status_json": [
+    10.0,
+    9.6
+   ]
+  },
+  "top_proc_cpu%_rssMB": [
+   [
+    54.5,
+    148,
+    "astra_camera_container"
+   ],
+   [
+    20.5,
+    95,
+    "depth_obstacle_filter"
+   ],
+   [
+    9.3,
+    70,
+    "lidar_scan_matcher_odom_node"
+   ],
+   [
+    8.8,
+    70,
+    "stall_detector_node"
+   ],
+   [
+    5.1,
+    43,
+    "controller_server"
+   ]
+  ],
+  "per_core_mean_max": {
+   "cpu0": [
+    10.5,
+    22.0
+   ],
+   "cpu1": [
+    12.8,
+    42.7
+   ],
+   "cpu2": [
+    12.0,
+    27.5
+   ],
+   "cpu3": [
+    13.2,
+    43.1
+   ],
+   "cpu4": [
+    13.2,
+    29.1
+   ],
+   "cpu5": [
+    18.4,
+    43.7
+   ],
+   "cpu6": [
+    13.5,
+    33.0
+   ],
+   "cpu7": [
+    14.4,
+    42.2
+   ],
+   "cpu8": [
+    11.7,
+    18.1
+   ],
+   "cpu9": [
+    10.4,
+    16.3
+   ],
+   "cpu10": [
+    9.6,
+    15.5
+   ],
+   "cpu11": [
+    9.0,
+    17.3
+   ],
+   "cpu12": [
+    6.8,
+    12.6
+   ],
+   "cpu13": [
+    6.5,
+    11.0
+   ],
+   "cpu14": [
+    6.4,
+    12.4
+   ],
+   "cpu15": [
+    6.3,
+    12.7
+   ]
+  },
+  "per_second_worst_ms_p50_p99_max": {
+   "/cmd_vel_locked": {
+    "age": null,
+    "gap": [
+     20.6,
+     21.7,
+     23.2
+    ]
+   },
+   "/camera/depth/camera_info": {
+    "age": [
+     1.2,
+     2.2,
+     3.0
+    ],
+    "gap": [
+     38.5,
+     40.2,
+     41.0
+    ]
+   },
+   "/scan": {
+    "age": [
+     101.0,
+     101.9,
+     102.4
+    ],
+    "gap": [
+     100.4,
+     101.4,
+     101.9
+    ]
+   },
+   "/odometry/lidar_odom": {
+    "age": [
+     115.3,
+     128.8,
+     133.7
+    ],
+    "gap": [
+     107.1,
+     119.6,
+     126.4
+    ]
+   },
+   "/depth_obstacles/points": {
+    "age": [
+     93.7,
+     115.2,
+     170.9
+    ],
+    "gap": [
+     396.7,
+     600.3,
+     898.2
+    ]
+   },
+   "/stall_detector/status_json": {
+    "age": null,
+    "gap": [
+     100.5,
+     101.7,
+     102.4
+    ]
+   },
+   "/odometry/f5_improved": {
+    "age": [
+     122.8,
+     133.8,
+     137.5
+    ],
+    "gap": [
+     160.2,
+     160.8,
+     161.0
+    ]
+   },
+   "/map": {
+    "age": [
+     159.7,
+     211.1,
+     221.4
+    ],
+    "gap": [
+     1000.0,
+     1001.0,
+     1002.1
+    ]
+   },
+   "/local_costmap/costmap": {
+    "age": [
+     0.5,
+     1.0,
+     1.8
+    ],
+    "gap": [
+     600.2,
+     601.8,
+     602.2
+    ]
+   },
+   "/global_costmap/costmap": {
+    "age": [
+     0.5,
+     1.0,
+     1.9
+    ],
+    "gap": [
+     1499.0,
+     1501.3,
+     1503.3
+    ]
+   }
+  },
+  "mem_avail_first_last_mb": [
+   5027,
+   4952
+  ]
+ }
+}
+[{'event': 'stopping', 'abort': 'temp_92.0', 'interrupted': False, 'wall': 1796137806.1506894}, {'event': 'end', 'result': 'ABORTED', 'abort': 'temp_92.0', 'boot_id_same': True, 'temps': {'iwlwifi_1': 59.0, 'acpitz': 53.0, 'x86_pkg_temp': 49.0}, 'throttle': 3}]

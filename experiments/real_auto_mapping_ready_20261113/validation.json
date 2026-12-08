@@ -1,0 +1,139 @@
+{
+  "date": "2026-11-13",
+  "scope": "GAZEBO_ONLY; real autonomous normalized-scan + Frontier + Depth integration remains UNVERIFIED",
+  "checks": [
+    [
+      "actual Gazebo sensors/SLAM/Nav2/TF/Gate ready",
+      true
+    ],
+    [
+      "readiness did not start Frontier",
+      true
+    ],
+    [
+      "Frontier caused native Gazebo displacement >0.20m with an active Nav2 goal",
+      true
+    ],
+    [
+      "SLAM known cells grew",
+      true
+    ],
+    [
+      "cancel response + actual terminal goals + stationary output/odometry confirmed",
+      true
+    ],
+    [
+      "at least one native goal actually CANCELED",
+      true
+    ],
+    [
+      "PGM/YAML map saved",
+      true
+    ],
+    [
+      "SLAM posegraph/data saved",
+      true
+    ],
+    [
+      "new Frontier goal after manual restart",
+      true
+    ],
+    [
+      "fault injection identifies one owned depth-filter process",
+      true
+    ],
+    [
+      "actual depth-filter loss pauses Frontier without reset",
+      true
+    ],
+    [
+      "no automatic new goal after safety pause",
+      true
+    ],
+    [
+      "no Gate reset called",
+      true
+    ],
+    [
+      "graceful lifecycle shutdown confirmed",
+      true
+    ],
+    [
+      "owned process sessions have no leftovers",
+      true
+    ]
+  ],
+  "duration_wall_s": 43.71,
+  "native_gt_max_displacement_m": 0.30562114084263103,
+  "map_known_initial": 1388,
+  "map_known_max": 4658,
+  "canceled_goal_uuids_count": 2,
+  "saved_maps": [
+    {
+      "name": "map_001",
+      "raster": true,
+      "posegraph": true
+    },
+    {
+      "name": "map_002",
+      "raster": true,
+      "posegraph": true
+    },
+    {
+      "name": "map_003",
+      "raster": true,
+      "posegraph": true
+    }
+  ],
+  "bag_duration_s": 33.86106793,
+  "bag_message_count": 36075,
+  "bag_nonempty_topics": {
+    "/ground_truth/world_odom": 1793,
+    "/tf_static": 3,
+    "/depth_obstacles/points": 127,
+    "/local_costmap/costmap": 44,
+    "/scan": 251,
+    "/plan": 3,
+    "/clock": 25117,
+    "/tf": 2415,
+    "/odom_nav2": 257,
+    "/cmd_vel": 1287,
+    "/map": 34,
+    "/auto_mapping/depth_status": 254,
+    "/stall_detector/status_json": 260,
+    "/cmd_vel_raw": 73,
+    "/navigate_to_pose/_action/status": 6,
+    "/navigate_to_pose/_action/feedback": 97,
+    "/explore/status": 4,
+    "/odom": 1257,
+    "/explore/frontiers": 1,
+    "/imu": 2513,
+    "/odometry/lidar_odom": 257,
+    "/global_costmap/costmap": 22
+  },
+  "remaining_owned": {},
+  "shutdown_confirmed": true,
+  "gate_regression": {
+    "first": [
+      82,
+      86
+    ],
+    "quiet_repeat": [
+      86,
+      86
+    ]
+  },
+  "static_launch": [
+    22,
+    22
+  ],
+  "policy": [
+    17,
+    17
+  ],
+  "normalizer_core": [
+    6,
+    6
+  ],
+  "real_robot": "NOT CONNECTED; no deployment or motor operation today"
+}

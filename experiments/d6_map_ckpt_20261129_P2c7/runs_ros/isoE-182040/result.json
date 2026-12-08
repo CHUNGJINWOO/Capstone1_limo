@@ -1,0 +1,40 @@
+{
+ "scenario": "E",
+ "summary": {
+  "PASS": 6,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "restore_tool_selects_checkpoint",
+   "status": "PASS",
+   "detail": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d6_map_ckpt_20261129_P2c7/runs_ros/isoA-fix1-180816/ckpt/isoS1000000000000000000000000000/ckpt_000009"
+  },
+  {
+   "name": "T10_restored_map_published",
+   "status": "PASS",
+   "detail": "{'known': 138012, 'saved_free': 134594}"
+  },
+  {
+   "name": "T10_never_armed_and_mapping_idle",
+   "status": "PASS",
+   "detail": "{'samples': 155, 'distinct': [(False, 'IDLE', 'IDLE', 'isoS2fffffffffffffffffffffffffff')]}"
+  },
+  {
+   "name": "T10_no_goals_sessions_resume_or_commands",
+   "status": "PASS",
+   "detail": "{'goal_results': 0, 'edge_ops': [], 'explore': [(1795944042.5279768, False)], 'cmd_msgs': 0}"
+  },
+  {
+   "name": "T10_resume_and_start_rejected_without_new_arm",
+   "status": "PASS",
+   "detail": "[{'t_mono': 178923.372, 'type': 'mapping_rejected', 'op': 'resume', 'code': 'DRIVE_NOT_AUTHORIZED:NOT_ARMED'}, {'t_mono': 178923.374, 'type': 'mapping_rejected', 'op': 'start', 'code': 'DRIVE_NOT_AUTHORIZED:NOT_ARMED'}]"
+  },
+  {
+   "name": "T10_no_armed_event",
+   "status": "PASS",
+   "detail": "None"
+  }
+ ],
+ "source": "/home/USER_NAME/school/2026-2/Capstone1_limo/experiments/d6_map_ckpt_20261129_P2c7/runs_ros/isoA-fix1-180816"
+}

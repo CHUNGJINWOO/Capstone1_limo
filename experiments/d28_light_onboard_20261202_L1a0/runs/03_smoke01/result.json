@@ -1,0 +1,67 @@
+{
+ "checks": {
+  "nav_lifecycle_active": true,
+  "safety_normal": true,
+  "map_received": true,
+  "tf_odom_single_owner": true,
+  "tf_map_odom_present": true,
+  "single_output_publisher": true,
+  "no_motor_topic": true,
+  "explore_moved": true,
+  "map_grew": true,
+  "no_collision": true,
+  "no_unexpected_latch": true,
+  "map_saved": false,
+  "scan_loss_latched": false,
+  "stays_latched_after_recovery": false,
+  "reset_rearms": true,
+  "no_motion_after_reset": false
+ },
+ "lifecycle": {
+  "controller_server": "active",
+  "planner_server": "active",
+  "behavior_server": "active",
+  "bt_navigator": "active",
+  "velocity_smoother": "active",
+  "collision_monitor": "active"
+ },
+ "safety_first": {
+  "state": "NORMAL",
+  "latched": false,
+  "reason": "",
+  "reasons": [],
+  "motor_output": "LOCKED",
+  "ages_s": {
+   "odom": 0.0,
+   "scan": 0.04,
+   "motion": 0.035,
+   "depth": 0.139
+  },
+  "estop": false,
+  "output": "/cmd_vel_locked",
+  "vx": 0.0,
+  "wz": 0.0
+ },
+ "tf_publishers": [
+  "ekf_filter_node",
+  "slam_toolbox"
+ ],
+ "tf_edges_3s": {
+  "map->odom": 151,
+  "odom->base_footprint": 90
+ },
+ "cmd_vel_locked_publishers": [
+  "light_safety"
+ ],
+ "cpu_percent_one_core_laptop": {},
+ "cpu_total": 0,
+ "distance_m": 2.54,
+ "collisions": 0,
+ "known_cells": [
+  1133,
+  8783
+ ],
+ "latched_during_explore": null,
+ "scan_loss_latch_s": 3.02,
+ "verdict": "FAIL"
+}

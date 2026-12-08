@@ -1,0 +1,82 @@
+{
+ "rmw": [
+  "ROS_DOMAIN_ID=220",
+  "RMW_IMPLEMENTATION=rmw_zenoh_cpp"
+ ],
+ "tf_static_ok": true,
+ "link_events": {},
+ "topics": {
+  "/scan": {
+   "sent": 80,
+   "delivered": 80,
+   "loss_pct": 0.0,
+   "duplicates": 0,
+   "reordered": 0,
+   "content_mismatch": 0,
+   "age_ms": {
+    "p50": 2.08,
+    "p95": 2.92,
+    "p99": 3.25,
+    "max": 3.3
+   },
+   "stale_over_200ms": 0,
+   "max_gap_ms": 101.8
+  },
+  "/imu": {
+   "sent": 800,
+   "delivered": 800,
+   "loss_pct": 0.0,
+   "duplicates": 0,
+   "reordered": 0,
+   "content_mismatch": 0,
+   "age_ms": {
+    "p50": 1.79,
+    "p95": 2.15,
+    "p99": 2.43,
+    "max": 3.56
+   },
+   "stale_over_200ms": 0,
+   "max_gap_ms": 11.8
+  },
+  "/odom": {
+   "sent": 400,
+   "delivered": 400,
+   "loss_pct": 0.0,
+   "duplicates": 0,
+   "reordered": 0,
+   "content_mismatch": 0,
+   "age_ms": {
+    "p50": 2.09,
+    "p95": 2.63,
+    "p99": 3.24,
+    "max": 3.84
+   },
+   "stale_over_200ms": 0,
+   "max_gap_ms": 21.9
+  }
+ },
+ "bandwidth": {
+  "window_s": 12.09,
+  "kbit_s": 559.4,
+  "pkt_s": 148.2,
+  "edge_tx_bytes": 788347,
+  "edge_rx_bytes": 57204
+ },
+ "resources": {
+  "pub": {
+   "cpu_mean": 5.2,
+   "cpu_max": 20.8,
+   "rss_max_mb": 56.6
+  },
+  "mon": {
+   "cpu_mean": 7.8,
+   "cpu_max": 12.9,
+   "rss_max_mb": 56.9
+  },
+  "zenohd": {
+   "cpu_mean": 2.5,
+   "cpu_max": 6.9,
+   "rss_max_mb": 72.9
+  }
+ }
+}

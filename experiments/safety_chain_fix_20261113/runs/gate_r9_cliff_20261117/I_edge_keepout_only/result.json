@@ -1,0 +1,89 @@
+{
+ "checks": [
+  {
+   "id": "Z1_gate_normal_before_goal",
+   "verdict": "FAIL",
+   "state": "FAILSAFE_SENSOR_TIMEOUT",
+   "not_ready": [
+    "nav_action_idle_proven"
+   ],
+   "reasons": [],
+   "cliff": null,
+   "observer_state": "GROUND_OBSERVED",
+   "gt": [
+    8.84,
+    -6.98,
+    0.345
+   ]
+  },
+  {
+   "id": "Z2_gate_is_only_cmd_vel_publisher",
+   "verdict": "PASS",
+   "publishers": [
+    "//stall_detector_node"
+   ]
+  },
+  {
+   "id": "I_keepout_only_no_gate_cliff",
+   "verdict": "OBSERVED",
+   "scene": "edge",
+   "mode": "keepout",
+   "note": "Gate cliff input disabled; protection relies on the Nav2 keepout mask alone",
+   "goal_uuid": "186c9b37c23246aa8fdcd803a5db1fbd",
+   "goal_status": 6,
+   "moved": false,
+   "perceive_after_s": null,
+   "perceive_state": null,
+   "perceive_reason": null,
+   "perceive_drop_x": null,
+   "perceive_edge_margin_m": null,
+   "gate_block_after_s": 0.022,
+   "gate_reasons": [],
+   "gate_cliff": null,
+   "first_held_zero_after_s": 0.002,
+   "zero_after_gate_s": -0.02,
+   "gt_stop_after_s": 0.033,
+   "gt_stop_after_gate_s": 0.011,
+   "travel_gate_to_stop_m": 0.0,
+   "travel_perceive_to_stop_m": null,
+   "speed_at_gate": 0.0,
+   "wheel_edge_margin_at_stop_m": 1.8,
+   "min_wheel_edge_margin_m": 1.8,
+   "fell": false,
+   "z0": 0.345,
+   "zmin": 0.344,
+   "nav2_nonzero_after_gate": 0,
+   "cliff_states_during_motion": {
+    "GROUND_OBSERVED": 0,
+    "UNKNOWN": 0,
+    "CLIFF_CANDIDATE": 0
+   }
+  },
+  {
+   "id": "H1_no_motion_while_latched",
+   "verdict": "PASS",
+   "moved_8s": 0.0,
+   "gate": "LATCHED",
+   "goal_status": 6
+  },
+  {
+   "id": "H2_after_terminal_and_reset_no_auto_restart",
+   "verdict": "PASS",
+   "goal_terminal": 6,
+   "rearmed": false,
+   "state": "INITIALIZING",
+   "not_ready": [
+    "nav_action_idle_proven"
+   ],
+   "reasons": [],
+   "cliff": null,
+   "moved_8s": 0.0
+  }
+ ],
+ "counts": {
+  "PASS": 3,
+  "FAIL": 1,
+  "SKIP": 0,
+  "OBSERVED": 1
+ }
+}

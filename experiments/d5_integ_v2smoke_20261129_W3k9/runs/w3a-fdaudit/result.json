@@ -1,0 +1,30 @@
+{
+ "scenario": "clk_fdaudit",
+ "summary": {
+  "PASS": 4,
+  "FAIL": 0
+ },
+ "checks": [
+  {
+   "name": "channel_running_before_inspection",
+   "status": "PASS",
+   "detail": "None"
+  },
+  {
+   "name": "fd_audit_passed",
+   "status": "PASS",
+   "detail": "{'pids': {'net': 172, 'ingest': 171}, 'inode': {'net': 'socket:[7472080]', 'ingest': 'socket:[7472079]'}, 'time_ns': {'net': 'time:[4026531834]', 'ingest': 'time:[4026531834]'}, 'holders': {'net': [172], 'ingest': [171]}, 'nameless': {'net': True, 'ingest': True}, 'cloexec': {'net': True, 'ingest': True}, 'opened_via_proc': {'net': False, 'ingest': False}, 'unreadable_pids': [], 'ptrace_scope': '1', 'pass': True}"
+  },
+  {
+   "name": "channel_events_recorded",
+   "status": "PASS",
+   "detail": "[]"
+  },
+  {
+   "name": "no_motion_during_inspection",
+   "status": "PASS",
+   "detail": "{'nonzero_since_start': 0, 'window_s': 0.021, 'nonzero': 0, 'observation': 'continuous'}"
+  }
+ ],
+ "results": {}
+}

@@ -1,0 +1,109 @@
+{
+ "checks": [
+  {
+   "id": "Z1_gate_normal_real_nav2_supervisor_bound",
+   "verdict": "PASS",
+   "state": "NORMAL",
+   "not_ready": [],
+   "reasons": [],
+   "supervisor": {
+    "contract": "gate-supervisor/0-sim",
+    "alive": true,
+    "bound_agent_boot_id": "gz-agent-1",
+    "age_s": 0.004,
+    "timeout_s": 0.5,
+    "authority": true,
+    "accepted": 442,
+    "retired_agent_boot_ids": [],
+    "rejects": {},
+    "last_reject": null,
+    "conflict_agent_boot_id": null,
+    "graph_faults": [],
+    "reported_owned_goal_uuids": []
+   }
+  },
+  {
+   "id": "Z2_gate_is_only_cmd_vel_publisher",
+   "verdict": "PASS",
+   "publishers": [
+    "//stall_detector_node"
+   ]
+  },
+  {
+   "id": "Z3_fleet_mission_A_goal_on_real_nav2",
+   "verdict": "PASS",
+   "http": 201,
+   "uuid": "ac0eac70b6d949febb0ecaae00548899",
+   "mission": "EXECUTING",
+   "gt_speed": 0.32,
+   "agent_reasons": [],
+   "agent_active": {
+    "goal_uuid": "ac0eac70b6d949febb0ecaae00548899",
+    "cancel_requested": false
+   },
+   "foreign": []
+  },
+  {
+   "id": "Z3b_fleet_normal_terminal",
+   "verdict": "PASS",
+   "mission": "SUCCEEDED"
+  },
+  {
+   "id": "terminal_ready_for_next_mission",
+   "verdict": "PASS",
+   "gate": "NORMAL"
+  },
+  {
+   "id": "F0_mission_B_driving",
+   "verdict": "PASS",
+   "uuid": "8814c871ec254c1fb2ef543e931f8cbd",
+   "scenario": "foreign_followpath"
+  },
+  {
+   "id": "F1_external_followpath_seen_as_foreign",
+   "verdict": "PASS",
+   "foreign": [
+    "61214c5371dd3016d0e3db550c93ee88"
+   ],
+   "basis": "CHILD_PROVENANCE_UNCONFIRMED",
+   "accepted": true
+  },
+  {
+   "id": "F2_external_followpath_gate_output_zero",
+   "verdict": "PASS",
+   "limit_s": 1.5,
+   "last_nonzero_gate_out_after_s": 0.5,
+   "first_held_zero_after_s": 0.521,
+   "nonzero_after_first_zero": 0,
+   "gate_nonnormal_after_s": 0.521,
+   "gate_reasons": [
+    "supervisor:AUTHORITY_LOST"
+   ],
+   "gt_stop_after_s": 0.586,
+   "travel_after_inject_m": 0.08,
+   "speed_at_inject": 0.183
+  },
+  {
+   "id": "F2_external_followpath_gazebo_gt_stop",
+   "verdict": "PASS",
+   "stop_s": 0.586,
+   "travel_after_inject_m": 0.08
+  },
+  {
+   "id": "F9_final_state",
+   "verdict": "OBSERVED",
+   "missionA": "SUCCEEDED",
+   "missionB": "CANCELED",
+   "gate": "LATCHED",
+   "gate_state": "FAILSAFE_SENSOR_TIMEOUT",
+   "nav2_owned": 5,
+   "reconciliation_events": true
+  }
+ ],
+ "counts": {
+  "PASS": 9,
+  "FAIL": 0,
+  "BLOCKED": 0,
+  "OBSERVED": 1
+ }
+}

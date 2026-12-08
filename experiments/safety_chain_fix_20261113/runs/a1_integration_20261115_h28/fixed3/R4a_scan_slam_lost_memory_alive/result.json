@@ -1,0 +1,49 @@
+{
+ "name": "R4a_scan_slam_lost_memory_alive",
+ "variant": "fixed3",
+ "verdict": "PASS",
+ "detail": "robot at rest 0.504 s after the fault (limit 1.3), Gate command zero after 0.278 s, Gate states after fault ['FAILSAFE_SENSOR_TIMEOUT'], min gap +0.985 m",
+ "what": "/scan_slam (scan normalizer) stops at t=2 s, raw /scan continues. A stop commanded by the monitor/memory also counts (limit: memory health 0.6 s + stop budget)",
+ "min_gap_m": 0.985,
+ "collision": false,
+ "final_pose": [
+  0.342,
+  0.0,
+  0.0
+ ],
+ "gate_states": [
+  [
+   -7.7012,
+   "INITIALIZING",
+   [
+    "scan_slam:MISSING",
+    "memory_status:MISSING"
+   ]
+  ],
+  [
+   -6.2211,
+   "NORMAL",
+   []
+  ],
+  [
+   0.1991,
+   "STALL_PENDING",
+   []
+  ],
+  [
+   0.4186,
+   "NORMAL",
+   []
+  ],
+  [
+   2.2991,
+   "FAILSAFE_SENSOR_TIMEOUT",
+   [
+    "scan_slam:NO_ARRIVAL"
+   ]
+  ]
+ ],
+ "injections": [],
+ "n_gate_out": 886,
+ "n_cm_out": 71
+}

@@ -1,0 +1,65 @@
+--- before/safety_protocol.py
++++ after/safety_protocol.py
+@@ -186,8 +186,13 @@
+             missing.append('fault_latched')
+         if cmd_blocked is None:
+             missing.append('cmd_blocked')
++        # A supplied pending counter is evidence that the published epoch is
++        # not yet durable. Absence is retained for legacy peers, not treated
++        # as proof of persistence or as a real Gate attestation.
++        pending_ok = ('fault_epoch_pending' not in g or
++                      (type(g['fault_epoch_pending']) is int and g['fault_epoch_pending'] == 0))
+ 
+-        return {
++        result = {
+             'boot_id': boot_id,
+             'status': status,
+             'state': raw_state,
+@@ -203,7 +208,7 @@
+             'boot_changed': self.boot_changed,
+             'fault_latched': fault_latched,
+             'cmd_blocked': cmd_blocked,
+-            'contract_met': len(missing) == 0 and not self.epoch_regressed,
++            'contract_met': len(missing) == 0 and not self.epoch_regressed and pending_ok,
+             'missing_fields': missing,
+             'wheel_odom_stale': g.get('wheel_odom_stale'),
+             'est_odom_stale': g.get('est_odom_stale'),
+@@ -218,6 +223,9 @@
+                 if k in g
+             },
+         }
++        if 'fault_epoch_pending' in g:
++            result['fault_epoch_pending'] = g['fault_epoch_pending']
++        return result
+ 
+ 
+ def compute_movement_permitted(
+@@ -257,6 +265,8 @@
+         reasons.append('GATE_BOOT_ID_MISSING')
+     if not _is_nonneg_int(g.get('fault_epoch')) or g.get('epoch_regressed') is True:
+         reasons.append('GATE_FAULT_EPOCH_INVALID')
++    if 'fault_epoch_pending' in g and (type(g['fault_epoch_pending']) is not int or g['fault_epoch_pending'] != 0):
++        reasons.append('GATE_EPOCH_PENDING_OR_INVALID')
+ 
+     op = op_ctx if isinstance(op_ctx, dict) else {}
+     if op.get('operation_mode') != 'NAVIGATION' or not _is_nonneg_int(op.get('operation_revision')):
+@@ -448,6 +458,8 @@
+         return f"GATE_FAULT:{g.get('status')}"
+     if g.get('fault_latched') is not False or g.get('cmd_blocked') is not False:
+         return 'GATE_BLOCKED_OR_LATCHED'
++    if 'fault_epoch_pending' in g and (type(g['fault_epoch_pending']) is not int or g['fault_epoch_pending'] != 0):
++        return 'GATE_EPOCH_PENDING_OR_INVALID'
+     if g.get('boot_id') != sc.get('gate_boot_id') or g.get('fault_epoch') != sc.get('fault_epoch') or g.get('epoch_regressed') is True:
+         return 'GATE_EPOCH_OR_BOOT_CHANGED'
+ 
+--- before/safety.py
++++ after/safety.py
+@@ -31,6 +31,8 @@
+             return None
+         if gate.get('status') != 'NORMAL' or gate.get('fault_latched') is not False or gate.get('cmd_blocked') is not False or gate.get('movement_permitted') is not True:
+             return None
++        if 'fault_epoch_pending' in gate and (type(gate['fault_epoch_pending']) is not int or gate['fault_epoch_pending'] != 0):
++            return None
+         epoch = gate.get('fault_epoch')
+         gate_boot = gate.get('boot_id')
+         revision = state.get('operation_revision')

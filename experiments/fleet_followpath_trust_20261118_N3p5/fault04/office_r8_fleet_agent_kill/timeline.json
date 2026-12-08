@@ -1,0 +1,571 @@
+{
+ "timeline": [
+  {
+   "t": 0.367,
+   "what": "agent_nav2_view",
+   "foreign": [],
+   "subordinate": [],
+   "basis": null,
+   "known": false,
+   "pending_evidence": false,
+   "block": [
+    "MOTOR_PATH_UNSAFE",
+    "GATE_RX_STALE_OR_MISSING",
+    "GATE_SOURCE_STALE",
+    "GATE_NOT_NORMAL:NO_DATA",
+    "GATE_FAULT_LATCHED",
+    "GATE_CMD_BLOCKED",
+    "GATE_BOOT_ID_MISSING",
+    "GATE_FAULT_EPOCH_INVALID",
+    "NAV2_STATUS_STALE_OR_UNKNOWN",
+    "SERVER_DISCONNECTED_OR_STALE",
+    "LEASE_MISSING_OR_EXPIRED"
+   ],
+   "active": null
+  },
+  {
+   "t": 0.619,
+   "what": "agent_nav2_view",
+   "foreign": [],
+   "subordinate": [],
+   "basis": null,
+   "known": false,
+   "pending_evidence": false,
+   "block": [
+    "MOTOR_PATH_UNSAFE",
+    "GATE_RX_STALE_OR_MISSING",
+    "GATE_SOURCE_STALE",
+    "GATE_NOT_NORMAL:NO_DATA",
+    "GATE_FAULT_LATCHED",
+    "GATE_CMD_BLOCKED",
+    "GATE_BOOT_ID_MISSING",
+    "GATE_FAULT_EPOCH_INVALID",
+    "NAV2_STATUS_STALE_OR_UNKNOWN",
+    "LEASE_MISSING_OR_EXPIRED"
+   ],
+   "active": null
+  },
+  {
+   "t": 0.869,
+   "what": "agent_nav2_view",
+   "foreign": [],
+   "subordinate": [],
+   "basis": null,
+   "known": false,
+   "pending_evidence": false,
+   "block": [
+    "MOTOR_PATH_UNSAFE",
+    "GATE_RX_STALE_OR_MISSING",
+    "GATE_SOURCE_STALE",
+    "GATE_NOT_NORMAL:NO_DATA",
+    "GATE_FAULT_LATCHED",
+    "GATE_CMD_BLOCKED",
+    "GATE_BOOT_ID_MISSING",
+    "GATE_FAULT_EPOCH_INVALID",
+    "NAV2_STATUS_STALE_OR_UNKNOWN"
+   ],
+   "active": null
+  },
+  {
+   "t": 0.922,
+   "what": "supervisor",
+   "bound": null,
+   "alive": false,
+   "retired": [],
+   "rejects": {},
+   "graph": []
+  },
+  {
+   "t": 0.922,
+   "what": "gate_state",
+   "state": "INITIALIZING",
+   "safety": "FAULT",
+   "fault_reasons": [
+    "scan_slam:MISSING",
+    "memory_status:MISSING",
+    "memory_points:MISSING",
+    "approach_footprint:MISSING",
+    "shadow:CONFIG_UNAVAILABLE"
+   ]
+  },
+  {
+   "t": 1.002,
+   "what": "supervisor",
+   "bound": "gz-agent-1",
+   "alive": true,
+   "retired": [],
+   "rejects": {},
+   "graph": []
+  },
+  {
+   "t": 1.002,
+   "what": "gate_state",
+   "state": "INITIALIZING",
+   "safety": "FAULT",
+   "fault_reasons": [
+    "scan_slam:MISSING",
+    "memory_status:MISSING",
+    "memory_points:MISSING",
+    "approach_footprint:MISSING",
+    "shadow:CONFIG_UNAVAILABLE",
+    "tf:odom<-base_footprint:LookupException"
+   ]
+  },
+  {
+   "t": 1.12,
+   "what": "agent_nav2_view",
+   "foreign": [],
+   "subordinate": [],
+   "basis": null,
+   "known": false,
+   "pending_evidence": false,
+   "block": [
+    "GATE_R7_STATE_INVALID",
+    "GATE_NOT_NORMAL:INITIALIZING",
+    "NAV2_STATUS_STALE_OR_UNKNOWN"
+   ],
+   "active": null
+  },
+  {
+   "t": 1.502,
+   "what": "gate_state",
+   "state": "INITIALIZING",
+   "safety": "FAULT",
+   "fault_reasons": [
+    "scan_slam:MISSING",
+    "memory_status:MISSING",
+    "memory_points:MISSING",
+    "approach_footprint:MISSING",
+    "shadow:CONFIG_UNAVAILABLE",
+    "tf:odom<-base_footprint:LookupException",
+    "ros_clock:STALLED"
+   ]
+  },
+  {
+   "t": 2.124,
+   "what": "agent_nav2_view",
+   "foreign": [],
+   "subordinate": [],
+   "basis": null,
+   "known": false,
+   "pending_evidence": false,
+   "block": [
+    "GATE_SOURCE_STALE",
+    "GATE_R7_STATE_INVALID",
+    "GATE_NOT_NORMAL:STALE",
+    "NAV2_STATUS_STALE_OR_UNKNOWN"
+   ],
+   "active": null
+  },
+  {
+   "t": 2.973,
+   "what": "gate_state",
+   "state": "INITIALIZING",
+   "safety": "FAULT",
+   "fault_reasons": [
+    "scan_slam:MISSING",
+    "memory_status:MISSING",
+    "memory_points:MISSING",
+    "approach_footprint:MISSING",
+    "shadow:CONFIG_UNAVAILABLE",
+    "tf:odom<-base_footprint:LookupException"
+   ]
+  },
+  {
+   "t": 3.002,
+   "what": "gate_state",
+   "state": "INITIALIZING",
+   "safety": "FAULT",
+   "fault_reasons": [
+    "scan_slam:MISSING",
+    "memory_status:MISSING",
+    "memory_points:MISSING",
+    "approach_footprint:MISSING",
+    "tf:odom<-base_footprint:LookupException"
+   ]
+  },
+  {
+   "t": 3.131,
+   "what": "agent_nav2_view",
+   "foreign": [],
+   "subordinate": [],
+   "basis": null,
+   "known": false,
+   "pending_evidence": false,
+   "block": [
+    "GATE_R7_STATE_INVALID",
+    "GATE_NOT_NORMAL:INITIALIZING",
+    "NAV2_STATUS_STALE_OR_UNKNOWN"
+   ],
+   "active": null
+  },
+  {
+   "t": 3.502,
+   "what": "gate_state",
+   "state": "INITIALIZING",
+   "safety": "FAULT",
+   "fault_reasons": [
+    "scan_slam:MISSING",
+    "memory_status:MISSING",
+    "memory_points:MISSING",
+    "approach_footprint:MISSING",
+    "tf:odom<-base_footprint:LookupException",
+    "ros_clock:STALLED"
+   ]
+  },
+  {
+   "t": 4.135,
+   "what": "agent_nav2_view",
+   "foreign": [],
+   "subordinate": [],
+   "basis": null,
+   "known": false,
+   "pending_evidence": false,
+   "block": [
+    "GATE_SOURCE_STALE",
+    "GATE_R7_STATE_INVALID",
+    "GATE_NOT_NORMAL:STALE",
+    "NAV2_STATUS_STALE_OR_UNKNOWN"
+   ],
+   "active": null
+  },
+  {
+   "t": 5.503,
+   "what": "gate_state",
+   "state": "INITIALIZING",
+   "safety": "FAULT",
+   "fault_reasons": [
+    "approach_footprint:MISSING"
+   ]
+  },
+  {
+   "t": 5.602,
+   "what": "gate_state",
+   "state": "INITIALIZING",
+   "safety": "FAULT",
+   "fault_reasons": []
+  },
+  {
+   "t": 5.641,
+   "what": "agent_nav2_view",
+   "foreign": [],
+   "subordinate": [],
+   "basis": null,
+   "known": false,
+   "pending_evidence": false,
+   "block": [
+    "GATE_R7_STATE_INVALID",
+    "GATE_NOT_NORMAL:INITIALIZING",
+    "NAV2_STATUS_STALE_OR_UNKNOWN"
+   ],
+   "active": null
+  },
+  {
+   "t": 8.224,
+   "what": "gate_state",
+   "state": "NORMAL",
+   "safety": "NORMAL",
+   "fault_reasons": []
+  },
+  {
+   "t": 8.409,
+   "what": "agent_nav2_view",
+   "foreign": [],
+   "subordinate": [],
+   "basis": "OWNED_NOT_SOLE_NAVIGATE_TO_POSE",
+   "known": true,
+   "pending_evidence": false,
+   "block": [],
+   "active": null
+  },
+  {
+   "t": 45.388,
+   "what": "CHECK",
+   "id": "Z1_gate_normal_real_nav2_supervisor_bound",
+   "verdict": "PASS",
+   "state": "NORMAL",
+   "not_ready": [],
+   "reasons": [],
+   "supervisor": {
+    "contract": "gate-supervisor/0-sim",
+    "alive": true,
+    "bound_agent_boot_id": "gz-agent-1",
+    "age_s": 0.005,
+    "timeout_s": 0.5,
+    "authority": true,
+    "accepted": 444,
+    "retired_agent_boot_ids": [],
+    "rejects": {},
+    "last_reject": null,
+    "conflict_agent_boot_id": null,
+    "graph_faults": [],
+    "reported_owned_goal_uuids": []
+   }
+  },
+  {
+   "t": 45.388,
+   "what": "CHECK",
+   "id": "Z2_gate_is_only_cmd_vel_publisher",
+   "verdict": "PASS",
+   "publishers": [
+    "//stall_detector_node"
+   ]
+  },
+  {
+   "t": 49.395,
+   "what": "mission_post",
+   "status": 201,
+   "body": {
+    "mission_id": "m_54531c885497"
+   },
+   "goal": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "t": 49.395,
+   "what": "server_mission_status",
+   "message": "mission m_54531c885497: QUEUED -> DISPATCHED (command delivered to agent)"
+  },
+  {
+   "t": 49.64,
+   "what": "nav2_goal",
+   "uuid": "df27002c9c664f6680c9e2b5c8eee94d",
+   "status": 2
+  },
+  {
+   "t": 49.682,
+   "what": "server_mission_status",
+   "message": "mission m_54531c885497: DISPATCHED -> EXECUTING (navigating)"
+  },
+  {
+   "t": 49.704,
+   "what": "gate_evidence_follow_path_active",
+   "uuid": "378442f5a9b2ed5907c0c7704aba534a"
+  },
+  {
+   "t": 49.762,
+   "what": "agent_nav2_view",
+   "foreign": [],
+   "subordinate": [
+    "378442f5a9b2ed5907c0c7704aba534a"
+   ],
+   "basis": "FOLLOW_PATH_CHILD_OF_OWNED_NAVIGATE_TO_POSE",
+   "known": true,
+   "pending_evidence": false,
+   "block": [],
+   "active": {
+    "goal_uuid": "df27002c9c664f6680c9e2b5c8eee94d",
+    "cancel_requested": false
+   }
+  },
+  {
+   "t": 49.823,
+   "what": "gate_state",
+   "state": "STALL_PENDING",
+   "safety": "NORMAL",
+   "fault_reasons": []
+  },
+  {
+   "t": 50.014,
+   "what": "agent_nav2_view",
+   "foreign": [],
+   "subordinate": [
+    "378442f5a9b2ed5907c0c7704aba534a"
+   ],
+   "basis": "FOLLOW_PATH_CHILD_OF_OWNED_NAVIGATE_TO_POSE",
+   "known": true,
+   "pending_evidence": false,
+   "block": [
+    "GATE_NOT_NORMAL:STALL_PENDING"
+   ],
+   "active": {
+    "goal_uuid": "df27002c9c664f6680c9e2b5c8eee94d",
+    "cancel_requested": false
+   }
+  },
+  {
+   "t": 50.104,
+   "what": "gate_state",
+   "state": "NORMAL",
+   "safety": "NORMAL",
+   "fault_reasons": []
+  },
+  {
+   "t": 50.266,
+   "what": "agent_nav2_view",
+   "foreign": [],
+   "subordinate": [
+    "378442f5a9b2ed5907c0c7704aba534a"
+   ],
+   "basis": "FOLLOW_PATH_CHILD_OF_OWNED_NAVIGATE_TO_POSE",
+   "known": true,
+   "pending_evidence": false,
+   "block": [],
+   "active": {
+    "goal_uuid": "df27002c9c664f6680c9e2b5c8eee94d",
+    "cancel_requested": false
+   }
+  },
+  {
+   "t": 50.884,
+   "what": "server_mission_status",
+   "message": "mission m_54531c885497: EXECUTING -> RECONCILIATION_REQUIRED (safety context missing, stale or changed)"
+  },
+  {
+   "t": 50.904,
+   "what": "gate_evidence_follow_path_active",
+   "uuid": "aa408257331be049aaf380e9ad4165c4"
+  },
+  {
+   "t": 51.022,
+   "what": "agent_nav2_view",
+   "foreign": [],
+   "subordinate": [
+    "aa408257331be049aaf380e9ad4165c4"
+   ],
+   "basis": "FOLLOW_PATH_CHILD_OF_OWNED_NAVIGATE_TO_POSE",
+   "known": true,
+   "pending_evidence": false,
+   "block": [],
+   "active": {
+    "goal_uuid": "df27002c9c664f6680c9e2b5c8eee94d",
+    "cancel_requested": false
+   }
+  },
+  {
+   "t": 51.064,
+   "what": "gate_state",
+   "state": "FAILSAFE_SENSOR_TIMEOUT",
+   "safety": "LATCHED",
+   "fault_reasons": [
+    "collision_monitor:MEMORY_NOT_APPLIED_SHADOW"
+   ]
+  },
+  {
+   "t": 51.136,
+   "what": "nav2_goal",
+   "uuid": "df27002c9c664f6680c9e2b5c8eee94d",
+   "status": 3
+  },
+  {
+   "t": 51.148,
+   "what": "nav2_goal",
+   "uuid": "df27002c9c664f6680c9e2b5c8eee94d",
+   "status": 5
+  },
+  {
+   "t": 51.184,
+   "what": "server_mission_status",
+   "message": "mission m_54531c885497: RECONCILIATION_REQUIRED -> CANCELED (canceled due to safety fault: GATE_R7_STATE_INVALID)"
+  },
+  {
+   "t": 51.203,
+   "what": "supervisor",
+   "bound": "gz-agent-1",
+   "alive": false,
+   "retired": [],
+   "rejects": {},
+   "graph": []
+  },
+  {
+   "t": 51.203,
+   "what": "gate_state",
+   "state": "FAILSAFE_SENSOR_TIMEOUT",
+   "safety": "LATCHED",
+   "fault_reasons": [
+    "supervisor:AUTHORITY_LOST"
+   ]
+  },
+  {
+   "t": 51.274,
+   "what": "agent_nav2_view",
+   "foreign": [],
+   "subordinate": [],
+   "basis": null,
+   "known": false,
+   "pending_evidence": false,
+   "block": [
+    "GATE_R7_STATE_INVALID",
+    "GATE_NOT_NORMAL:FAILSAFE_SENSOR_TIMEOUT",
+    "GATE_FAULT_LATCHED",
+    "GATE_CMD_BLOCKED",
+    "NAV2_STATUS_STALE_OR_UNKNOWN",
+    "SERVER_DISCONNECTED_OR_STALE"
+   ],
+   "active": null
+  },
+  {
+   "t": 51.526,
+   "what": "agent_nav2_view",
+   "foreign": [],
+   "subordinate": [],
+   "basis": null,
+   "known": false,
+   "pending_evidence": false,
+   "block": [
+    "GATE_R7_STATE_INVALID",
+    "GATE_NOT_NORMAL:FAILSAFE_SENSOR_TIMEOUT",
+    "GATE_FAULT_LATCHED",
+    "NAV2_STATUS_STALE_OR_UNKNOWN",
+    "SERVER_DISCONNECTED_OR_STALE"
+   ],
+   "active": null
+  },
+  {
+   "t": 79.647,
+   "what": "CHECK",
+   "id": "Z3_fleet_mission_A_goal_on_real_nav2",
+   "verdict": "FAIL",
+   "http": 201,
+   "uuid": "df27002c9c664f6680c9e2b5c8eee94d",
+   "mission": "CANCELED",
+   "gt_speed": 0.0,
+   "agent_reasons": [
+    "GATE_R7_STATE_INVALID",
+    "GATE_NOT_NORMAL:FAILSAFE_SENSOR_TIMEOUT",
+    "GATE_FAULT_LATCHED",
+    "NAV2_STATUS_STALE_OR_UNKNOWN",
+    "SERVER_DISCONNECTED_OR_STALE"
+   ],
+   "agent_active": null,
+   "foreign": []
+  },
+  {
+   "t": 79.649,
+   "what": "CHECK",
+   "id": "Z3b_fleet_normal_terminal",
+   "verdict": "FAIL",
+   "mission": "CANCELED"
+  },
+  {
+   "t": 79.649,
+   "what": "CHECK",
+   "id": "Z4_sigkill_prerequisite",
+   "verdict": "SKIP",
+   "reason": "normal Fleet mission did not complete"
+  }
+ ],
+ "summary": {
+  "gate_out_samples": 3937,
+  "gt_samples": 3418,
+  "nav2_terminal": {
+   "t": 51.148,
+   "what": "nav2_goal",
+   "uuid": "df27002c9c664f6680c9e2b5c8eee94d",
+   "status": 5
+  },
+  "gate_out_nonzero_after_terminal": 0,
+  "gate_out_last_nonzero_t": null,
+  "gt_last_moving_t": 51.255,
+  "gt_end_t": 79.6483,
+  "gt_rest_after_stop_s": 28.393,
+  "gt_path_m": 0.3596,
+  "gt_final_pose": [
+   10.4494,
+   -6.9839,
+   -0.0485
+  ]
+ }
+}

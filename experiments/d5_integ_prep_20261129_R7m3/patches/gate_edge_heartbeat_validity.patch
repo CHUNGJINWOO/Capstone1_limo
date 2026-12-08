@@ -1,0 +1,12 @@
+--- a/candidate/gate/goal_gate_node.py
++++ b/candidate/gate/goal_gate_node.py
+@@ -203,7 +203,8 @@
+             made = e.get('t_mono')          # central_net이 상태를 만든 시각(같은 호스트 단조 시계). 재게시된 옛 상태는 나이가 그대로 든다
+             if type(made) in (int, float):
+                 age = max(age, now - made)
+-            edge = {'link': e.get('link_connected') is True and hb_age is not None and hb_age < 0.5,
++            # 하트비트 나이는 숫자이고 0 이상 0.5 s 미만일 때만 연결(Agent 보고와 같은 계약). 음수·NaN·±Infinity·문자열·불리언·없음은 끊김.
++            edge = {'link': e.get('link_connected') is True and type(hb_age) in (int, float) and 0 <= hb_age < 0.5,
+                     'age_s': age, 'binder': b.get('binder_state'), 'binder_reason': b.get('binder_reason'),
+                     'boot_id': b.get('edge_boot_id'), 'fault_epoch': b.get('edge_fault_epoch'),
+                     'edge_state': b.get('edge_state'), 'writer_fault': e.get('writer_fault') or {},

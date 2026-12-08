@@ -1,0 +1,63 @@
+{
+ "variant": "fixed2",
+ "scenario": "low_box_static",
+ "rep": "1",
+ "supervisor": true,
+ "note": null,
+ "distance_gt_m": 3.428,
+ "final_pose_world": [
+  13.191,
+  -7.03,
+  0.471
+ ],
+ "final_dist_to_goal_m": 0.111,
+ "yaw_travel_rad": 2.26,
+ "goal_events": [
+  [
+   0.0018,
+   "ade9ef5d",
+   2
+  ],
+  [
+   12.6419,
+   "ade9ef5d",
+   "SUCCEEDED"
+  ]
+ ],
+ "goal_terminal": {
+  "SUCCEEDED": 1,
+  "CANCELED": 0,
+  "ABORTED": 0
+ },
+ "time_to_first_success_s": 12.6419,
+ "min_body_gap_gt_m": {
+  "lowbox": 0.2355
+ },
+ "geometric_overlap": false,
+ "physical_contact": "UNVERIFIED (no contact sensor in this test)",
+ "stop_episodes": [],
+ "gate_state_changes": [
+  [
+   0.1178,
+   "STALL_PENDING",
+   [],
+   false
+  ],
+  [
+   0.2168,
+   "NORMAL",
+   [],
+   false
+  ]
+ ],
+ "mem_block_events": [],
+ "supervisor_events": [],
+ "injections": [],
+ "cm_gap_while_moving_s": {
+  "n": 58,
+  "median": 0.002,
+  "p99": 0.014,
+  "max": 0.015,
+  "over_watchdog_0p25": 0
+ }
+}

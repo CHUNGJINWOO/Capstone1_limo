@@ -1,0 +1,31 @@
+--- a/candidate/fleet_control/rmf_adapter/limo_rmf_adapter/adapter_node.py
++++ b/candidate/fleet_control/rmf_adapter/limo_rmf_adapter/adapter_node.py
+@@ -101,12 +101,12 @@
+ 
+     def consider(_desc):
+         c = adpt.fleet_update_handle.Confirmation(); snap = runner.snapshot(); fresh_ok, why = runner.check_available_now()
+-        if snap['link'] == LINK_OK and fresh_ok: c.accept()
++        if snap['link'] == LINK_OK and fresh_ok and cmd.updater is not None: c.accept()      # [D8] 대기 이동을 끄기 전에는 작업을 받지 않는다
+         else: c.add_errors([json.dumps({'reason': f"robot not available for RMF tasks: link={snap['link']} {why or snap.get('last_error', '')}"})])
+         return c
+     fleet.consider_patrol_requests(consider); fleet.consider_composed_requests(consider)
+     bs = battery.BatterySystem.make(12.0, 6.0, 2.0); ms = battery.MechanicalSystem.make(5.0, 0.2, 0.2)
+-    fleet.set_task_planner_params(bs, battery.SimpleMotionPowerSink(bs, ms), battery.SimpleDevicePowerSink(bs, battery.PowerSystem.make(10.0)), battery.SimpleDevicePowerSink(bs, battery.PowerSystem.make(1.0)), 0.2, 1.0, False)
++    fleet.set_task_planner_params(bs, battery.SimpleMotionPowerSink(bs, ms), battery.SimpleDevicePowerSink(bs, battery.PowerSystem.make(10.0)), battery.SimpleDevicePowerSink(bs, battery.PowerSystem.make(1.0)), 0.2, 1.0, False, 'nothing')     # [D8] 작업 종료 뒤의 자동 작업 없음(기본값을 명시)
+ 
+     runner.start()
+     log(f'waiting for the robot pose from the Mission Manager ({a.server_url}) ...')
+@@ -118,7 +118,12 @@
+     starts = plan.compute_plan_starts(g, cfg['map_name'], np.array([rx, ry, ryaw]), adapter.now(), cfg['initial_waypoint_snap_m'], 1.0, 1e-8)
+     if not starts: log(f'robot at RMF ({rx:.2f},{ry:.2f}) is not on/near the nav graph: not registering (move it near a waypoint)'); return 3
+     prof = traits.Profile(geometry.make_final_convex_circle(t['footprint_radius']))
+-    fleet.add_robot(cmd, cfg['robot_name'], prof, starts, lambda u: setattr(cmd, 'updater', u))
++    def added(updater):
++        # [D8] 작업이 없을 때 RMF core가 스스로 보내는 대기 이동(Responsive Wait)을 끈다: 완료·취소 뒤에 새 이동 임무가 생기지 않게 한다.
++        updater.enable_responsive_wait(False)                  # 실패하면 updater가 비어 있어 작업을 받지 않는다
++        cmd.updater = updater
++        log('RMF responsive wait disabled for this robot')
++    fleet.add_robot(cmd, cfg['robot_name'], prof, starts, added)
+     adapter.start(); log(f'RMF fleet "{cfg["fleet_name"]}" robot "{cfg["robot_name"]}" registered; start waypoint index {starts[0].waypoint}')
+ 
+     stop = threading.Event(); signal.signal(signal.SIGINT, lambda *_: stop.set()); signal.signal(signal.SIGTERM, lambda *_: stop.set())

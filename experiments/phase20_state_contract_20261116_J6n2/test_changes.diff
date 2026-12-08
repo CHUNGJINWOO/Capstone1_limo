@@ -1,0 +1,95 @@
+--- before/test_ros2_isolated_action.py
++++ after/test_ros2_isolated_action.py
+@@ -48,12 +48,13 @@
+     accepted.append(True);times['goal_execute']=time.monotonic()
+     while not stop.is_set() and not handle.is_cancel_requested:time.sleep(.02)
+     if handle.is_cancel_requested:
+-     if mode in ('lost_terminal','delayed_timeout'):
++     if mode in ('lost_terminal','delayed_timeout','epoch_pending_lost'):
+       while not stop.is_set():time.sleep(.02)
+      handle.canceled();canceled.append(True);times['terminal']=time.monotonic()
+     else:handle.abort()
+     return NavigateToPose.Result()
+-   def cancel(_):times['cancel_request']=time.monotonic();return CancelResponse.ACCEPT
++   def cancel(handle):
++    times['cancel_request']=time.monotonic();times['cancel_uuid']=bytes(handle.goal_id.uuid).hex();return CancelResponse.ACCEPT
+    def goal(_):
+     times['goal_received']=time.monotonic()
+     if mode=='delayed_timeout':time.sleep(.7)
+@@ -63,6 +64,18 @@
+    qos=QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL,reliability=ReliabilityPolicy.RELIABLE)
+    idle=mock.create_publisher(GoalStatusArray,'navigate_to_pose/_action/status',qos)
+    robot=RosRobot(allow_missions=True,mode='sim',simulated=True,robot_id='r',agent_boot_id='b')
++   original_cancel=robot._request_cancel
++   def traced_cancel(rec):
++    handle=rec['handle'];original=handle.cancel_goal_async
++    def tracked():
++     future=original()
++     def observed_cancel(f):
++      result=f.result();times['cancel_ack_code']=result.return_code
++      times['cancel_ack_uuid_matches']=any(bytes(g.goal_id.uuid)==bytes(handle.goal_id.uuid) for g in result.goals_canceling)
++     future.add_done_callback(observed_cancel);return future
++    handle.cancel_goal_async=tracked
++    return original_cancel(rec)
++   if mode=='epoch_pending_lost':robot._request_cancel=traced_cancel
+    # TEST ONLY: mocked motor path; no actual /cmd_vel publisher is created.
+    robot._motor_path_status=lambda:('LOCKED',{})
+    robot.cancel_result_timeout_s=.4
+@@ -70,7 +83,7 @@
+    original_set=robot._set
+    def observed(key,msg):
+     original_set(key,msg)
+-    if key=='gate' and json.loads(msg.data).get('state')=='STALL_LATCHED':times['fault_callback']=time.monotonic()
++    if key=='gate' and (json.loads(msg.data).get('state')=='STALL_LATCHED' or json.loads(msg.data).get('fault_epoch_pending')==1):times['fault_callback']=time.monotonic()
+    robot._set=observed
+    # Subscription's lambda resolves robot._set dynamically, so it exercises the actual callback.
+    send=robot.nav.send_goal_async
+@@ -86,9 +99,11 @@
+    executor=MultiThreadedExecutor(num_threads=4);executor.add_node(mock);executor.add_node(robot)
+    thread=threading.Thread(target=executor.spin,daemon=True);thread.start()
+    wait(lambda:gate.get_subscription_count()>0 and idle.get_subscription_count()>0)
+-   def publish(status='NORMAL',epoch=1):
+-    if status!='NORMAL':times['fault_published']=time.monotonic()
+-    gate.publish(String(data=json.dumps({'state':status,'boot_id':'synthetic-gate','fault_epoch':epoch,'fault_latched':status!='NORMAL','cmd_blocked':status!='NORMAL'})))
++   def publish(status='NORMAL',epoch=1,pending=None):
++    if status!='NORMAL' or pending==1:times['fault_published']=time.monotonic()
++    msg={'state':status,'boot_id':'synthetic-gate','fault_epoch':epoch,'fault_latched':status!='NORMAL','cmd_blocked':status!='NORMAL'}
++    if pending is not None:msg['fault_epoch_pending']=pending
++    gate.publish(String(data=json.dumps(msg)))
+    publish();idle.publish(GoalStatusArray());wait(lambda:robot.gate is not None and robot.nav_status is not None)
+    agent._hello()
+    import urllib.request
+@@ -123,12 +138,31 @@
+     self.assertEqual(current,'RECONCILIATION_REQUIRED','late acceptance must not clear unknown outcome without terminal result')
+     return
+    wait(lambda:bool(accepted))
+-   if mode!='pending_fault':publish('STALL_LATCHED',2)
+-   if mode=='lost_terminal':
++   if mode=='epoch_pending_lost':
++    wait(lambda:robot.active is not None and robot.active.get('goal_uuid') is not None)
++    with robot.lock:owned_uuid=robot.active['goal_uuid']
++    publish(pending=1)
++   elif mode!='pending_fault':publish('STALL_LATCHED',2)
++   if mode in ('lost_terminal','epoch_pending_lost'):
+     wait(lambda:'cancel_request' in times)
++    if mode=='epoch_pending_lost':
++     self.assertEqual(times['cancel_uuid'],owned_uuid)
++     wait(lambda:'cancel_ack_code' in times)
++     self.assertEqual(times['cancel_ack_code'],0);self.assertTrue(times['cancel_ack_uuid_matches'])
+     wait(lambda:any(v.get('status')=='RECONCILIATION_REQUIRED' for v in agent.seen.values()))
+     self.assertEqual(len(accepted),1);self.assertNotIn('terminal',times)
++    if mode=='epoch_pending_lost':
++     with robot.lock:rec=robot.active
++     stale=dict(rec,submission_agent_boot_id='previous-agent-boot')
++     fake=SimpleNamespace(result=lambda:SimpleNamespace(status=5))
++     robot._on_result(stale,fake,expected_goal_uuid=owned_uuid)
++     self.assertIs(robot.active,rec)
++     self.assertEqual(next(iter(agent.seen.values()))['status'],'RECONCILIATION_REQUIRED')
+     agent._flush_acks();tick(4)
++    if mode=='epoch_pending_lost':
++     record=next(iter(agent.seen.values()))
++     self.assertEqual(record['status'],'RECONCILIATION_REQUIRED')
++     self.assertEqual(fleet.mission(record['submission_mission_id'])['status'],'RECONCILIATION_REQUIRED')
+     import urllib.error
+     request=urllib.request.Request(f'http://127.0.0.1:{port}/api/v1/missions',data=json.dumps({'robot_id':'r','lease_epoch':lease['epoch'],'goal':{'frame_id':'map','x':3,'y':2}}).encode(),headers={'Authorization':'Bearer '+op,'Content-Type':'application/json'},method='POST')
+     with self.assertRaises(urllib.error.HTTPError) as blocked:urllib.request.urlopen(request)

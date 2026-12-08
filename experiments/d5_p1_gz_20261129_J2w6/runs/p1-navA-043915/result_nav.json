@@ -1,0 +1,124 @@
+{
+ "scenario": "nav",
+ "summary": {
+  "PASS": 13,
+  "FAIL": 2
+ },
+ "checks": [
+  {
+   "name": "watchdog_authorized_before_scenario",
+   "status": "PASS",
+   "detail": "{'output_topic': '/cmd_vel_raw', 'output_gid': 'e3c8cce79c2dcc85e86a1f7e000011030000000000000000', 'state': 'MOTION_AUTHORIZED', 'reason': 'HEARTBEAT_AND_IDLE_PROVEN', 'ready_to_submit': True, 'shutting_down': False, 'boot_id': '4880ab5934774299ae6ae6015d07a2ee', 'trips': 0, 'heartbeat_age_s': 0.051, 'gate_status_age_s': 0.049, 'control_loop_age_s': 0.076, 'agent_boot_id': '5523a4f77b164e9eb47178cc184dca3c:6a26abbc0b49', 'nav_active': None, 'nav_status_publishers': 1, 'nav_status_gid': 'f50903c221857e60fb68c9f5000014030000000000000000', 'nav_status_received': False, 'status_resubscriptions': 1"
+  },
+  {
+   "name": "saved_map_loaded",
+   "status": "PASS",
+   "detail": "{'map_id': 'd5gz-map', 'map_version': 'rd332cc7e8bb7510a', 'live': False, 'content_hash': '322c21b9e4304c58'}"
+  },
+  {
+   "name": "saved_map_unknown_preserved",
+   "status": "PASS",
+   "detail": "{'unknown': 44195, 'free': 22749, 'occupied': 1396}"
+  },
+  {
+   "name": "localization_unconfirmed_before_initial_pose",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'NO_MAP_TF', 'age_s': 1000000000.0, 'pose': None}"
+  },
+  {
+   "name": "goal_rejected_without_localization",
+   "status": "PASS",
+   "detail": "('REJECTED', 'LOCALIZATION_INVALID:NO_MAP_TF')"
+  },
+  {
+   "name": "initial_pose_gives_unconfirmed_state",
+   "status": "PASS",
+   "detail": "{'ok': False, 'reason': 'UNCONFIRMED', 'age_s': 0.12000000000000001, 'pose': [-0.0037, -0.0092, -0.0018]}"
+  },
+  {
+   "name": "localization_confirmed",
+   "status": "PASS",
+   "detail": "{'ok': True, 'reason': 'OK', 'age_s': 0.02, 'pose': [-0.0037, -0.0092, -0.0018]}"
+  },
+  {
+   "name": "stage1_stationary_localization_ok",
+   "status": "PASS",
+   "detail": "{'ok': True, 'reason': 'OK', 'age_s': 0.12, 'pose': [-0.0037, -0.0092, -0.0018]}"
+  },
+  {
+   "name": "stage1_stationary_error_within_xy_tolerance",
+   "status": "PASS",
+   "detail": "{'xy_m': 0.01, 'yaw_deg': -0.1, 'est': [-0.004, -0.009, -0.002], 'ref': [0.0, 0.0, 0.0]}"
+  },
+  {
+   "name": "stage1_no_motion",
+   "status": "PASS",
+   "detail": "0"
+  },
+  {
+   "name": "stage2_ahead_goal_succeeded",
+   "status": "PASS",
+   "detail": "{'dist': 0.6, 'outcome': ('SUCCEEDED', ''), 'gt_travel_m': 0.51, 'error_after': {'xy_m': 0.03, 'yaw_deg': -0.5, 'est': [0.484, -0.009, 0.004], 'ref': [0.513, -0.005, 0.013]}, 'latches': ['STALL_PENDING:None']}"
+  },
+  {
+   "name": "stage2_ahead_error_within_xy_tolerance",
+   "status": "PASS",
+   "detail": "{'xy_m': 0.03, 'yaw_deg': -0.5, 'est': [0.484, -0.009, 0.004], 'ref': [0.513, -0.005, 0.013]}"
+  },
+  {
+   "name": "stage2_behind_goal_succeeded",
+   "status": "FAIL",
+   "detail": "{'target': (0.0, 0.0), 'outcome': ('CANCELED', 'LOCALIZATION_INVALID:COVARIANCE_HIGH'), 'gt_travel_m': 0.03, 'seconds': 4.3, 'error_after': {'xy_m': 0.05, 'yaw_deg': 0.9, 'est': [0.513, -0.029, -0.24], 'ref': [0.516, 0.022, -0.255]}, 'localization': {'ok': False, 'reason': 'COVARIANCE_HIGH', 'age_s': 0.12000000000000001, 'pose': [0.513, -0.0286, -0.2397]}, 'latches': [], 'invalidation': 'LOCALIZATION_INVALID:COVARIANCE_HIGH'}"
+  },
+  {
+   "name": "stage2_behind_goal_localization_error_within_xy_tolerance",
+   "status": "PASS",
+   "detail": "{'xy_m': 0.05, 'yaw_deg': 0.9, 'est': [0.513, -0.029, -0.24], 'ref': [0.516, 0.022, -0.255]}"
+  },
+  {
+   "name": "stage3_not_blocked",
+   "status": "FAIL",
+   "detail": "(['LOCALIZATION_INVALID:COVARIANCE_HIGH', 'NOT_ARMED:LOCALIZATION_INVALID:COVARIANCE_HIGH'], ['INITIALIZING:None', 'STALL_PENDING:None'])"
+  }
+ ],
+ "results": {
+  "dc3209074549": [
+   [
+    "REJECTED",
+    "LOCALIZATION_INVALID:NO_MAP_TF"
+   ]
+  ],
+  "b98d450d10f4": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "SUCCEEDED",
+    ""
+   ]
+  ],
+  "274ce6dd3ab7": [
+   [
+    "VALIDATING",
+    ""
+   ],
+   [
+    "ACTIVE",
+    ""
+   ],
+   [
+    "CANCELING",
+    "LOCALIZATION_INVALID:COVARIANCE_HIGH"
+   ],
+   [
+    "CANCELED",
+    "LOCALIZATION_INVALID:COVARIANCE_HIGH"
+   ]
+  ]
+ }
+}

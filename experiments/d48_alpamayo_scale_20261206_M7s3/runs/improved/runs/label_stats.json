@@ -1,0 +1,269 @@
+{
+ "arrivals_rgbd": {
+  "episodes": 2,
+  "rows": 28,
+  "goals": {
+   "Turn left and stop.": 1,
+   "Walk forward and stop.": 1
+  },
+  "rows_per_episode": {
+   "14": 2
+  },
+  "label_class": {
+   "right": 9,
+   "straight": 8,
+   "left": 1,
+   "short": 2,
+   "inplace_L": 6,
+   "stop": 2
+  },
+  "first_turn_in_place": 6,
+  "ends_halted": 16,
+  "s_curve": 0,
+  "step_moving_median_m": 0.17,
+  "step_turn_only_share": 0.536,
+  "end_dist_median_m": 0.609
+ },
+ "arrivals_uvc": {
+  "episodes": 9,
+  "rows": 122,
+  "goals": {
+   "Turn left and stop.": 2,
+   "Walk forward and stop.": 6,
+   "Turn right and stop.": 1
+  },
+  "rows_per_episode": {
+   "10": 1,
+   "14": 8
+  },
+  "label_class": {
+   "straight": 49,
+   "left": 24,
+   "short": 10,
+   "stop": 9,
+   "right": 27,
+   "inplace_L": 3
+  },
+  "first_turn_in_place": 5,
+  "ends_halted": 72,
+  "s_curve": 0,
+  "step_moving_median_m": 0.155,
+  "step_turn_only_share": 0.361,
+  "end_dist_median_m": 0.961
+ },
+ "arrivals_val": {
+  "episodes": 3,
+  "rows": 42,
+  "goals": {
+   "Walk forward and stop.": 3
+  },
+  "rows_per_episode": {
+   "14": 3
+  },
+  "label_class": {
+   "straight": 21,
+   "right": 7,
+   "short": 3,
+   "stop": 3,
+   "left": 8
+  },
+  "first_turn_in_place": 0,
+  "ends_halted": 24,
+  "s_curve": 0,
+  "step_moving_median_m": 0.156,
+  "step_turn_only_share": 0.321,
+  "end_dist_median_m": 1.098
+ },
+ "relaxed_manual": {
+  "episodes": 70,
+  "rows": 420,
+  "goals": {
+   "Walk forward and bear right.": 20,
+   "Turn to the right.": 1,
+   "Turn right in place.": 2,
+   "Walk forward and bear left.": 21,
+   "Walk forward.": 25,
+   "Turn left, then walk forward.": 1
+  },
+  "rows_per_episode": {
+   "6": 70
+  },
+  "label_class": {
+   "right": 98,
+   "straight": 191,
+   "short": 9,
+   "inplace_R": 11,
+   "left": 105,
+   "inplace_L": 6
+  },
+  "first_turn_in_place": 48,
+  "ends_halted": 0,
+  "s_curve": 2,
+  "step_moving_median_m": 0.164,
+  "step_turn_only_share": 0.109,
+  "end_dist_median_m": 1.273
+ },
+ "relaxed_rgbd": {
+  "episodes": 10,
+  "rows": 60,
+  "goals": {
+   "Walk forward.": 5,
+   "Walk forward and bear right.": 1,
+   "Turn to the left.": 2,
+   "Turn left, then walk forward.": 1,
+   "Turn right, then walk forward.": 1
+  },
+  "rows_per_episode": {
+   "6": 10
+  },
+  "label_class": {
+   "left": 10,
+   "straight": 24,
+   "right": 15,
+   "short": 3,
+   "inplace_L": 8
+  },
+  "first_turn_in_place": 15,
+  "ends_halted": 0,
+  "s_curve": 0,
+  "step_moving_median_m": 0.17,
+  "step_turn_only_share": 0.198,
+  "end_dist_median_m": 1.342
+ },
+ "relaxed_uvc": {
+  "episodes": 20,
+  "rows": 120,
+  "goals": {
+   "Walk forward and bear right.": 3,
+   "Turn to the right.": 1,
+   "Turn left, then walk forward.": 1,
+   "Turn left in place.": 3,
+   "Walk forward and bear left.": 4,
+   "Walk forward.": 5,
+   "Turn to the left.": 2,
+   "Turn right, then walk forward.": 1
+  },
+  "rows_per_episode": {
+   "6": 20
+  },
+  "label_class": {
+   "right": 16,
+   "straight": 45,
+   "left": 33,
+   "short": 15,
+   "inplace_R": 2,
+   "inplace_L": 9
+  },
+  "first_turn_in_place": 39,
+  "ends_halted": 0,
+  "s_curve": 0,
+  "step_moving_median_m": 0.155,
+  "step_turn_only_share": 0.285,
+  "end_dist_median_m": 1.142
+ },
+ "still_manual": {
+  "episodes": 3,
+  "rows": 3,
+  "goals": {
+   "Stop.": 1,
+   "Stop moving and stay where you are.": 1,
+   "Do not move.": 1
+  },
+  "rows_per_episode": {
+   "1": 3
+  },
+  "label_class": {
+   "stop": 3
+  },
+  "first_turn_in_place": 0,
+  "ends_halted": 3,
+  "s_curve": 0,
+  "step_moving_median_m": NaN,
+  "step_turn_only_share": 1.0,
+  "end_dist_median_m": 0.0
+ },
+ "still_manual_val": {
+  "episodes": 3,
+  "rows": 3,
+  "goals": {
+   "Stop.": 1,
+   "Stop moving and stay where you are.": 1,
+   "Do not move.": 1
+  },
+  "rows_per_episode": {
+   "1": 3
+  },
+  "label_class": {
+   "stop": 3
+  },
+  "first_turn_in_place": 0,
+  "ends_halted": 3,
+  "s_curve": 0,
+  "step_moving_median_m": NaN,
+  "step_turn_only_share": 1.0,
+  "end_dist_median_m": 0.0
+ },
+ "still_rgbd": {
+  "episodes": 5,
+  "rows": 5,
+  "goals": {
+   "Stop.": 2,
+   "Stop moving and stay where you are.": 2,
+   "Do not move.": 1
+  },
+  "rows_per_episode": {
+   "1": 5
+  },
+  "label_class": {
+   "stop": 5
+  },
+  "first_turn_in_place": 0,
+  "ends_halted": 5,
+  "s_curve": 0,
+  "step_moving_median_m": NaN,
+  "step_turn_only_share": 1.0,
+  "end_dist_median_m": 0.0
+ },
+ "still_uvc": {
+  "episodes": 27,
+  "rows": 27,
+  "goals": {
+   "Stop.": 9,
+   "Stop moving and stay where you are.": 9,
+   "Do not move.": 9
+  },
+  "rows_per_episode": {
+   "1": 27
+  },
+  "label_class": {
+   "stop": 27
+  },
+  "first_turn_in_place": 0,
+  "ends_halted": 27,
+  "s_curve": 0,
+  "step_moving_median_m": NaN,
+  "step_turn_only_share": 1.0,
+  "end_dist_median_m": 0.0
+ },
+ "still_val": {
+  "episodes": 9,
+  "rows": 9,
+  "goals": {
+   "Stop.": 3,
+   "Stop moving and stay where you are.": 3,
+   "Do not move.": 3
+  },
+  "rows_per_episode": {
+   "1": 9
+  },
+  "label_class": {
+   "stop": 9
+  },
+  "first_turn_in_place": 0,
+  "ends_halted": 9,
+  "s_curve": 0,
+  "step_moving_median_m": NaN,
+  "step_turn_only_share": 1.0,
+  "end_dist_median_m": 0.0
+ }
+}

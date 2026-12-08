@@ -1,0 +1,136 @@
+--- a/candidate/edge_link/safety_evidence.py
++++ b/candidate/edge_link/safety_evidence.py
+@@ -58,6 +58,8 @@
+             'enable_auto_reverse': _flag(d.get('enable_auto_reverse')),
+             'cmd_input': None if ci is None else {'state': _text(ci.get('state'), 60),
+                                                   'allowed': [str(x)[:60] for x in (ci.get('allowed') or [])][:4]},
++            # Gate가 스스로 '아직 준비 안 됨'이라고 보고한 항목(icp·scan·depth 등). 없거나 목록이 아니면 None(승인 거부).
++            'not_ready': [str(x)[:40] for x in d['not_ready']][:8] if isinstance(d.get('not_ready'), list) else None,
+             'order_ok': problem is None, 'order_problem': problem}
+ 
+     def snapshot(self, now, publishers):
+--- a/candidate/gate/goal_gate_core.py
++++ b/candidate/gate/goal_gate_core.py
+@@ -195,6 +195,19 @@
+     return (c.get('session'), str(c.get('edge_boot')), es[0], es[1], e.get('fault_epoch')) + sp.generation(e)
+ 
+ 
++def mapping_readiness_problem(s: Dict[str, Any], p: Policy) -> Optional[str]:
++    """맵핑 임무의 시작 조건: 실시간 SLAM 지도와 유효한 map TF. 목표 판정(validate)과 같은 위치추정 기준을 쓴다."""
++    m: Optional[MapInfo] = s.get('map')
++    if m is None:
++        return 'MAP_UNAVAILABLE'
++    if not m.live:
++        return 'MAPPING_NEEDS_LIVE_MAP'
++    loc = s.get('localization') or {}
++    if not loc.get('ok') or loc.get('age_s', 1e9) > p.localization_age_max:
++        return 'LOCALIZATION_INVALID:' + str(loc.get('reason', 'NONE'))
++    return None
++
++
+ def validate(req: Request, s: Dict[str, Any], p: Policy) -> Tuple[Optional[str], Optional[Tuple[float, float]]]:
+     """(거부 코드, 보낼 목표 좌표). 첫 실패에서 중단하고 사유 하나를 남긴다. Frontier는 안전한 접근 지점으로 좌표를 바꿀 수 있다."""
+     c = s.get('central') or {}
+@@ -395,7 +408,8 @@
+         e = self.s.get('edge') or {}
+         if not e.get('link') or e.get('age_s', 1e9) > self.p.edge_age_max:
+             return [('event', {'type': 'arm_rejected', 'code': 'EDGE_LINK_LOST'})]
+-        if self.arm is not None and self.arm_problem(approval=True) is None:
++        # 이미 유효한 arm의 확인은 '지속' 기준이다. 승인 기준으로 보면 판정 중(STALL_PENDING)의 재요청이 유효한 arm을 버린다.
++        if self.arm is not None and self.arm_problem() is None:
+             return [('event', {'type': 'armed', 'arm_id': self.arm.arm_id, 'code': 'ALREADY_ARMED'})]
+         self.arm = None
+         self.arm_pending = (operator, now)
+@@ -436,6 +450,9 @@
+             problem = self.arm_problem(approval=True)
+             if problem:
+                 return [('event', {'type': 'mapping_rejected', 'op': op, 'code': 'DRIVE_NOT_AUTHORIZED:' + problem})]
++            problem = mapping_readiness_problem(self.s, self.p)
++            if problem:
++                return [('event', {'type': 'mapping_rejected', 'op': op, 'code': 'MAPPING_NOT_READY:' + problem})]
+             if op == 'resume' and self.mapping not in ('PAUSED', 'PAUSE_REQUESTED'):
+                 return [('event', {'type': 'mapping_rejected', 'op': op, 'code': 'NOT_PAUSED'})]
+             if self.state == CANCEL_UNCONFIRMED:
+--- a/candidate/gate/safety_profile.py
++++ b/candidate/gate/safety_profile.py
+@@ -135,6 +135,12 @@
+     ci = s.get('cmd_input')
+     if not isinstance(ci, dict) or ci.get('allowed') != [SAFETY_INPUT_WRITER] or ci.get('state') != 'BOUND':
+         return 'EDGE_SAFETY_INPUT_NOT_BOUND:%s' % (ci.get('state') if isinstance(ci, dict) else 'MISSING')
++    if approval:                               # Gate는 정지 중 ICP 저하를 장애로 바꾸지 않고 not_ready로만 알린다
++        not_ready = s.get('not_ready')
++        if not isinstance(not_ready, list):
++            return 'EDGE_SAFETY_CONTRACT_INCOMPLETE'
++        if not_ready:
++            return 'EDGE_SAFETY_NOT_READY:' + ','.join(str(x) for x in not_ready[:4])
+     return None
+ 
+ 
+--- a/tests/test_d5_unit.py
++++ b/tests/test_d5_unit.py
+@@ -27,7 +27,7 @@
+ def safety(**over):
+     return {**{'state': 'NORMAL', 'safety_state': 'NORMAL', 'cmd_blocked': False, 'fault_latched': False, 'boot_id': 'sg1',
+                'fault_epoch': 1, 'fault_epoch_pending': 0, 'status_seq': 10, 'order_ok': True, 'order_problem': None,
+-               'require_operator_unlatch': True, 'enable_auto_reverse': False, 'publishers': 1, 'age_s': 0.1,
++               'require_operator_unlatch': True, 'enable_auto_reverse': False, 'publishers': 1, 'age_s': 0.1, 'not_ready': [],
+                'cmd_input': {'state': 'BOUND', 'allowed': ['fleet_motion_watchdog']}}, **over}
+ 
+ 
+--- a/tests/test_sp1.py
++++ b/tests/test_sp1.py
+@@ -219,8 +219,53 @@
+         self.assertIn('SAFETY_GENERATION_CHANGED', str(out))
+ 
+ 
++class ReadinessTest(unittest.TestCase):
++    def test_new_approval_needs_empty_not_ready(self):
++        for value, want in ((['icp'], 'EDGE_SAFETY_NOT_READY:icp'), (None, 'EDGE_SAFETY_CONTRACT_INCOMPLETE')):
++            g = GoalGate(Policy(profile='mock'))
++            self.assertIn(want, arm(g, u.state(edge={'safety': u.safety(not_ready=value)})))
++            self.assertIsNone(g.arm)
++        g = GoalGate(Policy(profile='mock'))
++        g.update(u.state(), 1.0)
++        g.arm_request('admin', 'c1', 1.0)
++        g.s = u.state(edge={'safety': u.safety(not_ready=['icp'])})
++        self.assertIn('EDGE_SAFETY_NOT_READY:icp', str(g.request(u.req(), 1.1)))
++
++    def test_rearm_press_during_stall_pending_keeps_arm_and_goal(self):
++        g = GoalGate(Policy(profile='mock'))
++        activate(g, u.state())
++        arm_id = g.arm.arm_id
++        pending = u.state(edge={'safety': u.safety(state='STALL_PENDING')})
++        g.update(pending, 1.1)
++        self.assertIn('ALREADY_ARMED', str(g.arm_request('admin', 'c1', 1.1)))
++        g.update(pending, 1.2)
++        self.assertEqual((g.arm.arm_id, g.state, g.authority()['authorize']), (arm_id, ACTIVE, True))
++
++
++class MappingReadinessTest(unittest.TestCase):
++    def start(self, **state):
++        g = GoalGate(Policy(profile='mock'))
++        g.update(u.state(), 1.0)
++        g.arm_request('admin', 'c1', 1.0)
++        assert g.arm is not None, g.last_reject
++        g.s = u.state(**state)
++        return g, str(g.mapping_op('start', 1.1))
++
++    def test_mapping_start_needs_live_map_and_valid_tf(self):
++        base = u.state()['map']
++        saved = type(base)('saved-1', 'v1', base.grid, False, 'h')
++        for over, want in ((dict(localization={'ok': False, 'reason': 'TF_STALE'}), 'LOCALIZATION_INVALID:TF_STALE'),
++                           (dict(localization={'age_s': 5.0}), 'LOCALIZATION_INVALID'), (dict(map=None), 'MAP_UNAVAILABLE'),
++                           (dict(map=saved), 'MAPPING_NEEDS_LIVE_MAP')):
++            g, out = self.start(**over)
++            self.assertIn('MAPPING_NOT_READY:' + want, out, over)
++            self.assertEqual(g.mapping, 'IDLE')
++        g, out = self.start()
++        self.assertEqual(g.mapping, 'RUNNING', out)
++
++
+ def gate_msg(seq=1, **over):
+-    return {**{'contract_version': 'gate-status/1.2-sim', 'status_seq': seq, 'published_mono_ns': 10**9 + seq, 'host_boot_id': 'edgehost',
++    return {**{'not_ready': [], 'contract_version': 'gate-status/1.2-sim', 'status_seq': seq, 'published_mono_ns': 10**9 + seq, 'host_boot_id': 'edgehost',
+                'boot_id': 'g1', 'gate_boot_id': 'g1', 'state': 'NORMAL', 'safety_state': 'NORMAL', 'cmd_blocked': False,
+                'fault_latched': False, 'fault_epoch': 1, 'fault_epoch_pending': 0, 'require_operator_unlatch': True,
+                'enable_auto_reverse': False, 'cmd_input': {'state': 'BOUND', 'allowed': ['fleet_motion_watchdog']}}, **over}

@@ -1,0 +1,373 @@
+--- a/candidate/gate/goal_gate_core.py
++++ b/candidate/gate/goal_gate_core.py
+@@ -74,6 +74,47 @@
+     return h.hexdigest()
+ 
+ 
++def map_identity_digest(g: Grid) -> str:
++    """저장 지도 허가 대조용 지문. 서버 `map_identity.identity_digest(from_grid(...))`와 같은 값을 낸다.
++
++    학습 메모: 게이트가 받는 /map은 칸 값이 -1/0..100이고 첫 행이 지도 아래쪽이다. 서버의 기준 표현은 free=255,
++    occupied=0, unknown=128이고 첫 행이 지도 위쪽이므로, 같은 규칙(25 미만 자유, 65 이상 점유)으로 바꾼 뒤 해시한다.
++    게이트는 회전된 원점의 지도를 받지 않으므로 yaw는 0, 좌표계는 'map'이다."""
++    data = np.asarray(g.data, dtype=np.int16)
++    canonical = np.full(data.shape, 128, dtype=np.uint8)
++    canonical[(data >= 0) & (data < 25)] = 255
++    canonical[data >= 65] = 0
++    content = hashlib.sha256(canonical[::-1].tobytes()).hexdigest()
++    height, width = data.shape
++    text = '|'.join([str(width), str(height), '%.6f' % g.resolution,
++                     ','.join('%.6f' % (v + 0.0) for v in (g.origin_x, g.origin_y, 0.0)), 'map', content])
++    return hashlib.sha256(text.encode()).hexdigest()
++
++
++PERMIT_KEYS = ('v', 'map_version_id', 'map_id', 'map_version', 'identity_sha256')
++
++
++def map_permit_problem(permit: Any, m: Optional['MapInfo']) -> Optional[str]:
++    """이 지도에서 이 허가로 승인해도 되는지. None이면 통과.
++
++    * 실시간 SLAM 지도는 허가를 쓰지 않는다(허가가 오면 서버와 게이트의 지도 인식이 어긋난 것이므로 거부).
++    * 저장 지도는 서버가 승인 근거를 확인하고 만든 허가가 있어야 하며, 지금 받은 격자의 지문과 같아야 한다.
++    * 지도를 아직 못 받았으면 여기서는 판정하지 않는다. 지도가 들어오면 arm 지속 확인이 다시 본다.
++    한계: 허가는 arm과 같은 운영 요청 경로로 온다. 암호학적 승인 증명이 아니라 'arm을 이 지도 내용에 묶는' 검사다."""
++    if m is None:
++        return None
++    if m.live:
++        return None if permit is None else 'MAP_PERMIT_ON_LIVE_MAP'
++    if permit is None:
++        return 'MAP_PERMIT_REQUIRED'
++    if (not isinstance(permit, dict) or set(permit) != set(PERMIT_KEYS) or type(permit['v']) is not int or permit['v'] != 1
++            or not all(isinstance(permit[k], str) and 0 < len(permit[k]) <= 128 for k in PERMIT_KEYS[1:])):
++        return 'MAP_PERMIT_MALFORMED'
++    if (permit['map_id'], permit['map_version']) != (m.map_id, m.version) or permit['identity_sha256'] != map_identity_digest(m.grid):
++        return 'MAP_PERMIT_MISMATCH'
++    return None
++
++
+ @dataclass
+ class MapInfo:
+     map_id: str
+@@ -349,6 +390,7 @@
+     bound: Tuple
+     operator: str
+     since: float
++    map_permit: Optional[Dict[str, Any]] = None   # 저장 지도 허가(실시간 지도 arm은 None)
+ 
+ 
+ class GoalGate:
+@@ -396,11 +438,15 @@
+         problem = profile_problem(self.p, self.s) or central_problem(self.s, self.p) or edge_problem(self.s, self.p, approval=approval)
+         if problem:
+             return problem
++        # [지도 허가] 승인 뒤 지도가 바뀌었거나 허가 없이 저장 지도가 들어오면 주행 권한을 잃는다.
++        problem = map_permit_problem(self.arm.map_permit, self.s.get('map'))
++        if problem:
++            return problem
+         # 증거가 지금은 정상이어도 승인 뒤에 Watchdog·Safety Gate가 재시작·trip했다면 옛 승인으로 다시 움직이지 않는다.
+         return None if now_id == self.arm.bound else 'SAFETY_GENERATION_CHANGED'
+ 
+     # ---- 운영자 ----
+-    def arm_request(self, operator: str, central_session: str, now: float) -> List[Tuple]:
++    def arm_request(self, operator: str, central_session: str, now: float, map_permit: Any = None) -> List[Tuple]:
+         if central_session != (self.s.get('central') or {}).get('session'):
+             return [('event', {'type': 'arm_rejected', 'code': 'SESSION_MISMATCH'})]
+         problem = profile_problem(self.p, self.s) or central_problem(self.s, self.p)
+@@ -410,15 +456,21 @@
+         e = self.s.get('edge') or {}
+         if not e.get('link') or e.get('age_s', 1e9) > self.p.edge_age_max:
+             return [('event', {'type': 'arm_rejected', 'code': 'EDGE_LINK_LOST'})]
++        # 저장 지도는 허가가 맞아야 승인 절차를 시작한다. 거부는 이미 있는 arm을 건드리지 않는다.
++        problem = map_permit_problem(map_permit, self.s.get('map'))
++        if problem:
++            self.last_reject = 'ARM_FAILED:' + problem
++            return [('event', {'type': 'arm_rejected', 'code': problem})]
+         # 이미 유효한 arm의 확인은 '지속' 기준이다. 승인 기준으로 보면 판정 중(STALL_PENDING)의 재요청이 유효한 arm을 버린다.
+-        if self.arm is not None and self.arm_problem() is None:
++        if self.arm is not None and self.arm_problem() is None and self.arm.map_permit == map_permit:
+             return [('event', {'type': 'armed', 'arm_id': self.arm.arm_id, 'code': 'ALREADY_ARMED'})]
+         self.arm = None
+         previous = self.arm_ctx if self.arm_pending is not None else None
+         rid = uuid.uuid4().hex[:12]
+         self.arm_pending = (operator, now)
+         # [P1] 요청을 **이 시점의 Central·Edge·안전 계층 세대**에 묶는다. 하나라도 바뀌면 이 요청은 승인되지 않는다.
+-        self.arm_ctx = {'id': rid, 'bound': identity(self.s), 'opened': False}
++        self.arm_ctx = {'id': rid, 'bound': identity(self.s), 'opened': False,
++                        'map_permit': dict(map_permit) if isinstance(map_permit, dict) else None}
+         actions: List[Tuple] = []
+         if previous is not None:                       # 연속 요청: 앞 요청은 버린다(그 요청으로는 더 승인하지 않는다)
+             actions.append(('event', {'type': 'arm_superseded', 'request_id': previous['id'], 'by': rid}))
+@@ -435,7 +487,8 @@
+         # [P1] 세대가 바뀌었으면 조건이 정상이어도 앞 세대의 승인 요청이다. 알 수 없게 된 값도 '바뀐 것'으로 본다(닫히는 방향).
+         if identity(self.s) != ctx.get('bound'):
+             return self._drop_pending('ARM_REQUEST_GENERATION_CHANGED')
+-        problem = profile_problem(self.p, self.s) or central_problem(self.s, self.p) or edge_problem(self.s, self.p, approval=True)
++        problem = profile_problem(self.p, self.s) or central_problem(self.s, self.p) or edge_problem(self.s, self.p, approval=True) \
++            or map_permit_problem(ctx.get('map_permit'), self.s.get('map'))   # 대기 중에 지도가 바뀌어도 승인하지 않는다
+         # [P0] 시한을 **성공보다 먼저** 본다. 상태 갱신이 끊겼다가 조건이 회복된 상태가 처음 들어와도, 시한이 지난 요청은 승인하지
+         # 않는다(오래된 승인 요청이 지금의 주행 권한이 되지 않게). 경계는 그대로 '초과'에서 만료한다.
+         if now - since > self.p.arm_timeout:
+@@ -443,7 +496,7 @@
+             return self._drop_pending(problem or 'ARM_REQUEST_EXPIRED')
+         if problem is None:
+             self.arm_pending, self.arm_ctx = None, None   # 세션은 이제 승인이 쓴다: 이 요청 ID로는 회수하지 않는다
+-            self.arm = Arm(uuid.uuid4().hex[:12], identity(self.s), operator, now)
++            self.arm = Arm(uuid.uuid4().hex[:12], identity(self.s), operator, now, ctx.get('map_permit'))
+             return [('event', {'type': 'armed', 'arm_id': self.arm.arm_id, 'code': 'OK', 'request_id': ctx.get('id')})]
+         return []
+ 
+@@ -761,6 +814,8 @@
+         return {'safety_profile': safety_view, 'recent_results': recent, 'state': self.state, 'mapping': self.mapping,
+                 'armed': self.arm is not None,
+                 'arm_id': self.arm.arm_id if self.arm else None, 'arm_pending': self.arm_pending is not None,
++                # 서버가 이 게이트의 지도 허가 지원 여부와 지금 arm에 묶인 허가를 확인한다.
++                'map_permit_api': 1, 'map_permit': self.arm.map_permit if self.arm else None,
+                 'block_reasons': blocks, 'drive_authority': self.authority()['authorize'],
+                 'central_session': c.get('session'),
+                 'edge': {'boot_id': c.get('edge_boot'), 'session_id': es[0], 'epoch': es[1],
+--- a/candidate/gate/goal_gate_node.py
++++ b/candidate/gate/goal_gate_node.py
+@@ -272,7 +272,8 @@
+         op, now = d.get('op'), time.monotonic()
+         self.gate.s = self.state()
+         if op == 'arm':
+-            self.run(self.gate.arm_request(str(d.get('operator', 'unknown'))[:40], d.get('central_session'), now))
++            self.run(self.gate.arm_request(str(d.get('operator', 'unknown'))[:40], d.get('central_session'), now,
++                                           d.get('map_permit')))   # 저장 지도에서만 필요. 판정은 core
+         elif op == 'disarm':
+             self.run(self.gate.disarm('OPERATOR_DISARM', now))
+         elif op == 'mapping':
+--- a/candidate/fleet_control/agent/limo_robot_agent/limo_robot_agent/distributed_adapter.py
++++ b/candidate/fleet_control/agent/limo_robot_agent/limo_robot_agent/distributed_adapter.py
+@@ -185,7 +185,7 @@
+                                  # safety_profile: 게이트(SP1)가 낸 항목별 안전 증거 판정. 화면 표시와 서버의 추가 거부에만 쓴다.
+                                  'goal_gate': {k: g.get(k) for k in ('state', 'armed', 'arm_id', 'mapping', 'block_reasons',
+                                                                      'drive_authority', 'active', 'last_reject', 'last_invalidation',
+-                                                                     'safety_profile')}}
++                                                                     'safety_profile', 'map_permit_api', 'map_permit')}}
+         with self.lock:
+             a = self.active
+             active = None if a is None else {'mission_id': a['mission_id'], 'command_id': a['command_id'], 'goal_uuid': None,
+@@ -245,6 +245,8 @@
+             ack('REJECTED', 'CENTRAL_SESSION_CHANGED')
+             return
+         msg = {'op': op, 'operator': p.get('operator'), 'central_session': p.get('central_session')}
++        if op == 'arm' and p.get('map_permit') is not None:
++            msg['map_permit'] = p.get('map_permit')   # 서버가 만든 저장 지도 허가를 바꾸지 않고 게이트에 전달
+         if op.startswith('mapping_'):
+             msg = {'op': 'mapping', 'action': op.split('_', 1)[1]}
+         elif op == 'save':
+--- a/tests/test_d5_unit.py
++++ b/tests/test_d5_unit.py
+@@ -16,7 +16,7 @@
+ from d2_staging_guard import Config as GuardConfig, StagingGuard             # noqa: E402
+ from d5_command_binder import ACTIVE as B_ACTIVE, APPROVING, ARMING, HOLD, OPENING, STANDBY, CommandBinder, Config   # noqa: E402
+ from goal_gate_core import (ACTIVE, CANCELING, CANCEL_UNCONFIRMED, IDLE, PLANNING, GoalGate as _Gate, Grid, MapInfo,
+-                            Policy, Request, check_path)                  # noqa: E402
++                            Policy, Request, check_path, map_identity_digest)   # noqa: E402
+ 
+ 
+ def GoalGate(policy=None):
+@@ -277,14 +277,18 @@
+         saved = MapInfo('office', 'v3', grid, False, 'h')
+         g = GoalGate()
+         g.update(state(map=saved), 1.0)
+-        g.arm_request('admin', 'c1', 1.0)
++        # [V6] 저장 지도 arm에는 지금 격자의 지문이 든 허가가 필요하다.
++        g.arm_request('admin', 'c1', 1.0, {'v': 1, 'map_version_id': 'office-v3', 'map_id': 'office', 'map_version': 'v3',
++                                           'identity_sha256': map_identity_digest(grid)})
+         self.assertEqual(result_of(g.request(req('s0', map_id='office', map_version='v2'), 1.0)), ('REJECTED', 'MAP_VERSION_MISMATCH'))
+         a = g.request(req('s1', map_id='office', map_version='v3'), 1.0)
+         g.on_path(a[-1][1], True, path(), 1.0)
+         self.assertEqual(g.state, ACTIVE)
+         a = g.update(state(map=MapInfo('office', 'CONTENT_CHANGED', grid, False, 'i')), 1.1)
+         self.assertIn('cancel_nav', kinds(a))
+-        self.assertIn('MAP_VERSION_CHANGED', g.cancel_reason)
++        # [V6] 지도 내용이 바뀌면 목표 판정보다 먼저 arm의 지도 허가가 깨져 승인 전체가 해제된다(이전 사유 MAP_VERSION_CHANGED).
++        self.assertIn('MAP_PERMIT_MISMATCH', g.cancel_reason)
++        self.assertIsNone(g.arm)
+ 
+     def test_plan_then_generation_change_rejected(self):
+         self.arm()
+--- a/tests/test_sp1.py
++++ b/tests/test_sp1.py
+@@ -258,7 +258,11 @@
+                            (dict(localization={'age_s': 5.0}), 'LOCALIZATION_INVALID'), (dict(map=None), 'MAP_UNAVAILABLE'),
+                            (dict(map=saved), 'MAPPING_NEEDS_LIVE_MAP')):
+             g, out = self.start(**over)
+-            self.assertIn('MAPPING_NOT_READY:' + want, out, over)
++            if over.get('map') is saved:     # [V6] 허가 없이 승인한 뒤 저장 지도가 오면 주행 승인 검사에서 먼저 거부된다
++                want_full = 'DRIVE_NOT_AUTHORIZED:MAP_PERMIT_REQUIRED'
++            else:
++                want_full = 'MAPPING_NOT_READY:' + want
++            self.assertIn(want_full, out, over)
+             self.assertEqual(g.mapping, 'IDLE')
+         g, out = self.start()
+         self.assertEqual(g.mapping, 'RUNNING', out)
+--- a/integ/tests/test_map_permit.py
++++ b/integ/tests/test_map_permit.py
+@@ -0,0 +1,164 @@
++"""[V6 지도 허가] 게이트의 저장 지도 arm 허가와 Agent 전달. ROS·DDS 없음. 사용: test_map_permit.py <V6 루트>
++
++학습 메모: 서버가 만드는 허가의 지문(PGM에서 계산)과 게이트가 /map 격자에서 계산하는 지문이 같아야 한다.
++Agent는 노드 전체를 띄우지 않고 소스에서 함수만 꺼내 실행한다(실제 토픽 전달은 NOT_RUN).
++"""
++import ast
++import json
++import sys
++import threading
++import time
++import unittest
++from pathlib import Path
++from types import SimpleNamespace as NS
++
++import numpy as np
++
++TREE = Path(sys.argv.pop(1)).resolve()
++sys.path[:0] = [str(TREE / 'candidate/gate'), str(TREE / 'tests'), str(TREE / 'candidate/fleet_control/server')]
++import test_d5_unit as u                                                       # noqa: E402
++from goal_gate_core import Grid, MapInfo, map_identity_digest                  # noqa: E402
++from fleet_server.map_identity import from_grid, from_pgm, identity_digest     # noqa: E402
++
++AGENT = TREE / 'candidate/fleet_control/agent/limo_robot_agent/limo_robot_agent/distributed_adapter.py'
++
++
++def saved(grid=None, version='abc'):
++    grid = grid or u.world()[0]
++    return MapInfo('mv_1', version, grid, False, 'h')
++
++
++def permit(m, **over):
++    return {'v': 1, 'map_version_id': 'mv_1', 'map_id': m.map_id, 'map_version': m.version,
++            'identity_sha256': map_identity_digest(m.grid), **over}
++
++
++def codes(actions):
++    return [(a[1]['type'], a[1].get('code')) for a in actions if a[0] == 'event']
++
++
++class Digest(unittest.TestCase):
++    def test_matches_server_for_grid_and_pgm(self):
++        rng = np.random.default_rng(7)
++        values = np.array([-1, 0, 24, 25, 50, 64, 65, 100], dtype=np.int8)
++        data = rng.choice(values, size=(37, 53))
++        res, ox, oy = float(np.float32(0.05)), -12.35, 0.0
++        gate = map_identity_digest(Grid(res, ox, oy, data))
++        flat = [int(v) for v in data.reshape(-1)]
++        self.assertEqual(gate, identity_digest(from_grid(flat, 53, 37, res, (ox, oy, 0.0), 'map')))
++        # 저장 파일(trinary PGM, 첫 행이 위)에서 서버가 계산한 값과도 같아야 한다. map_server 변환: 254→0, 0→100, 205→-1
++        tri = rng.choice(np.array([-1, 0, 100], dtype=np.int8), size=(37, 53))
++        pgm = np.select([tri == 0, tri == 100], [254, 0], 205).astype(np.uint8)[::-1].tobytes()
++        self.assertEqual(map_identity_digest(Grid(res, ox, oy, tri)),
++                         identity_digest(from_pgm(pgm, 53, 37, 0.05, (ox, oy, 0.0), 'map')))
++
++    def test_changes_with_cell_and_origin(self):
++        g = u.world()[0]
++        other = Grid(g.resolution, g.origin_x, g.origin_y, g.data.copy())
++        other.data[0, 0] = 100 if other.data[0, 0] != 100 else 0
++        self.assertNotEqual(map_identity_digest(g), map_identity_digest(other))
++        self.assertNotEqual(map_identity_digest(g), map_identity_digest(Grid(g.resolution, g.origin_x + 0.05, g.origin_y, g.data)))
++
++
++class GatePermit(unittest.TestCase):
++    def gate(self, m):
++        g = u.GoalGate()
++        g.update(u.state(map=m), 1.0)
++        return g
++
++    def arm(self, g, p, t=1.0):
++        return g.arm_request('admin', 'c1', t, p)
++
++    def test_rejections_do_not_arm(self):
++        m = saved()
++        for bad, code in ((None, 'MAP_PERMIT_REQUIRED'), (permit(m, identity_sha256='0' * 64), 'MAP_PERMIT_MISMATCH'),
++                          (permit(m, map_version='zzz'), 'MAP_PERMIT_MISMATCH'), (permit(m, map_id='mv_2'), 'MAP_PERMIT_MISMATCH'),
++                          (permit(m, extra='x'), 'MAP_PERMIT_MALFORMED'), (permit(m, v=True), 'MAP_PERMIT_MALFORMED'),
++                          ('yes', 'MAP_PERMIT_MALFORMED')):
++            g = self.gate(m)
++            self.assertIn(('arm_rejected', code), codes(self.arm(g, bad)), code)
++            g.update(u.state(map=m), 1.1)
++            self.assertIsNone(g.arm, code)
++
++    def test_valid_permit_arms_and_goal_runs_then_map_change_disarms(self):
++        m = saved()
++        g = self.gate(m)
++        self.assertIn(('armed', 'OK'), codes(self.arm(g, permit(m))))
++        snap = g.snapshot()
++        self.assertEqual((snap['map_permit_api'], snap['map_permit']), (1, permit(m)))
++        a = g.request(u.req('s1', map_id='mv_1', map_version='abc'), 1.0)
++        g.on_path(a[-1][1], True, u.path(), 1.0)
++        self.assertEqual(g.state, u.ACTIVE)
++        changed = Grid(m.grid.resolution, m.grid.origin_x, m.grid.origin_y, m.grid.data.copy())
++        changed.data[0, :] = 100
++        acts = g.update(u.state(map=saved(changed)), 1.1)
++        self.assertIsNone(g.arm)
++        self.assertIn('cancel_nav', u.kinds(acts))
++        self.assertIsNone(g.snapshot()['map_permit'])
++
++    def test_rejected_request_keeps_existing_arm(self):
++        m = saved()
++        g = self.gate(m)
++        self.arm(g, permit(m))
++        first = g.arm.arm_id
++        self.arm(g, None, 1.1)
++        self.assertEqual(g.arm.arm_id, first)
++        self.assertIn(('armed', 'ALREADY_ARMED'), codes(self.arm(g, permit(m), 1.2)))
++
++    def test_map_changes_while_pending(self):
++        m = saved()
++        g = u.GoalGate()
++        hold = {'binder': 'HOLD', 'binder_reason': 'NOT_OPENED'}
++        g.update(u.state(map=m, edge=hold), 1.0)
++        self.arm(g, permit(m))
++        self.assertIsNone(g.arm)
++        changed = saved(version='CONTENT_CHANGED')
++        g.update(u.state(map=changed), 1.2)                 # 조건은 정상이 돼도 지도가 달라 승인하지 않고 대기
++        self.assertIsNone(g.arm)
++        g.update(u.state(map=changed), 4.2)                 # 승인 대기 시한(3 s) 뒤에는 사유를 남기고 버린다
++        self.assertIsNone(g.arm)
++        self.assertEqual(g.last_reject, 'ARM_FAILED:MAP_PERMIT_MISMATCH')
++
++    def test_saved_map_arriving_after_permitless_arm_disarms(self):
++        g = u.GoalGate()
++        g.update(u.state(map=None), 1.0)
++        self.arm(g, None)
++        self.assertIsNotNone(g.arm)
++        g.update(u.state(map=saved()), 1.1)
++        self.assertIsNone(g.arm)
++        self.assertEqual(g.last_invalidation, 'MAP_PERMIT_REQUIRED')
++
++    def test_live_map(self):
++        grid = u.world()[0]
++        live = MapInfo('slam-c1', 'live', grid, True, 'h')
++        g = self.gate(live)
++        self.assertIn(('arm_rejected', 'MAP_PERMIT_ON_LIVE_MAP'), codes(self.arm(g, permit(saved()))))
++        self.assertIn(('armed', 'OK'), codes(self.arm(g, None)))
++
++
++class AgentForward(unittest.TestCase):
++    def command(self, payload):
++        src = AGENT.read_text()
++        fn = next(n for n in ast.walk(ast.parse(src)) if isinstance(n, ast.FunctionDef) and n.name == 'distributed_command')
++        env = {'json': json, 'time': time, 'String': lambda data: NS(data=data)}
++        exec(compile(ast.Module(body=[fn], type_ignores=[]), str(AGENT), 'exec'), env)
++        sent = []
++        me = NS(sample=lambda _n: (0.0, {'central_session': 'c1'}), lock=threading.Lock(), ops=[], events=[],
++                op_pub=NS(publish=lambda m: sent.append(json.loads(m.data))))
++        env['distributed_command'](me, {'payload': payload, 'command_id': 'c_1'}, lambda *a: None)
++        return sent[0]
++
++    def test_permit_only_on_arm(self):
++        p = permit(saved())
++        base = {'central_session': 'c1', 'operator': 'admin', 'map_permit': p}
++        self.assertEqual(self.command(dict(base, op='arm'))['map_permit'], p)
++        for op in ('disarm', 'mapping_stop', 'confirm_localization'):
++            self.assertNotIn('map_permit', self.command(dict(base, op=op)))
++        self.assertNotIn('map_permit', self.command({'op': 'arm', 'central_session': 'c1', 'operator': 'admin'}))
++
++    def test_status_keys_forwarded(self):
++        self.assertIn("'safety_profile', 'map_permit_api', 'map_permit')", AGENT.read_text())
++
++
++if __name__ == '__main__':
++    unittest.main()

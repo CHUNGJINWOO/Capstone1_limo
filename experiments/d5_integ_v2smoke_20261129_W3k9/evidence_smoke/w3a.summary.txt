@@ -1,0 +1,35 @@
+PREFLIGHT=OK problems=0 environment_checked=True
+CLEAN_CHECK run=- OK temps=0 shm=256
+w3a-normal rc 0 {'PASS': 35, 'FAIL': 0}
+   PASS edge_command_within_limits (225, 0.14)
+   PASS foreign_goal_detected_disarm ['NOT_ARMED:FOREIGN_NAV_GOAL']
+RAW_PRESERVE=OK files=3 archive=local_data/raw_results/d5_vnet_raw/d5_integ_v2smoke_20261129_W3k9/w3a-normal temp=['deleted']
+S4C_GATE code=0 run=w3a-normal kind=normal checks=35 measured_fail=none responder=None first_heartbeat_since_open_ms=12.286 since_launch_ms=296.8
+CRASH_JUDGE run=w3a-normal code=11 crashes=0 cleanup=7 in_test_or_unclear=0 designed=0 final=ok nonzero_after=0 problems=[]
+  cleanup_exits central.log python3-3 seen=0.416 alive=0.311 exit 1
+  cleanup_exits central.log python3-1 seen=0.416 alive=0.311 exit 1
+  cleanup_exits mock.log mock_edge.py seen=0.168 alive=0.219 rclpy._rclpy_pybind11.RCLError: Failed to publish: publisher's context is invalid, at ./src/rcl/publisher.c:389
+  cleanup_exits relay.log edge_watchdog_relay.py seen=0.111 alive=0.219 rclpy._rclpy_pybind11.RCLError: failed to initialize wait set: the given context is not valid, either rcl_init() was not called or
+  cleanup_exits safety.log stall_detector_node.py seen=0.111 alive=0.219 rclpy.executors.ExternalShutdownException
+  cleanup_exits safety.log stall_detector_node.py seen=0.111 alive=0.219 rclpy._rclpy_pybind11.RCLError: failed to shutdown: rcl_shutdown already called on the given context, at ./src/rcl/init.c:241
+  cleanup_exits wd_observer.log wd_observer.py seen=0.112 alive=0.219 rclpy._rclpy_pybind11.RCLError: failed to initialize wait set: the given context is not valid, either rcl_init() was not called or
+CLEAN_CHECK run=w3a-normal OK temps=4 shm=256
+RUN_RESULT run=w3a-normal gate=0 abnormal=11 clean=0 window=1795942519..1795942593
+RUN_VERDICT w3a-normal FAIL(cleanup-stage exception)
+w3a-fdaudit rc 0 {'PASS': 4, 'FAIL': 0}
+RAW_PRESERVE=OK files=1 archive=local_data/raw_results/d5_vnet_raw/d5_integ_v2smoke_20261129_W3k9/w3a-fdaudit temp=['deleted']
+S4C_GATE code=0 run=w3a-fdaudit kind=check checks=4 measured_fail=none responder=None first_heartbeat_since_open_ms=12.5 since_launch_ms=300.5
+CRASH_JUDGE run=w3a-fdaudit code=10 crashes=3 cleanup=5 in_test_or_unclear=0 designed=0 final=ok nonzero_after=0 problems=[]
+  CRASH apport /opt/ros/humble/lib/nav2_controller/controller_server --ros-args --log-level info --ros-ar | ERROR: apport (pid 2957012) Sun Nov 29 17:56:45 2026: host pid 2956680 crashed in a container without apport support
+  CRASH central.log  | [controller_server-9] terminate called without an active exception
+  CRASH central.log controller_server-9 | [ERROR] [controller_server-9]: process has died [pid 255, exit code -6, cmd '/opt/ros/humble/lib/nav2_controller/controller_server --ros-args --log-le
+  cleanup_exits central.log python3-1 seen=0.389 alive=0.285 exit 1
+  cleanup_exits central.log python3-3 seen=0.389 alive=0.285 exit 1
+  cleanup_exits mock.log mock_edge.py seen=0.124 alive=0.175 rclpy._rclpy_pybind11.RCLError: Failed to publish: publisher's context is invalid, at ./src/rcl/publisher.c:389
+  cleanup_exits safety.log stall_detector_node.py seen=0.124 alive=0.175 rclpy.executors.ExternalShutdownException
+  cleanup_exits safety.log stall_detector_node.py seen=0.124 alive=0.175 rclpy._rclpy_pybind11.RCLError: failed to shutdown: rcl_shutdown already called on the given context, at ./src/rcl/init.c:241
+CLEAN_CHECK run=w3a-fdaudit OK temps=3 shm=256
+RUN_RESULT run=w3a-fdaudit gate=0 abnormal=10 clean=0 window=1795942594..1795942618
+RUN_VERDICT w3a-fdaudit FAIL(crash)
+SMOKE_ABORTED run=w3a-fdaudit reason=crash code=40 2026-11-29T17:56:59+09:00
+SMOKE_STAGE=FAIL

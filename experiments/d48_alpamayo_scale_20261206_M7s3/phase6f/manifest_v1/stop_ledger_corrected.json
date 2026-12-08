@@ -1,0 +1,303 @@
+{
+ "note": "manifest_v1/summary.json 의 stop_ledger 는 \"90 s 초과\"를 other_abort 로 잘못 셌다. 이 파일이 정정본(manifest.jsonl 은 영향 없음)",
+ "counts": {
+  "normal_arrival": 21,
+  "localization_degraded": 1,
+  "safety_server_comm": 1,
+  "safety_localization": 4,
+  "runner_time_limit": 6,
+  "low_battery": 1,
+  "no_progress_watchdog": 1,
+  "server_mission_expiry": 1
+ },
+ "ledger": [
+  {
+   "sent_clock": "15:13:25",
+   "goal": "CHECK",
+   "end_clock": "15:13:37",
+   "cause": "normal_arrival",
+   "detail": "goal reached",
+   "usable_as_arrival": true
+  },
+  {
+   "sent_clock": "15:13:43",
+   "goal": "W-via1",
+   "end_clock": "15:14:00",
+   "cause": "localization_degraded",
+   "detail": "정합률 0.491 5회 연속 미달",
+   "usable_as_arrival": false
+  },
+  {
+   "sent_clock": "15:17:58",
+   "goal": "W-via1",
+   "end_clock": "15:18:59",
+   "cause": "normal_arrival",
+   "detail": "goal reached",
+   "usable_as_arrival": true
+  },
+  {
+   "sent_clock": "15:22:36",
+   "goal": "W-via2",
+   "end_clock": "15:23:23",
+   "cause": "normal_arrival",
+   "detail": "goal reached",
+   "usable_as_arrival": true
+  },
+  {
+   "sent_clock": "15:23:38",
+   "goal": "W",
+   "end_clock": "15:24:03",
+   "cause": "normal_arrival",
+   "detail": "goal reached",
+   "usable_as_arrival": true
+  },
+  {
+   "sent_clock": "15:24:19",
+   "goal": "NW-via1",
+   "end_clock": "15:24:33",
+   "cause": "safety_server_comm",
+   "detail": "canceled due to safety fault: SERVER_DISCONNECTED_OR_RESTARTED",
+   "usable_as_arrival": false
+  },
+  {
+   "sent_clock": "15:26:26",
+   "goal": "NW-via1",
+   "end_clock": "15:26:57",
+   "cause": "safety_localization",
+   "detail": "canceled due to safety fault: ONBOARD_LOCALIZATION_NOT_CONFIRMED",
+   "usable_as_arrival": false
+  },
+  {
+   "sent_clock": "15:31:43",
+   "goal": "HOME-via1",
+   "end_clock": "15:32:13",
+   "cause": "normal_arrival",
+   "detail": "goal reached",
+   "usable_as_arrival": true
+  },
+  {
+   "sent_clock": "15:32:28",
+   "goal": "HOME-via2",
+   "end_clock": "15:32:57",
+   "cause": "normal_arrival",
+   "detail": "goal reached",
+   "usable_as_arrival": true
+  },
+  {
+   "sent_clock": "15:33:12",
+   "goal": "HOME",
+   "end_clock": "15:34:43",
+   "cause": "runner_time_limit",
+   "detail": "90 s 초과",
+   "usable_as_arrival": false
+  },
+  {
+   "sent_clock": "15:48:58",
+   "goal": "HOME",
+   "end_clock": "15:50:29",
+   "cause": "runner_time_limit",
+   "detail": "90 s 초과",
+   "usable_as_arrival": false
+  },
+  {
+   "sent_clock": "15:51:25",
+   "goal": "HOME",
+   "end_clock": "15:52:55",
+   "cause": "runner_time_limit",
+   "detail": "90 s 초과",
+   "usable_as_arrival": false
+  },
+  {
+   "sent_clock": "16:28:09",
+   "goal": "west-via1",
+   "end_clock": "16:28:24",
+   "cause": "safety_localization",
+   "detail": "canceled due to safety fault: ONBOARD_LOCALIZATION_NOT_CONFIRMED",
+   "usable_as_arrival": false
+  },
+  {
+   "sent_clock": "16:46:17",
+   "goal": "west-via1",
+   "end_clock": "16:46:30",
+   "cause": "low_battery",
+   "detail": "배터리 10.9",
+   "usable_as_arrival": false
+  },
+  {
+   "sent_clock": "16:50:34",
+   "goal": "west-via1",
+   "end_clock": "16:52:05",
+   "cause": "runner_time_limit",
+   "detail": "90 s 초과",
+   "usable_as_arrival": false
+  },
+  {
+   "sent_clock": "17:11:10",
+   "goal": "west-via1",
+   "end_clock": "17:11:38",
+   "cause": "normal_arrival",
+   "detail": "goal reached",
+   "usable_as_arrival": true
+  },
+  {
+   "sent_clock": "17:11:54",
+   "goal": "west",
+   "end_clock": "17:12:43",
+   "cause": "normal_arrival",
+   "detail": "goal reached",
+   "usable_as_arrival": true
+  },
+  {
+   "sent_clock": "17:12:58",
+   "goal": "center-via1",
+   "end_clock": "17:13:22",
+   "cause": "normal_arrival",
+   "detail": "goal reached",
+   "usable_as_arrival": true
+  },
+  {
+   "sent_clock": "17:13:37",
+   "goal": "center",
+   "end_clock": "17:13:43",
+   "cause": "safety_localization",
+   "detail": "canceled due to safety fault: ONBOARD_LOCALIZATION_NOT_CONFIRMED",
+   "usable_as_arrival": false
+  },
+  {
+   "sent_clock": "17:18:51",
+   "goal": "center",
+   "end_clock": "17:20:22",
+   "cause": "runner_time_limit",
+   "detail": "90 s 초과",
+   "usable_as_arrival": false
+  },
+  {
+   "sent_clock": "17:28:10",
+   "goal": "east-via",
+   "end_clock": "17:28:54",
+   "cause": "no_progress_watchdog",
+   "detail": "30 s 동안 움직임 없음",
+   "usable_as_arrival": false
+  },
+  {
+   "sent_clock": "17:32:48",
+   "goal": "west-via",
+   "end_clock": "17:33:15",
+   "cause": "normal_arrival",
+   "detail": "goal reached",
+   "usable_as_arrival": true
+  },
+  {
+   "sent_clock": "17:33:30",
+   "goal": "west",
+   "end_clock": "17:34:15",
+   "cause": "normal_arrival",
+   "detail": "goal reached",
+   "usable_as_arrival": true
+  },
+  {
+   "sent_clock": "17:34:47",
+   "goal": "back-via",
+   "end_clock": "17:35:19",
+   "cause": "normal_arrival",
+   "detail": "goal reached",
+   "usable_as_arrival": true
+  },
+  {
+   "sent_clock": "17:42:29",
+   "goal": "west",
+   "end_clock": "17:44:14",
+   "cause": "runner_time_limit",
+   "detail": "105 s 초과",
+   "usable_as_arrival": false
+  },
+  {
+   "sent_clock": "18:37:52",
+   "goal": "center",
+   "end_clock": "18:38:20",
+   "cause": "safety_localization",
+   "detail": "canceled due to safety fault: ONBOARD_LOCALIZATION_NOT_CONFIRMED",
+   "usable_as_arrival": false
+  },
+  {
+   "sent_clock": "18:38:43",
+   "goal": "center",
+   "end_clock": "18:39:25",
+   "cause": "normal_arrival",
+   "detail": "goal reached",
+   "usable_as_arrival": true
+  },
+  {
+   "sent_clock": "18:39:26",
+   "goal": "right",
+   "end_clock": "18:44:19",
+   "cause": "server_mission_expiry",
+   "detail": "서버 임무 만료 직전",
+   "usable_as_arrival": false
+  },
+  {
+   "sent_clock": "19:03:09",
+   "goal": "center",
+   "end_clock": "19:03:20",
+   "cause": "normal_arrival",
+   "detail": "goal reached",
+   "usable_as_arrival": true
+  },
+  {
+   "sent_clock": "19:03:21",
+   "goal": "north-mid",
+   "end_clock": "19:03:43",
+   "cause": "normal_arrival",
+   "detail": "goal reached",
+   "usable_as_arrival": true
+  },
+  {
+   "sent_clock": "19:03:44",
+   "goal": "center-back",
+   "end_clock": "19:04:06",
+   "cause": "normal_arrival",
+   "detail": "goal reached",
+   "usable_as_arrival": true
+  },
+  {
+   "sent_clock": "19:04:06",
+   "goal": "center-via1",
+   "end_clock": "19:04:22",
+   "cause": "normal_arrival",
+   "detail": "goal reached",
+   "usable_as_arrival": true
+  },
+  {
+   "sent_clock": "19:04:23",
+   "goal": "west",
+   "end_clock": "19:04:48",
+   "cause": "normal_arrival",
+   "detail": "goal reached",
+   "usable_as_arrival": true
+  },
+  {
+   "sent_clock": "19:04:49",
+   "goal": "south-mid",
+   "end_clock": "19:05:27",
+   "cause": "normal_arrival",
+   "detail": "goal reached",
+   "usable_as_arrival": true
+  },
+  {
+   "sent_clock": "19:05:27",
+   "goal": "west-back",
+   "end_clock": "19:06:20",
+   "cause": "normal_arrival",
+   "detail": "goal reached",
+   "usable_as_arrival": true
+  },
+  {
+   "sent_clock": "19:06:21",
+   "goal": "center-end",
+   "end_clock": "19:06:58",
+   "cause": "normal_arrival",
+   "detail": "goal reached",
+   "usable_as_arrival": true
+  }
+ ]
+}

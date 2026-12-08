@@ -1,0 +1,249 @@
+--- a/candidate/central/ekf_adapter_core.py
++++ b/candidate/central/ekf_adapter_core.py
+@@ -11,10 +11,12 @@
+ from __future__ import annotations
+ 
+ import math
++from collections import deque
+ 
+ import numpy as np
+ 
+-MODES = {'full': ('wheel', 'imu', 'icp'), 'icp': ('icp',)}
++MODES = {'full': ('wheel', 'imu', 'icp'), 'icp': ('icp',),
++         'adaptive': ('wheel', 'imu', 'icp')}          # [C06 후보] full + 바퀴–ICP 불일치가 이어지면 바퀴 분산 확대·'불확실' 표시. 명시 선택
+ TIMEOUT_S = {'wheel': 0.3, 'imu': 0.3, 'icp': 0.5}     # 마지막으로 받아들인 표본의 수신 뒤 허용 시간
+ MAX_AGE_S = 0.5                                        # 표본 시각이 이보다 오래되면 버림(Fence의 odom 한도와 같음)
+ FUTURE_S = 0.1
+@@ -24,6 +26,14 @@
+ ICP_VAR = {'vx': 2.5e-3, 'vy': 2.5e-3, 'wz': 3.6e-3}
+ DEGENERATE_VX_VAR = 1.0
+ LOW_FORWARD_INFO = 0.01                                # d23 stall_motion의 값과 같음
++# [C06 후보 'adaptive'] 값은 11-13·11-19 개발 주행 8기록만 보고 모사 시험 전에 고정(정상 주행의 약 4 %가 불일치로 표시된다)
++SLIP_WINDOW_S = 0.6        # 바퀴·ICP vx를 평균하는 창(ICP 표본 stamp 기준)
++SLIP_EXCESS = 0.08         # |바퀴 평균| − |ICP 평균| 이 이보다 크면 불일치 [m/s]
++SLIP_WHEEL_MIN = 0.05      # 바퀴 평균이 이보다 작으면 불일치로 보지 않음 [m/s]
++SLIP_SAMPLES = 2           # 켜짐·꺼짐에 필요한 연속 ICP 표본 수
++SLIP_GAP_S = 0.35          # ICP 표본 간격이 이보다 길면 판정 초기화
++SLIP_WHEEL_VAR_VX = 1.0    # 불일치 중 바퀴 vx 분산
++PERSIST_S = 1.0            # 불일치가 이보다 오래 이어지면 'PERSIST' 표시(표시만)
+ 
+ 
+ def forward_information(ranges, angle_min, angle_increment, range_min, range_max, half=4, max_step=0.30):
+@@ -68,6 +78,45 @@
+         self.counts = {}
+         self.info = {}                                  # 스캔 시각[ns] → 전방 정보 비율(None=계산 불가)
+         self.degenerate = False
++        # [C06 후보] 'adaptive'에서만 쓴다
++        self.wheel_win, self.icp_win = deque(), deque()   # (stamp[s], vx)
++        self.slip, self.up, self.down = False, 0, 0
++        self.prev_icp_s = None
++        self.slip_since = None
++
++    def _mismatch(self, h, vx):
++        self.icp_win.append((h, vx))
++        while self.icp_win and h - self.icp_win[0][0] > 2.0:
++            self.icp_win.popleft()
++        if (self.prev_icp_s is not None and h - self.prev_icp_s > SLIP_GAP_S) or self.degenerate:
++            self.slip, self.up, self.down = False, 0, 0     # 관측 불가(퇴화)·공백이면 판정하지 않고 full과 같은 값
++        self.prev_icp_s = h
++        w = [s for t, s in self.wheel_win if h - SLIP_WINDOW_S < t <= h + 0.02]
++        i = [s for t, s in self.icp_win if h - SLIP_WINDOW_S < t <= h + 1e-6]
++        if not self.degenerate and len(w) >= 5 and len(i) >= 4:
++            mean_w = abs(sum(w) / len(w))
++            over = mean_w >= SLIP_WHEEL_MIN and mean_w - abs(sum(i) / len(i)) > SLIP_EXCESS
++            self.up, self.down = (self.up + 1, 0) if over else (0, self.down + 1)
++            if not self.slip and self.up >= SLIP_SAMPLES:
++                self.slip = True
++                self._count('slip:ON')
++            elif self.slip and self.down >= SLIP_SAMPLES:
++                self.slip = False
++        if not self.slip:
++            self.slip_since = None
++        elif self.slip_since is None:
++            self.slip_since = h
++
++    def uncertainty(self):
++        """'adaptive'의 표시용 사유 목록(비어 있으면 표시할 것 없음). 건강 판정(ok)·속도 명령·STALL에는 쓰지 않는다."""
++        out = []
++        if self.degenerate:
++            out.append('ICP_FORWARD_UNOBSERVABLE')          # 바퀴 헛돎을 가릴 수 없다
++        if self.slip:
++            out.append('WHEEL_ICP_MISMATCH')                # 바퀴 헛돎인지 ICP 실패인지 가릴 수 없다
++            if self.prev_icp_s - self.slip_since >= PERSIST_S:
++                out.append('WHEEL_ICP_MISMATCH_PERSIST')
++        return out
+ 
+     def _count(self, key):
+         self.counts[key] = self.counts.get(key, 0) + 1
+@@ -105,7 +154,15 @@
+         """→ {'vx','vy','var_vx','var_vy'} 또는 None."""
+         if not self._accept('wheel', stamp_ns, now_ns, rx_s, vx=vx, extra=(vy,)):
+             return None
+-        return {'vx': vx, 'vy': vy, 'var_vx': WHEEL_VAR['vx'], 'var_vy': WHEEL_VAR['vy']}
++        var_vx = WHEEL_VAR['vx']
++        if self.mode == 'adaptive':
++            h = stamp_ns * 1e-9
++            self.wheel_win.append((h, vx))
++            while self.wheel_win and h - self.wheel_win[0][0] > 2.0:
++                self.wheel_win.popleft()
++            if self.slip:
++                var_vx = SLIP_WHEEL_VAR_VX
++        return {'vx': vx, 'vy': vy, 'var_vx': var_vx, 'var_vy': WHEEL_VAR['vy']}
+ 
+     def imu(self, stamp_ns, now_ns, rx_s, wz):
+         if not self._accept('imu', stamp_ns, now_ns, rx_s, wz=wz):
+@@ -122,8 +179,10 @@
+         var_vx = ICP_VAR['vx']
+         if self.degenerate:
+             self._count('icp:DEGENERATE')
+-            if self.mode == 'full':                     # 'icp' 구성에는 대신할 vx가 없어 키우지 않고 표시만 한다
++            if self.mode != 'icp':                      # 'icp' 구성에는 대신할 vx가 없어 키우지 않고 표시만 한다
+                 var_vx = DEGENERATE_VX_VAR
++        if self.mode == 'adaptive':
++            self._mismatch(stamp_ns * 1e-9, vx)
+         return {'vx': vx, 'vy': vy, 'wz': wz, 'var_vx': var_vx, 'var_vy': ICP_VAR['vy'], 'var_wz': ICP_VAR['wz']}
+ 
+     def health(self, rx_s: float):
+--- a/candidate/central/ekf_input_adapter.py
++++ b/candidate/central/ekf_input_adapter.py
+@@ -102,8 +102,10 @@
+ 
+     def tick(self):
+         ok, reasons = self.core.health(time.monotonic())
+-        self.health_pub.publish(String(data=json.dumps({'ok': ok, 'reasons': reasons, 'mode': self.core.mode,
+-                                                        'degenerate': self.core.degenerate, 'counts': self.core.counts})))
++        report = {'ok': ok, 'reasons': reasons, 'mode': self.core.mode, 'degenerate': self.core.degenerate, 'counts': self.core.counts}
++        if self.core.mode == 'adaptive':                  # [C06 후보] 표시만. ok(출력 허용)에는 영향 없음
++            report['uncertain'] = self.core.uncertainty()
++        self.health_pub.publish(String(data=json.dumps(report)))
+         if (ok, tuple(reasons)) != self.logged:
+             self.logged = (ok, tuple(reasons))
+             self.get_logger().info('ekf 입력 상태 ok=%s %s (구성 %s)' % (ok, reasons, self.core.mode))
+--- a/candidate/central/central_replay.launch.py
++++ b/candidate/central/central_replay.launch.py
+@@ -120,8 +120,8 @@
+     clock = {'use_sim_time': sim}
+     # [EKF 후보] ekf:=false(기본)면 이전과 같다. true면 ingress가 EKF 출력으로 /odom_nav2·TF를 내고, 어댑터·ekf_node를 띄운다.
+     ekf, ekf_inputs = get('ekf'), get('ekf_inputs')
+-    if ekf not in ('true', 'false') or ekf_inputs not in ('full', 'icp'):
+-        raise ValueError('ekf는 true/false, ekf_inputs는 full/icp')
++    if ekf not in ('true', 'false') or ekf_inputs not in ('full', 'icp', 'adaptive'):
++        raise ValueError('ekf는 true/false, ekf_inputs는 full/icp/adaptive')
+     ekf = ekf == 'true'
+     ingress = ExecuteProcess(cmd=[sys.executable, '-s', '-B', str(HERE / 'central_ingress.py'),
+                                   '--mode', mode, '--scan-core', str(normalizer), *(['--ekf'] if ekf else []), '--ros-args',
+--- /dev/null
++++ b/candidate/central/ekf_adaptive.yaml
+@@ -0,0 +1,29 @@
++# [C06 후보 2026-12-01] ekf_inputs:=adaptive. ekf_full.yaml과 다른 것은 ICP 기각 문턱 한 줄을 뺀 것뿐이다:
++# 상태가 헛도는 바퀴를 따라간 뒤에는 옳은 ICP가 기각되기 때문. 공분산 전환은 ekf_adapter_core.py(adaptive)가 한다.
++# [EKF 후보 2026-12-01] Central의 robot_localization EKF. publish_tf:false — odom→base_footprint TF의 발행자는 계속 d3_ingress 하나다
++# (ingress가 /d5/ekf/odom을 검사해 /odom_nav2·TF로 낸다). 입력은 ekf_input_adapter.py가 축·공분산을 정한 /d5/ekf/in/*.
++# use_sim_time은 launch가 준다. 값은 후보이며 실차 폐루프에서 확인하지 않았다.
++ekf_filter_node:
++  ros__parameters:
++    frequency: 30.0
++    sensor_timeout: 0.15
++    two_d_mode: true
++    publish_tf: false
++    transform_time_offset: 0.0
++    transform_timeout: 0.0
++    smooth_lagged_data: true      # LiDAR ICP는 스캔 시각 기준으로 약 0.11 s 늦게 온다
++    history_length: 1.0
++    odom_frame: odom
++    base_link_frame: base_footprint
++    world_frame: odom
++    use_control: false
++
++    odom0: /d5/ekf/in/wheel         # 바퀴: vx, vy(구속)
++    odom0_config: [false, false, false, false, false, false, true, true, false, false, false, false, false, false, false]
++    odom0_queue_size: 20
++    odom1: /d5/ekf/in/icp           # LiDAR ICP: 속도만(vx, z 각속도). 위치는 같은 정보라 넣지 않는다
++    odom1_config: [false, false, false, false, false, false, true, false, false, false, false, true, false, false, false]
++    odom1_queue_size: 20
++    imu0: /d5/ekf/in/imu            # IMU: z 각속도만
++    imu0_config: [false, false, false, false, false, false, false, false, false, false, false, true, false, false, false]
++    imu0_queue_size: 50
+--- /dev/null
++++ b/candidate/central/test_ekf_adaptive.py
+@@ -0,0 +1,80 @@
++#!/usr/bin/env python3
++"""[C06 후보] 'adaptive' 단위 시험. python3 -s -B test_ekf_adaptive.py (ROS 불필요)."""
++import unittest
++
++import ekf_adapter_core as core
++
++S = 1_000_000_000
++
++
++def run(mode, seconds, wheel, icp, info=0.2, t0=100.0, adapter=None, drop=()):
++    """50 Hz 바퀴, 10 Hz ICP. 반환 (adapter, [(t, 바퀴 var, ICP var, slip)])."""
++    a = adapter or core.Adapter(mode)
++    out, wv = [], None
++    for k in range(int(seconds * 50)):
++        t = t0 + k * 0.02
++        ns = int(round(t * S))
++        v = a.wheel(ns, ns, t, wheel(t - t0), 0.0)
++        wv = v['var_vx'] if v else wv
++        if k % 5 == 0 and not any(lo <= t - t0 < hi for lo, hi in drop):
++            a.scan(ns, info)
++            i = a.icp(ns, ns, t, icp(t - t0), 0.0, 0.0)
++            out.append((t - t0, wv, i['var_vx'], a.slip))
++    return a, out
++
++
++class Adaptive(unittest.TestCase):
++    def test_full_mode_unchanged_by_mismatch(self):
++        a, out = run('full', 4, lambda t: 0.14, lambda t: 0.0)
++        self.assertEqual({r[1] for r in out}, {core.WHEEL_VAR['vx']})
++        self.assertFalse(a.slip)
++        self.assertEqual(a.uncertainty(), [])
++
++    def test_agreement_stays_normal(self):
++        a, out = run('adaptive', 5, lambda t: 0.14, lambda t: 0.12)
++        self.assertEqual({r[1] for r in out}, {core.WHEEL_VAR['vx']})
++        self.assertEqual(a.uncertainty(), [])
++
++    def test_slip_flags_and_inflates_then_persist(self):
++        a, out = run('adaptive', 4, lambda t: 0.14, lambda t: 0.0)
++        first = next(t for t, wv, iv, s in out if s)
++        self.assertLessEqual(first, 0.6)
++        self.assertEqual(out[-1][1], core.SLIP_WHEEL_VAR_VX)
++        self.assertEqual(a.uncertainty(), ['WHEEL_ICP_MISMATCH', 'WHEEL_ICP_MISMATCH_PERSIST'])
++
++    def test_slip_clears_when_agreeing(self):
++        a, _ = run('adaptive', 3, lambda t: 0.14, lambda t: 0.0)
++        a, out = run('adaptive', 3, lambda t: 0.14, lambda t: 0.14, t0=103.0, adapter=a)
++        self.assertFalse(a.slip)
++        self.assertEqual(out[-1][1], core.WHEEL_VAR['vx'])
++
++    def test_degenerate_never_flags_and_reports(self):
++        a, out = run('adaptive', 4, lambda t: 0.14, lambda t: 0.0, info=0.001)
++        self.assertFalse(any(r[3] for r in out))
++        self.assertEqual(out[-1][2], core.DEGENERATE_VX_VAR)
++        self.assertEqual(a.uncertainty(), ['ICP_FORWARD_UNOBSERVABLE'])
++
++    def test_partial_slip_below_threshold_not_detected(self):
++        a, out = run('adaptive', 4, lambda t: 0.14, lambda t: 0.07)
++        self.assertFalse(any(r[3] for r in out))                 # 알려진 한계
++
++    def test_gap_resets(self):
++        a, out = run('adaptive', 4, lambda t: 0.14, lambda t: 0.0, drop=((2.0, 2.6),))
++        after = [r for r in out if r[0] >= 2.55]                # 공백 뒤 첫 표본
++        self.assertFalse(after[0][3])
++
++    def test_health_ok_not_changed_by_mismatch(self):
++        a, _ = run('adaptive', 2, lambda t: 0.14, lambda t: 0.0)
++        ns = int(101.98 * S)
++        a.imu(ns, ns, 101.98, 0.0)
++        self.assertEqual(a.health(101.99), (True, []))
++
++    def test_reverse_wheel_and_static_wheel(self):
++        a, out = run('adaptive', 3, lambda t: -0.14, lambda t: 0.0)
++        self.assertTrue(a.slip)
++        a, out = run('adaptive', 3, lambda t: 0.0, lambda t: 0.14)
++        self.assertFalse(a.slip)                                  # ICP가 더 큰 경우는 다루지 않음
++
++
++if __name__ == '__main__':
++    unittest.main()

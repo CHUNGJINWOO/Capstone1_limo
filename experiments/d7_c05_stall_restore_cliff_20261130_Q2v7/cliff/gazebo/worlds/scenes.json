@@ -1,0 +1,42 @@
+{
+ "top_z": 0.3,
+ "edge_x": 0.65,
+ "spawn_z": 0.35,
+ "scenes": {
+  "flat": {
+   "expected_state": "GROUND_OBSERVED",
+   "accepted_classes": [
+    "FLOOR"
+   ]
+  },
+  "drop": {
+   "expected_state": "CLIFF_CANDIDATE",
+   "accepted_classes": [
+    "DROP_OR_STAIRS_DOWN",
+    "REFLECTIVE_OR_DROP"
+   ]
+  },
+  "step_up": {
+   "expected_state": "UNKNOWN",
+   "accepted_classes": [
+    "RAISED_OBSTACLE_OR_STEP_UP",
+    "STAIRS_UP"
+   ]
+  },
+  "stairs_down_steep": {
+   "expected_state": "UNKNOWN",
+   "accepted_classes": [
+    "GROUND_LOST_AHEAD"
+   ]
+  },
+  "stairs_down_shallow": {
+   "expected_state": "CLIFF_CANDIDATE",
+   "accepted_classes": [
+    "DROP_OR_STAIRS_DOWN",
+    "STAIRS_DOWN",
+    "REFLECTIVE_OR_DROP"
+   ]
+  }
+ },
+ "pass_rule": "워밍업 3 s 뒤 관측의 95% 이상이 expected_state이고 class가 목록 안. 평지가 아닌 장면에서 GROUND_OBSERVED가 하나라도 있으면 그 수를 별도 보고(안전 위반 후보)."
+}

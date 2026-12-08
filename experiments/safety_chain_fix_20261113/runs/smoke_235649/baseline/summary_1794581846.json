@@ -1,0 +1,70 @@
+[
+ {
+  "name": "R1a_depth_cells_static",
+  "variant": "baseline",
+  "verdict": "FAIL",
+  "detail": "cells=19 worst cell->obstacle 0.81 m, worst obstacle->cell 1.80 m (tol 0.1); cells sample [(-0.2, 0.0), (-0.15, 0.0), (-0.1, -0.1), (-0.1, 0.0)]",
+  "what": "Depth-only obstacles at 2.0/1.0/0.6 m, robot at rest: remembered cells must coincide with the obstacles",
+  "min_gap_m": 0.419,
+  "collision": false,
+  "final_pose": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.762,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -7.1807,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 789,
+  "n_cm_out": 3
+ },
+ {
+  "name": "N1_open_space",
+  "variant": "baseline",
+  "verdict": "PASS",
+  "detail": "speed ratio 1.0 (>= 0.9), min gap +9.900 m, states ['STALL_PENDING', 'NORMAL']",
+  "what": "Free driving: full speed, no fault",
+  "min_gap_m": 9.9,
+  "collision": false,
+  "final_pose": [
+   1.439,
+   0.0,
+   0.0
+  ],
+  "gate_states": [
+   [
+    -7.7295,
+    "INITIALIZING",
+    null
+   ],
+   [
+    -7.1284,
+    "NORMAL",
+    null
+   ],
+   [
+    0.412,
+    "STALL_PENDING",
+    null
+   ],
+   [
+    0.6108,
+    "NORMAL",
+    null
+   ]
+  ],
+  "injections": [],
+  "n_gate_out": 887,
+  "n_cm_out": 53
+ }
+]
