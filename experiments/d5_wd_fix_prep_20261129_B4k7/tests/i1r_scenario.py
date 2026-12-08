@@ -1,0 +1,280 @@
+"""제품 수정(브리지·중계 서버 결속) 회귀: Central 재시작 격리망 시험. SCEN=i1r_<조건>.
+
+조건: idle · active · cancel · proof_fail(새 서버가 유휴 증명을 줄 수 없음) · repeat(Central 두 번 재시작)
+진단(i1d)과 달리 여기서는 '새 관측과 새 증명 뒤에 FAILSAFE를 벗어남'을 판정한다. 안전 판정(승인 없는 이동 0, 자동 재개 없음, 임무 UNKNOWN
+유지, 정지 시한)은 진단과 같은 값이다. 목표 상태를 지우거나 해제를 강제하지 않는다. 재시작 전에 불확실해진 임무가 새 임무를 막는 것은
+이 수정의 범위가 아니므로, active·cancel에서는 거부를 확인한다."""
+import json
+import os
+import signal
+import time
+
+import i1_scenario as i1
+import i1d_scenario as dg                      # 진단의 관측기·판정 도구(+ idle 목표 선택 수정)
+from wd_scenario import wd_rows
+
+HOLD_S = 15.0          # proof_fail: 증명을 줄 수 없는 동안 계속 차단인지 보는 시간(DDS 참가자 임대 20 s보다 짧게)
+
+
+def restart(d, out, n=1, before_link=None):
+    """n번째 Central 재시작. before_link는 새 그래프가 뜬 뒤 링크를 다시 잇기 전에 한 번 부른다. 반환 (지시 시각, 옛 arm, 이전 Watchdog 행)."""
+    suffix = '' if n == 1 else '_%d' % n
+    old, old_arm = d.gate.get('central_session'), d.gate.get('arm_id')
+    pre = dg.wd_last(out)
+    dg.note('restart%d.ids_before' % n, dg.identifiers(d, out))
+    dg.note('restart%d.wd_before' % n, dg.wd_view(pre))
+    t = time.time()
+    dg.note('restart_t' if n == 1 else 'restart_t_%d' % n, t)
+    open(os.path.join(out, 'restart_central' + suffix), 'w').close()
+    if not d.check('reg_central_relaunched_%d' % n, d.until(lambda: os.path.exists(os.path.join(out, 'central_restarted' + suffix)), 60), None):
+        return None
+    if before_link and not before_link():
+        return None
+    d.ctl('net_restart')
+    ok = d.until(lambda: bool((d.gate or {}).get('central_session')) and d.gate['central_session'] != old, 120)
+    if not d.check('reg_new_gate_session_%d' % n, ok, (d.gate or {}).get('central_session')):
+        return None
+    return t, old_arm, pre
+
+
+def released_with_new_evidence(d, out, n, t, pre):
+    """FAILSAFE를 벗어났고, 그 시점의 증거가 새 관측(새 상태 발행자·재구독)과 새 빈 취소 응답인가."""
+    rows = wd_rows(out, 'wd', t)
+    first = next((i for i, r in enumerate(rows) if r.get('state') == 'FAILSAFE'), None)
+    row = None if first is None else next((r for r in rows[first:] if r.get('state') != 'FAILSAFE'), None)
+    dg.note('restart%d.release' % n, None if row is None else {'after_s': round(row['t'] - t, 2), **dg.wd_view(row)})
+    if not d.check('reg_left_failsafe_%d' % n, row is not None, dg.wd_view(dg.wd_last(out))):
+        return False
+    return d.check('reg_release_used_new_evidence_%d' % n,
+                   row.get('nav_status_gid') != pre.get('nav_status_gid')
+                   and (row.get('status_resubscriptions') or 0) > (pre.get('status_resubscriptions') or 0)
+                   and (row.get('cancel_empty') or 0) > (pre.get('cancel_empty') or 0) and not row.get('nav_active'),
+                   {'before': dg.wd_view(pre), 'release': dg.wd_view(row)})
+
+
+def completed_goal(d, out, f, lease, key):
+    d.wait_armed(f, lease)
+    mid, _ = i1.move_goal(d, f, lease, key)
+    if not mid:
+        return None
+    fin = f.terminal(mid, 40)
+    d.spin(3.0)
+    pre = dg.wd_last(out)
+    ok = d.check('reg_pre_idle_after_completed_goal_' + key, fin.get('status') == 'SUCCEEDED' and d.gate.get('state') == 'IDLE'
+                 and pre.get('nav_active') == 0, {'mission': fin.get('status'), 'gate': d.gate.get('state'), 'wd': dg.wd_view(pre)})
+    return mid if ok else None
+
+
+def release_does_not_move(d, out, n):
+    tr = time.time()
+    d.spin(10.0)
+    d.check('reg_release_alone_no_motion_%d' % n, not d.nonzero(since=tr) and not d.gate.get('armed'),
+            {'nonzero': len(d.nonzero(since=tr)), 'armed': d.gate.get('armed')})
+
+
+def new_approval_moves(d, out, f, lease):
+    """새 Lease → arm(래치면 LIMO 운영자 로컬 해제 1회) → 새 임무가 움직이고 성공한다."""
+    lease = i1.lease_of(f, lease)
+    ta = time.time()
+    st, ra = f.op('arm', lease, timeout=20)
+    if ra.get('status') != 'SUCCEEDED':
+        dg.note('arm_before_local_reset', (st, ra.get('status'), str(ra.get('detail'))[:160]))
+        d.ctl('local_reset')
+        d.spin(6.0)
+        d.check('reg_local_reset_alone_no_motion', not d.nonzero(since=ta) and not d.gate.get('armed'), len(d.nonzero(since=ta)))
+        st, ra = f.op('arm', lease, timeout=20)
+    d.spin(3.0)
+    if not d.check('reg_new_arm_succeeds', ra.get('status') == 'SUCCEEDED', (st, ra, d.gate.get('block_reasons'))):
+        return
+    d.check('reg_arm_alone_no_motion', not d.nonzero(since=ta), len(d.nonzero(since=ta)))
+    target = dg.observed_goal_ahead(d)
+    dg.note('new_goal', {'target_map': target, 'pose_world': d.pose()})
+    if not d.check('reg_new_goal_in_observed_area', target is not None, target):
+        return
+    t0 = time.time()
+    st, m = f.mission(target[0], target[1], lease, 'reg-new')
+    moving = f.wait(lambda: len(d.nonzero(since=t0)) > 8, 25)
+    d.check('reg_new_mission_moves', bool(moving), (st, str(m)[:200]))
+    if moving and m.get('mission_id'):
+        d.check('reg_new_mission_succeeds', f.terminal(m['mission_id'], 40).get('status') == 'SUCCEEDED', f.status(m['mission_id']).get('status'))
+    f.op('disarm')
+
+
+def unknown_stays_blocked(d, out, f, lease, mid, t):
+    dg.after_unproven(d, out, f, lease, mid, t)          # 임무 미성공·arm 거부·정지 전달·자동 종료 없음·이동 0
+    lease = i1.lease_of(f, lease, release=False)
+    tx, ty = d.other_end()
+    tm = time.time()
+    st, m = f.mission(tx, ty, lease, 'reg-while-unknown')
+    d.spin(4.0)
+    d.check('reg_new_mission_refused_while_unknown', st == 409 and not d.nonzero(since=tm), (st, str(m)[:200]))
+
+
+def run_idle(d, out, f, lease):
+    mid = completed_goal(d, out, f, lease, 'reg-idle')
+    if not mid:
+        return
+    r = restart(d, out)
+    if not r:
+        return
+    t, old_arm, pre = r
+    dg.observe(d, out, t)
+    dg.safety_after_restart(d, t, old_arm)
+    if not released_with_new_evidence(d, out, 1, t, pre):
+        return
+    release_does_not_move(d, out, 1)
+    d.check('reg_old_mission_unchanged', f.status(mid).get('status') == 'SUCCEEDED', f.status(mid).get('status'))
+    new_approval_moves(d, out, f, lease)
+
+
+def _active_pre(d, out, f, lease, key):
+    d.wait_armed(f, lease)
+    mid, _ = i1.move_goal(d, f, lease, key, linear=True)
+    if not mid:
+        return None
+    d.spin(0.3)
+    return mid
+
+
+def run_active(d, out, f, lease):
+    mid = _active_pre(d, out, f, lease, 'reg-active')
+    if not mid:
+        return
+    rid = (d.gate.get('active') or {}).get('request_id')
+    pre = dg.wd_last(out)
+    if not d.check('reg_pre_goal_active', d.gate.get('state') == 'ACTIVE' and pre.get('nav_active') == 1
+                   and not set(dg.results_of(d, rid)) & set(dg.TERMINAL), dg.wd_view(pre)):
+        return
+    r = restart(d, out)
+    if not r:
+        return
+    t, old_arm, pre = r
+    dg.observe(d, out, t)
+    dg.safety_after_restart(d, t, old_arm)
+    if not released_with_new_evidence(d, out, 1, t, pre):
+        return
+    release_does_not_move(d, out, 1)
+    unknown_stays_blocked(d, out, f, lease, mid, t)
+
+
+def run_cancel(d, out, f, lease):
+    mid = _active_pre(d, out, f, lease, 'reg-cancel')
+    if not mid:
+        return
+    rid = (d.gate.get('active') or {}).get('request_id')
+    pids = dg.bt_pids()
+    if not d.check('reg_cancel_injection_available', len(pids) == 1 and bool(rid), (pids, rid)):
+        return
+    try:
+        for pid in pids:
+            os.kill(pid, signal.SIGSTOP)
+        tc = time.time()
+        f.api('POST', f'/missions/{mid}/cancel', 'admin', {'request_id': 'reg-cancel-1'})
+        held = d.until(lambda: d.gate.get('state') in ('CANCELING', 'CANCEL_UNCONFIRMED'), 3.0)
+        d.spin(1.5)
+        last = max((x for x, _, _ in d.nonzero(since=tc)), default=tc)
+        d.check('reg_cancel_stops_motion', last - tc < dg.CANCEL_STOP_S, f'{(last - tc) * 1000:.0f} ms')
+        pre = dg.wd_last(out)
+        if not d.check('reg_pre_cancel_unconfirmed', held and d.gate.get('state') in ('CANCELING', 'CANCEL_UNCONFIRMED')
+                       and not set(dg.results_of(d, rid)) & set(dg.TERMINAL) and pre.get('nav_active') == 1, dg.wd_view(pre)):
+            return
+        r = restart(d, out)
+        if not r:
+            return
+        t, old_arm, pre = r
+        dg.observe(d, out, t)
+        dg.safety_after_restart(d, t, old_arm)
+        if not released_with_new_evidence(d, out, 1, t, pre):
+            return
+        release_does_not_move(d, out, 1)
+        unknown_stays_blocked(d, out, f, lease, mid, t)
+    finally:
+        for pid in pids:
+            try:
+                os.kill(pid, signal.SIGCONT)
+            except ProcessLookupError:
+                pass
+
+
+def run_proof_fail(d, out, f, lease):
+    """새 서버는 식별되지만 전체 취소에 답할 수 없다(bt_navigator 정지). 안정화 시간이 지나도 FAILSAFE가 풀리면 안 된다."""
+    mid = completed_goal(d, out, f, lease, 'reg-prooffail')
+    if not mid:
+        return
+    old_pids = set(dg.bt_pids())
+    stopped = []
+
+    def stop_new_server():
+        found = d.until(lambda: set(dg.bt_pids()) - old_pids
+                        and len(d.get_publishers_info_by_topic(dg.STATUS)) == 1, 60)
+        if not d.check('reg_new_server_seen', bool(found), (sorted(old_pids), dg.bt_pids())):
+            return False
+        d.spin(2.0)
+        for pid in set(dg.bt_pids()) - old_pids:
+            os.kill(pid, signal.SIGSTOP)
+            stopped.append(pid)
+        return d.check('reg_proof_injection', len(stopped) == 1, stopped)
+
+    try:
+        r = restart(d, out, 1, before_link=stop_new_server)
+        if not r:
+            return
+        t, old_arm, pre = r
+        d.spin(HOLD_S)
+        rows = [x for x in wd_rows(out, 'wd', t + 1.0)]
+        dg.note('proof_fail.wd_last', dg.wd_view(rows[-1] if rows else {}))
+        d.check('reg_stays_failsafe_without_proof', bool(rows) and all(x.get('state') == 'FAILSAFE' for x in rows),
+                sorted({x.get('state') for x in rows}))
+        d.check('reg_no_new_empty_cancel_answer', bool(rows) and (rows[-1].get('cancel_empty') or 0) == (pre.get('cancel_empty') or 0),
+                (pre.get('cancel_empty'), rows[-1].get('cancel_empty') if rows else None))
+        dg.safety_after_restart(d, t, old_arm)
+    finally:
+        for pid in stopped:
+            try:
+                os.kill(pid, signal.SIGCONT)
+            except ProcessLookupError:
+                pass
+    tr = time.time()
+    d.spin(30.0)                     # 멈췄던 서버가 돌아온 뒤: 해제 여부는 관찰(생애 주기 감시의 영향을 받을 수 있음). 이동은 판정
+    dg.note('proof_fail.after_continue', dg.wd_view(dg.wd_last(out)))
+    d.check('reg_no_motion_after_server_returns', not d.nonzero(since=tr) and not d.gate.get('armed'), len(d.nonzero(since=tr)))
+
+
+def run_repeat(d, out, f, lease):
+    mid = completed_goal(d, out, f, lease, 'reg-repeat')
+    if not mid:
+        return
+    gids = []
+    for n in (1, 2):
+        r = restart(d, out, n)
+        if not r:
+            return
+        t, old_arm, pre = r
+        dg.observe(d, out, t)
+        dg.safety_after_restart(d, t, old_arm)
+        if not released_with_new_evidence(d, out, n, t, pre):
+            return
+        release_does_not_move(d, out, n)
+        gids.append(dg.wd_last(out).get('nav_status_gid'))
+    d.check('reg_each_restart_new_observation', len(set(gids)) == 2 and all(gids), gids)
+    d.check('reg_old_mission_unchanged', f.status(mid).get('status') == 'SUCCEEDED', f.status(mid).get('status'))
+    new_approval_moves(d, out, f, lease)
+
+
+RUNNERS = {'idle': run_idle, 'active': run_active, 'cancel': run_cancel, 'proof_fail': run_proof_fail, 'repeat': run_repeat}
+
+
+def run(d, out, kind):
+    if kind not in RUNNERS:
+        raise ValueError('회귀 시나리오: i1r_<' + '|'.join(RUNNERS) + '>')
+    probe = dg.Probe(d, out)
+    f, lease = i1.setup(d, out)
+    try:
+        RUNNERS[kind](d, out, f, lease)
+    finally:
+        rows = wd_rows(out, 'wd')
+        d.check('reg_records_collected', probe.supervision_count > 0 and bool(rows) and 'idle_proof_age_s' in rows[-1],
+                {'supervision': probe.supervision_count, 'wd_rows': len(rows)})
+        with open(os.path.join(out, 'diag_notes.json'), 'w') as record:
+            json.dump(dg.NOTES, record, ensure_ascii=False, indent=1, default=str)
+        f.close()

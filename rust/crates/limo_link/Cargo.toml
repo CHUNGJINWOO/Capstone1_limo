@@ -1,0 +1,25 @@
+[package]
+name = "limo_link"
+description = "R2: Tokio + Zenoh 비동기 제어 링크(Central 세션 클라이언트 + 시험용 Edge 모의). 실차 안전 계층의 대체물이 아님."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+limo_session = { path = "../limo_session" }
+limo_wire = { path = "../limo_wire" }
+# 버전은 Cargo.lock으로 고정. 필요한 기능만 켠다(기본 기능은 끄고 TCP·UDP 전송만 — QUIC/TLS/WS 등 미사용 코드 제외).
+tokio = { version = "1.54.1", default-features = false, features = ["rt-multi-thread", "macros", "time", "sync"] }
+edge_gate_sys = { path = "../edge_gate_sys", optional = true }
+zenoh = { version = "=1.10.2", default-features = false, features = ["transport_tcp", "transport_udp"] }
+
+[features]
+# 실제 C++ EdgeGateCore를 Edge 백엔드로 쓰는 `CoreBackend`(C++ 컴파일러 필요). 기본 꺼짐.
+real_core = ["dep:edge_gate_sys"]
+
+[dev-dependencies]
+edge_gate_sys = { path = "../edge_gate_sys" }
+
+[lints]
+workspace = true

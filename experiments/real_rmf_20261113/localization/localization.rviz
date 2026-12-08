@@ -1,0 +1,46 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+    - Class: rviz_default_plugins/Map
+      Name: Saved map (map_002)
+      Enabled: true
+      Topic: {Value: /map, Durability Policy: Transient Local, Reliability Policy: Reliable}
+      Alpha: 0.7
+    - Class: rviz_default_plugins/LaserScan
+      Name: Scan (normalized, should OVERLAY the walls)
+      Enabled: true
+      Topic: {Value: /scan_slam, Reliability Policy: Best Effort}
+      Size (m): 0.05
+      Color: 255; 0; 0
+      Color Transformer: FlatColor
+    - Class: rviz_default_plugins/PoseArray
+      Name: AMCL particles
+      Enabled: true
+      Topic: {Value: /particle_cloud, Reliability Policy: Best Effort}
+    - Class: rviz_default_plugins/PoseWithCovariance
+      Name: AMCL pose
+      Enabled: true
+      Topic: {Value: /amcl_pose}
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: true
+  Global Options:
+    Fixed Frame: map
+    Frame Rate: 20
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/SetInitialPose     # "2D Pose Estimate": publishes /initialpose (AMCL only; no motion, no goal)
+      Topic: {Value: /initialpose}
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Scale: 60
+      X: 1.5
+      Y: -3.5

@@ -1,0 +1,20 @@
+# Output prefix must be a new absolute path on the LIMO computer.
+string output_prefix
+bool allow_margin_retry
+# 0 disables the session deadline; positive values must be 10..86400 seconds.
+float64 max_duration_sec
+---
+bool success
+bool exploration_complete
+bool margin_retried
+string message
+string posegraph_prefix
+# 기계 판독용 종료 사유. 상세 내용은 message와 session 요약을 참고한다.
+string termination_reason
+string event_log_path
+string summary_path
+string explorer_log_path
+---
+string phase
+float64 elapsed_sec
+uint32 retry_count

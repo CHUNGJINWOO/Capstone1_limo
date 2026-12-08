@@ -1,0 +1,17 @@
+# Cargo workspace: 분산 시스템의 통신·시스템 인프라 Rust 크레이트.
+# R0~R1은 외부 crate 없이(std만). R2(limo_link)만 Tokio·Zenoh 사용 — 2026-11-26 사용자 승인, 버전·라이선스는 docs/design/distributed/RUST_R2_DEPENDENCIES.md.
+[workspace]
+resolver = "2"
+members = ["crates/limo_wire", "crates/rvl_sys", "crates/limo_session", "crates/limo_netmon", "crates/limo_link", "crates/edge_gate_sys"]
+
+[workspace.package]
+edition = "2021"
+version = "0.1.0"
+license = "Apache-2.0"
+rust-version = "1.100"
+
+[workspace.lints.rust]
+unsafe_code = "deny"   # 기본은 unsafe 금지. FFI 크레이트(rvl_sys)만 크레이트 단위로 허용하고 이유를 주석으로 남긴다.
+
+[workspace.lints.clippy]
+unwrap_used = "warn"

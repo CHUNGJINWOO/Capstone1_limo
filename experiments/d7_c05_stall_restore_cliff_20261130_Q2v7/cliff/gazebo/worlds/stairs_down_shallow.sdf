@@ -1,0 +1,18 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <world name="cliff_world">
+    <physics name="1ms" type="ignored"><max_step_size>0.001</max_step_size><real_time_factor>1.0</real_time_factor></physics>
+    <plugin filename="libignition-gazebo-physics-system.so" name="ignition::gazebo::systems::Physics"/>
+    <plugin filename="libignition-gazebo-user-commands-system.so" name="ignition::gazebo::systems::UserCommands"/>
+    <plugin filename="libignition-gazebo-scene-broadcaster-system.so" name="ignition::gazebo::systems::SceneBroadcaster"/>
+    <plugin filename="libignition-gazebo-sensors-system.so" name="ignition::gazebo::systems::Sensors"><render_engine>ogre2</render_engine></plugin>
+    <light name="sun" type="directional"><cast_shadows>false</cast_shadows><pose>0 0 20 0 0 0</pose>
+      <diffuse>0.9 0.9 0.92 1</diffuse><specular>0.3 0.3 0.3 1</specular><direction>-0.2 0.2 -0.95</direction></light>
+    <model name="ground"><static>true</static><pose>1 0 -0.05 0 0 0</pose><link name="l"><collision name="c"><geometry><box><size>14 8 0.1</size></box></geometry></collision><visual name="v"><geometry><box><size>14 8 0.1</size></box></geometry><material><ambient>0.35 0.35 0.35 1</ambient><diffuse>0.35 0.35 0.35 1</diffuse></material></visual></link></model>
+    <model name="platform"><static>true</static><pose>-0.425 0 0.15 0 0 0</pose><link name="l"><collision name="c"><geometry><box><size>2.15 3 0.3</size></box></geometry></collision><visual name="v"><geometry><box><size>2.15 3 0.3</size></box></geometry><material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual></link></model>
+    <model name="step0"><static>true</static><pose>0.85 0 0.115 0 0 0</pose><link name="l"><collision name="c"><geometry><box><size>0.4 3 0.23</size></box></geometry></collision><visual name="v"><geometry><box><size>0.4 3 0.23</size></box></geometry><material><ambient>0.5 0.5 0.55 1</ambient><diffuse>0.5 0.5 0.55 1</diffuse></material></visual></link></model>
+    <model name="step1"><static>true</static><pose>1.25 0 0.08 0 0 0</pose><link name="l"><collision name="c"><geometry><box><size>0.4 3 0.16</size></box></geometry></collision><visual name="v"><geometry><box><size>0.4 3 0.16</size></box></geometry><material><ambient>0.5 0.5 0.55 1</ambient><diffuse>0.5 0.5 0.55 1</diffuse></material></visual></link></model>
+    <model name="step2"><static>true</static><pose>1.65 0 0.045 0 0 0</pose><link name="l"><collision name="c"><geometry><box><size>0.4 3 0.09</size></box></geometry></collision><visual name="v"><geometry><box><size>0.4 3 0.09</size></box></geometry><material><ambient>0.5 0.5 0.55 1</ambient><diffuse>0.5 0.5 0.55 1</diffuse></material></visual></link></model>
+    <model name="step3"><static>true</static><pose>2.05 0 0.01 0 0 0</pose><link name="l"><collision name="c"><geometry><box><size>0.4 3 0.02</size></box></geometry></collision><visual name="v"><geometry><box><size>0.4 3 0.02</size></box></geometry><material><ambient>0.5 0.5 0.55 1</ambient><diffuse>0.5 0.5 0.55 1</diffuse></material></visual></link></model>
+  </world>
+</sdf>

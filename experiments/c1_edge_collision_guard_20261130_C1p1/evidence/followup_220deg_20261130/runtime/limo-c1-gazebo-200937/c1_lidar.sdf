@@ -1,0 +1,51 @@
+<sdf version="1.8"><world name="c1_lidar"><plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics" /><plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors"><render_engine>ogre2</render_engine></plugin><model name="stand_0"><static>true</static><pose>0 0 0 0 0 0</pose><link name="link"><sensor name="lidar" type="gpu_lidar">
+        <pose>0.103 0 0.116 0 0 0</pose>
+        <topic>/c1_gazebo_open</topic>
+        <update_rate>10</update_rate>
+        <ignition_frame_id>laser_link</ignition_frame_id>
+        <ray>
+          <scan>
+            <horizontal>
+              <samples>360</samples>
+              <resolution>1</resolution>
+              <min_angle>-3.14159</min_angle>
+              <max_angle>3.14159</max_angle>
+            </horizontal>
+          </scan>
+          <range>
+            <min>0.10</min>
+            <max>10.0</max>
+            <resolution>0.01</resolution>
+          </range>
+        </ray>
+        <always_on>1</always_on>
+        <visualize>true</visualize>
+      </sensor>
+
+      
+      </link></model><model name="stand_1"><static>true</static><pose>3 0 0 0 0 0</pose><link name="link"><sensor name="lidar" type="gpu_lidar">
+        <pose>0.103 0 0.116 0 0 0</pose>
+        <topic>/c1_gazebo_obstacle</topic>
+        <update_rate>10</update_rate>
+        <ignition_frame_id>laser_link</ignition_frame_id>
+        <ray>
+          <scan>
+            <horizontal>
+              <samples>360</samples>
+              <resolution>1</resolution>
+              <min_angle>-3.14159</min_angle>
+              <max_angle>3.14159</max_angle>
+            </horizontal>
+          </scan>
+          <range>
+            <min>0.10</min>
+            <max>10.0</max>
+            <resolution>0.01</resolution>
+          </range>
+        </ray>
+        <always_on>1</always_on>
+        <visualize>true</visualize>
+      </sensor>
+
+      
+      </link></model><model name="north"><static>true</static><pose>2.5 2.0 0.25 0 0 0</pose><link name="link"><collision name="collision"><geometry><box><size>9 0.10 0.5</size></box></geometry></collision><visual name="visual"><geometry><box><size>9 0.10 0.5</size></box></geometry></visual></link></model><model name="south"><static>true</static><pose>2.5 -2.0 0.25 0 0 0</pose><link name="link"><collision name="collision"><geometry><box><size>9 0.10 0.5</size></box></geometry></collision><visual name="visual"><geometry><box><size>9 0.10 0.5</size></box></geometry></visual></link></model><model name="west"><static>true</static><pose>-2.0 0.0 0.25 0 0 0</pose><link name="link"><collision name="collision"><geometry><box><size>0.10 4 0.5</size></box></geometry></collision><visual name="visual"><geometry><box><size>0.10 4 0.5</size></box></geometry></visual></link></model><model name="east"><static>true</static><pose>7.0 0.0 0.25 0 0 0</pose><link name="link"><collision name="collision"><geometry><box><size>0.10 4 0.5</size></box></geometry></collision><visual name="visual"><geometry><box><size>0.10 4 0.5</size></box></geometry></visual></link></model><model name="panel"><static>true</static><pose>3.33 0.0 0.25 0 0 0</pose><link name="link"><collision name="collision"><geometry><box><size>0.04 0.18 0.5</size></box></geometry></collision><visual name="visual"><geometry><box><size>0.04 0.18 0.5</size></box></geometry></visual></link></model></world></sdf>

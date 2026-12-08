@@ -1,0 +1,43 @@
+'use strict';
+/* [D18] 관제 화면의 순수 로직: 미리보기 목적지 선택, 실행 구분 표시, 방문객 지도 상태 문구. 사용: node test_d18_ui.cjs <static 폴더> */
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const dir = path.resolve(process.argv[2]);
+const G = require(path.join(dir, 'guide_panel.js'));
+const H = require(path.join(dir, 'state_helpers.js'));
+const tests = [];
+const test = (name, fn) => tests.push([name, fn]);
+const pick = { map_version_id: 'mv#1', x: 1.5, y: -2 };
+
+test('미리보기에서 누른 위치는 로봇 없이도 목적지가 된다', () => {
+  assert.deepEqual(G.destinationMap(undefined, true, null, pick), pick);
+  assert.deepEqual(G.destinationMap({ distributed: { central_map: {} }, online: false }, true, null, pick), pick);
+});
+test('미리보기가 아니거나 위치가 없으면 기존 조건 그대로', () => {
+  assert.ok(G.destinationMap({ distributed: {}, online: true }, true, null, null).why.includes('미리보기'));
+  assert.ok(G.destinationMap({ distributed: {}, online: true }, false, null, pick).why.includes('READY'));
+  assert.ok(!('x' in G.destinationMap({ navigation: { map_version_id: 'n' } }, false, null, pick)));
+  assert.equal(G.destinationMap(undefined, true, null, { map_version_id: 'mv', x: NaN, y: 0 }).x, undefined);
+});
+test('분산 구성의 실행 구분은 Agent 값이 아니라 게이트 프로파일', () => {
+  const agent = { mode: 'simulation', simulated: true };
+  const real = { online: true, agent, distributed: { safety_profile: { profile: 'real_no_drive' } } };
+  assert.equal(H.modeLabel(real).text, '실차 · real_no_drive');
+  assert.equal(H.modeLabel(real).short, '실차');
+  const sim = { online: true, agent, distributed: { safety_profile: { profile: 'gazebo' } } };
+  assert.equal(H.modeLabel(sim).cls, 'sim');
+  assert.equal(H.modeLabel({ online: true, agent, distributed: { safety_profile: null } }).text, '구분 미확인');
+  assert.equal(H.modeLabel({ online: false, agent, distributed: { safety_profile: { profile: 'real_drive' } } }).text, '구분 미확인');
+  assert.equal(H.modeLabel({ agent }).text, 'SIMULATED');
+  assert.equal(H.modeLabel({ agent: { mode: 'real', simulated: false } }).text, 'real');
+});
+test('방문객 지도 상태 문구: 미검증 표시와 표식 수', () => {
+  const text = G.visitorMapText({ policy: 'published', shown_map_version_id: 'a#b', shown_verified: false, markers: 2, unmapped: 1, destinations: 3 });
+  assert.ok(text.includes('미검증 참고 지도') && text.includes('표식 2곳') && text.includes('지도에 없는 목적지 1곳') && !text.includes('#b'));
+  assert.ok(G.visitorMapText({ policy: 'verified', shown_map_version_id: null, destinations: 3 }).includes('보이는 지도 없음'));
+});
+
+let failed = 0;
+for (const [name, fn] of tests) { try { fn(); console.log('ok', name); } catch (e) { failed++; console.log('FAIL', name, e.message); } }
+console.log(`Ran ${tests.length}, failed ${failed}`);
+process.exit(failed ? 1 : 0);

@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""[시험 전용] 4C 프레임 위반 주입기: 진짜 수신부와 central_net 사이에 끼어 프레임 하나를 바꾼다.
+
+데이터 흐름: 진짜 clock_ingest_node ─새 socketpair→ 이 중계기 ─실행기가 준 --fd→ central_net. 실행기에는 수신부 자리에 이 파일을 준다
+  (D5_CLOCK_INGEST=<이 파일>, D5_REAL_INGEST=<수신부 실행 파일>). 평소에는 프레임을 그대로 전달하고, $D5_OUT/frame_inject 파일이
+  생기면 그 종류의 위반을 **한 번** 넣는다. 넣기 직전의 시각(tw)을 $D5_OUT/frame_inject.json에 남긴다.
+시계: tw는 CLOCK_MONOTONIC과 벽시각 [ns/s]. 공식 판정의 시작점은 구동기의 tf이며 tw는 구간 분석용이다.
+안전 제약·한계: 통로의 보유자가 하나 늘어나므로(중계기) **이 구성의 실행은 내부 FD 경계(S1·S2)의 확인에 쓰지 않는다.** 제품 구성에
+  넣지 않는다. 중계로 생기는 지연이 있어 정상 구간의 시간 측정에도 쓰지 않는다.
+"""
+import ctypes
+import json
+import os
+import signal
+import socket
+import struct
+import subprocess
+import sys
+import time
+
+HEADER = struct.Struct('<4sBBHQQqqq24sI')
+HEARTBEAT = 3
+# 종류 → 이 위반을 넣을 수 있는 프레임(None = 아무 프레임, HEARTBEAT = 생존 프레임만)
+KINDS = {'magic': None, 'version': None, 'oversize': None, 'seq_gap': None, 'seq_repeat': None, 'instance': None, 'stale': None,
+         'type4': None, 'partial_eof': None, 'dropped': HEARTBEAT, 'graph9': HEARTBEAT}
+STALE_BACK_NS = 1_500_000_000
+
+
+def mutate(kind, raw):
+    """원본 프레임 바이트 → (보낼 바이트, 보낸 뒤 통로를 닫는가)."""
+    fields, payload = list(HEADER.unpack_from(raw)), raw[HEADER.size:]
+    magic, version, ftype, flags, instance, seq, rx_mono, rx_wall, source, gid, size = range(11)
+    if kind == 'partial_eof':
+        return raw[:HEADER.size // 2], True
+    if kind == 'magic':
+        fields[magic] = b'XXXX'
+    elif kind == 'version':
+        fields[version] = 1
+    elif kind == 'oversize':
+        payload = b'x' * 4001
+    elif kind == 'seq_gap':
+        fields[seq] += 1
+    elif kind == 'seq_repeat':
+        fields[seq] -= 1
+    elif kind == 'instance':
+        fields[instance] ^= 1
+    elif kind == 'stale':
+        fields[rx_mono] -= STALE_BACK_NS
+    elif kind == 'type4':
+        fields[ftype], fields[gid], payload = 4, bytes(24), b'INJECTED'
+    elif kind in ('dropped', 'graph9'):
+        body = json.loads(payload)
+        if kind == 'dropped':
+            body['dropped'] = 1
+        else:
+            body['graph']['health'] = ['%032x' % i + '0' * 16 for i in range(1, 10)]
+        payload = json.dumps(body, separators=(',', ':')).encode()
+    else:
+        raise ValueError('UNKNOWN_KIND')
+    fields[size] = len(payload)
+    return HEADER.pack(*fields) + payload, False
+
+
+def split(buffer):
+    """완성된 프레임들의 원본 바이트와 남은 조각. 원본이 이미 어긋나 있으면 ValueError."""
+    frames, offset = [], 0
+    while len(buffer) - offset >= HEADER.size:
+        size = HEADER.unpack_from(buffer, offset)[10]
+        if buffer[offset:offset + 4] != b'D5CK' or size > 4000:
+            raise ValueError('UPSTREAM_FRAME_INVALID')
+        end = offset + HEADER.size + size
+        if end > len(buffer):
+            break
+        frames.append(bytes(buffer[offset:end]))
+        offset = end
+    return frames, buffer[offset:]
+
+
+def relay(upstream, downstream, control, record):
+    """upstream에서 읽어 downstream에 쓴다. control(): 주입할 종류(없으면 None). record(dict): 주입 기록. 반환: 'eof' | 'closed'."""
+    buffer, injected = b'', False
+    while True:
+        data = upstream.recv(65536)
+        if not data:
+            return 'eof'
+        frames, buffer = split(buffer + data)
+        for raw in frames:
+            out, close = raw, False
+            kind = None if injected else control()
+            if kind is not None:
+                if kind not in KINDS:
+                    raise ValueError('UNKNOWN_KIND')
+                fields = HEADER.unpack_from(raw)
+                if KINDS[kind] is None or fields[2] == KINDS[kind]:
+                    out, close = mutate(kind, raw)
+                    injected = True
+                    record({'kind': kind, 't_write_mono_ns': time.monotonic_ns(), 't_write_wall': time.time(),
+                            'frame_seq': fields[5], 'frame_type': fields[2]})
+            downstream.sendall(out)
+            if close:
+                return 'closed'
+
+
+def die_with_parent():
+    if ctypes.CDLL(None, use_errno=True).prctl(1, int(signal.SIGKILL), 0, 0, 0) != 0:
+        raise OSError(ctypes.get_errno(), 'prctl')
+
+
+def main(argv):
+    if len(argv) != 2 or not argv[0].startswith('--fd=') or not argv[1].startswith('--clock-qos='):
+        print('clock_frame_relay: use --fd=N --clock-qos=…', file=sys.stderr)
+        return 2
+    real, out = os.environ.get('D5_REAL_INGEST', ''), os.environ.get('D5_OUT', '')
+    if not (os.access(real, os.X_OK) and os.path.isdir(out)):
+        print('clock_frame_relay: D5_REAL_INGEST/D5_OUT missing', file=sys.stderr)
+        return 2
+    downstream = socket.socket(fileno=int(argv[0][len('--fd='):]))
+    os.set_inheritable(downstream.fileno(), False)
+    upstream, child_end = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+    child = subprocess.Popen([real, '--fd=%d' % child_end.fileno(), argv[1]], pass_fds=(child_end.fileno(),),
+                             preexec_fn=die_with_parent)
+    child_end.close()
+
+    def control():
+        try:
+            with open(os.path.join(out, 'frame_inject')) as f:
+                return f.read().strip() or None
+        except OSError:
+            return None
+
+    def record(d):
+        with open(os.path.join(out, 'frame_inject.json'), 'w') as f:
+            json.dump(d, f)
+    try:
+        why = relay(upstream, downstream, control, record)
+        print('clock_frame_relay: ended %s' % why, flush=True)
+        return 0
+    except (OSError, ValueError, KeyboardInterrupt) as exc:
+        print('clock_frame_relay: ended %s' % type(exc).__name__, flush=True)
+        return 2
+    finally:
+        downstream.close()
+        upstream.close()
+        if child.poll() is None:
+            child.send_signal(signal.SIGINT)
+            try:
+                child.wait(2)
+            except subprocess.TimeoutExpired:
+                child.kill()
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
