@@ -457,6 +457,23 @@
     return parts.length ? ' · ' + parts.join(' · ') : '';
   }
 
+  const floorplan = window.FloorplanPanel($('floorplanPanel'), (id, asset) =>
+    api('/map-registry/floorplans/' + String(id).split('/').map(encodeURIComponent).join('/') + (asset ? '/' + asset : '')));
+  $('mapRegistryRefresh').addEventListener('click', () => floorplan.select(registryState.selectedFloorId, true));
+  window.CampusMap($('campusMap'), suffix => api('/map-registry/campus' + suffix), place => {
+    const building = findBuilding(place.building_id);
+    const floors = building?.floors || [];
+    const floor = floors.find(f => f.floor_id === place.entry_floor_id) || floors[0];
+    return floor ? {building: building.building_id, floor: floor.floor_id} : null;
+  }, ({building, floor}, mode) => {
+    registryState.selectedBuildingId = building;
+    registryState.selectedFloorId = floor;
+    $('floorplanPanel').open = true;
+    selectRegistryMapVersion('__live__')
+      .then(() => fetchFloorMaps(floor))
+      .then(() => floorplan.select(floor, false, mode));
+  }, open => { $('floorplanPanel').hidden = open; });
+
   function renderRegistryUi() {
     const buildings = allBuildingsFromFacilities();
     if (!buildings.some((b) => b.building_id === registryState.selectedBuildingId)) {
@@ -486,6 +503,7 @@
       fEl.disabled = !floors.length;
     }
 
+    floorplan.select(registryState.selectedFloorId);
     const floorSel = findFloor(bSel, registryState.selectedFloorId);
     const areas = (floorSel && floorSel.areas) || [];
     if (!areas.some((a) => a.area_id === registryState.selectedAreaId)) {
@@ -1757,6 +1775,13 @@
     const sens = sensRec && sensRec.data && sensRec.data.available ? sensRec.data : null;
     const poseState = H.classifyPoseState(r, sens);
     const planInfo = H.extractPlanPoints(r, sens, missions);
+    const alignmentPose = !disconnected && poseState.source === 'LOCALIZATION' &&
+      Number.isFinite(r?.state_age_s) && r.state_age_s >= 0 ? poseState.pose : null;
+    const planBound = alignmentPose && s.global_plan_map_version_id === s.map_version_id &&
+      s.global_plan_frame_id === alignmentPose.frame_id && planInfo.status === 'OK';
+    floorplan.setOverlay(alignmentPose ? {map_version_id: s.map_version_id,
+      frame_id: alignmentPose.frame_id, pose: alignmentPose,
+      path: planBound ? H.extractPlanPoints(r, null, []).points : []} : null);
     const obsVel = H.extractObservedVelocity(r, sens);
     const trailStats = mapView ? mapView.getTrailStats(r?.robot_id) : { count: 0, max: 600 };
     const planSummary = planInfo.status === 'OK' ? `OK (${planInfo.points.length}pts)` : planInfo.status;

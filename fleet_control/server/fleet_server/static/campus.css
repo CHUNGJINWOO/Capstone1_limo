@@ -1,0 +1,27 @@
+.campus-map { margin: .75rem 0; color: #183650; }
+.campus-map [hidden] { display: none !important; }
+.campus-content { border: 1px solid #a8beca; border-radius: 12px; background: #f7fafc; padding: .65rem; }
+.campus-toolbar { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-bottom: .5rem; }
+.campus-map button, .campus-map select { font: inherit; min-height: 44px; background: #fff; color: #163650; border: 1px solid #9eb4c4; border-radius: 7px; padding: .2rem .6rem; }
+.campus-toggle, .campus-enter, .campus-enter-3d, .campus-enter-complex { font-weight: 650 !important; }
+.campus-enter-3d { background: #edf6f9 !important; border-color: #2b6cb0 !important; color: #1a365d !important; }
+.campus-enter-complex { background: #e6f6f2 !important; border-color: #0f766e !important; color: #115e59 !important; }
+.campus-scroll { overflow: auto; max-height: min(65dvh, 650px); border: 1px solid #bdd0d7; border-radius: 8px; background: #e9f1ed; }
+.campus-scroll svg { display: block; height: auto; max-width: none; }
+.campus-base { fill: #e9f1ed; }
+.campus-orientation { fill: #385467; font: bold 20px system-ui, sans-serif; }
+.campus-marker { cursor: pointer; outline: none; }
+.campus-marker circle { fill: #fff; stroke: #5e7b83; stroke-width: 1.8; }
+.campus-marker text { text-anchor: middle; fill: #234451; font-family: system-ui, sans-serif; font-weight: 700; pointer-events: none; }
+.campus-marker.indoor circle { fill: #176455; stroke: #f5fffc; stroke-width: 2.3; }
+.campus-marker.indoor text { fill: white; }
+.campus-marker[aria-pressed="true"] circle, .campus-marker:focus circle { stroke: #d76522; stroke-width: 3; }
+.campus-selection { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.campus-status { margin: .6rem 0; }
+.campus-directory { padding-top: .4rem; border-top: 1px solid #d5e1e8; }
+.campus-directory div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr)); gap: .35rem; margin-top: .5rem; }
+.campus-directory button { text-align: left; }
+.campus-directory button[aria-pressed="true"] { border-color: #176455; background: #e4f2ed; }
+.campus-scroll { touch-action: pan-x pan-y; }
+.campus-callout { stroke: #176455; stroke-width: 1.7; }
+.campus-marker.indoor .campus-anchor { stroke-width: 0; }

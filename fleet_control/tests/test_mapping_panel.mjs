@@ -31,8 +31,11 @@ assert.equal(a.START.why, '이동 임무 종료 필요');
 
 // ---- groupReasons: each distinct reason once, with the actions it affects
 const g = M.groupReasons(M.allowedActions(sess('MAPPING'), ctx()));
-assert.deepEqual(g.map((x) => x.actions.join(',')), ['START,RESUME,SAVE']);          // same sentence -> one group
+assert.deepEqual(g.map((x) => x.actions.join(',')), ['START,RESUME,SAVE,RECONCILE']);          // same sentence -> one group
 assert.ok(g.every((x) => x.why.includes('MAPPING')));
+assert.equal(M.allowedActions(sess('MAPPING'), ctx()).RECONCILE.enabled, false);
+assert.equal(M.allowedActions(sess('UNKNOWN'), ctx()).RECONCILE.enabled, true);
+assert.equal(M.allowedActions(sess('UNKNOWN'), ctx({leaseOwned: false})).RECONCILE.enabled, false);
 
 // ---- realRobotBlocks: only for real agents, always lists the 3 blocks
 assert.equal(M.realRobotBlocks(null), null);
